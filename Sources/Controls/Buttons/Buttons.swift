@@ -1,0 +1,170 @@
+import SwiftUI
+
+// MARK: - Filled surface body (shared by Primary + Secondary)
+
+/// Shared body for the filled surface-card button styles. Same layout and
+/// surface treatment for primary and secondary; only the label weight differs.
+/// In dark mode an additional `selectionRing` hairline outlines the surface
+/// card so it reads against the near-black page.
+private struct IMFilledButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let weight: Font.Weight
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.imTokens) private var tokens
+
+    var body: some View {
+        configuration.label
+            .font(.body.weight(weight))
+            .foregroundStyle(IMTheme.controlForeground(
+                enabled: isEnabled,
+                role: configuration.role,
+                semantic: tokens.semantic
+            ))
+            .opacity(configuration.isPressed ? IMTheme.Press.surfaceOpacity : 1.0)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, tokens.spacing.md)
+            .padding(.horizontal, tokens.spacing.lg)
+            .frame(minHeight: IMTheme.rowMinHeight)
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous)
+                        .fill(IMTheme.Surface.primary)
+                    if configuration.isPressed {
+                        RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous)
+                            .fill(IMTheme.press)
+                    }
+                }
+            )
+            .imElevatedHairline(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
+            // Fade the press visuals (label dim + press overlay) instead of
+            // snapping, so the filled family matches the icon/card buttons'
+            // `pressFade` feel. Scoped to `isPressed` so nothing else animates.
+            .animation(tokens.motion.pressFade, value: configuration.isPressed)
+    }
+}
+
+// MARK: - Primary
+
+/// Surface-card button: filled `IMTheme.Surface.primary`, `.low` elevation, bold label.
+/// Honors `role:` (foreground switches to the overridable `semantic.destructive`
+/// token when `role == .destructive`) and `.disabled()` (drops to `IMTheme.Icon.disabled`).
+public struct IMPrimaryButtonStyle: ButtonStyle {
+    /// Creates the primary button style.
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        IMFilledButtonBody(configuration: configuration, weight: .semibold)
+    }
+}
+
+// MARK: - Secondary
+
+/// Same surface treatment as primary, regular-weight label. Use when the action
+/// is non-critical but you still want the card affordance.
+public struct IMSecondaryButtonStyle: ButtonStyle {
+    /// Creates the secondary button style.
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        IMFilledButtonBody(configuration: configuration, weight: .regular)
+    }
+}
+
+// MARK: - Ghost
+
+/// Label-only button — no fill, no elevation. Use inside dialogs, panels, or
+/// alongside another button when the secondary action should recede.
+public struct IMGhostButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.imTokens) private var tokens
+
+    /// Creates the ghost button style.
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.body.weight(.medium))
+            .foregroundStyle(IMTheme.controlForeground(
+                enabled: isEnabled,
+                role: configuration.role,
+                semantic: tokens.semantic
+            ))
+            .opacity(configuration.isPressed ? IMTheme.Press.ghostOpacity : 1.0)
+            .padding(.vertical, tokens.spacing.sm)
+            .padding(.horizontal, tokens.spacing.md)
+            .contentShape(Rectangle())
+    }
+}
+
+// MARK: - Static accessors (idiomatic SwiftUI sugar)
+
+extension ButtonStyle where Self == IMPrimaryButtonStyle {
+    /// The default iOSMtrls button: filled surface card with a bold label.
+    public static var imPrimary: IMPrimaryButtonStyle { .init() }
+}
+
+extension ButtonStyle where Self == IMSecondaryButtonStyle {
+    /// Same surface card, regular-weight label. Secondary actions next to a primary.
+    public static var imSecondary: IMSecondaryButtonStyle { .init() }
+}
+
+extension ButtonStyle where Self == IMGhostButtonStyle {
+    /// Label-only button — no fill, no elevation. Recedes against other buttons.
+    public static var imGhost: IMGhostButtonStyle { .init() }
+}
+
+// MARK: - Shared glyph press style
+
+/// Press-feedback `ButtonStyle` for the bare-glyph button primitives —
+/// `IMIconButton` and `IMCardButton`. Dims the label to
+/// `IMTheme.Press.glyphOpacity` and fades with `tokens.motion.pressFade`, so
+/// icon-only affordances share one press feel. Internal (never `public`) so
+/// callers reach for the concrete primitive rather than applying a loose
+/// style; shared here in the button-style family file rather than duplicated
+/// per primitive.
+struct IMGlyphPressStyle: ButtonStyle {
+    @Environment(\.imTokens) private var tokens
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? IMTheme.Press.glyphOpacity : 1.0)
+            .animation(tokens.motion.pressFade, value: configuration.isPressed)
+    }
+}
+
+// MARK: - Previews
+
+private struct ButtonsPreviewContent: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            Button("Primary") {}
+                .buttonStyle(.imPrimary)
+            Button("Secondary") {}
+                .buttonStyle(.imSecondary)
+            Button("Ghost") {}
+                .buttonStyle(.imGhost)
+            Button("Delete", role: .destructive) {}
+                .buttonStyle(.imPrimary)
+            Button("Remove", role: .destructive) {}
+                .buttonStyle(.imGhost)
+            Button("Disabled") {}
+                .buttonStyle(.imPrimary)
+                .disabled(true)
+            Button("Disabled Ghost") {}
+                .buttonStyle(.imGhost)
+                .disabled(true)
+        }
+        .padding()
+        .background(IMTheme.Surface.page)
+    }
+}
+
+#Preview("Buttons") {
+    ButtonsPreviewContent()
+}
+
+#Preview("Buttons · Dark") {
+    ButtonsPreviewContent()
+        .preferredColorScheme(.dark)
+}

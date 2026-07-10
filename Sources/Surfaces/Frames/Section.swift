@@ -1,0 +1,127 @@
+import SwiftUI
+
+/// Titled group surface. Bundles the common pattern of `IMSectionHeader` over a
+/// surface-backed content block, with an optional footer caption below.
+/// Replaces the hand-rolled `VStack { IMSectionHeader; content; footer }` stack
+/// callers were composing in every screen.
+///
+/// Two styles drive the content-block treatment:
+///
+/// - `.card` (default) — content goes inside a `.imCard()` (rounded corners,
+///   elevation, inset from screen edges). Use for grouped settings, action
+///   blocks, structured forms.
+/// - `.flat` — content sits on a full-bleed `IMTheme.Surface.primary` fill
+///   without rounded corners or elevation, matching the row treatment
+///   `IMListRow` uses. Use for prose / reading-style blocks where the card
+///   chrome would be visual noise.
+///
+/// The header sits inset from the screen edge (matching `catalogGroup`'s
+/// horizontal-inset convention); for `.card` the card stretches full width
+/// inside that horizontal padding, while `.flat` extends to the screen edges.
+/// Pass `inset: false` to opt out of the header's horizontal padding for
+/// full-bleed hosting contexts.
+///
+/// The `IM` prefix keeps `IMSection` from shadowing SwiftUI's own `Section`.
+public struct IMSection<Content: View>: View {
+    public enum Style: Sendable {
+        case card
+        case flat
+    }
+
+    public let title: String
+    public let footer: String?
+    public let inset: Bool
+    public let style: Style
+    @ViewBuilder public var content: () -> Content
+    @Environment(\.imTokens) private var tokens
+
+    public init(
+        _ title: String,
+        footer: String? = nil,
+        style: Style = .card,
+        inset: Bool = true,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.title = title
+        self.footer = footer
+        self.inset = inset
+        self.style = style
+        self.content = content
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: tokens.spacing.md) {
+            IMSectionHeader(title)
+                .padding(.horizontal, inset ? tokens.spacing.lg : 0)
+
+            contentBlock
+
+            if let footer {
+                Text(footer)
+                    .font(.footnote)
+                    .foregroundStyle(IMTheme.Text.secondary)
+                    .padding(.horizontal, inset ? tokens.spacing.lg : 0)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var contentBlock: some View {
+        switch style {
+        case .card:
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: tokens.blockInsets)
+                .padding(.horizontal, inset ? tokens.spacing.lg : 0)
+        case .flat:
+            // Full-bleed surface fill, no rounded corners, no elevation —
+            // same treatment IMListRow uses for in-flow reading blocks.
+            content()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(tokens.spacing.lg)
+                .background(IMTheme.Surface.primary)
+        }
+    }
+}
+
+// MARK: - Previews
+
+private struct SectionPreviewContent: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            // Default card style
+            IMSection("Account", footer: "Changes take effect at next sign-in.") {
+                VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                    Text("Display name")
+                        .font(.headline)
+                    Text("Jane Appleseed")
+                        .font(.subheadline)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
+            }
+
+            // Flat style — full-bleed reading block
+            IMSection("About", style: .flat) {
+                Text("IMSection bundles the IMSectionHeader + card + optional footer pattern into one call.")
+                    .font(.subheadline)
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
+        }
+        .padding(.vertical, IMTheme.Spacing.lg)
+    }
+}
+
+#Preview("Section") {
+    ScrollView {
+        SectionPreviewContent()
+    }
+    .background(IMTheme.Surface.page)
+}
+
+#Preview("Section · Dark") {
+    ScrollView {
+        SectionPreviewContent()
+    }
+    .background(IMTheme.Surface.page)
+    .preferredColorScheme(.dark)
+}

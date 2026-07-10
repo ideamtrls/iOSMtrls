@@ -1,0 +1,146 @@
+---
+scope: Design tokens (IMTheme statics + overridable IMTokens) and the inverted-layering signature aesthetic
+globs:
+  - Sources/Tokens/**
+keywords: [IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedHairline, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+updated: 2026-07-05
+---
+
+# Foundations
+
+Design tokens and the signature inverted-layering aesthetic for iOSMtrls. Seven files: `Theme.swift`, `Tokens.swift`, `Elevation.swift`, `Hairline.swift`, `SurfaceStyle.swift`, `Semantic.swift`, and `Motion.swift` — all under `Sources/Tokens/`.
+
+## Two-tier token system (the central architecture)
+
+Tokens split into two tiers with different override rules:
+
+1. **Signature tokens — locked `IMTheme` statics** (`Theme.swift`). The aesthetic point of the library; NOT themable. Includes: `Surface` (inverted white/black), `Shadow` (two-layer recipe), `selectionRing`, `separator`, `hairlineWidth`, `Text`/`Icon` colors, the press recipe (`press`, `Press`, `neutralFill`), and the modal-`Overlay` treatment. `IMTheme` is a plain `enum` namespace (Apple's `UIFont.TextStyle` / `UIColor.systemBackground` pattern) — every member is a `static let`/`static var`.
+
+2. **Style tokens — overridable `IMTokens` struct** (`Tokens.swift`), flowing through the SwiftUI environment. Includes: `semantic` tints, `spacing` scale, `radius`, `input` metrics, `motion`. A consumer re-tunes them per app or per subtree; every primitive keeps the signature look because the signature tokens stay locked.
+
+`IMTokens.standard` (the environment default) has every member equal to its matching `IMTheme` static — apps that never touch `IMTokens` render the exact stock appearance, and the `IMTheme` statics are valid constants for direct use. Each `IMTokens` sub-struct's `init` defaults each field to the corresponding `IMTheme.*` static (e.g. `info: Color = IMTheme.Semantic.info`), which is what keeps `.standard` in lockstep with the statics.
+
+### How components read tokens (the rule)
+
+- **Overridable values** → `@Environment(\.imTokens) private var tokens`, then read `tokens.spacing.lg`, `tokens.radius.md`, `tokens.semantic.info`, `tokens.motion.snapSpring`, etc. This is what makes `.imTokens(_:)` re-tuning take effect.
+- **Signature values** → read the `IMTheme` static directly: `IMTheme.Surface.primary`, `IMTheme.Surface.page`, `.imElevation(...)`, `IMTheme.selectionRing`, `IMTheme.hairlineWidth`. These do NOT route through the environment, so they can't be overridden — by design.
+
+A single component mixes both: e.g. `Buttons.swift` reads `@Environment(\.imTokens)` for spacing/radius but fills with the static `IMTheme.Surface.primary`.
+
+### Environment plumbing (`Tokens.swift`)
+
+- `EnvironmentValues.imTokens` (declared with the `@Entry` macro, default `.standard` — no hand-rolled `EnvironmentKey` struct; the macro synthesizes the key and default in one line).
+- `.imTokens(_ tokens: IMTokens)` — install a whole set.
+- `.imTokens(_ transform: (inout IMTokens) -> Void)` — tweak individual fields starting from the inherited set (via `IMTokensTransformModifier`, which reads the inherited value, mutates a copy, re-installs). Example: `FeedView().imTokens { $0.spacing.lg = 20 }`.
+
+`IMTokens.rowInsets`/`blockInsets`/`listRowInsets`/`titleBarInsets` are environment-aware `EdgeInsets` derived from the live token set — the counterparts of the static `EdgeInsets.imRow`/`.imBlock`/`.imListRow`/`.imTitleBar` in `SurfaceStyle.swift`.
+
+## Inverted layering (the signature look) — exact values
+
+The POV: floating surfaces (cards, pills, circles) are *lighter* than the page in light mode and *darker* than Apple's stock dark surfaces in dark mode. Shadows cast onto the substrate — which is why **the page substrate is tuned, not the cards**.
+
+- `IMTheme.Surface.primary` = `Color(uiColor: .systemBackground)` — pure white (light) / pure black (dark). The floating surface itself. NOT a lifted variant of the page; it's inverted from typical Apple layering and sits on top of brighter content.
+- `IMTheme.Surface.page` = adaptive: **light** = Apple `secondarySystemBackground` (RGB 242,242,247); **dark** = a custom off-black `UIColor(red: 12/255, green: 12/255, blue: 13/255)`. The dark page is deliberately darker than Apple's lifted-gray dark tone (≈28,28,30) and kept just barely above pure black, so the pure-black `Surface.primary` cards still register as floating layers via their drop shadow.
+
+## Two-layer shadow recipe & `.imElevation(_:)` (`Elevation.swift`)
+
+Every elevation is TWO stacked `.shadow()` calls (near + far) so the cast feels physical, not "Photoshoppy": a tight near shadow close to the surface plus a softer, wider far shadow. Colors live in `IMTheme.Shadow`:
+
+- `Shadow.near` and `Shadow.far` are **trait-adaptive dynamic colors** built by a single private `adaptiveBlack(dark:light:)` helper (a black `UIColor` whose alpha switches on `userInterfaceStyle`): light mode `0.10`/`0.08`; dark mode **`0.55`/`0.45`** — black shadows must register on the RGB(12,12,13) dark page where a 0.10 shadow is invisible.
+- `Shadow.textNear` = `0.12`; `Shadow.textFar` = `0.10` (tighter/darker, for glyph legibility; these are NOT adaptive — text shadows are always light-weight).
+
+`IMElevation` (a `Sendable` enum) cases and their (radius, y) per layer:
+
+| Level | near (r, y, color) | far (r, y, color) | Use |
+|---|---|---|---|
+| `.none` | (0, 0, `.clear`) | (0, 0, `.clear`) | Shadowless: surfaces that keep card fill/shape but must not cast (dense tile grids, horizontal card bands). Renders clear/zero rather than branching so view identity stays stable across elevation transitions |
+| `.low` | (4, 2, `.near`) | (16, 10, `.far`) | Default: row cards, action grid buttons |
+| `.medium` | (6, 4, `.near`) | (28, 18, `.far`) | `IMSheet`'s deeper lift — a bottom sheet sits higher off the page than a row card |
+| `.text` | (3, 1, `.textNear`) | (10, 4, `.textFar`) | Floating labels (`IMSectionHeader`) over busy substrates / `IMBackdropBlur` |
+
+Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this rather than hand-rolling `.shadow().shadow()`. `IMTheme.Shadow.near/.far` are read directly only by the elevation modifier.
+
+**Elevated treatment (full recipe):** fill + **dark-mode-only hairline** + two-layer shadow via `.imElevation`, fused into one internal helper `.imElevatedHairline<S: InsettableShape>(_ shape:, elevation: = .low)` (`Hairline.swift`). It overlays a `IMTheme.selectionRing` `strokeBorder` at `hairlineWidth` **only when `colorScheme == .dark`** (via its own `ElevatedHairlineModifier` that reads `@Environment(\.colorScheme)`), placed between the fill background and `.imElevation`, then applies the elevation. `CardModifier` (Card.swift), `IMFilledButtonBody` (Buttons.swift), and `IMToolbarButton` (Toolbar.swift) all call `.imElevatedHairline(...)` rather than re-deriving the overlay+shadow order, so none of them carry their own `colorScheme` environment read. This hairline is CONDITIONAL on dark mode — it is NOT drawn in light mode, where the shadow alone separates the surface. (Sheet, Banner, FAB, Alert, Toast, ActionGridButton, Avatar, ChipGroup draw UNCONDITIONAL hairlines via `.imHairline`.)
+
+## Selection ring (asymmetric adaptive) — `IMTheme.selectionRing`
+
+`Color(uiColor:)` that is **asymmetrically** adaptive: **dark** = `systemGray5` (≈44,44,46, a near-surface dark gray that defines against pure-black `Surface.primary` without glowing); **light** = `systemGray3` (≈199,199,204, soft on white). Symmetric opacity would look harsh in one direction. Selection should read as a quiet hint of state, not a border that fights the card. This is also the DEFAULT color of `.imHairline`.
+
+`IMTheme.selectionRingWidth` = `hairlineWidth * 3` (1.5pt) — the stroke width for a *selected* row/tile's ring (`IMListRow`, `IMActionGridButton`), 3× the plain hairline so "chosen" reads clearly without becoming a heavy border. Distinct from `hairlineWidth` (0.5), which is the resting outline width.
+
+## Hairlines — `IMTheme.hairlineWidth` + `.imHairline(_:)` (`Hairline.swift`)
+
+- `IMTheme.hairlineWidth` = `0.5` (the shared "0.5pt outline" width).
+- `IMTheme.separator` = `Color(uiColor: .separator)` (iOS system separator color).
+- `.imHairline<S: InsettableShape>(_ shape:, color: = IMTheme.selectionRing, width: = IMTheme.hairlineWidth)` (public) overlays `shape.strokeBorder(color, lineWidth: width)` — `strokeBorder` is inside the bounds so it doesn't grow the surface. Default color is `selectionRing`; pass `color: IMTheme.separator` for divider-toned outlines. Standardizes the *unconditional* outline idiom across Sheet, IMBanner, FAB, IMAvatar, IMChipGroup so every hairline stays in lockstep.
+- `.imElevatedHairline<S: InsettableShape>(_ shape:, elevation: = .low)` (**internal**, same file) is the conditional-dark counterpart: the dark-mode-only hairline fused with `.imElevation`, the shared elevated-surface chrome for Card / filled buttons / toolbar buttons (see the elevated-treatment recipe above).
+
+## Surface style nesting — `IMSurfaceStyle` (`SurfaceStyle.swift`)
+
+`IMSurfaceStyle` (`.elevated` / `.flat`), propagated via `EnvironmentValues.imSurfaceStyle` (declared with the `@Entry` macro, **default `.elevated`**). Both environment keys in the token layer (`imTokens`, `imSurfaceStyle`) use `@Entry` rather than hand-written `EnvironmentKey` conformances.
+
+- `.elevated`: rounded fill + corner radius + two-layer drop shadow + dark-mode hairline — the floating-surface look on `Surface.page`.
+- `.flat`: no fill, no corners, no shadow — the flush look `IMListRow` uses.
+
+**Who reads it:** only `CardModifier` reads `\.imSurfaceStyle` within the library. Widgets (pickers, sliders, toggles, text inputs) do NOT participate — they are flat row primitives whose container supplies the surface. The nesting contract applies only to container surfaces: `.imCard()` overrides the value to `.flat` for its content slot so **nested card primitives demote themselves automatically**, preventing shadow-on-shadow and double-padding. Override per-subtree with `.imSurfaceStyle(_:)` for custom surface primitives that join the contract. Key + `.imSurfaceStyle(_:)` modifier are public.
+
+This file also defines the static `EdgeInsets` presets. Each is defined *as* its `IMTokens.standard.*` counterpart — `.imRow = IMTokens.standard.rowInsets`, `.imBlock = .blockInsets`, `.imListRow = .listRowInsets`, `.imTitleBar = .titleBarInsets` — so the literal recipe lives in exactly one place (the `IMTokens` derived-insets extension) and the static and environment-aware forms can never drift. They are fixed public constants for call sites (e.g. `.imCard(padding: .imBlock)`); library primitives themselves read the environment-aware `tokens.rowInsets`/`blockInsets`/`listRowInsets`/`titleBarInsets` counterparts so `.imTokens` spacing overrides flow through:
+- `.imRow` = 12 vertical / 16 horizontal (interior padding for row widgets stacked inside `.imCard()`).
+- `.imBlock` = uniform 16 (prose/block cards).
+- `.imListRow` = 16 vertical / `Input.inset` (14) horizontal (primitives that ARE their own surface: `IMListRow`, `IMRowLabeledContentStyle`, `IMBarProgressViewStyle`).
+- `.imTitleBar` = 10 vertical / 14 horizontal (shared by the panel title bar `IMPanelTitleBar` + `IMToolbar`).
+
+## Token group structure (under `IMTheme`)
+
+Sub-enums for roles with multiple variants; flat statics for one-offs.
+
+- `Surface` { `.primary`, `.page` }
+- `Text` { `.primary` = `Color.primary`, `.secondary` = `Color.secondary` }
+- `Icon` { `.muted` = `.secondary`, `.disabled` = `.secondary.opacity(0.5)` }
+- `Shadow` { `.near`, `.far`, `.textNear`, `.textFar` }
+- `Semantic` { `.info` = `.blue`, `.success` = `.green`, `.warning` = `.yellow`, `.destructive` = `.red` } — the static *defaults* that seed the overridable `IMTokens.Semantic` set. Status primitives (`IMTag`, `IMBanner`) don't read these statics directly; they resolve through the `IMSemantic` axis enum (below), which colors against the live `IMTokens.Semantic` so overrides flow through.
+- `Spacing` (4pt grid) { xs 4, sm 8, md 12, lg 16, xl 24, xxl 32 }
+- `Radius` { sm 8, md 12, lg 16 } — chips→sm, inputs→md, cards/panels→lg.
+- `Press` { surfaceOpacity 0.85, ghostOpacity 0.6, glyphOpacity 0.5 } — per-affordance label dim while pressed (filled dims least, bare glyphs most).
+- `Overlay` { blurRadius 20, scrimOpacity 0.4 } — shared modal backdrop recipe.
+- `Input` { inset 14, radius 14 } — off-grid by design (between md 12 and lg 16), pill-ish input silhouette.
+- `Motion` { `snapSpring` (resp 0.32, damp 0.86), `presentSpring` (0.35, 0.85), `modalSpring` (0.42, 0.86), `overlayFade` (easeInOut 0.18), `pressFade` (easeOut 0.12), `selectionFade` (easeInOut 0.15), `dismissThreshold` 60, `dismissThresholdCompact` 30 }.
+- Flat one-offs: `selectionRing`, `separator`, `destructive`/`success`/`warning` (also exposed inside `Semantic`), `press`, `neutralFill` (= `Color.primary.opacity(0.08)`, same recipe as `press` but a resting fill, not a transient hit overlay), `hairlineWidth` (0.5), `selectionRingWidth` (= `hairlineWidth * 3` = 1.5), `rowMinHeight` (64). Plus the static func `controlForeground(enabled:role:semantic:)` (internal — the shared glyph-color cascade, above).
+
+Note: `Semantic`, `Spacing`, `Radius`, `Input`, `Motion` are mirrored as overridable structs inside `IMTokens`. The flat color one-offs (`Surface`, `Shadow`, `selectionRing`, `separator`, `Text`, `Icon`, press recipe, `Overlay`, `hairlineWidth`, `rowMinHeight`) are NOT in `IMTokens` — they're signature-locked.
+
+## `IMSemantic` — the canonical status axis (`Semantic.swift`)
+
+A public `enum IMSemantic: Sendable, Hashable` with exactly the four *charged* status roles — `.info`, `.success`, `.warning`, `.destructive` — that carries the one-and-only mapping from role to color and to SF Symbol:
+
+- `func color(_ semantic: IMTokens.Semantic) -> Color` resolves each case against a *live* `IMTokens.Semantic` set (passed in, not read statically) so per-subtree `.imTokens` re-tints flow through.
+- `var systemImage: String` maps each role to its filled glyph (`info.circle.fill`, `checkmark.circle.fill`, `exclamationmark.triangle.fill`, `xmark.octagon.fill`) — the leading glyph on an `IMBanner`.
+
+`IMSemantic` is shared by the two status-bearing primitives so they can't drift: **`IMBanner.Style` is a `public typealias` of `IMSemantic`** (call sites keep spelling the bare `.info`/`.success`/… cases), and `IMTagTint` keeps its own case shape (it adds an uncharged `.neutral`) but delegates its four charged cases to `IMSemantic.color(_:)`. A primitive with an extra uncharged case keeps that case on its own type; only the charged cases route here.
+
+## Control-foreground cascade — `IMTheme.controlForeground(...)`
+
+Internal static helper `IMTheme.controlForeground(enabled: Bool, role: ButtonRole?, semantic: IMTokens.Semantic) -> Color` centralizes the label/glyph color precedence shared by the filled/ghost button styles, `IMToolbarButton`, and `IMActionGridButton`: **disabled → `Icon.disabled`; `.destructive` role → the overridable `semantic.destructive` token; otherwise `Text.primary`**. Written once so those sites can't diverge (`IMActionGridButton` resolves its extra `active` branch first, then delegates here). `IMIconButton` stays on its own bespoke cascade — disabled → `Icon.disabled`, inactive → `Icon.muted`, else `Text.primary` — because it needs the muted-when-inactive state `controlForeground` doesn't model.
+
+## App-facing motion primitives (`Motion.swift`)
+
+The `Motion` *token* group above (springs, `dismissThreshold`) is what package components animate *with*. `Sources/Tokens/Motion.swift` is separate: it holds the **only two motion calls an app is meant to write**, because apps never hand-roll `withAnimation`/`.transition` (the motion policy — see `Conventions.md`). Both are Reduce-Motion–aware, so the whole system slows and stills together.
+
+- **`imInstantSwitch(_ changes: () -> Void)`** (`@MainActor` free function) — swap a scene's root content **instantly, tab-bar style**, with no slide or fade. Wraps `withTransaction(\.disablesAnimations, true, changes)`, so it suppresses the `.animation(_:value:)` slide baked into any scene-level value animation. Wrap the view flip plus any panel/selection resets that should land already-settled inside the closure; keep overlay *dismissals* (the menu that triggered the swap) outside so they still fade over the swapped view.
+- **`.imCrossfade(value: some Hashable)`** (View modifier) — crossfade the receiver whenever `value` changes, for a root/phase swap that legitimately *wants* motion (a sign-in wizard step, a mode change). Re-identifies the content on each change (`.id(value)` + `.opacity`) and animates through the Reduce-Motion resolver below (instant, `nil`, under `\.accessibilityReduceMotion`). Prefer this to a hand-rolled `.transition`.
+
+### Reduce-Motion resolvers — the single collapse point (`Motion.swift`)
+
+`Motion.swift` also defines the **one place the Reduce-Motion collapse lives**, as two public methods on `IMTokens.Motion` that every animating primitive routes its spring through instead of each site re-deciding the fallback:
+
+- **`resolved(_ full: Animation, reduceMotion: Bool) -> Animation`** — returns `full` when RM is off, and softens to the gentle `overlayFade` when RM is on. For sites that should still animate under RM, just gentler (Sheet/Alert/Banner/Toast present-settle springs, the drag-reject snap-back, Disclosure toggle, Carousel/CardStack/PageIndicator settle).
+- **`resolvedOrNil(_ full: Animation, reduceMotion: Bool) -> Animation?`** — returns `full` when RM is off, `nil` when RM is on, for sites that should animate to *nothing* under RM (the Tabs underline slide, the FAB layer fade, `imCrossfade`, the paused-backdrop substrate crossfade).
+
+So a component passes its own full-motion spring and the resolver applies the system policy; the RM decision is not re-written per site. (`imInstantSwitch` and overlays that are already `overlayFade` + `.opacity` — actions/loading — read correctly under RM without a resolver.)
+
+## Rule: bespoke per-component constants are deliberately NOT tokens
+
+Tuned per-interaction values — `IMCardStack` fling geometry, `IMSkeleton`'s shimmer, FAB lift choreography — live as named `private` constants in their component files, never as tokens. The reason: a theme override (via `.imTokens`) must not be able to distort a carefully tuned interaction. When adding a value, ask whether a consumer should ever re-theme it; if not, keep it a private component constant, not a token.
+
+## See also
+- `Conventions.md` — `IM`/`im` prefixing, visual-only primitives, style-protocol idioms, the enforcement doctrine and the motion policy that governs `Motion.swift`.

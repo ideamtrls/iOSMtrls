@@ -1,0 +1,251 @@
+import SwiftUI
+import UIKit
+
+/// Shared helpers for the three `UITextField` bridges that back `IMTextField`,
+/// `IMSecureField`, and `IMSearchField`. Wrapping `UITextField` (rather than
+/// SwiftUI's `TextField`) lets these primitives put the caret at position 0
+/// on first appearance and respond to outer-row tap-to-focus — neither of
+/// which SwiftUI exposes on its native primitive. Keeping the shared bits in
+/// one place means the three inputs stay in visual lockstep.
+@MainActor
+enum IMTextFieldBridge {
+    /// Height contributed for an empty field whose intrinsic content size has
+    /// not resolved yet — roughly one line of `.body` text.
+    private static let emptyFieldFallbackHeight: CGFloat = 24
+
+    /// Applies the baseline configuration. Caller fills in kind-specific knobs
+    /// (keyboard type, return key, secure entry, etc.) afterward.
+    static func configure(
+        _ tf: UITextField,
+        text: String,
+        placeholder: String
+    ) {
+        tf.placeholder = placeholder
+        tf.text = text
+        tf.font = .preferredFont(forTextStyle: .body)
+        tf.adjustsFontForContentSizeCategory = true
+        tf.textColor = .label
+        tf.smartQuotesType = .no
+        tf.smartDashesType = .no
+        tf.clearButtonMode = .never  // SwiftUI renders our × button
+        // Without these, a long string blows the field past the HStack edge.
+        tf.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        tf.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    }
+
+    /// Focuses the field on first appearance and optionally pins the caret at
+    /// position 0. The async hop is needed because selecting before becoming
+    /// first responder is silently ignored — UIKit needs a runloop tick to
+    /// finish installing the field in its window.
+    static func scheduleAutofocus(_ tf: UITextField, caretAtStart: Bool = false) {
+        Task { @MainActor in
+            tf.becomeFirstResponder()
+            if caretAtStart {
+                let start = tf.beginningOfDocument
+                tf.selectedTextRange = tf.textRange(from: start, to: start)
+            }
+        }
+    }
+
+    /// Bumps focus when the outer view's `focusToken` increments. Comparing
+    /// against the coordinator's stored `lastToken` keeps the first
+    /// `updateUIView` after appearance from force-focusing.
+    static func applyFocusToken(
+        _ tf: UITextField,
+        newToken: Int,
+        lastToken: inout Int
+    ) {
+        guard newToken != lastToken else { return }
+        lastToken = newToken
+        guard !tf.isFirstResponder else { return }
+        Task { @MainActor in tf.becomeFirstResponder() }
+    }
+
+    /// Take the proposal's width as-is; contribute the field's intrinsic
+    /// content height, with a fallback for empty fields.
+    static func sizeThatFits(
+        proposal: ProposedViewSize,
+        uiView: UITextField
+    ) -> CGSize? {
+        let height = uiView.intrinsicContentSize.height
+        return CGSize(
+            width: proposal.width ?? 0,
+            height: height > 0 ? height : emptyFieldFallbackHeight
+        )
+    }
+}
+
+/// Row chrome shared by the text input primitives: the `Input.inset`
+/// horizontal padding, the row-min-height frame, and a full-row
+/// `contentShape` so taps anywhere in the row reach the focus gesture.
+/// Inputs own ALL of their interior spacing — same recipe as the picker
+/// row widgets — so the canonical wrap is a bare `.imCard()` (no
+/// `padding:`) and the row lands at the standard `rowMinHeight` rhythm.
+/// They still carry no surface of their own: no fill, no shadow — the
+/// caller's card, section, or sheet supplies that.
+private struct IMInputRow: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, IMTheme.Input.inset)
+            .frame(minHeight: IMTheme.rowMinHeight)
+            .contentShape(Rectangle())
+    }
+}
+
+extension View {
+    /// Apply the shared text input row treatment. Used by `IMTextField`,
+    /// `IMSecureField`, and `IMSearchField`.
+    func imInputRow() -> some View {
+        modifier(IMInputRow())
+    }
+}
+
+/// The trailing `×` clear button shared by the text input primitives — clears
+/// the bound text, muted glyph, "Clear" spoken label. Call sites keep the
+/// `if !text.isEmpty { … }` gate so it appears only when there's text to clear.
+struct IMInputClearButton: View {
+    @Binding var text: String
+
+    var body: some View {
+        Button {
+            text = ""
+        } label: {
+            Image(systemName: "xmark.circle.fill")
+                .foregroundStyle(IMTheme.Icon.muted)
+        }
+        .accessibilityLabel("Clear")
+    }
+}
+
+// MARK: - Unified UITextField representable
+
+/// Per-field `UITextField` knobs the three input primitives set differently —
+/// keyboard/return/capitalization/correction, secure entry, content type, and
+/// whether Return resigns first responder. Bundled into one value so a single
+/// `IMUITextFieldRepresentable` can back all three inputs.
+struct IMUITextFieldConfig {
+    var keyboard: UIKeyboardType = .default
+    var autocapitalization: UITextAutocapitalizationType = .sentences
+    var autocorrection: UITextAutocorrectionType = .default
+    var returnKey: UIReturnKeyType = .default
+    var isSecure: Bool = false
+    var textContentType: UITextContentType? = nil
+    /// `true` for Secure/Search (Return dismisses the keyboard); `false` for
+    /// `IMTextField` (Return submits but keeps the keyboard up — see the
+    /// coordinator's `textFieldShouldReturn`).
+    var resignOnReturn: Bool = false
+}
+
+/// The single `UITextField` bridge behind `IMTextField`, `IMSecureField`, and
+/// `IMSearchField`. Wrapping `UITextField` (rather than SwiftUI's `TextField`)
+/// pins the caret at position 0 on first appearance and answers outer-row
+/// tap-to-focus — neither exposed on SwiftUI's native primitive. The three
+/// public views keep their own distinct SwiftUI chrome (eye toggle, Cancel
+/// button, magnifier) and differ only in the `config` they pass, whether they
+/// supply `onFocusChange`, and `caretAtStart`. Shared plumbing (`configure`,
+/// `scheduleAutofocus`, `applyFocusToken`, `sizeThatFits`) lives in
+/// `IMTextFieldBridge`.
+struct IMUITextFieldRepresentable: UIViewRepresentable {
+    @Binding var text: String
+    let placeholder: String
+    let config: IMUITextFieldConfig
+    let autofocus: Bool
+    /// Pins the caret at position 0 after autofocus (single-line pre-filled
+    /// edit). Only takes effect when `autofocus` is true — see `scheduleAutofocus`.
+    let caretAtStart: Bool
+    let focusToken: Int
+    /// Search supplies this to mirror begin/end editing into its `isFocused`
+    /// state (drives the Cancel button); `nil` for the other two inputs.
+    var onFocusChange: ((Bool) -> Void)? = nil
+    let onSubmit: () -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self, initialFocusToken: focusToken) }
+
+    func makeUIView(context: Context) -> UITextField {
+        let tf = UITextField()
+        IMTextFieldBridge.configure(tf, text: text, placeholder: placeholder)
+        tf.keyboardType = config.keyboard
+        tf.autocorrectionType = config.autocorrection
+        tf.autocapitalizationType = config.autocapitalization
+        tf.returnKeyType = config.returnKey
+        tf.isSecureTextEntry = config.isSecure
+        if let contentType = config.textContentType {
+            tf.textContentType = contentType
+        }
+        tf.delegate = context.coordinator
+        tf.addTarget(
+            context.coordinator,
+            action: #selector(Coordinator.editingChanged(_:)),
+            for: .editingChanged
+        )
+        if autofocus {
+            IMTextFieldBridge.scheduleAutofocus(tf, caretAtStart: caretAtStart)
+        }
+        return tf
+    }
+
+    func updateUIView(_ uiView: UITextField, context: Context) {
+        if uiView.text != text { uiView.text = text }
+        // Toggling isSecureTextEntry mid-edit can desync the caret on iOS; pin
+        // it back to the end of the current text after the change so reveal
+        // doesn't visibly jump. The mismatch guard makes this idempotent — and
+        // a no-op for the non-secure fields, whose `config.isSecure` stays
+        // false and so never differs from `uiView.isSecureTextEntry`.
+        if uiView.isSecureTextEntry != config.isSecure {
+            uiView.isSecureTextEntry = config.isSecure
+            if uiView.isFirstResponder {
+                let end = uiView.endOfDocument
+                uiView.selectedTextRange = uiView.textRange(from: end, to: end)
+            }
+        }
+        IMTextFieldBridge.applyFocusToken(
+            uiView,
+            newToken: focusToken,
+            lastToken: &context.coordinator.lastFocusToken
+        )
+    }
+
+    func sizeThatFits(
+        _ proposal: ProposedViewSize,
+        uiView: UITextField,
+        context: Context
+    ) -> CGSize? {
+        IMTextFieldBridge.sizeThatFits(proposal: proposal, uiView: uiView)
+    }
+
+    @MainActor
+    final class Coordinator: NSObject, UITextFieldDelegate {
+        var parent: IMUITextFieldRepresentable
+        var lastFocusToken: Int
+
+        init(_ parent: IMUITextFieldRepresentable, initialFocusToken: Int) {
+            self.parent = parent
+            self.lastFocusToken = initialFocusToken
+        }
+
+        @objc func editingChanged(_ sender: UITextField) {
+            parent.text = sender.text ?? ""
+        }
+
+        // Focus tracking — only Search wires `onFocusChange`, so these are
+        // no-ops for the other two inputs.
+        func textFieldDidBeginEditing(_ textField: UITextField) {
+            parent.onFocusChange?(true)
+        }
+
+        func textFieldDidEndEditing(_ textField: UITextField) {
+            parent.onFocusChange?(false)
+        }
+
+        func textFieldShouldReturn(_ textField: UITextField) -> Bool {
+            parent.onSubmit()
+            if parent.config.resignOnReturn {
+                textField.resignFirstResponder()
+            }
+            // Otherwise the keyboard stays up intentionally: for `IMTextField`,
+            // Return means "submit without dismissing" so a multi-field form
+            // can advance to the next field without the keyboard flickering.
+            return true
+        }
+    }
+}

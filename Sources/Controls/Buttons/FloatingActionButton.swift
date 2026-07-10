@@ -1,0 +1,340 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// Circular button floating above content, using the same `Surface.primary`
+/// fill as every other surface in the system (white in light, black in dark)
+/// plus the selection-ring hairline border. Rests horizontally centered by
+/// default (alignment is configurable) and flush against its container's
+/// bottom edge — no built-in bottom inset; caller supplies the action.
+///
+/// **Glyph is always `plus`.** The FAB represents "the primary affordance for
+/// adding something" — a different icon would dilute that meaning. For other
+/// glyphs use `IMIconButton`.
+///
+/// **Always moveable.** A quick tap fires the action; a long-press (300ms)
+/// lifts the button with a haptic and lets the user drag it to reposition.
+/// There is no static mode.
+///
+/// The persisted drag offset is owned by the caller via a `Binding<CGSize>`
+/// — the FAB itself is short-lived (it's often removed from the view tree
+/// when an overlay opens or a tab switches), so internal `@State` would
+/// snap the position back to zero every time the button re-mounted.
+/// Declare the `offset` state (`@State private var fabOffset: CGSize = .zero`)
+/// in the scene root or an ancestor that outlives overlay transitions — owning
+/// it in the same view that conditionally mounts the FAB resets the position.
+///
+/// **Visual-only; present it through `.imFloatingActions`.** The button draws
+/// and drags — coordination lives in the hub modifier, which renders it above
+/// the scene's content and pushed panels and fades it out of the way while
+/// any overlay — sheet, banner, toast, alert, actions menu, loading overlay —
+/// is up. Placing the raw button by hand forfeits that guarantee.
+public struct IMFloatingActionButton: View {
+    /// FAB icon is fixed at `plus` system-wide. The button represents "the
+    /// primary affordance for adding something" — different icons would
+    /// dilute that meaning. Use a different primitive for non-add actions.
+    private static let iconSystemName = "plus"
+
+    /// 56pt circle — comfortably above the 44pt HIG minimum, sized to read
+    /// as *the* primary action rather than just another icon button. Public so
+    /// callers positioning around the FAB (keep-out clearance insets, bottom
+    /// padding) reference the real diameter instead of copying the literal.
+    public static let diameter: CGFloat = 56
+
+    /// Glyph size — matches `IMIconButton`'s medium glyph scale.
+    private static let iconSize: CGFloat = 22
+
+    // Lift choreography. The FAB casts its own single-layer shadow rather
+    // than `.imElevation` because the shadow is animated: it deepens and
+    // widens on lift so the button visibly leaves the surface.
+
+    /// Resting / lifted shadow opacities — resting sits near the system
+    /// two-layer recipe; lifted darkens to sell the added altitude.
+    private static let restingShadowOpacity: Double = 0.15
+    private static let liftedShadowOpacity: Double = 0.35
+
+    /// Resting / lifted shadow blur radii — wider cast reads as higher up.
+    private static let restingShadowRadius: CGFloat = 8
+    private static let liftedShadowRadius: CGFloat = 20
+
+    /// Resting / lifted shadow y-offsets — light stays overhead, so a
+    /// higher button throws its shadow further down.
+    private static let restingShadowY: CGFloat = 2
+    private static let liftedShadowY: CGFloat = 10
+
+    /// Grow slightly on lift so the button feels picked up, not just recolored.
+    private static let liftScale: CGFloat = 1.15
+
+    /// Lift/settle spring — a touch quicker than `Motion.snapSpring` so the
+    /// pick-up and drop track the finger without lag.
+    private static let liftSpring: Animation = .spring(response: 0.28, dampingFraction: 0.82)
+
+    /// Touch hold that promotes a press into a lift — long enough to keep
+    /// quick taps cheap, short enough that dragging doesn't feel gated.
+    private static let liftHoldMilliseconds: Int = 300
+
+    /// Releases that traveled less than this are taps, not aborted drags.
+    private static let tapSlop: CGFloat = 10
+
+    public let alignment: HorizontalAlignment
+    public let accessibilityLabel: String
+    public let action: () -> Void
+
+    @Binding private var dragOffset: CGSize
+    @State private var liveDrag: CGSize = .zero
+    @State private var isLifted: Bool = false
+    @State private var liftTask: Task<Void, Never>? = nil
+    #if canImport(UIKit)
+    // Prepped on touch-down so the Taptic Engine is warm by the time the
+    // lift timer fires — eliminates first-haptic latency.
+    @State private var liftHaptics = UIImpactFeedbackGenerator(style: .medium)
+    #endif
+    @Environment(\.imTokens) private var tokens
+
+    /// Creates a floating action button. `offset` is the caller-owned
+    /// persisted drag position (see the type docs for why it isn't internal
+    /// `@State`); `alignment` picks which edge the FAB rests against before
+    /// any drag offset applies.
+    public init(
+        alignment: HorizontalAlignment = .center,
+        offset: Binding<CGSize>,
+        accessibilityLabel: String,
+        action: @escaping () -> Void
+    ) {
+        self.alignment = alignment
+        self._dragOffset = offset
+        self.accessibilityLabel = accessibilityLabel
+        self.action = action
+    }
+
+    public var body: some View {
+        fabRow
+    }
+
+    private var fabRow: some View {
+        HStack {
+            if alignment == .trailing || alignment == .center { Spacer() }
+            button
+                .offset(
+                    x: dragOffset.width + liveDrag.width,
+                    y: dragOffset.height + liveDrag.height
+                )
+                .transaction { txn in
+                    // Never let the persisted offset inherit an ambient
+                    // animation: not a parent's (a scene transition animating
+                    // this FAB into place would make it "glide in" from zero on
+                    // remount) and not an implicit on-appear one. The lift's
+                    // scale/shadow choreography is untouched — it rides its own
+                    // inner `.animation(_:value: isLifted)`, and a live drag
+                    // wants no animation anyway so the button tracks the finger.
+                    txn.animation = nil
+                }
+            if alignment == .leading || alignment == .center { Spacer() }
+        }
+        .padding(.horizontal, tokens.spacing.xl)
+    }
+
+    private var button: some View {
+        Image(systemName: Self.iconSystemName)
+            .font(.system(size: Self.iconSize, weight: .semibold))
+            .foregroundStyle(IMTheme.Text.primary)
+            .frame(width: Self.diameter, height: Self.diameter)
+            .background(IMTheme.Surface.primary, in: Circle())
+            .imHairline(Circle())
+            .shadow(
+                color: .black.opacity(isLifted ? Self.liftedShadowOpacity : Self.restingShadowOpacity),
+                radius: isLifted ? Self.liftedShadowRadius : Self.restingShadowRadius,
+                y: isLifted ? Self.liftedShadowY : Self.restingShadowY
+            )
+            .scaleEffect(isLifted ? Self.liftScale : 1.0)
+            .animation(Self.liftSpring, value: isLifted)
+            .contentShape(Circle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(accessibilityLabel)
+            .accessibilityAddTraits(.isButton)
+            .gesture(dragGesture)
+    }
+
+    /// One gesture handles tap, long-press lift, and drag. A hold timer
+    /// promotes the touch into a lift; thereafter the button's offset tracks
+    /// the finger's translation in screen-space. Quick releases fire `action`.
+    private var dragGesture: some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .onChanged { value in
+                if liftTask == nil {
+                    #if canImport(UIKit)
+                    liftHaptics.prepare()
+                    #endif
+                    liftTask = Task { @MainActor in
+                        try? await Task.sleep(for: .milliseconds(Self.liftHoldMilliseconds))
+                        guard !Task.isCancelled else { return }
+                        isLifted = true
+                        #if canImport(UIKit)
+                        liftHaptics.impactOccurred()
+                        #endif
+                    }
+                }
+                if isLifted {
+                    liveDrag = value.translation
+                }
+            }
+            .onEnded { value in
+                liftTask?.cancel()
+                liftTask = nil
+
+                if isLifted {
+                    dragOffset.width += value.translation.width
+                    dragOffset.height += value.translation.height
+                } else if hypot(value.translation.width, value.translation.height) < Self.tapSlop {
+                    action()
+                }
+
+                liveDrag = .zero
+                isLifted = false
+            }
+    }
+}
+
+// MARK: - Floating actions hub
+
+extension View {
+    /// The scene's floating action hub: renders an `IMFloatingActionButton`
+    /// above the wrapped subtree — including pushed panels, which are
+    /// navigation, not overlays — and presents its actions menu above the
+    /// button. Attach it to the scene root, after your other presentation
+    /// modifiers, so the whole scene sits inside it.
+    ///
+    /// The floating-hub rule is enforced structurally: overlays always beat
+    /// the FAB. Every overlay — the hub's own menu (via `isPresented`) plus
+    /// any `.imSheet`, `.imBanner`, `.imToast`, `.imAlert`,
+    /// `.imActionsOverlay`, or `.imLoadingOverlay` presented anywhere inside
+    /// the wrapped subtree — reports up through
+    /// `IMOverlayActivePreferenceKey` and fades the button out of its way, so
+    /// attach order can't break it: overlays take the user's attention, and a
+    /// floating button never sits on top of one. The fade uses
+    /// `motion.overlayFade`, instant under Reduce Motion.
+    ///
+    /// `offset` is the caller-owned drag position (see
+    /// `IMFloatingActionButton`); `bottomInset` lifts the resting button —
+    /// e.g. above a batch-selection toolbar.
+    public func imFloatingActions<Menu: View>(
+        isPresented: Binding<Bool>,
+        alignment: HorizontalAlignment = .center,
+        bottomInset: CGFloat = 0,
+        disabled: Bool = false,
+        offset: Binding<CGSize>,
+        accessibilityLabel: String = "Show actions",
+        @ViewBuilder menu: @escaping () -> Menu
+    ) -> some View {
+        modifier(
+            IMFloatingActionsModifier(
+                isPresented: isPresented,
+                alignment: alignment,
+                bottomInset: bottomInset,
+                disabled: disabled,
+                offset: offset,
+                accessibilityLabel: accessibilityLabel,
+                menu: menu
+            )
+        )
+    }
+}
+
+private struct IMFloatingActionsModifier<Menu: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let alignment: HorizontalAlignment
+    let bottomInset: CGFloat
+    let disabled: Bool
+    @Binding var offset: CGSize
+    let accessibilityLabel: String
+    let menu: () -> Menu
+
+    @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(
+        isPresented: Binding<Bool>,
+        alignment: HorizontalAlignment,
+        bottomInset: CGFloat,
+        disabled: Bool,
+        offset: Binding<CGSize>,
+        accessibilityLabel: String,
+        @ViewBuilder menu: @escaping () -> Menu
+    ) {
+        self._isPresented = isPresented
+        self.alignment = alignment
+        self.bottomInset = bottomInset
+        self.disabled = disabled
+        self._offset = offset
+        self.accessibilityLabel = accessibilityLabel
+        self.menu = menu
+    }
+
+    func body(content: Content) -> some View {
+        content
+            // `overlayPreferenceValue` reads the overlay-presentation
+            // preference reported from anywhere inside `content` and rebuilds
+            // just this layer — no state hop, no attach-order dependence.
+            .overlayPreferenceValue(IMOverlayActivePreferenceKey.self, alignment: .bottom) { overlayElsewhere in
+                fabLayer(hidden: isPresented || overlayElsewhere)
+            }
+            // The hub's own menu sits above the button; presenting it flips
+            // `isPresented`, which hides the button through `fabLayer`.
+            .imActionsOverlay(isPresented: $isPresented) { menu() }
+    }
+
+    @ViewBuilder private func fabLayer(hidden: Bool) -> some View {
+        ZStack {
+            if !hidden {
+                IMFloatingActionButton(
+                    alignment: alignment,
+                    offset: $offset,
+                    accessibilityLabel: accessibilityLabel
+                ) {
+                    isPresented = true
+                }
+                .disabled(disabled)
+                .padding(.bottom, bottomInset)
+                .transition(.opacity)
+            }
+        }
+        // Fade out while an overlay is up — instant under Reduce Motion.
+        .animation(tokens.motion.resolvedOrNil(tokens.motion.overlayFade, reduceMotion: reduceMotion), value: hidden)
+    }
+}
+
+// MARK: - Previews
+
+private struct FloatingActionButtonPreviewContent: View {
+    @Binding var offset: CGSize
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            IMTheme.Surface.page
+                .ignoresSafeArea()
+
+            VStack(spacing: IMTheme.Spacing.lg) {
+                Text("Page content")
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            IMFloatingActionButton(
+                offset: $offset,
+                accessibilityLabel: "Add item"
+            ) {}
+        }
+    }
+}
+
+#Preview("FloatingActionButton") {
+    @Previewable @State var offset: CGSize = .zero
+    FloatingActionButtonPreviewContent(offset: $offset)
+}
+
+#Preview("FloatingActionButton · Dark") {
+    @Previewable @State var offset: CGSize = .zero
+    FloatingActionButtonPreviewContent(offset: $offset)
+        .preferredColorScheme(.dark)
+}

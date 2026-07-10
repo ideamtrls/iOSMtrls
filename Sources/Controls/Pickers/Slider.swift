@@ -1,0 +1,238 @@
+import SwiftUI
+
+/// Flat row slider widget with optional leading/trailing decoration slots
+/// and an optional headline label above the track. A flat row widget —
+/// the caller's card/section provides the surface.
+///
+/// Wraps `SwiftUI.Slider` with the library's spacing, typography, and icon
+/// treatment.
+///
+/// The generic `Leading` / `Trailing` slots accept any `View` for the
+/// decorations flanking the track. Pass `EmptyView` (via the no-decoration
+/// convenience inits) when a side is unused. For the common icon/text cases
+/// use the convenience initialiser that takes one `IMSliderDecoration` per
+/// side (`.icon(_)` or `.text(_)`) — it applies the fixed styling and makes
+/// the "both icon and text on one side" state unrepresentable.
+public struct IMSlider<Leading: View, Trailing: View>: View {
+    /// Nested spelling of `IMSliderDecoration` for contexts where `IMSlider`'s
+    /// generic parameters are known.
+    public typealias Decoration = IMSliderDecoration
+
+    @Binding public var value: Double
+    public let range: ClosedRange<Double>
+    public let label: String?
+    @ViewBuilder public var leading: () -> Leading
+    @ViewBuilder public var trailing: () -> Trailing
+
+    @Environment(\.imTokens) private var tokens
+
+    /// Creates a slider with custom leading and trailing decoration views
+    /// flanking the track. `label`, when non-nil, renders as a headline above
+    /// the track row.
+    public init(
+        value: Binding<Double>,
+        in range: ClosedRange<Double>,
+        label: String? = nil,
+        @ViewBuilder leading: @escaping () -> Leading,
+        @ViewBuilder trailing: @escaping () -> Trailing
+    ) {
+        self._value = value
+        self.range = range
+        self.label = label
+        self.leading = leading
+        self.trailing = trailing
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: tokens.spacing.sm) {
+            // Bespoke above-track label — headline, no leading-frame — since it
+            // lives in the VStack rather than the row's leading slot.
+            if let label {
+                Text(label)
+                    .font(.headline)
+                    .foregroundStyle(IMTheme.Text.primary)
+            }
+            HStack(spacing: tokens.spacing.sm) {
+                leading()
+                slider
+                trailing()
+            }
+        }
+        .imPickerRow()
+    }
+
+    /// The native slider — when a headline label exists, it names the control
+    /// for VoiceOver so it reads "Volume, 50%, adjustable" rather than a bare
+    /// "50%". Skipped when `label` is nil so the announcement isn't blanked.
+    @ViewBuilder private var slider: some View {
+        if let label {
+            SwiftUI.Slider(value: $value, in: range)
+                .accessibilityLabel(label)
+        } else {
+            SwiftUI.Slider(value: $value, in: range)
+        }
+    }
+}
+
+// MARK: - EmptyView defaults
+
+extension IMSlider where Leading == EmptyView, Trailing == EmptyView {
+    /// Creates a slider with no leading or trailing decoration.
+    public init(
+        value: Binding<Double>,
+        in range: ClosedRange<Double>,
+        label: String? = nil
+    ) {
+        self.init(
+            value: value,
+            in: range,
+            label: label,
+            leading: { EmptyView() },
+            trailing: { EmptyView() }
+        )
+    }
+}
+
+extension IMSlider where Trailing == EmptyView {
+    /// Creates a slider with a leading decoration and no trailing decoration.
+    public init(
+        value: Binding<Double>,
+        in range: ClosedRange<Double>,
+        label: String? = nil,
+        @ViewBuilder leading: @escaping () -> Leading
+    ) {
+        self.init(
+            value: value,
+            in: range,
+            label: label,
+            leading: leading,
+            trailing: { EmptyView() }
+        )
+    }
+}
+
+extension IMSlider where Leading == EmptyView {
+    /// Creates a slider with a trailing decoration and no leading decoration.
+    public init(
+        value: Binding<Double>,
+        in range: ClosedRange<Double>,
+        label: String? = nil,
+        @ViewBuilder trailing: @escaping () -> Trailing
+    ) {
+        self.init(
+            value: value,
+            in: range,
+            label: label,
+            leading: { EmptyView() },
+            trailing: trailing
+        )
+    }
+}
+
+// MARK: - Slider decoration
+
+/// A single decoration flanking a slider track — an SF Symbol or a short text
+/// readout. Modeling each side as one optional value (rather than separate
+/// icon/text optionals) makes the ambiguous "both supplied for one side" state
+/// unrepresentable: a side is an `.icon` or a `.text`, never both.
+public enum IMSliderDecoration: Sendable, Hashable {
+    /// An SF Symbol name, rendered in the muted icon color.
+    case icon(String)
+    /// A short text readout, rendered `.caption.monospacedDigit()` in secondary.
+    case text(String)
+}
+
+/// Internal view that renders an `IMSliderDecoration` with the fixed styling,
+/// keeping the icon/text rendering logic out of the generic slider body so the
+/// treatment (muted icons; caption monospaced-digit secondary text) is always
+/// applied.
+private struct IMSliderDecorationLabel: View {
+    let decoration: IMSliderDecoration
+
+    var body: some View {
+        switch decoration {
+        case .icon(let name):
+            Image(systemName: name)
+                .foregroundStyle(IMTheme.Icon.muted)
+        case .text(let string):
+            Text(string)
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
+    }
+}
+
+/// Erases an optional decoration to the `AnyView` slot type the icon/text
+/// convenience uses; an absent side collapses to `EmptyView`.
+private func imSliderDecorationView(_ decoration: IMSliderDecoration?) -> AnyView {
+    guard let decoration else { return AnyView(EmptyView()) }
+    return AnyView(IMSliderDecorationLabel(decoration: decoration))
+}
+
+// MARK: - Icon/text convenience
+
+extension IMSlider where Leading == AnyView, Trailing == AnyView {
+    /// Creates a slider whose leading/trailing decorations are SF Symbols or
+    /// short text readouts. Each side is one optional `IMSliderDecoration`
+    /// (`.icon(_)` or `.text(_)`), so a side can never carry both an icon and
+    /// text at once. Omit a side for no decoration.
+    public init(
+        value: Binding<Double>,
+        in range: ClosedRange<Double>,
+        label: String? = nil,
+        leading: IMSliderDecoration? = nil,
+        trailing: IMSliderDecoration? = nil
+    ) {
+        self.init(
+            value: value,
+            in: range,
+            label: label,
+            leading: { imSliderDecorationView(leading) },
+            trailing: { imSliderDecorationView(trailing) }
+        )
+    }
+}
+
+// MARK: - Previews
+
+private struct SliderPreviewContent: View {
+    @Binding var volume: Double
+    @Binding var brightness: Double
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            VStack(spacing: 0) {
+                IMSlider(value: $volume, in: 0...1, label: "Volume")
+                IMSlider(
+                    value: $volume,
+                    in: 0...1,
+                    leading: .icon("speaker.fill"),
+                    trailing: .icon("speaker.wave.3.fill")
+                )
+                IMSlider(
+                    value: $brightness,
+                    in: 0...100,
+                    label: "Brightness",
+                    leading: .text("0"),
+                    trailing: .text("100")
+                )
+            }
+            .imCard()
+        }
+        .padding()
+        .background(IMTheme.Surface.page)
+    }
+}
+
+#Preview("Slider") {
+    @Previewable @State var volume = 0.6
+    @Previewable @State var brightness = 40.0
+    SliderPreviewContent(volume: $volume, brightness: $brightness)
+}
+
+#Preview("Slider · Dark") {
+    @Previewable @State var volume = 0.6
+    @Previewable @State var brightness = 40.0
+    SliderPreviewContent(volume: $volume, brightness: $brightness)
+        .preferredColorScheme(.dark)
+}

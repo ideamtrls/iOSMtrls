@@ -1,0 +1,315 @@
+import SwiftUI
+#if canImport(UIKit)
+import UIKit
+#endif
+
+/// Design tokens shared across iOSMtrls primitives. Static enum form is Apple's
+/// own namespacing pattern (`UIFont.TextStyle`, `UIColor.systemBackground`).
+public enum IMTheme {
+    // MARK: - Surfaces
+
+    public enum Surface {
+        /// Pill / circle background for floating surfaces (URL bar, action
+        /// grid, panel buttons). Maps to `UIColor.systemBackground`: pure
+        /// white in light mode, pure black in dark mode. Floating surfaces
+        /// are intentionally inverted from typical Apple layering — they sit
+        /// on top of brighter content rather than being a lifted variant of
+        /// the page background. Shadows still cast onto the brighter
+        /// substrate so they remain visible.
+        public static let primary = Color(uiColor: .systemBackground)
+
+        /// Page background behind floating surfaces. Light mode uses Apple's
+        /// `secondarySystemBackground` (RGB 242,242,247). Dark mode uses a
+        /// custom off-black (RGB 12,12,13) — deliberately darker than Apple's
+        /// lifted gray elevation tone (28,28,30), kept just barely above pure
+        /// black so the pure-black `Surface.primary` cards still register as
+        /// floating layers via their drop shadow.
+        public static let page = Color(uiColor: UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(red: 12/255, green: 12/255, blue: 13/255, alpha: 1)
+                : UIColor.secondarySystemBackground
+        })
+    }
+
+    // MARK: - Text
+
+    public enum Text {
+        /// Primary text and icon color on surfaces.
+        public static let primary = Color.primary
+
+        /// Secondary text color for subtitles, captions, and supporting copy.
+        public static let secondary = Color.secondary
+    }
+
+    // MARK: - Icon
+
+    public enum Icon {
+        /// Muted glyph color (e.g., clear-X button in a text field).
+        public static let muted = Color.secondary
+
+        /// Disabled-state icon color for action grid buttons.
+        public static let disabled = Color.secondary.opacity(0.5)
+    }
+
+    // MARK: - Control foreground
+
+    /// Foreground color for a control's label or glyph, by the precedence every
+    /// filled/ghost button and toolbar button shares: a disabled control greys
+    /// to `Icon.disabled`, a `.destructive` role reddens to the overridable
+    /// `semantic.destructive` token, otherwise the standard `Text.primary`.
+    /// Centralizes the cascade so those sites can't drift.
+    static func controlForeground(
+        enabled: Bool,
+        role: ButtonRole?,
+        semantic: IMTokens.Semantic
+    ) -> Color {
+        if !enabled { return IMTheme.Icon.disabled }
+        if role == .destructive { return semantic.destructive }
+        return IMTheme.Text.primary
+    }
+
+    // MARK: - Shadow
+
+    public enum Shadow {
+        /// Two-layer drop shadow — near layer (tight, close to surface).
+        /// Trait-adaptive: light mode keeps the soft 10% cast onto the
+        /// light-gray page; dark mode runs far stronger because a black
+        /// shadow must register against the near-black `Surface.page`
+        /// (RGB 12,12,13). Used directly by `IMElevation` — most callers
+        /// should use `.imElevation(.low)` instead.
+        public static let near = adaptiveBlack(dark: 0.55, light: 0.10)
+
+        /// Two-layer drop shadow — far layer (soft, wider cast).
+        /// Trait-adaptive like `near` (dark 0.45 / light 0.08).
+        public static let far = adaptiveBlack(dark: 0.45, light: 0.08)
+
+        /// Text-legibility shadow — near layer. Paired with `textFar` by
+        /// `.imElevation(.text)` so floating labels (`IMSectionHeader`) stay
+        /// readable over `IMBackdropBlur` and busy substrates.
+        public static let textNear = Color.black.opacity(0.12)
+
+        /// Text-legibility shadow — far layer.
+        public static let textFar = Color.black.opacity(0.10)
+
+        /// A black shadow color whose alpha is trait-adaptive — heavier in
+        /// dark mode so the cast registers against the near-black
+        /// `Surface.page`, lighter in light mode. Shared by the `near`/`far`
+        /// drop-shadow layers.
+        private static func adaptiveBlack(dark: Double, light: Double) -> Color {
+            Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+                ? UIColor.black.withAlphaComponent(dark)
+                : UIColor.black.withAlphaComponent(light) })
+        }
+    }
+
+    // MARK: - Decoration
+
+    /// Selection-ring stroke color for selected rows / cards. Asymmetric by
+    /// design: light mode uses `systemGray3` (~`rgba(199,199,204)`), a soft
+    /// gray that sits gently on the white surface. Dark mode uses
+    /// `systemGray5` (~`rgba(44,44,46)`), a near-surface dark gray that adds
+    /// just enough definition against pure-black `Surface.primary` without
+    /// glowing. Selection should feel like a quiet hint of state, not a
+    /// border that fights the card.
+    public static let selectionRing = Color(uiColor: UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor.systemGray5
+            : UIColor.systemGray3
+    })
+
+    /// Hairline divider color matching iOS system separator.
+    public static let separator = Color(uiColor: .separator)
+
+    // MARK: - Semantic
+
+    /// Tint for destructive actions (delete, remove, sign out).
+    public static let destructive = Color.red
+
+    /// Tint for success / confirmation states (checkmarks, downloaded).
+    public static let success = Color.green
+
+    /// Tint for warnings and attention-grabbing states.
+    public static let warning = Color.yellow
+
+    // MARK: - Press feedback
+
+    /// Hit-state overlay color for pressable surfaces (button styles, tappable
+    /// rows). Applied on top of `Surface.primary` while a press is active.
+    public static let press = Color.primary.opacity(0.08)
+
+    /// Subtle neutral fill for resting, unselected affordances — `IMChipGroup`
+    /// chips and `IMTag`'s `.neutral` tint share it so quiet pills look the
+    /// same everywhere. Same recipe as `press` but a distinct role: `press`
+    /// is a transient hit-state overlay, this is a resting fill.
+    public static let neutralFill = Color.primary.opacity(0.08)
+
+    /// Label dim levels applied while a press is active, by affordance
+    /// weight: filled surface buttons dim least (the `press` overlay is
+    /// already providing feedback), ghost labels more, bare glyphs
+    /// (`IMCardButton`, `IMIconButton`) most.
+    public enum Press {
+        /// Opacity for filled surface buttons while pressed. Least dim because
+        /// the `press` overlay already provides visual feedback.
+        public static let surfaceOpacity: Double = 0.85
+        /// Opacity for ghost-style label buttons while pressed.
+        public static let ghostOpacity: Double = 0.6
+        /// Opacity for bare glyph buttons (`IMCardButton`, `IMIconButton`) while
+        /// pressed — most dim since there is no fill overlay.
+        public static let glyphOpacity: Double = 0.5
+    }
+
+    // MARK: - Overlay treatment
+
+    /// Shared recipe for full-screen modal overlays (`IMActionsOverlay`,
+    /// `IMLoadingOverlay`, `IMAlert`): a pure Gaussian backdrop blur plus a
+    /// dark-mode-only black scrim. Centralized so "the world is paused"
+    /// reads identically behind every modal layer.
+    public enum Overlay {
+        /// Default `IMBackdropBlur` radius. Roughly the blur strength of the
+        /// system `.systemThinMaterial`.
+        public static let blurRadius: CGFloat = 20
+
+        /// Dark-mode scrim opacity layered over the blur.
+        public static let scrimOpacity: Double = 0.4
+    }
+
+    // MARK: - Semantic group
+
+    /// Grouped accessors for semantic colors. Sub-enum form mirrors `Surface`
+    /// and `Text` — useful when a primitive (IMBanner, IMTag) takes a semantic
+    /// axis as a parameter rather than picking a single flat color.
+    public enum Semantic {
+        /// Informational tint (default: system blue).
+        public static let info: Color        = .blue
+        /// Success / confirmation tint (default: system green).
+        public static let success: Color     = IMTheme.success
+        /// Warning / attention tint (default: system yellow).
+        public static let warning: Color     = IMTheme.warning
+        /// Destructive / error tint (default: system red).
+        public static let destructive: Color = IMTheme.destructive
+    }
+
+    // MARK: - Spacing scale (4pt grid)
+
+    /// 4-point spatial scale shared by all iOSMtrls primitives. Use these instead
+    /// of raw constants so spacing adjusts consistently when the token is
+    /// overridden via `IMTokens`.
+    public enum Spacing {
+        /// 4 pt — tight gaps between related glyphs or inline chips.
+        public static let xs: CGFloat = 4
+        /// 8 pt — compact inter-element spacing within a row.
+        public static let sm: CGFloat = 8
+        /// 12 pt — standard intra-card vertical spacing.
+        public static let md: CGFloat = 12
+        /// 16 pt — default card interior padding and inter-section spacing.
+        public static let lg: CGFloat = 16
+        /// 24 pt — generous breathing room between distinct sections.
+        public static let xl: CGFloat = 24
+        /// 32 pt — page-level vertical margins and large compositional gaps.
+        public static let xxl: CGFloat = 32
+    }
+
+    // MARK: - Corner radii
+
+    /// Corner-radius scale for surface primitives. Choose by surface size:
+    /// small pills and chips → `.sm`; rows and inputs → `.md`; cards and
+    /// panels → `.lg`.
+    public enum Radius {
+        /// 8 pt — small affordances (chips, badges, compact buttons).
+        public static let sm: CGFloat = 8
+        /// 12 pt — medium affordances (inputs, toggles, segmented controls).
+        public static let md: CGFloat = 12
+        /// 16 pt — large floating surfaces (cards, panels, sheets).
+        public static let lg: CGFloat = 16
+    }
+
+    // MARK: - Input metrics
+
+    /// Off-grid constants shared by the single- and multi-line text input
+    /// primitives. Land between `Spacing.md` (12) and `Spacing.lg` (16) by
+    /// design — reads as a touch tighter than the surface-card default,
+    /// matching the pill-ish affordance of a URL bar.
+    public enum Input {
+        /// Leading inset and trailing-edge breathing room for `IMTextField`,
+        /// `IMSecureField`, `IMSearchField`, and `IMTextEditor`.
+        public static let inset: CGFloat = 14
+
+        /// Corner radius for the same input primitives. Matches `inset` so
+        /// single- and multi-line inputs share one pill-ish silhouette.
+        public static let radius: CGFloat = 14
+    }
+
+    // MARK: - Decoration metrics
+
+    /// Hairline stroke width used by `.imHairline(_:)` and any primitive that
+    /// draws a one-pixel-ish outline (Sheet edge, IMBanner outline, IMAvatar ring,
+    /// FAB ring, IMChipGroup outline). Centralized so the hairlines stay in
+    /// lockstep across the system.
+    public static let hairlineWidth: CGFloat = 0.5
+
+    /// Selection-ring stroke width — 3× the hairline (1.5pt) so a selected
+    /// row/tile reads as chosen without becoming a heavy border.
+    public static let selectionRingWidth: CGFloat = hairlineWidth * 3
+
+    /// Minimum height for single-row card widgets (Toggle, Disclosure header,
+    /// MenuPicker, DatePicker, SegmentedControl, Slider, Stepper). Pins these
+    /// to roughly the same height a `IMListRow` renders at default Dynamic
+    /// Type so stacking row widgets together reads as one consistent
+    /// rhythm — no shorter Toggle pinched between taller list rows.
+    public static let rowMinHeight: CGFloat = 64
+
+    // MARK: - Motion
+
+    /// Animation curves shared across the system. Naming follows the *role*
+    /// of the spring (snap to rest, present a surface, transit modally,
+    /// fade an overlay) rather than the receiver, so one token covers
+    /// every primitive that needs the same feel. Reach for these first;
+    /// fall back to bespoke springs only when a primitive has a genuinely
+    /// distinct rhythm (e.g., `IMSkeleton`'s shimmer, `IMCardStack`'s
+    /// per-fling tuning).
+    public enum Motion {
+        /// "Snap to rest" spring — settled and responsive. Used for partial
+        /// drags returning home (`imDragDismiss`), selection commits
+        /// (`IMTabs`), focus reveals (`IMSearchField`), and modal
+        /// presentation that should feel decisive (`IMAlert`).
+        /// (`IMPageIndicator` deliberately rides `modalSpring` instead, to
+        /// stay in lockstep with `IMCarousel`'s page snap.)
+        public static let snapSpring: Animation = .spring(response: 0.32, dampingFraction: 0.86)
+
+        /// "Present" spring — slightly softer than `snapSpring` so a
+        /// transient surface entering or leaving the screen breathes rather
+        /// than snapping. Used by `IMBanner` (top) and `IMToast` (bottom).
+        public static let presentSpring: Animation = .spring(response: 0.35, dampingFraction: 0.85)
+
+        /// "Modal" spring — longer response for surfaces that travel a
+        /// larger distance, so the motion doesn't read as abrupt over that
+        /// distance. Used by `IMSheet`'s slide-in and `IMCarousel`'s page
+        /// snap.
+        public static let modalSpring: Animation = .spring(response: 0.42, dampingFraction: 0.86)
+
+        /// Quick fade for full-screen overlay layers
+        /// (`IMActionsOverlay`, `IMLoadingOverlay`). Short ease so the layer
+        /// reads as "appearing" rather than "snapping into existence."
+        public static let overlayFade: Animation = .easeInOut(duration: 0.18)
+
+        /// Press-feedback fade for glyph buttons (`IMCardButton`,
+        /// `IMIconButton`). Short ease-out so the dim tracks the finger
+        /// rather than trailing it.
+        public static let pressFade: Animation = .easeOut(duration: 0.12)
+
+        /// Selection-commit fade for toggleable pills (`IMChipGroup`).
+        /// Slightly longer than `pressFade` — a state change, not transient
+        /// hit feedback.
+        public static let selectionFade: Animation = .easeInOut(duration: 0.15)
+
+        /// Translation past this in the dismiss direction commits to a
+        /// dismiss. `IMSheet` and `IMActionsOverlay` share this threshold;
+        /// `IMBanner` and `IMToast` use `dismissThresholdCompact` because
+        /// edge-anchored pills have less travel room.
+        public static let dismissThreshold: CGFloat = 60
+
+        /// Dismiss threshold for compact edge-anchored surfaces (`IMBanner`,
+        /// `IMToast`).
+        public static let dismissThresholdCompact: CGFloat = 30
+    }
+}

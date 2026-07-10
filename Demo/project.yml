@@ -1,0 +1,57 @@
+name: Demo
+options:
+  bundleIdPrefix: com.ideamtrls.iosmtrls
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+packages:
+  iOSMtrls:
+    path: ..
+
+targets:
+  Demo:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      # Blue folder reference: ships the managed audio directory verbatim so the
+      # built app carries a real Demo.app/Audio/ directory the Music scene scans
+      # at launch (drop in an MP3, it appears next launch).
+      - path: Resources/Audio
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: iOSMtrls
+    info:
+      path: Sources/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        CFBundleDisplayName: iOSMtrls
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: com.ideamtrls.iosmtrls.demo
+        SWIFT_VERSION: "6.0"
+        # No App Intents in this app — skip metadata extraction so the build
+        # log stays free of the appintentsmetadataprocessor warning.
+        LM_SKIP_METADATA_EXTRACTION: YES
+
+schemes:
+  Demo:
+    build:
+      targets:
+        Demo: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

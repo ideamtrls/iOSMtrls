@@ -1,0 +1,204 @@
+import SwiftUI
+
+/// Top-anchored transient surface: shows on a `IMBanner.Item?` binding becoming
+/// non-nil, auto-dismisses after `duration`, swipe-up dismisses immediately.
+///
+/// Attach `.imBanner($item)` to your scene-root view so the banner overlays the
+/// full screen rather than just a sub-component. Pattern mirrors `.sheet(item:)`
+/// so it composes idiomatically with `@State`.
+public enum IMBanner {
+    public struct Item: Identifiable, Equatable, Sendable, IMTransientItem {
+        public let id: UUID
+        public var title: String
+        public var message: String?
+        public var style: Style
+        public var duration: Duration
+
+        public init(
+            id: UUID = UUID(),
+            title: String,
+            message: String? = nil,
+            style: Style = .info,
+            duration: Duration = .seconds(4)
+        ) {
+            self.id = id
+            self.title = title
+            self.message = message
+            self.style = style
+            self.duration = duration
+        }
+    }
+
+    /// The banner's semantic accent — its leading glyph and tint. Aliases the
+    /// shared `IMSemantic` axis so `.info` / `.success` / `.warning` /
+    /// `.destructive` resolve to one color and one SF Symbol everywhere; call
+    /// sites keep spelling the bare cases.
+    public typealias Style = IMSemantic
+}
+
+private struct BannerModifier: ViewModifier {
+    @Binding var item: IMBanner.Item?
+    @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var dragOffset: CGFloat = 0
+
+    /// Height of the surface-tinted scrim behind the banner — tall enough to
+    /// cover the banner plus its slide-in travel before fading out.
+    private let scrimHeight: CGFloat = 220
+
+    /// Gradient location where the scrim starts fading from fully opaque
+    /// surface color toward clear.
+    private let scrimFadeStart: CGFloat = 0.2
+
+    func body(content: Content) -> some View {
+        content
+            // Report presentation UP the tree so an enclosing
+            // `.imFloatingActions` hub moves its button out of the banner's
+            // way. ORed into the subtree's value (`transformPreference`) so
+            // stacked overlay modifiers' reports compose.
+            .transformPreference(IMOverlayActivePreferenceKey.self) { $0 = $0 || (item != nil) }
+            // Scrim + banner share one overlay so the present/dismiss animation
+            // is scoped to the overlay's own ZStack — it can't leak into the
+            // wrapped app content the way an outer `.animation(value:)` would.
+            //
+            // Surface-tinted backdrop behind the banner — fills the top of the
+            // screen with `IMTheme.Surface.primary` so the banner card (also
+            // `Surface.primary`) blends into the scrim, with only the border and
+            // elevation shadow defining the card's edges. The scrim fades to
+            // clear over the lower portion so the page re-emerges below. Each
+            // layer keeps its own transition (scrim fades; banner slides in).
+            .overlay(alignment: .top) {
+                ZStack(alignment: .top) {
+                    if item != nil {
+                        LinearGradient(
+                            stops: [
+                                .init(color: IMTheme.Surface.primary, location: 0.0),
+                                .init(color: IMTheme.Surface.primary, location: scrimFadeStart),
+                                .init(color: IMTheme.Surface.primary.opacity(0), location: 1.0),
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .frame(height: scrimHeight)
+                        .frame(maxWidth: .infinity)
+                        .ignoresSafeArea(edges: [.top, .horizontal])
+                        .allowsHitTesting(false)
+                        .transition(.opacity)
+                    }
+
+                    if let item {
+                        BannerView(item: item)
+                            .padding(.top, tokens.spacing.sm)
+                            .padding(.horizontal, tokens.spacing.lg)
+                            .offset(y: dragOffset)
+                            .imDragDismiss(
+                                direction: .up,
+                                threshold: tokens.motion.dismissThresholdCompact,
+                                dragOffset: $dragOffset,
+                                onDismiss: { self.item = nil }
+                            )
+                            .onTapGesture { self.item = nil }
+                            // Slides in from the top under normal motion; straight
+                            // cross-dissolve under Reduce Motion.
+                            .transition(.imPresentationEdge(.top, reduceMotion: reduceMotion))
+                    }
+                }
+                // Present/dismiss with `presentSpring`; softened to the gentle
+                // `overlayFade` ease under Reduce Motion. Scoped here (not on the
+                // wrapped content) so app content never inherits it.
+                .animation(tokens.motion.resolved(tokens.motion.presentSpring, reduceMotion: reduceMotion), value: item?.id)
+            }
+            .imAutoDismiss($item)
+    }
+}
+
+private struct BannerView: View {
+    let item: IMBanner.Item
+    @Environment(\.imTokens) private var tokens
+
+    /// Tighter-than-`xs` gap between title and message so the two lines read
+    /// as one statement.
+    private let textSpacing: CGFloat = 2
+
+    var body: some View {
+        HStack(alignment: .top, spacing: tokens.spacing.md) {
+            Image(systemName: item.style.systemImage)
+                .font(.title3)
+                .foregroundStyle(item.style.color(tokens.semantic))
+
+            VStack(alignment: .leading, spacing: textSpacing) {
+                Text(item.title)
+                    .font(.headline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                if let message = item.message {
+                    Text(message)
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(tokens.spacing.md)
+        .imCard()
+        // Hairline outline in the selection-ring gray — matches the Sheet's
+        // top border and the Selected List Item's ring, so all transient
+        // floating surfaces read with the same definition over the page.
+        .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
+    }
+}
+
+extension View {
+    /// Show a top-anchored banner whenever `item.wrappedValue` is non-nil.
+    /// Banners auto-dismiss after `item.duration`; swiping up dismisses
+    /// immediately. Mirrors the `.sheet(item:)` pattern. Attach to your
+    /// scene-root view so the banner overlays the full screen.
+    ///
+    /// While presented it reports `true` through
+    /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
+    /// hub fades its button out of the banner's way — overlays take the
+    /// user's attention and always render above a floating hub.
+    public func imBanner(_ item: Binding<IMBanner.Item?>) -> some View {
+        modifier(BannerModifier(item: item))
+    }
+}
+
+// MARK: - Previews
+
+private struct BannerPreviewContent: View {
+    @State private var item: IMBanner.Item? = IMBanner.Item(
+        title: "Synced successfully",
+        message: "Your library is up to date.",
+        style: .success,
+        duration: .seconds(60)
+    )
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: IMTheme.Spacing.lg) {
+                ForEach(0..<20, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
+                        .fill(IMTheme.Surface.primary)
+                        .frame(height: 64)
+                        .overlay(
+                            Text("Placeholder row \(i + 1)")
+                                .font(.subheadline)
+                                .foregroundStyle(IMTheme.Text.secondary)
+                        )
+                }
+            }
+            .padding(IMTheme.Spacing.lg)
+        }
+        .background(IMTheme.Surface.page)
+        .imBanner($item)
+    }
+}
+
+#Preview("IMBanner") {
+    BannerPreviewContent()
+}
+
+#Preview("IMBanner · Dark") {
+    BannerPreviewContent()
+        .preferredColorScheme(.dark)
+}

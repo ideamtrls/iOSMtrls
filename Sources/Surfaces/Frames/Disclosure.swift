@@ -1,0 +1,141 @@
+import SwiftUI
+
+/// Surface-card framing for SwiftUI's `DisclosureGroup`. Header is a card row
+/// (caller's label leading, rotating chevron trailing) that toggles the
+/// expanded state when tapped anywhere on the row; expanded content slides in
+/// directly below the header inside the same card.
+///
+/// `DisclosureGroupStyle` is publicly conformable, so this is the idiomatic
+/// extension point — applied via `.disclosureGroupStyle(.imCard)`.
+///
+/// Header and body carry the same `.lg`/`.md` internal padding as other
+/// surface-card primitives (inputs, toggles, pickers); `.imCard()` provides
+/// the chrome and propagates `.flat` to nested descendants.
+///
+/// ```
+/// DisclosureGroup("Advanced", isExpanded: $expanded) {
+///     Toggle("Strict mode", isOn: $strict).toggleStyle(.imRow)
+/// }
+/// .disclosureGroupStyle(.imCard)
+/// ```
+public struct IMCardDisclosureGroupStyle: DisclosureGroupStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        DisclosureBody(configuration: configuration)
+    }
+}
+
+extension DisclosureGroupStyle where Self == IMCardDisclosureGroupStyle {
+    /// Surface-card disclosure: rotating chevron header that toggles a content
+    /// slot below, all inside one `.imCard()`.
+    public static var imCard: IMCardDisclosureGroupStyle { .init() }
+}
+
+/// Bespoke expand/collapse spring — sits between `Motion.snapSpring` and
+/// `Motion.presentSpring` so the content reveal breathes without lagging the chevron.
+private let disclosureToggleSpring: Animation = .spring(response: 0.35, dampingFraction: 0.86)
+
+/// Inner View struct holding the disclosure layout. Header and body sections
+/// carry their own card-margin padding unconditionally — the `.frame(minHeight:)`
+/// absorbs that padding when content is short, so the visible row matches the
+/// height of other surface-card primitives (inputs, pickers, toggles).
+private struct DisclosureBody: View {
+    let configuration: IMCardDisclosureGroupStyle.Configuration
+    @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Button {
+                // Softened to the gentle `overlayFade` ease under Reduce Motion.
+                withAnimation(tokens.motion.resolved(disclosureToggleSpring, reduceMotion: reduceMotion)) {
+                    configuration.isExpanded.toggle()
+                }
+            } label: {
+                HStack(spacing: tokens.spacing.md) {
+                    configuration.label
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+
+                    Image(systemName: "chevron.down")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(IMTheme.Icon.muted)
+                        .rotationEffect(.degrees(configuration.isExpanded ? 0 : -90))
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .padding(.horizontal, tokens.spacing.lg)
+            .padding(.vertical, tokens.spacing.md)
+            .frame(minHeight: IMTheme.rowMinHeight)
+            // Keep the header above the collapsing content so the divider +
+            // body can't draw over the header row as they slide up and out.
+            .zIndex(1)
+
+            if configuration.isExpanded {
+                // Divider + body are grouped under one transition so they enter
+                // and leave as a single motion — the toggle reads as one gesture
+                // rather than the divider snapping while the body animates.
+                VStack(spacing: 0) {
+                    IMDivider()
+                    VStack(alignment: .leading, spacing: tokens.spacing.md) {
+                        configuration.content
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, tokens.spacing.lg)
+                    .padding(.vertical, tokens.spacing.md)
+                }
+                // Slide + fade under normal motion; straight fade under RM.
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
+                .zIndex(0)
+            }
+        }
+        .imCard()
+    }
+}
+
+// MARK: - Previews
+
+private struct DisclosurePreviewContent: View {
+    @Binding var isExpanded: Bool
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            // Collapsed disclosure
+            DisclosureGroup("Collapsed group") {
+                Text("Hidden until tapped.")
+                    .font(.subheadline)
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
+            .disclosureGroupStyle(.imCard)
+
+            // Expanded disclosure — bound to @Previewable @State
+            DisclosureGroup("Advanced options", isExpanded: $isExpanded) {
+                VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                    Text("Option A")
+                        .font(.subheadline)
+                    Text("Option B")
+                        .font(.subheadline)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
+            }
+            .disclosureGroupStyle(.imCard)
+        }
+        .padding(IMTheme.Spacing.lg)
+    }
+}
+
+#Preview("Disclosure") {
+    @Previewable @State var expanded = true
+    DisclosurePreviewContent(isExpanded: $expanded)
+        .background(IMTheme.Surface.page)
+}
+
+#Preview("Disclosure · Dark") {
+    @Previewable @State var expanded = true
+    DisclosurePreviewContent(isExpanded: $expanded)
+        .background(IMTheme.Surface.page)
+        .preferredColorScheme(.dark)
+}

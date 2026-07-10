@@ -1,0 +1,173 @@
+import SwiftUI
+
+/// Compact rounded pill for status, filters, or categories. Generic over any
+/// `Label` view so callers can supply fully custom content while the capsule
+/// shape, tint fill, and foreground color remain on-system.
+///
+/// Use the `@ViewBuilder label` init for custom content:
+/// ```swift
+/// IMTag(tint: .success) { MyCustomView() }
+/// ```
+///
+/// Use the string convenience init for the standard icon + text layout:
+/// ```swift
+/// IMTag("Active", systemImage: "checkmark", tint: .success)
+/// ```
+///
+/// Semantic tint axis for `IMTag`. Top-level (rather than nested in `IMTag`)
+/// because the tag is generic and Swift can't reference a nested type of a
+/// generic without spelling the type arguments — `IMTagTint` keeps
+/// annotations like `let tint: IMTagTint` clean.
+public enum IMTagTint: Sendable {
+    /// Primary text on the neutral fill — categories with no semantic charge.
+    case neutral
+    /// Informational blue wash — neutral status worth noticing.
+    case info
+    /// Success green wash — completed, active, healthy.
+    case success
+    /// Warning yellow wash — needs attention, degraded.
+    case warning
+    /// Destructive red wash — errors, blocked, removal.
+    case destructive
+
+    /// The shared semantic role backing the four charged cases; `nil` for
+    /// `.neutral`, which carries no semantic charge and resolves locally. The
+    /// foreground/fill resolvers delegate here so info/success/warning/
+    /// destructive read the exact same color as every other `IMSemantic` site.
+    fileprivate var semantic: IMSemantic? {
+        switch self {
+        case .neutral:     return nil
+        case .info:        return .info
+        case .success:     return .success
+        case .warning:     return .warning
+        case .destructive: return .destructive
+        }
+    }
+
+    // The Tag fill recipe: semantic fills are faint washes of their semantic
+    // color, with the opacity tuned per hue so every pill reads at the same
+    // perceived strength (yellow needs more wash to register, blue and red
+    // less). `.neutral` uses the flat neutral fill, so its value is unused.
+    fileprivate var fillOpacity: Double {
+        switch self {
+        case .neutral:     return 1
+        case .info:        return 0.12
+        case .success:     return 0.15
+        case .warning:     return 0.18
+        case .destructive: return 0.12
+        }
+    }
+}
+
+/// Shadows no SwiftUI type — `IMTag` is not in the SwiftUI namespace.
+public struct IMTag<Label: View>: View {
+    /// Nested spelling of `IMTagTint` for contexts where `IMTag`'s generic
+    /// parameter is known.
+    public typealias Tint = IMTagTint
+
+    /// Semantic tint driving the capsule fill and foreground color.
+    public let tint: Tint
+    /// Caller-supplied label content rendered inside the capsule.
+    @ViewBuilder public let label: Label
+
+    @Environment(\.imTokens) private var tokens
+
+    /// Creates a tag with a fully custom label view. The capsule shape, tint
+    /// fill, and foreground are applied by the generic body; the label supplies
+    /// only the content.
+    public init(tint: Tint = .neutral, @ViewBuilder label: () -> Label) {
+        self.tint = tint
+        self.label = label()
+    }
+
+    // Color resolution lives on the view (not `Tint`) so the semantic roles
+    // come from the inherited `\.imTokens` set. The four charged cases delegate
+    // to `IMSemantic.color(_:)` — the one place that maps a role to a color —
+    // while `.neutral` (no semantic charge) resolves to the flat neutral values.
+    private var foreground: Color {
+        guard let semantic = tint.semantic else { return IMTheme.Text.primary }
+        return semantic.color(tokens.semantic)
+    }
+
+    private var fill: Color {
+        guard let semantic = tint.semantic else { return IMTheme.neutralFill }
+        return semantic.color(tokens.semantic).opacity(tint.fillOpacity)
+    }
+
+    public var body: some View {
+        label
+            .foregroundStyle(foreground)
+            .padding(.horizontal, tokens.spacing.sm)
+            .padding(.vertical, tokens.spacing.xs)
+            .background(
+                Capsule(style: .continuous).fill(fill)
+            )
+    }
+}
+
+// MARK: - String convenience
+
+/// Concrete label used by the string + system-image convenience init. Renders
+/// an optional SF Symbol followed by a text string at caption-semibold weight.
+public struct IMTagStringLabel: View {
+    /// Text rendered after the optional symbol.
+    let text: String
+    /// Optional SF Symbol name rendered before the text.
+    let systemImage: String?
+
+    @Environment(\.imTokens) private var tokens
+
+    /// Creates the standard icon + text tag label. Not for direct construction
+    /// — reach for `IMTag(_:systemImage:tint:)`, which builds it for you.
+    init(text: String, systemImage: String? = nil) {
+        self.text = text
+        self.systemImage = systemImage
+    }
+
+    public var body: some View {
+        HStack(spacing: tokens.spacing.xs) {
+            if let systemImage {
+                Image(systemName: systemImage)
+                    .font(.caption.weight(.semibold))
+            }
+            Text(text)
+                .font(.caption.weight(.semibold))
+        }
+    }
+}
+
+extension IMTag where Label == IMTagStringLabel {
+    /// Creates a tag with the standard icon + text layout — an optional SF
+    /// Symbol followed by caption-semibold text. Use the `@ViewBuilder label`
+    /// init when the pill needs anything beyond that layout.
+    public init(_ text: String, systemImage: String? = nil, tint: Tint = .neutral) {
+        self.tint = tint
+        self.label = IMTagStringLabel(text: text, systemImage: systemImage)
+    }
+}
+
+// MARK: - Previews
+
+private struct TagPreviewContent: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            IMTag("Neutral", tint: .neutral)
+            IMTag("Info", systemImage: "info.circle", tint: .info)
+            IMTag("Active", systemImage: "checkmark", tint: .success)
+            IMTag("Pending", systemImage: "clock", tint: .warning)
+            IMTag("Failed", systemImage: "xmark.octagon", tint: .destructive)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.page)
+    }
+}
+
+#Preview("IMTag") {
+    TagPreviewContent()
+}
+
+#Preview("IMTag · Dark") {
+    TagPreviewContent()
+        .preferredColorScheme(.dark)
+}

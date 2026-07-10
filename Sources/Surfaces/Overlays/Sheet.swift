@@ -1,0 +1,231 @@
+import SwiftUI
+
+// `.imSheet(isPresented:height:content:)` — modal companion to `IMPanel`. A content
+// card with a drag handle that slides up from the bottom; downward
+// drag-to-dismiss shares `.imActionsOverlay`'s dismiss-threshold token. Tap
+// outside the card also dismisses.
+//
+// Attach `.imSheet(...)` to your scene-root view so the card rides the bottom
+// edge of the screen and the tap-catcher covers the full surface — attaching
+// to a sub-component clips the card to that component's frame.
+//
+// Unlike `.imActionsOverlay`, the sheet does *not* blur the content underneath
+// — it just floats on top, the way iOS's stock `.sheet()` does. An invisible
+// tappable scrim sits behind the card so taps outside dismiss instead of
+// landing on the underlying content.
+//
+// Implemented as a custom overlay (rather than wrapping SwiftUI's
+// `.sheet(isPresented:)`) so that a) the underlying content stays fully
+// visible without a modal scrim, b) tap-outside dismisses without going
+// through `.presentationBackgroundInteraction`, and c) the surface
+// vocabulary (corner radius, top border, elevation) is ours, not the
+// system's.
+
+/// How tall an `IMSheet` card grows.
+public enum IMSheetHeight: Sendable {
+    /// Sizes to its content and rides the bottom edge, capped so it can never
+    /// exceed the screen height.
+    case content
+    /// Fills the screen, stopping just below the top safe area so the grabber
+    /// clears the status bar / Dynamic Island (default).
+    case full
+}
+
+extension View {
+    /// Present a iOSMtrls sheet over the receiver. The sheet card floats on top
+    /// without blurring the underlying content; tap-outside or downward drag
+    /// dismisses. `height` controls how tall the card grows — `.full` (default)
+    /// fills the screen below the top safe area; `.content` sizes to its
+    /// content. Either way the card never exceeds the screen height: taller
+    /// content is clipped at the bottom, so host anything that can overflow in
+    /// its own `ScrollView` (the grabber strip above it stays a drag-to-dismiss
+    /// handle). Attach to your scene-root view so the card spans the full
+    /// screen edge-to-edge.
+    ///
+    /// While presented it reports `true` through
+    /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
+    /// hub fades its button out of the sheet's way — overlays take the user's
+    /// attention and always render above a floating hub.
+    public func imSheet<C: View>(
+        isPresented: Binding<Bool>,
+        height: IMSheetHeight = .full,
+        @ViewBuilder content: @escaping () -> C
+    ) -> some View {
+        modifier(IMSheetModifier(isPresented: isPresented, height: height, sheetContent: content))
+    }
+}
+
+private struct IMSheetModifier<C: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let height: IMSheetHeight
+    let sheetContent: () -> C
+    @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var dragOffset: CGFloat = 0
+
+    // Drag-handle capsule metrics — sized to read as the system sheet
+    // grabber so the affordance is instantly familiar.
+    private let dragHandleWidth: CGFloat = 36
+    private let dragHandleHeight: CGFloat = 5
+
+    func body(content: Content) -> some View {
+        content
+            // Report presentation UP the tree so an enclosing
+            // `.imFloatingActions` hub moves its button out of the sheet's
+            // way. ORed into the subtree's value (`transformPreference`) so
+            // stacked overlay modifiers' reports compose.
+            .transformPreference(IMOverlayActivePreferenceKey.self) { $0 = $0 || isPresented }
+            .overlay {
+                // The GeometryReader itself respects the safe area, so its
+                // reported insets are real: `top` is what `.full` uses to stop
+                // the card just below the status bar / Dynamic Island, and
+                // `bottom` is the keyboard height when it's up (the home
+                // indicator when it's not). The inner ZStack ignores the safe
+                // area entirely so the card fill spans the whole screen — under
+                // the home indicator AND under the keyboard, so the keyboard's
+                // rounded corners sit on the sheet. The card's *content* is then
+                // padded up by `bottom` to stay above the keyboard.
+                GeometryReader { proxy in
+                    ZStack(alignment: .bottom) {
+                        if isPresented {
+                            // Tap-outside catcher. Transition explicitly with
+                            // .opacity so it fades in/out alongside the sheet
+                            // rather than popping. The escape action wires the
+                            // VoiceOver two-finger scrub / hardware Esc to the
+                            // same dismissal, since the tap target is invisible
+                            // to assistive tech.
+                            Color.clear
+                                .imTapCatcher { isPresented = false }
+                                .accessibilityAction(.escape) { isPresented = false }
+                                .transition(.opacity)
+
+                            // `sheetCard` is the direct child of the `if`, which
+                            // is required for `.transition(.move)` to actually
+                            // fire — SwiftUI applies transitions to whatever
+                            // child of a conditional is inserted/removed, not to
+                            // arbitrarily-nested descendants.
+                            sheetCard(
+                                topInset: proxy.safeAreaInsets.top,
+                                bottomInset: proxy.safeAreaInsets.bottom,
+                                // `.content`'s ceiling — the safe-area height keeps
+                                // a content-sized sheet within the screen.
+                                contentMaxHeight: proxy.size.height
+                            )
+                            .offset(y: max(dragOffset, 0))
+                            .imDragDismiss(
+                                direction: .down,
+                                threshold: tokens.motion.dismissThreshold,
+                                dragOffset: $dragOffset,
+                                onDismiss: { isPresented = false }
+                            )
+                            // Slides up from the bottom under normal motion;
+                            // straight cross-dissolve under Reduce Motion.
+                            .transition(.imPresentationEdge(.bottom, reduceMotion: reduceMotion, fade: false))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .ignoresSafeArea()
+                    // Present/dismiss with `modalSpring`; softened to the gentle
+                    // `overlayFade` ease under Reduce Motion.
+                    .animation(tokens.motion.resolved(tokens.motion.modalSpring, reduceMotion: reduceMotion), value: isPresented)
+                }
+            }
+    }
+
+    private func sheetCard(topInset: CGFloat, bottomInset: CGFloat, contentMaxHeight: CGFloat) -> some View {
+        // Top-only rounded corners — the bottom is anchored to the screen edge,
+        // so square bottom corners look correct.
+        let shape = UnevenRoundedRectangle(
+            cornerRadii: RectangleCornerRadii(
+                topLeading: tokens.radius.lg,
+                bottomLeading: 0,
+                bottomTrailing: 0,
+                topTrailing: tokens.radius.lg
+            ),
+            style: .continuous
+        )
+
+        return VStack(spacing: tokens.spacing.md) {
+            Capsule()
+                .fill(IMTheme.Icon.muted)
+                .frame(width: dragHandleWidth, height: dragHandleHeight)
+                .padding(.top, tokens.spacing.sm)
+
+            sheetContent()
+        }
+        // Content clears the keyboard when it's up (bottomInset == keyboard
+        // height), the home indicator when it's not — while the card fill below
+        // extends to the screen's bottom edge under both, so nothing shows
+        // through behind the keyboard's rounded corners.
+        .padding(.bottom, max(tokens.spacing.xxl, bottomInset))
+        // `.full` fills the height (the trailing `.padding(.top, topInset)` keeps
+        // the grabber below the status bar); `.content` sizes to its content but
+        // is capped at `contentMaxHeight` (the safe-area height) so it can never
+        // exceed the screen. Content is top-aligned and the card is clipped to
+        // its shape, so anything taller is cut off at the bottom rather than
+        // spilling over — host content that can overflow in its own ScrollView
+        // to scroll it, with the grabber strip above as a drag-to-dismiss handle.
+        .frame(
+            maxWidth: .infinity,
+            maxHeight: height == .full ? .infinity : contentMaxHeight,
+            alignment: .top
+        )
+        .background(shape.fill(IMTheme.Surface.primary))
+        .clipShape(shape)
+        // Hairline outline in the selection-ring gray, so the sheet reads as
+        // cleanly separated from the content visible beneath it.
+        .imHairline(shape)
+        .imElevation(.medium)
+        .padding(.top, height == .full ? topInset : 0)
+    }
+
+}
+
+// MARK: - Previews
+
+private struct SheetPreviewContent: View {
+    @State private var presented = true
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: IMTheme.Spacing.lg) {
+                ForEach(0..<20, id: \.self) { i in
+                    RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
+                        .fill(IMTheme.Surface.primary)
+                        .frame(height: 64)
+                        .overlay(
+                            Text("Placeholder row \(i + 1)")
+                                .font(.subheadline)
+                                .foregroundStyle(IMTheme.Text.secondary)
+                        )
+                }
+            }
+            .padding(IMTheme.Spacing.lg)
+        }
+        .background(IMTheme.Surface.page)
+        .imSheet(isPresented: $presented) {
+            VStack(spacing: IMTheme.Spacing.md) {
+                Text("Sheet title")
+                    .font(.headline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                Text("Drag down or tap outside to dismiss.")
+                    .font(.caption)
+                    .foregroundStyle(IMTheme.Text.secondary)
+                Button("Close") { presented = false }
+                    .buttonStyle(.imPrimary)
+            }
+            .padding(IMTheme.Spacing.xl)
+            .frame(maxWidth: .infinity)
+        }
+    }
+}
+
+#Preview("IMSheet") {
+    SheetPreviewContent()
+}
+
+#Preview("IMSheet · Dark") {
+    SheetPreviewContent()
+        .preferredColorScheme(.dark)
+}

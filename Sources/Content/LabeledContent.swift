@@ -1,0 +1,62 @@
+import SwiftUI
+
+/// Full-bleed row for label/value pairs. Non-tappable cousin of `IMListRow` —
+/// idiomatic because `LabeledContent` is the SwiftUI stock primitive for
+/// label/value.
+public struct IMRowLabeledContentStyle: LabeledContentStyle {
+    @Environment(\.imTokens) private var tokens
+    /// Creates the row style. Prefer the `.imRow` static accessor at call sites.
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: tokens.spacing.md) {
+            configuration.label
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+            configuration.content
+                .font(.body)
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
+        .padding(tokens.listRowInsets)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
+}
+
+extension LabeledContentStyle where Self == IMRowLabeledContentStyle {
+    /// Full-bleed label/value row on `IMTheme.Surface.primary`.
+    public static var imRow: IMRowLabeledContentStyle { .init() }
+}
+
+// MARK: - Previews
+
+private struct LabeledContentPreviewContent: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            VStack(spacing: 0) {
+                LabeledContent("Plan", value: "Pro")
+                    .labeledContentStyle(.imRow)
+                IMDivider(inset: 14)
+                LabeledContent("Renews", value: "Jan 12, 2027")
+                    .labeledContentStyle(.imRow)
+                IMDivider(inset: 14)
+                LabeledContent("Seats", value: "12 of 25")
+                    .labeledContentStyle(.imRow)
+            }
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.page)
+    }
+}
+
+#Preview("IMLabeledContent") {
+    LabeledContentPreviewContent()
+}
+
+#Preview("IMLabeledContent · Dark") {
+    LabeledContentPreviewContent()
+        .preferredColorScheme(.dark)
+}
