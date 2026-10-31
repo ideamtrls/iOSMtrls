@@ -38,7 +38,12 @@ enum SnapshotDevice {
     /// ~1.0 just-noticeable difference, so only sub-perceptual anti-aliasing
     /// noise is forgiven. Identical code renders byte-identical images on the
     /// pinned simulator (the fast path), so this only matters across machines.
-    static let perceptualPrecision: Float = 0.995
+    /// Set `IM_SNAPSHOT_EXACT=1` in the test environment (from xcodebuild:
+    /// `TEST_RUNNER_IM_SNAPSHOT_EXACT=1`) to demand byte-identical output —
+    /// the check for changes that claim to be pixel-identical, since 0.995 can
+    /// forgive a one-point alpha change in a soft `.low` shadow.
+    static let perceptualPrecision: Float =
+        ProcessInfo.processInfo.environment["IM_SNAPSHOT_EXACT"] == "1" ? 1 : 0.995
 
     static let config = ViewImageConfig(safeArea: safeArea, size: size, traits: .init())
 }

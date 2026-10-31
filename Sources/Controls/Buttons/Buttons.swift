@@ -25,17 +25,14 @@ private struct IMFilledButtonBody: View {
             .padding(.vertical, tokens.spacing.md)
             .padding(.horizontal, tokens.spacing.lg)
             .frame(minHeight: IMTheme.rowMinHeight)
+            // The press wash sits above the surface fill and stays in the tree,
+            // fading by opacity, so a press never inserts or removes a view.
             .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous)
-                        .fill(IMTheme.Surface.primary)
-                    if configuration.isPressed {
-                        RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous)
-                            .fill(IMTheme.press)
-                    }
-                }
+                RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous)
+                    .fill(IMTheme.press)
+                    .opacity(configuration.isPressed ? 1 : 0)
             )
-            .imElevatedHairline(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
+            .imElevatedSurface(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
             .contentShape(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
             // Fade the press visuals (label dim + press overlay) instead of
             // snapping, so the filled family matches the icon/card buttons'

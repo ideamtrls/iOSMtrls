@@ -18,39 +18,49 @@ extension View {
         overlay(shape.strokeBorder(color, lineWidth: width))
     }
 
-    /// Overlay the elevated-surface chrome shared by `CardModifier`,
-    /// `IMFilledButtonBody`, and `IMToolbarButton`: a dark-mode-only
-    /// `IMTheme.selectionRing` hairline drawn between the fill and the shadow,
-    /// then the two-layer `.imElevation`. The conditional-dark counterpart to
-    /// `.imHairline` — light mode lets the shadow separate the surface, so no
-    /// hairline is drawn; dark mode adds it so a pure-black card registers
-    /// against the near-black page.
-    func imElevatedHairline<S: InsettableShape>(
+    /// Paint the elevated-surface chrome shared by `CardModifier`,
+    /// `IMFilledButtonBody`, and `IMToolbarButton` around the receiver: a
+    /// `IMTheme.Surface.primary` fill of `shape` carrying the two-layer
+    /// `.imElevation` shadow as the background, and a dark-mode-only
+    /// `IMTheme.selectionRing` hairline overlaid on top. The conditional-dark
+    /// counterpart to `.imHairline` — light mode lets the shadow separate the
+    /// surface, so no hairline is drawn; dark mode adds it so a pure-black
+    /// card registers against the near-black page.
+    ///
+    /// The shadow is cast by the background shape alone, never by the
+    /// receiver: the fill is opaque, so the silhouette is identical, but the
+    /// shadow's offscreen passes cover one static shape instead of the whole
+    /// content subtree — a press fade, a text change, or an animation inside
+    /// the surface doesn't re-render the shadow.
+    func imElevatedSurface<S: InsettableShape>(
         _ shape: S,
         elevation: IMElevation = .low
     ) -> some View {
-        modifier(ElevatedHairlineModifier(shape: shape, elevation: elevation))
+        modifier(ElevatedSurfaceModifier(shape: shape, elevation: elevation))
     }
 }
 
-/// Fuses the two things every elevated surface does together — the
-/// dark-mode-only hairline overlay and the `.imElevation` shadow — so the
-/// recipe lives in one place instead of being re-derived per primitive. The
-/// overlay is applied before elevation, matching the hand-written order in
-/// `CardModifier`, `IMFilledButtonBody`, and `IMToolbarButton`.
-private struct ElevatedHairlineModifier<S: InsettableShape>: ViewModifier {
+/// Fuses the three things every elevated surface does together — the fill,
+/// the `.imElevation` shadow cast from that fill, and the dark-mode-only
+/// hairline overlay — so the recipe lives in one place instead of being
+/// re-derived per primitive.
+private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
     let shape: S
     let elevation: IMElevation
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         content
+            .background {
+                shape
+                    .fill(IMTheme.Surface.primary)
+                    .imElevation(elevation)
+            }
             .overlay {
                 if colorScheme == .dark {
                     shape.strokeBorder(IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
                 }
             }
-            .imElevation(elevation)
     }
 }
 

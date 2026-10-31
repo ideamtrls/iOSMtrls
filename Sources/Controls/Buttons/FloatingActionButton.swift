@@ -140,13 +140,18 @@ public struct IMFloatingActionButton: View {
             .font(.system(size: Self.iconSize, weight: .semibold))
             .foregroundStyle(IMTheme.Text.primary)
             .frame(width: Self.diameter, height: Self.diameter)
-            .background(IMTheme.Surface.primary, in: Circle())
+            // The opaque circle casts the lift shadow, not the glyph on top,
+            // so the shadow's blur covers one static shape while it animates.
+            .background {
+                Circle()
+                    .fill(IMTheme.Surface.primary)
+                    .shadow(
+                        color: .black.opacity(isLifted ? Self.liftedShadowOpacity : Self.restingShadowOpacity),
+                        radius: isLifted ? Self.liftedShadowRadius : Self.restingShadowRadius,
+                        y: isLifted ? Self.liftedShadowY : Self.restingShadowY
+                    )
+            }
             .imHairline(Circle())
-            .shadow(
-                color: .black.opacity(isLifted ? Self.liftedShadowOpacity : Self.restingShadowOpacity),
-                radius: isLifted ? Self.liftedShadowRadius : Self.restingShadowRadius,
-                y: isLifted ? Self.liftedShadowY : Self.restingShadowY
-            )
             .scaleEffect(isLifted ? Self.liftScale : 1.0)
             .animation(Self.liftSpring, value: isLifted)
             .contentShape(Circle())

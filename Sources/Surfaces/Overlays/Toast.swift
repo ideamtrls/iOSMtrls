@@ -118,11 +118,13 @@ private struct ToastView: View {
         }
         .padding(.horizontal, tokens.spacing.md)
         .padding(.vertical, tokens.spacing.sm + verticalPadBump)
-        .background(
-            Capsule(style: .continuous).fill(IMTheme.Surface.primary)
-        )
+        // The opaque capsule fill casts the shadow, not the label above it.
+        .background {
+            Capsule(style: .continuous)
+                .fill(IMTheme.Surface.primary)
+                .imElevation(.low)
+        }
         .imHairline(Capsule(style: .continuous))
-        .imElevation(.low)
     }
 }
 

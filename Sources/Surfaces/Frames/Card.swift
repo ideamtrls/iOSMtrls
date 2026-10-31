@@ -40,15 +40,12 @@ private struct CardModifier: ViewModifier {
             switch inheritedStyle {
             case .elevated:
                 applyPadding(demoted)
-                    .background(
-                        RoundedRectangle(cornerRadius: radius, style: .continuous)
-                            .fill(IMTheme.Surface.primary)
-                    )
-                    // The elevated treatment: a dark-mode-only `selectionRing`
+                    // The elevated treatment: the surface fill casting the
+                    // two-layer shadow, plus a dark-mode-only `selectionRing`
                     // hairline (a shadow alone can't separate a pure-black card
                     // from the near-black page; light mode lets the shadow do
-                    // the work) drawn between the fill and the two-layer shadow.
-                    .imElevatedHairline(
+                    // the work).
+                    .imElevatedSurface(
                         RoundedRectangle(cornerRadius: radius, style: .continuous),
                         elevation: elevation
                     )

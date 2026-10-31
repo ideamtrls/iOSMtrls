@@ -2,8 +2,8 @@
 scope: Design tokens (IMTheme statics + overridable IMTokens) and the inverted-layering signature aesthetic
 globs:
   - Sources/Tokens/**
-keywords: [IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedHairline, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
-updated: 2026-07-05
+keywords: [IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+updated: 2026-10-30
 ---
 
 # Foundations
@@ -16,7 +16,7 @@ Tokens split into two tiers with different override rules:
 
 1. **Signature tokens — locked `IMTheme` statics** (`Theme.swift`). The aesthetic point of the library; NOT themable. Includes: `Surface` (inverted white/black), `Shadow` (two-layer recipe), `selectionRing`, `separator`, `hairlineWidth`, `Text`/`Icon` colors, the press recipe (`press`, `Press`, `neutralFill`), and the modal-`Overlay` treatment. `IMTheme` is a plain `enum` namespace (Apple's `UIFont.TextStyle` / `UIColor.systemBackground` pattern) — every member is a `static let`/`static var`.
 
-2. **Style tokens — overridable `IMTokens` struct** (`Tokens.swift`), flowing through the SwiftUI environment. Includes: `semantic` tints, `spacing` scale, `radius`, `input` metrics, `motion`. A consumer re-tunes them per app or per subtree; every primitive keeps the signature look because the signature tokens stay locked.
+2. **Style tokens — overridable `IMTokens` struct** (`Tokens.swift`), flowing through the SwiftUI environment. `IMTokens` and every nested group are `Sendable, Equatable`, so SwiftUI can tell an unchanged token set from a changed one when an `.imTokens { }` transform re-runs and skip invalidating every token reader below it. Includes: `semantic` tints, `spacing` scale, `radius`, `input` metrics, `motion`. A consumer re-tunes them per app or per subtree; every primitive keeps the signature look because the signature tokens stay locked.
 
 `IMTokens.standard` (the environment default) has every member equal to its matching `IMTheme` static — apps that never touch `IMTokens` render the exact stock appearance, and the `IMTheme` statics are valid constants for direct use. Each `IMTokens` sub-struct's `init` defaults each field to the corresponding `IMTheme.*` static (e.g. `info: Color = IMTheme.Semantic.info`), which is what keeps `.standard` in lockstep with the statics.
 
@@ -60,7 +60,9 @@ Every elevation is TWO stacked `.shadow()` calls (near + far) so the cast feels 
 
 Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this rather than hand-rolling `.shadow().shadow()`. `IMTheme.Shadow.near/.far` are read directly only by the elevation modifier.
 
-**Elevated treatment (full recipe):** fill + **dark-mode-only hairline** + two-layer shadow via `.imElevation`, fused into one internal helper `.imElevatedHairline<S: InsettableShape>(_ shape:, elevation: = .low)` (`Hairline.swift`). It overlays a `IMTheme.selectionRing` `strokeBorder` at `hairlineWidth` **only when `colorScheme == .dark`** (via its own `ElevatedHairlineModifier` that reads `@Environment(\.colorScheme)`), placed between the fill background and `.imElevation`, then applies the elevation. `CardModifier` (Card.swift), `IMFilledButtonBody` (Buttons.swift), and `IMToolbarButton` (Toolbar.swift) all call `.imElevatedHairline(...)` rather than re-deriving the overlay+shadow order, so none of them carry their own `colorScheme` environment read. This hairline is CONDITIONAL on dark mode — it is NOT drawn in light mode, where the shadow alone separates the surface. (Sheet, Banner, FAB, Alert, Toast, ActionGridButton, Avatar, ChipGroup draw UNCONDITIONAL hairlines via `.imHairline`.)
+**Elevated treatment (full recipe):** fill + two-layer shadow + **dark-mode-only hairline**, fused into one internal helper `.imElevatedSurface<S: InsettableShape>(_ shape:, elevation: = .low)` (`Hairline.swift`, via `ElevatedSurfaceModifier`). It draws `shape` filled with `IMTheme.Surface.primary` and carrying `.imElevation(elevation)` as the receiver's **background**, then overlays a `IMTheme.selectionRing` `strokeBorder` at `hairlineWidth` on top **only when `colorScheme == .dark`**. `CardModifier` (Card.swift), `IMFilledButtonBody` (Buttons.swift), and `IMToolbarButton` (Toolbar.swift) all call `.imElevatedSurface(...)` and supply no surface fill of their own, so none of them re-derive the order or carry a `colorScheme` read. This hairline is CONDITIONAL on dark mode — it is NOT drawn in light mode, where the shadow alone separates the surface. (Sheet, Banner, FAB, Alert, Toast, ActionGridButton, Avatar, ChipGroup draw UNCONDITIONAL hairlines via `.imHairline`.)
+
+**Rule: a shadow is cast by a shape, never by content.** SwiftUI's `.shadow` on an uncomposited view shadows every element inside it individually — glyphs and nested buttons would cast smudges onto their own card, nested filled buttons would get their shadow doubled, and the blur passes would re-render whenever the content changes (a press fade, a slider drag, a disclosure toggle). So every package surface puts its shadow on an opaque background shape — `.background { shape.fill(IMTheme.Surface.primary).imElevation(...) }` — never on the content: `imElevatedSurface`, the Sheet card, the Toast pill, and the FAB's animated lift shadow all follow it. The public `.imElevation(_:)` modifier still shadows whatever it is applied to; that is correct for `.text` on glyphs and for a bare shape, and wrong on a surface with content.
 
 ## Selection ring (asymmetric adaptive) — `IMTheme.selectionRing`
 
@@ -73,7 +75,7 @@ Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this
 - `IMTheme.hairlineWidth` = `0.5` (the shared "0.5pt outline" width).
 - `IMTheme.separator` = `Color(uiColor: .separator)` (iOS system separator color).
 - `.imHairline<S: InsettableShape>(_ shape:, color: = IMTheme.selectionRing, width: = IMTheme.hairlineWidth)` (public) overlays `shape.strokeBorder(color, lineWidth: width)` — `strokeBorder` is inside the bounds so it doesn't grow the surface. Default color is `selectionRing`; pass `color: IMTheme.separator` for divider-toned outlines. Standardizes the *unconditional* outline idiom across Sheet, IMBanner, FAB, IMAvatar, IMChipGroup so every hairline stays in lockstep.
-- `.imElevatedHairline<S: InsettableShape>(_ shape:, elevation: = .low)` (**internal**, same file) is the conditional-dark counterpart: the dark-mode-only hairline fused with `.imElevation`, the shared elevated-surface chrome for Card / filled buttons / toolbar buttons (see the elevated-treatment recipe above).
+- `.imElevatedSurface<S: InsettableShape>(_ shape:, elevation: = .low)` (**internal**, same file) is the conditional-dark counterpart: the surface fill + shadow as background and the dark-mode-only hairline overlay, the shared elevated-surface chrome for Card / filled buttons / toolbar buttons (see the elevated-treatment recipe above).
 
 ## Surface style nesting — `IMSurfaceStyle` (`SurfaceStyle.swift`)
 

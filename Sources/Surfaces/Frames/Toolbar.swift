@@ -105,11 +105,10 @@ public struct IMToolbarButton: View {
                 .font(.system(size: size.iconSize, weight: .semibold))
                 .foregroundStyle(glyphColor)
                 .frame(width: size.diameter, height: size.diameter)
-                .background(Circle().fill(IMTheme.Surface.primary))
-                // Dark-mode-only `selectionRing` hairline drawn between the
-                // fill and the two-layer `.imElevation(.low)` shadow, so the
+                // Surface fill casting the two-layer `.imElevation(.low)`
+                // shadow, plus a dark-mode-only `selectionRing` hairline so the
                 // chip registers against the near-black page.
-                .imElevatedHairline(Circle())
+                .imElevatedSurface(Circle())
         }
         .buttonStyle(.plain)
         .disabled(disabled)

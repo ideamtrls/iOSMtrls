@@ -27,10 +27,10 @@ import SwiftUI
 /// brand.radius = .init(sm: 4, md: 6, lg: 10)
 /// RootView().imTokens(brand)
 /// ```
-public struct IMTokens: Sendable {
+public struct IMTokens: Sendable, Equatable {
     /// Semantic tint roles used by `IMTag`, `IMBanner`, `IMAlert`, and the
     /// destructive treatment in button styles.
-    public struct Semantic: Sendable {
+    public struct Semantic: Sendable, Equatable {
         public var info: Color
         public var success: Color
         public var warning: Color
@@ -50,7 +50,7 @@ public struct IMTokens: Sendable {
     }
 
     /// Spacing scale. Standard values sit on a 4pt grid.
-    public struct Spacing: Sendable {
+    public struct Spacing: Sendable, Equatable {
         public var xs: CGFloat
         public var sm: CGFloat
         public var md: CGFloat
@@ -76,7 +76,7 @@ public struct IMTokens: Sendable {
     }
 
     /// Corner radii for surface primitives.
-    public struct Radius: Sendable {
+    public struct Radius: Sendable, Equatable {
         public var sm: CGFloat
         public var md: CGFloat
         public var lg: CGFloat
@@ -94,7 +94,7 @@ public struct IMTokens: Sendable {
 
     /// Metrics shared by the text-input primitives (`IMTextField`,
     /// `IMSecureField`, `IMSearchField`, `IMTextEditor`).
-    public struct Input: Sendable {
+    public struct Input: Sendable, Equatable {
         public var inset: CGFloat
         public var radius: CGFloat
 
@@ -109,7 +109,7 @@ public struct IMTokens: Sendable {
 
     /// Animation curves and gesture thresholds shared across the system.
     /// Same roles as `IMTheme.Motion` — see there for when each applies.
-    public struct Motion: Sendable {
+    public struct Motion: Sendable, Equatable {
         public var snapSpring: Animation
         public var presentSpring: Animation
         public var modalSpring: Animation

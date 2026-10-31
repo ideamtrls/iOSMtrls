@@ -171,12 +171,18 @@ private struct IMSheetModifier<C: View>: ViewModifier {
             maxHeight: height == .full ? .infinity : contentMaxHeight,
             alignment: .top
         )
-        .background(shape.fill(IMTheme.Surface.primary))
         .clipShape(shape)
+        // The opaque fill casts the shadow, not the clipped content above it,
+        // so scrolling or pressing inside the sheet never re-renders the
+        // shadow's blur passes. Same silhouette, so the same shadow.
+        .background {
+            shape
+                .fill(IMTheme.Surface.primary)
+                .imElevation(.medium)
+        }
         // Hairline outline in the selection-ring gray, so the sheet reads as
         // cleanly separated from the content visible beneath it.
         .imHairline(shape)
-        .imElevation(.medium)
         .padding(.top, height == .full ? topInset : 0)
     }
 
