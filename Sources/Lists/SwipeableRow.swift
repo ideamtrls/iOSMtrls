@@ -145,10 +145,12 @@ public struct IMSwipeableRow<Content: View>: View {
 
     public var body: some View {
         content
-            .offset(x: displayedOffset)
             // While open, a clear catcher over the shifted row swallows its
             // own taps and closes instead — so the gesture never leaks
-            // through to whatever the row would otherwise do on tap.
+            // through to whatever the row would otherwise do on tap. Attached
+            // before `.offset` so it travels with the row: `.offset` moves
+            // drawing, not the layout frame, so a catcher added after it would
+            // still cover the revealed tray and swallow every action tap.
             .overlay {
                 if isOpen {
                     Color.clear
@@ -156,6 +158,7 @@ public struct IMSwipeableRow<Content: View>: View {
                         .onTapGesture { close() }
                 }
             }
+            .offset(x: displayedOffset)
             // VoiceOver can't perform the swipe, so surface each action as a
             // rotor custom action on the row — routed through the same
             // `trigger` path a tap takes, so the row still closes around the

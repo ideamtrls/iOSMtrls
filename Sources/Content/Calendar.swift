@@ -96,16 +96,21 @@ public struct IMCalendar: View {
         return LazyVGrid(columns: Self.columns, spacing: tokens.spacing.xs) {
             ForEach(0..<cells.count, id: \.self) { index in
                 if let day = cells[index] {
-                    DayCell(
-                        date: day.date,
-                        number: day.number,
-                        isToday: day.number == today,
-                        isSelected: day.number == selected,
-                        dotCount: min(markers(day.date), Self.maxDots),
-                        labelStyle: labelStyle,
-                        action: { selection = day.date }
-                    )
-                    .equatable()
+                    // The button is rebuilt every pass, so a tap always writes
+                    // through the current `selection` binding; only its
+                    // equatable label is skipped when unchanged.
+                    Button { selection = day.date } label: {
+                        DayCell(
+                            date: day.date,
+                            number: day.number,
+                            isToday: day.number == today,
+                            isSelected: day.number == selected,
+                            dotCount: min(markers(day.date), Self.maxDots),
+                            labelStyle: labelStyle
+                        )
+                        .equatable()
+                    }
+                    .buttonStyle(.plain)
                 } else {
                     Color.clear.frame(height: Self.cellHeight)
                 }
@@ -184,9 +189,9 @@ public struct IMCalendar: View {
         }
     }
 
-    /// One in-month day. `==` compares every display input but ignores
-    /// `action` — rebuilt each pass, it always writes this cell's own `date`
-    /// — so a selection tap re-renders the two cells whose highlight moved.
+    /// One in-month day's label (the grid wraps it in the tap button). Pure
+    /// display inputs, so `==` lets a selection tap re-render only the two
+    /// cells whose highlight moved.
     private struct DayCell: View, Equatable {
         let date: Date
         let number: Int
@@ -194,7 +199,6 @@ public struct IMCalendar: View {
         let isSelected: Bool
         let dotCount: Int
         let labelStyle: Date.FormatStyle
-        let action: () -> Void
 
         nonisolated static func == (lhs: DayCell, rhs: DayCell) -> Bool {
             lhs.date == rhs.date && lhs.number == rhs.number
@@ -203,40 +207,37 @@ public struct IMCalendar: View {
         }
 
         var body: some View {
-            Button(action: action) {
-                VStack(spacing: 2) {
-                    Text("\(number)")
-                        .font(.subheadline.weight(isToday ? .semibold : .regular))
-                        .monospacedDigit()
-                        .foregroundStyle(isToday ? Color.white : IMTheme.Text.primary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(IMCalendar.minimumTextScale)
-                        .frame(width: IMCalendar.numberSize, height: IMCalendar.numberSize)
-                        .background(
-                            // One circle carries both states: solid accent for
-                            // today, neutral wash for the selected day.
-                            Circle().fill(
-                                isToday
-                                    ? Color.accentColor
-                                    : isSelected ? IMTheme.neutralFill : Color.clear
-                            )
+            VStack(spacing: 2) {
+                Text("\(number)")
+                    .font(.subheadline.weight(isToday ? .semibold : .regular))
+                    .monospacedDigit()
+                    .foregroundStyle(isToday ? Color.white : IMTheme.Text.primary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(IMCalendar.minimumTextScale)
+                    .frame(width: IMCalendar.numberSize, height: IMCalendar.numberSize)
+                    .background(
+                        // One circle carries both states: solid accent for
+                        // today, neutral wash for the selected day.
+                        Circle().fill(
+                            isToday
+                                ? Color.accentColor
+                                : isSelected ? IMTheme.neutralFill : Color.clear
                         )
+                    )
 
-                    // Three fixed slots so numbers align across rows; unused slots
-                    // stay clear.
-                    HStack(spacing: 3) {
-                        ForEach(0..<IMCalendar.maxDots, id: \.self) { index in
-                            Circle()
-                                .fill(index < dotCount ? Color.accentColor : Color.clear)
-                                .frame(width: IMCalendar.dotSize, height: IMCalendar.dotSize)
-                        }
+                // Three fixed slots so numbers align across rows; unused slots
+                // stay clear.
+                HStack(spacing: 3) {
+                    ForEach(0..<IMCalendar.maxDots, id: \.self) { index in
+                        Circle()
+                            .fill(index < dotCount ? Color.accentColor : Color.clear)
+                            .frame(width: IMCalendar.dotSize, height: IMCalendar.dotSize)
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .frame(height: IMCalendar.cellHeight)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .frame(maxWidth: .infinity)
+            .frame(height: IMCalendar.cellHeight)
+            .contentShape(Rectangle())
             .accessibilityLabel(date.formatted(labelStyle))
         }
     }
