@@ -38,11 +38,14 @@ struct ExampleGroup<Content: View>: View {
 ///
 /// Stateful examples render a small example view instead, and the region
 /// wraps that view's declaration. The code sits behind a "Code" disclosure
-/// card under the live content, collapsed by default.
+/// under the live content, collapsed by default.
 ///
 /// `layout` decides where the live content sits (`StageLayout`): floating
 /// on the page by default, `.fullBleed` for flat strips that run edge to
-/// edge, `.fill` for content that is itself a small screen.
+/// edge, `.wide` for an edge-to-edge component that floats its own
+/// surfaces, `.fill` for content that is itself a small screen. The Code
+/// disclosure follows the same presentation: a card under floating and
+/// wide demos, a flat region attached under flat ones.
 struct Example<Content: View>: View {
     let title: String
     let layout: StageLayout
@@ -190,8 +193,13 @@ private struct PairHalf<Content: View>: View {
 }
 
 /// An example's live content, placed per `layout`, over its collapsed Code
-/// disclosure — a card of its own (`.imCard` disclosure style) within the
-/// page gutters. `target` names the content for `-catalogPresent`.
+/// disclosure. The disclosure follows the demo's presentation: under a
+/// floating or wide demo it is a card of its own (`.imCard` disclosure
+/// style) within the page gutters, `.md` below; under a flat region
+/// (`.fullBleed`, `.fill`) it is a flat, full-bleed `Surface.primary`
+/// region attached directly below the demo, a hairline between them — the
+/// same disclosure style demoted with `.imSurfaceStyle(.flat)`, so it keeps
+/// the package's reveal. `target` names the content for `-catalogPresent`.
 private struct ExampleBody<Content: View>: View {
     let layout: StageLayout
     let code: String
@@ -208,19 +216,39 @@ private struct ExampleBody<Content: View>: View {
     }
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            content
-                .staged(layout)
-                .environment(\.catalogTarget, target)
-
-            DisclosureGroup(isExpanded: $showsCode) {
-                CodeBlock(code)
-            } label: {
-                Label("Code", systemImage: "chevron.left.forwardslash.chevron.right")
-                    .font(.subheadline.weight(.medium))
+        if layout.isFlatRegion {
+            VStack(spacing: 0) {
+                demo
+                VStack(spacing: 0) {
+                    IMDivider()
+                    codeDisclosure
+                        .imSurfaceStyle(.flat)
+                }
+                .background(IMTheme.Surface.primary)
+                .staged(.fullBleed)
             }
-            .disclosureGroupStyle(.imCard)
+        } else {
+            VStack(spacing: IMTheme.Spacing.md) {
+                demo
+                codeDisclosure
+            }
         }
+    }
+
+    private var demo: some View {
+        content
+            .staged(layout)
+            .environment(\.catalogTarget, target)
+    }
+
+    private var codeDisclosure: some View {
+        DisclosureGroup(isExpanded: $showsCode) {
+            CodeBlock(code)
+        } label: {
+            Label("Code", systemImage: "chevron.left.forwardslash.chevron.right")
+                .font(.subheadline.weight(.medium))
+        }
+        .disclosureGroupStyle(.imCard)
     }
 }
 
@@ -234,9 +262,14 @@ enum StageLayout: Sendable {
     /// the way an app places them; flat content brings its own `.imCard()`.
     case floating
     /// Out past the page gutters, edge to edge of the screen: a flat strip
-    /// whose content carries `Surface.primary` (a bare field row), or a
-    /// component with its own side insets (an action grid).
+    /// whose content carries `Surface.primary` (a bare field row). An
+    /// example's Code attaches below it as a flat region of its own.
     case fullBleed
+    /// Out past the page gutters like `.fullBleed`, for a component that
+    /// carries its own side insets and floats its own surfaces (an action
+    /// grid, whose tiles land on the gutters). An example's Code stays a
+    /// card, like a floating demo's.
+    case wide
     /// Edge to edge on a `Surface.primary` band, clipped to it: content that
     /// is itself a small screen (a floating action hub's scene), so the
     /// band is the screen.
@@ -245,6 +278,15 @@ enum StageLayout: Sendable {
     /// The page's side inset — `PageSection` insets its header and content
     /// by it, and full-bleed demos reach back out past it.
     static let pageGutter = IMTheme.Spacing.lg
+
+    /// The demo is a flat, edge-to-edge `Surface.primary` region, so an
+    /// example's Code attaches below it flat instead of floating as a card.
+    var isFlatRegion: Bool {
+        switch self {
+        case .fullBleed, .fill: true
+        case .floating, .wide: false
+        }
+    }
 }
 
 /// The canvas a component renders on: the page itself. Components sit
@@ -292,14 +334,15 @@ struct PageSection<Content: View>: View {
 extension View {
     /// Places demo content per `layout`: full width within the gutters
     /// (`.floating`), widened past them by the page gutter on each side
-    /// (`.fullBleed`), or widened, backed by `Surface.primary`, and clipped
-    /// (`.fill`). Nothing else is clipped, so shadows fall onto the page.
+    /// (`.fullBleed`, `.wide`), or widened, backed by `Surface.primary`, and
+    /// clipped (`.fill`). Nothing else is clipped, so shadows fall onto the
+    /// page.
     @ViewBuilder
     fileprivate func staged(_ layout: StageLayout) -> some View {
         switch layout {
         case .floating:
             frame(maxWidth: .infinity)
-        case .fullBleed:
+        case .fullBleed, .wide:
             frame(maxWidth: .infinity)
                 .padding(.horizontal, -StageLayout.pageGutter)
         case .fill:

@@ -72,7 +72,7 @@ struct ListRowPage: View {
         .init("subtitle", type: "String?", default: "nil", "String-convenience form: caption line under the title. Empty or `nil` hides it."),
         .init("isSelected", type: "Bool", default: "false", "Draws a thicker `IMTheme.selectionRing` border inside the row's bounds."),
         .init("showsChevron", type: "Bool", default: "false", "Adds a trailing `chevron.right` after the trailing slot, the drill-down cue."),
-        .init("leading", type: "() -> some View", default: "EmptyView", "Slot ahead of the text: an icon, avatar, or artwork. Omit it for no leading content; a leading-only row spells out `leading:`."),
+        .init("leading", type: "() -> some View", default: "EmptyView", "Slot ahead of the text: an icon, avatar, or artwork. Omit it for no leading content; a leading-only row spells out `leading:`. Give SF Symbols a fixed width (`.frame(width: 28)`) so titles line up down a stack of rows."),
         .init("trailing", type: "() -> some View", default: "EmptyView", "Slot after the text: a tag or value label. Sits before the chevron. A lone unlabeled trailing closure fills this slot, like `LabeledContent`'s accessory: `IMListRow(title: \"Storage\") { … }`."),
         .init("content", type: "() -> some View", "Custom text-area content, in place of `title:`/`subtitle:`. Still pinned to a two-line height."),
         .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row's insets (`listRowInsets`) and inner spacing for everything below it."),
@@ -90,11 +90,15 @@ private struct PreviewRows: View {
     var body: some View {
         VStack(spacing: 0) {
             IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true, leading: {
-                Image(systemName: "bell.fill").foregroundStyle(IMTheme.Semantic.destructive)
+                Image(systemName: "bell.fill")
+                    .foregroundStyle(IMTheme.Semantic.destructive)
+                    .frame(width: 28)
             })
             IMDivider(inset: IMTheme.Spacing.lg)
             IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true, leading: {
-                Image(systemName: "internaldrive.fill").foregroundStyle(IMTheme.Semantic.info)
+                Image(systemName: "internaldrive.fill")
+                    .foregroundStyle(IMTheme.Semantic.info)
+                    .frame(width: 28)
             })
         }
     }
@@ -142,6 +146,7 @@ private struct FlatLeadingIcon: View {
         IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
             Image(systemName: "person.crop.circle.fill")
                 .foregroundStyle(IMTheme.Semantic.info)
+                .frame(width: 28)
         })
         .background(IMTheme.Surface.primary)
     }
@@ -154,6 +159,7 @@ private struct CardLeadingIcon: View {
         IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
             Image(systemName: "person.crop.circle.fill")
                 .foregroundStyle(IMTheme.Semantic.info)
+                .frame(width: 28)
         })
         .imCard()
     }
@@ -232,6 +238,7 @@ private struct FlatCustomContent: View {
         IMListRow(showsChevron: true, leading: {
             Image(systemName: "waveform")
                 .foregroundStyle(IMTheme.Semantic.info)
+                .frame(width: 28)
         }, content: {
             Text("Reasoning about reasoning")
                 .font(.headline)
@@ -248,6 +255,7 @@ private struct CardCustomContent: View {
         IMListRow(showsChevron: true, leading: {
             Image(systemName: "waveform")
                 .foregroundStyle(IMTheme.Semantic.info)
+                .frame(width: 28)
         }, content: {
             Text("Reasoning about reasoning")
                 .font(.headline)

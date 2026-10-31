@@ -88,7 +88,9 @@ private struct PreviewRow: View {
                 IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete),
             ]) {
                 IMListRow(title: "Weekly digest", subtitle: "3 new highlights", leading: {
-                    Image(systemName: "envelope.fill").foregroundStyle(IMTheme.Semantic.info)
+                    Image(systemName: "envelope.fill")
+                        .foregroundStyle(IMTheme.Semantic.info)
+                        .frame(width: 28)
                 })
             }
         }

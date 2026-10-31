@@ -13,9 +13,10 @@ struct ActionGridPage: View {
     ) { ActionGridPage() }
 
     var body: some View {
-        // The grid carries its own side and bottom insets, so its preview
-        // and examples run full-bleed, the way it spans a screen.
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
+        // The grid carries its own side and bottom insets and floats its own
+        // tiles, so its preview and examples run edge to edge (`.wide`), the
+        // way it spans a screen.
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .wide) {
             IMActionGrid {
                 IMActionGridRow(
                     IMActionGridButton(systemImage: "square.and.pencil", title: "Compose", action: compose),
@@ -29,7 +30,7 @@ struct ActionGridPage: View {
             }
         } examples: {
             ExampleGroup("Variants") {
-                Example("Row of two", layout: .fullBleed) {
+                Example("Row of two", layout: .wide) {
                     // example: Row of two
                     IMActionGrid {
                         IMActionGridRow(
@@ -39,7 +40,7 @@ struct ActionGridPage: View {
                     }
                     // end example
                 }
-                Example("Row of three", layout: .fullBleed) {
+                Example("Row of three", layout: .wide) {
                     // example: Row of three
                     IMActionGrid {
                         IMActionGridRow(
@@ -50,7 +51,7 @@ struct ActionGridPage: View {
                     }
                     // end example
                 }
-                Example("Row of four", layout: .fullBleed) {
+                Example("Row of four", layout: .wide) {
                     // example: Row of four
                     IMActionGrid {
                         IMActionGridRow(
@@ -65,7 +66,7 @@ struct ActionGridPage: View {
             }
 
             ExampleGroup("Layouts") {
-                Example("Stacked rows", layout: .fullBleed) {
+                Example("Stacked rows", layout: .wide) {
                     // example: Stacked rows
                     IMActionGrid {
                         IMActionGridRow(

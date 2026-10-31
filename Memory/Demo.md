@@ -2,7 +2,7 @@
 scope: The XcodeGen-driven demo catalog app — the split-view browser, CatalogCategory/ComponentEntry registry, the ComponentPage scaffold (preview, playground, examples with source-region code, parameters, accessibility, related), stage layouts, the overlay demo host, inspection controls, debug launch arguments, and project generation.
 globs:
   - Demo/**
-keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, ActionsPages, ShowcasePages, ComponentPage, ExampleGroup, Example, ExamplePair, StagePair, flat and card pair, Surfaces group, example region, "// example:", "// end example", SourceRegions, "#filePath", folder reference, CodeBlock, Playground, PlaygroundRow, CodeBuilder, swiftLiteral, ComponentParameter, ParameterTable, AccessibilityNote, RelatedLinks, openEntry, Stage, StageLayout, floating, fullBleed, fill, pageGutter, no stage box, PageSection, OverlayDemoLauncher, catalogAutoPresent, catalogTarget, IMOverlayActivePreferenceKey, InspectionMenu, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogPresent, catalogShowsCode, Showcase, URLCache, XcodeGen, project.yml, app icon, adding a component page]
+keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, ActionsPages, ShowcasePages, ComponentPage, ExampleGroup, Example, ExamplePair, StagePair, flat and card pair, Surfaces group, example region, "// example:", "// end example", SourceRegions, "#filePath", folder reference, CodeBlock, Playground, PlaygroundRow, CodeBuilder, swiftLiteral, ComponentParameter, ParameterTable, AccessibilityNote, RelatedLinks, openEntry, Stage, StageLayout, floating, fullBleed, wide, fill, pageGutter, flat code region, leading icon column, no stage box, PageSection, OverlayDemoLauncher, catalogAutoPresent, catalogTarget, IMOverlayActivePreferenceKey, InspectionMenu, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogPresent, catalogShowsCode, Showcase, URLCache, XcodeGen, project.yml, app icon, adding a component page]
 updated: 2026-10-31
 ---
 
@@ -57,10 +57,10 @@ Building blocks (`Scaffold/`):
 - **`PageSection(title) { }`** — `IMSectionHeader` over content, both inset by the page gutter (`StageLayout.pageGutter`, `.lg`), `.id(title.lowercased())`. Preview/Playground/Parameters/Accessibility/Related and every `ExampleGroup` use it, so all section headers look alike — sentence case, semibold callout, secondary gray (Preview, Playground, Variants, States, …, Parameters, Accessibility, Related). Titles are written in sentence case; the header renders them as written. It sets `\.catalogTarget` to its lowercased title for its content (`preview`, `playground`, a group), the id `-catalogPresent` matches.
 - **`Stage(layout) { }`** — the component placed directly on the page per its `StageLayout` (below), with no frame around it. Surfaces (buttons, cards) sit bare, the way an app places them; flat widgets (rows, inputs, pickers) get their container (`.imCard()`, `IMSection`, a `Surface.primary` strip) inside the example code itself.
 - **`ExampleGroup("Variants") { }`** — a `PageSection` of examples, `.xl` apart.
-- **`Example("Title", layout:) { }`** — title (`.subheadline` semibold), the live content placed per `layout` (default `.floating`), then `.md` below it a **Code** `DisclosureGroup` styled `.imCard` — a card of its own within the gutters; the package animates the reveal. Collapsed by default. `.id(title.lowercased())`; sets `\.catalogTarget` to its title for its live content.
-- **`ExamplePair("Title") { flat } card: { card }`** — one setup shown both ways an app places it, each half an ordinary example with its own region and Code card: a footnote-semibold secondary **Flat** label over the `flat` content at `.fullBleed`, then a **Card** label over the `card` content at `.floating`, `.lg` apart under the optional title. The content brings its own container — `.background(IMTheme.Surface.primary)` in the flat region, `.imCard()` in the card one — so the shown code is what runs. Region ids are `<Title> / Flat` and `<Title> / Card`; an untitled `ExamplePair { … } card: { … }` (a page's one plain setup) uses `Flat` and `Card`. Each half carries `.id` and `\.catalogTarget` of its region id; a titled pair also ids itself with its title.
+- **`Example("Title", layout:) { }`** — title (`.subheadline` semibold), the live content placed per `layout` (default `.floating`), then a **Code** `DisclosureGroup` styled `.imCard` that follows the demo's presentation (`ExampleBody`): under a `.floating` or `.wide` demo it sits `.md` below as a card of its own within the gutters; under a flat region (`.fullBleed`, `.fill`, `StageLayout.isFlatRegion`) it is a flat, full-bleed `Surface.primary` region attached directly below the demo — a full-width `IMDivider()` between them, no gap, corners, or shadow — the same style demoted with `.imSurfaceStyle(.flat)`. The package animates the reveal in both forms. Collapsed by default. `.id(title.lowercased())`; sets `\.catalogTarget` to its title for its live content.
+- **`ExamplePair("Title") { flat } card: { card }`** — one setup shown both ways an app places it, each half an ordinary example with its own region and Code disclosure (flat and attached under the Flat half, a card under the Card half): a footnote-semibold secondary **Flat** label over the `flat` content at `.fullBleed`, then a **Card** label over the `card` content at `.floating`, `.lg` apart under the optional title. The content brings its own container — `.background(IMTheme.Surface.primary)` in the flat region, `.imCard()` in the card one — so the shown code is what runs. Region ids are `<Title> / Flat` and `<Title> / Card`; an untitled `ExamplePair { … } card: { … }` (a page's one plain setup) uses `Flat` and `Card`. Each half carries `.id` and `\.catalogTarget` of its region id; a titled pair also ids itself with its title.
 - **`StagePair`** — the Preview form of the pair (same labels and placements, no code), built by `ComponentPage(…) { flat } card: { card }`.
-- **`CodeBlock(code)`** — "Swift" caption, a Copy button (`.imGhost`, copies to `UIPasteboard`, success haptic, "Copied" for 1.5 s), and the code in `tokens.typography.code` (monospaced `.footnote`), selectable, in a horizontal `ScrollView` that bleeds to the card edges; always left-to-right.
+- **`CodeBlock(code)`** — "Swift" caption, a Copy button (`.imGhost`, copies to `UIPasteboard`, success haptic, "Copied" for 1.5 s), and the code in `tokens.typography.code` (monospaced `.footnote`), selectable, in a horizontal `ScrollView` that bleeds to the edges of its card or flat region; always left-to-right.
 - **`ParameterTable`** — stacked rows on compact width (name, type, purpose, "Default …"), a four-column `Grid` (Name · Type · Default · Purpose) on regular width, in `.imCard(padding: .imBlock)`.
 - **`AccessibilityNotes`** — icon column + topic + note per row, in `.imCard(padding: .imBlock)`.
 - **`RelatedLinks`** — chevron `IMListRow`s (Showcase targets show `ShowcaseGlyph`), `IMDivider`s between, clipped to the card radius, `.imCard()`; taps call `openEntry`.
@@ -75,10 +75,11 @@ Every stage takes a `StageLayout`:
 | Layout | Placement | Use it for |
 |---|---|---|
 | `.floating` (default) | full width within the page gutters, centered, no padding | surfaces, and flat content wrapped in its `.imCard()` — option (b) |
-| `.fullBleed` | widened past the gutters by `StageLayout.pageGutter` on each side, so it runs edge to edge of the screen (of the 720 pt column on iPad) | option (a): flat strips whose content carries `.background(IMTheme.Surface.primary)` — the Flat half of every pair — and the action grid's preview and examples (the grid carries its own side insets, so its tiles land on the gutters) |
+| `.fullBleed` | widened past the gutters by `StageLayout.pageGutter` on each side, so it runs edge to edge of the screen (of the 720 pt column on iPad) | option (a): flat strips whose content carries `.background(IMTheme.Surface.primary)` — the Flat half of every pair. An example's Code attaches below as a flat region |
+| `.wide` | widened past the gutters exactly like `.fullBleed` | a component that carries its own side insets and floats its own surfaces — the action grid's preview and examples (its tiles land on the gutters). An example's Code stays a card, like `.floating` |
 | `.fill` | edge to edge like `.fullBleed`, on a `Surface.primary` band the scaffold paints, clipped to it | content that is itself a small screen — the FAB page's `SceneFrame` scenes and `HubStage`. The band is the screen; the framing view carries only a fixed height |
 
-Pages pick it with `ComponentPage(…, previewLayout: .fill)`, `Playground(layout: .fill) { … }`, and `Example("Row of two", layout: .fullBleed) { … }` (`ExamplePair` sets its halves itself) — never with negative padding, a frame, or a background of their own outside a region.
+Pages pick it with `ComponentPage(…, previewLayout: .fill)`, `Playground(layout: .fill) { … }`, and `Example("Title string", layout: .fullBleed) { … }` (`ExamplePair` sets its halves itself) — never with negative padding, a frame, or a background of their own outside a region.
 
 ### Screen-level overlays — `OverlayDemoLauncher`
 
@@ -199,6 +200,7 @@ The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy it
    ```
    - The region holds exactly what the user would write: the component plus its container when it needs one (`.imCard()` around a flat row). No catalog helpers inside regions.
    - Stand-in actions are `private func save() {}` at file scope, so code reads `Button("Save", action: save)` like Apple's docs.
+   - Leading SF Symbols in row demos (`IMListRow`'s `leading:`) sit in a fixed `.frame(width: 28)` column, written in the region, so titles line up down a stack whatever each glyph's width (List Row, Swipeable Row, and `RelatedLinks` follow it).
    - Stateful example → a `private struct` view in the same file with the region around its declaration, and the `Example` closure just instantiates it:
      ```swift
      Example("Enabled by a condition") { TermsGate() }
@@ -234,7 +236,7 @@ The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy it
      // end example
      ```
      Reference pages: the Inputs pages (Text Field, Secure Field, Search Field, Text Editor, Slider, Stepper, Toggle, Date Picker, Color Picker) and Selection's Calendar.
-   - Stage fit (the demo rule above): self-surfaced content and carded flat content float (default); a flat strip that spans the screen → `Example(…, layout: .fullBleed)`; content that is itself a small screen → `layout: .fill` (and `previewLayout:` / `Playground(layout:)` for the preview and playground). Never negative padding, a frame, or a box.
+   - Stage fit (the demo rule above): self-surfaced content and carded flat content float (default); a flat strip that spans the screen → `Example(…, layout: .fullBleed)`; a self-inset component whose surfaces float edge to edge (the action grid) → `layout: .wide`; content that is itself a small screen → `layout: .fill` (and `previewLayout:` / `Playground(layout:)` for the preview and playground). Never negative padding, a frame, or a box.
    - Sizes run largest → smallest. Use theme tokens (`IMTheme.Spacing.*`, `IMTheme.Text.secondary`, `IMTheme.Semantic.*`), never raw values or SwiftUI default colors.
 
 6. **Playground** (when options exist): a `private struct <Name>Playground: View` with one `@State` per option, returning
@@ -272,7 +274,7 @@ Rules for category work: don't edit `App/`, `Scaffold/`, `Showcase/`, `Scenes/`,
 
 ## Motion in the catalog
 
-The catalog writes no animation code: the split view, pushes, and the full-screen covers are native; the Code disclosure animates inside the package's `.imCard` disclosure style; the scroll-to-target jump, the copy label swap, and the overlay demo's Close Demo button stepping aside are instant. The motion grep in `Build.md` covers `Demo/Sources`.
+The catalog writes no animation code: the split view, pushes, and the full-screen covers are native; the Code disclosure (card or flat) animates inside the package's `.imCard` disclosure style; the scroll-to-target jump, the copy label swap, and the overlay demo's Close Demo button stepping aside are instant. The motion grep in `Build.md` covers `Demo/Sources`.
 
 ## XcodeGen workflow
 

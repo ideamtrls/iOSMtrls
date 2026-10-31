@@ -51,8 +51,8 @@ struct CodeBlock: View {
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            // Scroll edge to edge of the enclosing card (both hosts pad by
-            // `.lg`) while the code itself keeps the card's inset.
+            // Scroll edge to edge of the enclosing card or flat region (every
+            // host pads by `.lg`) while the code itself keeps that inset.
             .contentMargins(.horizontal, IMTheme.Spacing.lg, for: .scrollContent)
             .padding(.horizontal, -IMTheme.Spacing.lg)
         }
