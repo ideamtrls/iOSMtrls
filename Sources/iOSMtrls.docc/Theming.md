@@ -1,6 +1,6 @@
 # Theming
 
-Re-tune spacing, radii, tints, input metrics, type roles, and motion through the environment. The
+Re-tune spacing, radii, tints, type roles, and motion through the environment. The
 signature look stays fixed.
 
 ## Overview
@@ -10,7 +10,7 @@ iOSMtrls splits its design tokens into two tiers.
 | Tier | Type | Contents | Overridable |
 | --- | --- | --- | --- |
 | Signature | ``IMTheme`` | Surface and page colors, the two-layer shadow recipe, hairline width, selection ring, text and icon colors, press feedback, modal blur | No |
-| Style | ``IMTokens`` | Semantic tints, spacing scale, corner radii, input metrics, type roles, motion curves and gesture thresholds | Yes, per app or per subtree |
+| Style | ``IMTokens`` | Semantic tints, spacing scale, corner radii, type roles, motion curves and gesture thresholds | Yes, per app or per subtree |
 
 The signature tier is the reason the library exists, so it is locked. Swapping the inverted
 white/black surfaces or the shadow recipe would produce a different design system, not a themed

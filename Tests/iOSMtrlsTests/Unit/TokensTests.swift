@@ -90,10 +90,9 @@ final class TokensTests: XCTestCase {
     func testDerivedInsetsFollowTheTokenSet() {
         var custom = IMTokens.standard
         custom.spacing = .init(xs: 1, sm: 2, md: 3, lg: 5, xl: 8, xxl: 13)
-        custom.input.inset = 7
         XCTAssertEqual(custom.rowInsets, EdgeInsets(top: 3, leading: 5, bottom: 3, trailing: 5))
         XCTAssertEqual(custom.blockInsets, EdgeInsets(top: 5, leading: 5, bottom: 5, trailing: 5))
-        // The title bar is fixed chrome: no spacing or input override moves it.
+        // The title bar is fixed chrome: no spacing override moves it.
         XCTAssertEqual(custom.titleBarInsets, EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
     }
 
@@ -193,9 +192,6 @@ final class TokensTests: XCTestCase {
         XCTAssertEqual(tokens.radius.sm, IMTheme.Radius.sm, file: file, line: line)
         XCTAssertEqual(tokens.radius.md, IMTheme.Radius.md, file: file, line: line)
         XCTAssertEqual(tokens.radius.lg, IMTheme.Radius.lg, file: file, line: line)
-
-        XCTAssertEqual(tokens.input.inset, IMTheme.Input.inset, file: file, line: line)
-        XCTAssertEqual(tokens.input.radius, IMTheme.Input.radius, file: file, line: line)
 
         XCTAssertEqual(tokens.typography.pageTitle, IMTheme.Typography.pageTitle, file: file, line: line)
         XCTAssertEqual(tokens.typography.sectionHeader, IMTheme.Typography.sectionHeader, file: file, line: line)

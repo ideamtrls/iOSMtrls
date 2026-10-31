@@ -68,7 +68,6 @@ struct RadiusPage: View {
         .init("IMTheme.Radius.md", type: "CGFloat", default: "12", "Medium affordances: toggles and segmented controls."),
         .init("IMTheme.Radius.sm", type: "CGFloat", default: "8", "Small affordances: chips, badges, compact buttons."),
         .init("tokens.radius", type: "IMTokens.Radius", default: "IMTokens.standard.radius", "The overridable copy read by components. Re-tune with `.imTokens { $0.radius.lg = 10 }`."),
-        .init("IMTheme.Input.radius", type: "CGFloat", default: "14", "Text inputs use their own off-grid radius, `tokens.input.radius`, between `md` and `lg`."),
     ]
 
     static let accessibility: [AccessibilityNote] = [

@@ -105,7 +105,6 @@ struct ThemingPage: View {
         .init("IMTokens.semantic", type: "IMTokens.Semantic", default: "info blue, success green, warning yellow, destructive red", "Status tints read by tags, banners, alerts, and destructive buttons."),
         .init("IMTokens.spacing", type: "IMTokens.Spacing", default: "xs 4, sm 8, md 12, lg 16, xl 24, xxl 32", "The spacing scale components read."),
         .init("IMTokens.radius", type: "IMTokens.Radius", default: "sm 8, md 12, lg 16", "Corner radii for chips, rows, and cards."),
-        .init("IMTokens.input", type: "IMTokens.Input", default: "inset 16, radius 14", "Metrics for the text-input primitives. The inset equals `spacing.lg`: inputs take their side inset from the row recipe, so re-tune `spacing.lg` to move them with every other row."),
         .init("IMTokens.motion", type: "IMTokens.Motion", default: "see Motion", "Springs, fades, and dismiss thresholds."),
         .init("IMTokens.standard", type: "IMTokens", "The stock set. Every member equals its `IMTheme` static, so apps that never override render the stock look."),
         .init("\\.imTokens", type: "EnvironmentValues", default: ".standard", "Read with `@Environment(\\.imTokens)` so your own views follow overrides."),

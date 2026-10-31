@@ -257,23 +257,6 @@ public enum IMTheme {
         public static let lg: CGFloat = 16
     }
 
-    // MARK: - Input metrics
-
-    /// Metrics for the single- and multi-line text input primitives.
-    public enum Input {
-        /// The text inputs' side inset: 16, equal to `Spacing.lg`, the row
-        /// recipe's side inset — an input's first character sits at the same
-        /// inset as every other row's text. The inputs, `IMTextEditor`, and
-        /// `IMFieldLabel` take that inset from the row recipe (the live
-        /// `spacing.lg`), so re-tune `spacing.lg` to move them together.
-        public static let inset: CGFloat = 16
-
-        /// Corner radius for the same input primitives — off-grid (between
-        /// `Radius.md` 12 and `Radius.lg` 16), a pill-ish silhouette shared by
-        /// single- and multi-line inputs.
-        public static let radius: CGFloat = 14
-    }
-
     // MARK: - Decoration metrics
 
     /// Hairline stroke width used by `.imHairline(_:)` and any primitive that

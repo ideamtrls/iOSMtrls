@@ -92,7 +92,7 @@ scene-root view, not to a sub-component.
 | Category | Component | Purpose |
 | --- | --- | --- |
 | Foundations | `IMTheme` | Locked signature tokens: surface and page colors, shadows, hairlines, text and icon colors. |
-| | `IMTokens`, `.imTokens(_:)` | Overridable style tokens (spacing, radii, semantic tints, input metrics, type roles, motion), carried by the environment. |
+| | `IMTokens`, `.imTokens(_:)` | Overridable style tokens (spacing, radii, semantic tints, type roles, motion), carried by the environment. |
 | | `IMElevation`, `.imElevation(_:)` | The two-layer drop-shadow levels: `none`, `low`, `medium`, and `text`. |
 | | `.imHairline(_:color:width:)` | The 0.5 pt outline stroke shared by every surface. |
 | | `IMSurfaceStyle`, `.imSurfaceStyle(_:)` | Elevated or flat surface treatment, so nested surfaces never stack shadows. |

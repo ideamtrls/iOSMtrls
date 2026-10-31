@@ -9,7 +9,7 @@ import SwiftUI
 ///   width, selection ring, and text/icon colors. These are the aesthetic
 ///   point of the library and are not themable.
 /// - **Style tokens** live here: semantic tints, the spacing scale, corner
-///   radii, input metrics, type roles, and motion. They flow through the SwiftUI
+///   radii, type roles, and motion. They flow through the SwiftUI
 ///   environment, so a consumer can re-tune them per app or per subtree with
 ///   `.imTokens(_:)` while every primitive keeps the signature look.
 ///
@@ -92,24 +92,6 @@ public struct IMTokens: Sendable, Equatable {
         }
     }
 
-    /// Metrics for the text-input primitives (`IMTextField`,
-    /// `IMSecureField`, `IMSearchField`, `IMTextEditor`). `inset` defaults to
-    /// 16, the row recipe's side inset; the inputs and `IMFieldLabel` take
-    /// their side inset from the row recipe (`spacing.lg`), so they line up
-    /// with every other row under any spacing override.
-    public struct Input: Sendable, Hashable {
-        public var inset: CGFloat
-        public var radius: CGFloat
-
-        public init(
-            inset: CGFloat = IMTheme.Input.inset,
-            radius: CGFloat = IMTheme.Input.radius
-        ) {
-            self.inset = inset
-            self.radius = radius
-        }
-    }
-
     /// Type roles shared across the system. Same roles as
     /// `IMTheme.Typography` — see there for which components read each one.
     /// Every default is a system text style, so a role keeps scaling with
@@ -183,7 +165,6 @@ public struct IMTokens: Sendable, Equatable {
     public var semantic: Semantic
     public var spacing: Spacing
     public var radius: Radius
-    public var input: Input
     public var typography: Typography
     public var motion: Motion
 
@@ -191,14 +172,12 @@ public struct IMTokens: Sendable, Equatable {
         semantic: Semantic = .init(),
         spacing: Spacing = .init(),
         radius: Radius = .init(),
-        input: Input = .init(),
         typography: Typography = .init(),
         motion: Motion = .init()
     ) {
         self.semantic = semantic
         self.spacing = spacing
         self.radius = radius
-        self.input = input
         self.typography = typography
         self.motion = motion
     }
