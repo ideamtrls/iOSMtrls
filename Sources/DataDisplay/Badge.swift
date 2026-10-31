@@ -9,6 +9,12 @@ import SwiftUI
 /// A thin ring in `IMTheme.Surface.primary` (the page's floating-surface color)
 /// outlines the badge so it stays legible when the host has a non-white
 /// background — matches Apple's own treatment on icons with dark backgrounds.
+/// The count's number is black on a light tint and white on a dark one, so it
+/// reads on any `tint`.
+///
+/// A badge is chrome sized to the glyph it marks, so it stops growing at the
+/// default text size (`DynamicTypeSize.large`) and never truncates — "99+"
+/// always shows in full.
 ///
 /// Apply via the `.imBadge` view modifier:
 ///
@@ -37,6 +43,8 @@ public struct IMBadge: View {
     public let tint: Color?
 
     @Environment(\.imTokens) private var tokens
+    /// The whole environment, to resolve `tint` for the number's color.
+    @Environment(\.self) private var environment
 
     /// Pip metrics — sized to the standard iOS notification treatment, not
     /// the spacing grid: an 8pt dot, a 16pt-minimum count capsule, and a
@@ -55,6 +63,13 @@ public struct IMBadge: View {
     }
 
     public var body: some View {
+        pip
+            // Chrome sized to the glyph it marks: the count stays at its
+            // default size while the text around it grows.
+            .dynamicTypeSize(...DynamicTypeSize.large)
+    }
+
+    @ViewBuilder private var pip: some View {
         let tint = tint ?? tokens.semantic.destructive
         switch content {
         case .dot:
@@ -70,7 +85,10 @@ public struct IMBadge: View {
                 Text(displayText(for: value))
                     .font(.caption2.weight(.semibold))
                     .monospacedDigit()
-                    .foregroundStyle(.white)
+                    .foregroundStyle(Self.numberColor(on: tint.resolve(in: environment)))
+                    // The number keeps its ideal width, so "99+" never
+                    // truncates to "9…" inside a narrow host.
+                    .fixedSize()
                     .padding(.horizontal, Self.countHorizontalPadding)
                     .frame(minWidth: Self.countMinSize, minHeight: Self.countMinSize)
                     .background(Capsule().fill(tint))
@@ -84,6 +102,19 @@ public struct IMBadge: View {
 
     private func displayText(for count: Int) -> String {
         count > 99 ? "99+" : "\(count)"
+    }
+
+    /// The count's number color on a `fill`: black once the fill's relative
+    /// luminance passes 0.5, white otherwise — so the red, blue, and black
+    /// discs keep a white number and a white or yellow disc gets a black one.
+    nonisolated static func numberColor(on fill: Color.Resolved) -> Color {
+        relativeLuminance(of: fill) > 0.5 ? .black : .white
+    }
+
+    /// Relative luminance (WCAG) of a resolved color, from its linear
+    /// components: 0 for black, 1 for white.
+    nonisolated static func relativeLuminance(of color: Color.Resolved) -> Float {
+        0.2126 * color.linearRed + 0.7152 * color.linearGreen + 0.0722 * color.linearBlue
     }
 }
 

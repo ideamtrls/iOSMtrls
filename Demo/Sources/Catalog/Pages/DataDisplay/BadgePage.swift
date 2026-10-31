@@ -164,8 +164,8 @@ struct BadgePage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("A count badge reads “N notifications”. The dot is hidden from VoiceOver, so tell users about new content some other way, such as the host's label."),
-        .dynamicType("The count uses the caption2 style and scales with text size; the capsule has a 16 pt minimum and grows with its digits."),
-        .contrast("White text on the destructive color, ringed by the surface color so it stays legible on any host."),
+        .dynamicType("A badge is chrome sized to the glyph it marks, so it stays at the default text size while the text around it grows. The count uses the caption2 style in a capsule with a 16 pt minimum that widens with its digits and never truncates, so “99+” always shows in full."),
+        .contrast("The number is black on a light tint and white on a dark one (black once the tint's relative luminance passes 0.5), so it reads on any `tint`. A ring in the surface color keeps the badge legible on any host."),
         .reduceMotion("No motion."),
     ]
 }

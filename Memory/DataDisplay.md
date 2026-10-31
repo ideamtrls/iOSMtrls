@@ -6,7 +6,7 @@ globs:
   - Sources/Internal/ImagePipeline.swift
   - Sources/Internal/IndexClamp.swift
   - Sources/Internal/HorizontalPanGesture.swift
-keywords: [IMAvatar, IMTag, IMTagTint, IMSemantic, IMBadge, imHeaderTreatment, IMRemoteImage, IMRemoteImageFallback, accessibilityLabel, decorative image, IMAsyncImageContent, IMImagePipeline, image cache, ContentHelpers, IMTimeline, IMTimelineRow, IMTimelinePosition, IMTimelineDot, djb2, IMCardStack, IMCardStackSwipeDirection, IMCarousel, Identifiable overload, swipe, fling, pager, IndexClamp, HorizontalPanGesture, onSwipe, currentIndex, sideInset, shared contract]
+keywords: [IMAvatar, IMTag, IMTagTint, IMSemantic, IMBadge, numberColor, relative luminance, badge Dynamic Type, imHeaderTreatment, IMRemoteImage, IMRemoteImageFallback, accessibilityLabel, decorative image, IMAsyncImageContent, IMImagePipeline, image cache, ContentHelpers, IMTimeline, IMTimelineRow, IMTimelinePosition, IMTimelineDot, djb2, IMCardStack, IMCardStackSwipeDirection, IMCarousel, Identifiable overload, swipe, fling, pager, IndexClamp, HorizontalPanGesture, onSwipe, currentIndex, sideInset, shared contract]
 updated: 2026-10-31
 ---
 
@@ -34,6 +34,8 @@ Caption-semibold capsule pill. Generic over `Label: View`; string init `IMTag("A
 Notification-pip micro-indicator, NOT a status pill (that's `IMTag`). `Content` enum (`Sendable, Hashable`): `.dot` (8pt attention pip) or `.count(Int)` (capsule, min 16pt, `"99+"` past 99, **hidden when `≤ 0`**). Default tint is `tokens.semantic.destructive`; `tint:` overrides.
 - Apply via modifiers `.imBadge(tint:)` / `.imBadge(count:tint:)` which `overlay(alignment: .topTrailing)` and use `alignmentGuide` to pull the pip half-outside the host corner. Zero-count hiding lets callers bind a live count without conditionally applying the modifier.
 - 1.5pt `IMTheme.Surface.primary` ring keeps it legible on non-white hosts. Dot is `accessibilityHidden`; count exposes `"N notifications"`.
+- **The count's number follows its tint.** The badge resolves `tint` in its own environment (`@Environment(\.self)` → `Color.resolve(in:)`) and draws the number with the internal pure `IMBadge.numberColor(on:)` (`nonisolated static`): **black when the fill's relative luminance passes 0.5, white otherwise**, luminance being the WCAG weighting of the resolved color's linear components (`relativeLuminance(of:)`). Red, blue, and black discs carry a white number; white and yellow discs a black one — so `IMIconButton`'s default `Text.primary` tint is a black disc with a white number in light mode and a white disc with a black number in dark. Pinned by `BadgeTests`.
+- **Chrome sized to the glyph it marks, never truncated.** The body caps its Dynamic Type at the default (`.dynamicTypeSize(...DynamicTypeSize.large)`), so the badge stays put while the text around it grows (the `IMIconButton` glyph it usually marks is a fixed point size), and the count `Text` is `.fixedSize()`, so it keeps its ideal width inside a narrow host and "99+" always shows in full — the capsule extends past the host instead. Applies to every badge: `IMIconButton`'s, `.imBadge`, avatar badges. Pinned by `AdaptiveLayoutSnapshotTests.testBadge` (axXL).
 
 ## IMRemoteImage — `RemoteImage.swift`
 Rounded async image, "one API instead of an AsyncImage switch per call site" — square, or any width and height. Uses the same shared `IMAsyncImageContent` dispatch as `IMAvatar`, backed by `IMImagePipeline`. Clips to `RoundedRectangle(cornerRadius: cornerRadius ?? tokens.radius.sm, .continuous)`.
