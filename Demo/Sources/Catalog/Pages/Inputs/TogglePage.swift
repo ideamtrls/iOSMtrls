@@ -1,0 +1,130 @@
+import SwiftUI
+import iOSMtrls
+
+struct TogglePage: View {
+    static let entry = ComponentEntry(
+        id: "toggle",
+        category: .inputs,
+        title: "Toggle",
+        summary: "Flat settings row with a trailing switch",
+        systemImage: "switch.2",
+        keywords: ["IMRowToggleStyle", "imRow", "toggleStyle", "Toggle", "switch", "settings", "preference"],
+        related: ["datePicker", "stepper", "menuPicker", "authScene"]
+    ) { TogglePage() }
+
+    var body: some View {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            PreviewToggle()
+        } examples: {
+            ExampleGroup("Flat") {
+                Example("Single row") {
+                    FlatToggle()
+                }
+            }
+
+            ExampleGroup("Card") {
+                Example("Stacked in a card") {
+                    CardToggles()
+                }
+            }
+
+            ExampleGroup("States") {
+                Example("Disabled") {
+                    // example: Disabled
+                    Toggle("Sync over Cellular", isOn: .constant(true))
+                        .toggleStyle(.imRow)
+                        .disabled(true)
+                        .imCard()
+                    // end example
+                }
+            }
+
+            ExampleGroup("Content") {
+                Example("Title and detail") {
+                    DetailedToggle()
+                }
+            }
+        }
+    }
+
+    static let parameters: [ComponentParameter] = [
+        .init(".toggleStyle(_:)", type: "IMRowToggleStyle", "Pass `.imRow`. Lays out the label leading and the switch trailing on a 64 pt row."),
+        .init("titleKey", type: "String", "The `Toggle`'s own title. Shown as a headline; also names the switch for VoiceOver."),
+        .init("isOn", type: "Binding<Bool>", "Whether the switch is on."),
+        .init(
+            "label", type: "@ViewBuilder () -> some View",
+            "The `Toggle { }` form, for a multi-line label such as a title with a caption below it."
+        ),
+        .init(".disabled(_:)", type: "Bool", default: "false", "SwiftUI's enabled environment. Dims the switch and stops taps."),
+        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row's spacing for everything below it."),
+    ]
+
+    static let accessibility: [AccessibilityNote] = [
+        .voiceOver("Reads the label, “on” or “off”, and “switch button”; “dimmed” when disabled. The label is passed to the native switch, so it is named even though it is hidden there."),
+        .dynamicType("The label uses the headline style and wraps; the row grows with it from a 64 pt minimum."),
+        .touchTarget("The system switch keeps its standard size; the whole row is at least 64 pt tall."),
+        .reduceMotion("No motion beyond the system switch's own."),
+    ]
+}
+
+private struct PreviewToggle: View {
+    @State private var isOn = true
+
+    var body: some View {
+        Toggle("Notifications", isOn: $isOn)
+            .toggleStyle(.imRow)
+            .imCard()
+    }
+}
+
+// example: Single row
+private struct FlatToggle: View {
+    @State private var isOn = true
+
+    var body: some View {
+        Toggle("Airplane Mode", isOn: $isOn)
+            .toggleStyle(.imRow)
+            .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Stacked in a card
+private struct CardToggles: View {
+    @State private var push = true
+    @State private var email = false
+    @State private var sounds = true
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Toggle("Push Notifications", isOn: $push)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            Toggle("Email Digest", isOn: $email)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            Toggle("Sounds", isOn: $sounds)
+        }
+        .toggleStyle(.imRow)
+        .imCard()
+    }
+}
+// end example
+
+// example: Title and detail
+private struct DetailedToggle: View {
+    @State private var isOn = false
+
+    var body: some View {
+        Toggle(isOn: $isOn) {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
+                Text("Low Data Mode")
+                    .font(.headline)
+                Text("Pause automatic updates and downloads")
+                    .font(.caption)
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
+        }
+        .toggleStyle(.imRow)
+        .imCard()
+    }
+}
+// end example
