@@ -1,14 +1,14 @@
 import SwiftUI
 
 extension View {
-    /// Apply the shared picker-row chrome — the row rhythm of the public
-    /// `.imRowPadding()` (`spacing.lg` horizontal, `spacing.md` vertical, the
-    /// `rowMinHeight` frame), which holds the one definition. Used by
+    /// Apply the shared picker-row chrome — the public `.imRowPadding()`,
+    /// which holds the one definition: 16 pt sides and 22 pt above and below
+    /// the row's tallest content, so a row with a switch or stepper is that
+    /// control's height plus the same padding a text row gets. Used by
     /// `IMColorPicker`, `IMMenuPicker`, `IMStepper`, `IMSlider`, and the
-    /// `.imRow` date/toggle styles — the picker counterpart to `imInputRow()`,
-    /// so a stack of pickers reads at the same row rhythm as any custom
-    /// content padded with `.imRowPadding()`. These are flat rows: no fill, no
-    /// shadow — the caller's card/section/sheet supplies the surface.
+    /// `.imRow` date/toggle styles — the picker counterpart to `imInputRow()`.
+    /// These are flat rows: no fill, no shadow — the caller's
+    /// card/section/sheet supplies the surface.
     func imPickerRow() -> some View {
         imRowPadding()
     }

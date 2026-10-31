@@ -81,7 +81,7 @@ struct TextFieldPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the placeholder or the current text as a text field. The clear button is a separate control spoken as “Clear”, and it appears only while there is text."),
-        .dynamicType("Text uses the body style and scales with text size. The row keeps a 64 pt minimum height and grows with the text."),
+        .dynamicType("Text uses the body style and scales with text size. The row keeps 22 pt above and below the text and grows with it."),
         .touchTarget("The whole row is the tap target: tapping the padding around the text focuses the field."),
         .reduceMotion("No motion."),
     ]

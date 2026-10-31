@@ -74,13 +74,13 @@ struct ListRowPage: View {
         .init("showsChevron", type: "Bool", default: "false", "Adds a trailing `chevron.right` after the trailing slot, the drill-down cue."),
         .init("leading", type: "() -> some View", default: "EmptyView", "Slot ahead of the text: an icon, avatar, or artwork. Omit it for no leading content; a leading-only row spells out `leading:`. Give SF Symbols a fixed width (`.frame(width: 28)`) so titles line up down a stack of rows."),
         .init("trailing", type: "() -> some View", default: "EmptyView", "Slot after the text: a tag or value label. Sits before the chevron. A lone unlabeled trailing closure fills this slot, like `LabeledContent`'s accessory: `IMListRow(title: \"Storage\") { … }`."),
-        .init("content", type: "() -> some View", "Custom text-area content, in place of `title:`/`subtitle:`. Still pinned to a two-line height."),
-        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row recipe's spacing (`spacing.lg` sides, `spacing.md` top and bottom) and the inner spacing for everything below it."),
+        .init("content", type: "() -> some View", "Custom text-area content, in place of `title:`/`subtitle:`."),
+        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row recipe's side spacing (`spacing.lg`) and the inner spacing for everything below it."),
     ]
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the title and subtitle as text. The row is not a button and adds no traits; the chevron is decorative, and selection is only visual, so attach your own tap and `accessibilityAddTraits(.isSelected)` where needed."),
-        .dynamicType("Title uses the headline style and subtitle the caption style, each limited to one line, so long text truncates rather than wraps. Every row keeps a two-line height, 64 pt at the default size whether or not it has a subtitle, that grows with text size."),
+        .dynamicType("Title uses the headline style and subtitle the caption style, each limited to one line, so long text truncates rather than wraps. A row is as tall as its text plus 22 pt above and below, so a row without a subtitle is shorter, and every row grows with text size."),
         .contrast("Title uses `IMTheme.Text.primary` and subtitle `IMTheme.Text.secondary` on `Surface.primary`."),
         .reduceMotion("No motion."),
     ]

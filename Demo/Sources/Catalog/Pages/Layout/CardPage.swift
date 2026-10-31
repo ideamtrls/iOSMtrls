@@ -146,7 +146,7 @@ struct CardPage: View {
         ),
         .init(
             ".imRowPadding()", type: "View modifier",
-            "Applied before the card, pads custom content to the row recipe every library row uses (16 pt sides, 12 pt top and bottom, 64 pt minimum height) so it lines up with list rows, inputs, pickers, and toggles. A headline title over a caption subtitle, 2 pt apart, lands on 64 pt. Follows `.imTokens(_:)` spacing and still applies inside a nested card."
+            "Applied before the card, pads custom content to the row recipe every library row uses (16 pt sides, 22 pt top and bottom) so it lines up with list rows, inputs, pickers, and toggles. Follows `.imTokens(_:)` spacing and still applies inside a nested card."
         ),
         .init(
             ".imSurfaceStyle(_:)", type: "IMSurfaceStyle", default: ".elevated",

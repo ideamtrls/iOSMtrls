@@ -90,7 +90,8 @@ final class TokensTests: XCTestCase {
     func testDerivedInsetsFollowTheTokenSet() {
         var custom = IMTokens.standard
         custom.spacing = .init(xs: 1, sm: 2, md: 3, lg: 5, xl: 8, xxl: 13)
-        XCTAssertEqual(custom.rowInsets, EdgeInsets(top: 3, leading: 5, bottom: 3, trailing: 5))
+        // Rows follow the side spacing; their top and bottom padding is fixed.
+        XCTAssertEqual(custom.rowInsets, EdgeInsets(top: 22, leading: 5, bottom: 22, trailing: 5))
         XCTAssertEqual(custom.blockInsets, EdgeInsets(top: 5, leading: 5, bottom: 5, trailing: 5))
         // The title bar is fixed chrome: no spacing override moves it.
         XCTAssertEqual(custom.titleBarInsets, EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
@@ -100,7 +101,7 @@ final class TokensTests: XCTestCase {
         XCTAssertEqual(EdgeInsets.imRow, IMTokens.standard.rowInsets)
         XCTAssertEqual(EdgeInsets.imBlock, IMTokens.standard.blockInsets)
         XCTAssertEqual(EdgeInsets.imTitleBar, IMTokens.standard.titleBarInsets)
-        XCTAssertEqual(EdgeInsets.imRow, EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+        XCTAssertEqual(EdgeInsets.imRow, EdgeInsets(top: 22, leading: 16, bottom: 22, trailing: 16))
         XCTAssertEqual(EdgeInsets.imTitleBar, EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
     }
 

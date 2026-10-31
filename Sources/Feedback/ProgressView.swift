@@ -45,7 +45,7 @@ public struct IMSpinnerProgressViewStyle: ProgressViewStyle {
 /// Linear determinate progress on a full-bleed `IMTheme.Surface.primary` row.
 /// Renders the supplied `configuration.label` above the bar and
 /// `configuration.currentValueLabel` trailing the title, padded with the row
-/// recipe (`.imRowPadding()`: 16 sides, 12 top/bottom, 64 minimum).
+/// recipe (`.imRowPadding()`: 16 sides, 22 top/bottom).
 ///
 /// Like `IMListRow`, the row paints its own fill only when standing on the
 /// page (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` (`.flat`) it

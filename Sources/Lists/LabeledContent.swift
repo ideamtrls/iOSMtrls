@@ -3,7 +3,7 @@ import SwiftUI
 /// Full-bleed row for label/value pairs. Non-tappable cousin of `IMListRow` —
 /// idiomatic because `LabeledContent` is the SwiftUI stock primitive for
 /// label/value. Padded with the row recipe (`.imRowPadding()`: 16 sides,
-/// 12 top/bottom, 64 minimum), so it lines up with every other row.
+/// 22 top/bottom), so it lines up with every other row.
 ///
 /// Like `IMListRow`, it paints its own `IMTheme.Surface.primary` fill only
 /// when standing on the page (`\.imSurfaceStyle == .elevated`); inside a

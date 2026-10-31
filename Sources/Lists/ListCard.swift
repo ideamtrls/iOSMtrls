@@ -27,7 +27,7 @@ public struct IMListCard<Content: View>: View {
     @Environment(\.imTokens) private var tokens
 
     /// `padding: nil` (the default) pads the content with the row recipe
-    /// (`.imRowPadding()`: 16 sides, 12 top/bottom, 64 minimum); pass insets
+    /// (`.imRowPadding()`: 16 sides, 22 top/bottom); pass insets
     /// to pad the card with `.imCard(padding:)` instead.
     public init(
         padding: EdgeInsets? = nil,
@@ -60,8 +60,7 @@ public struct IMListCard<Content: View>: View {
 struct ListCardPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            // A row's two lines: row title over caption, 2 pt apart — lands
-            // on the 64 pt row height.
+            // A row's two lines: row title over caption, 2 pt apart.
             IMListCard {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Write the release notes")

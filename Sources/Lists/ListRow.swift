@@ -1,17 +1,17 @@
 import SwiftUI
 
 /// Gap between the title and subtitle lines — tighter than `spacing.xs` so
-/// the pair reads as one text block, not two stacked rows. Shared by the
-/// row's two-line height placeholder and `IMListRowStringLabel`.
+/// the pair reads as one text block, not two stacked rows. Used by
+/// `IMListRowStringLabel`.
 private let listRowTitleSubtitleSpacing: CGFloat = 2
 
 /// Full-bleed row for vertical lists. Fills the available width with
 /// `IMTheme.Surface.primary`, no rounded corners, no shadow — meant to sit
 /// flush against neighboring rows or a container's surface. Horizontal
 /// leading/title/trailing layout, padded with the row recipe
-/// (`.imRowPadding()`: 16 sides, 12 top/bottom, 64 minimum). The text column
-/// is pinned to a two-line height, so a one-line row matches a two-line row
-/// at every Dynamic Type size — 64 pt at the default size.
+/// (`.imRowPadding()`: 16 sides, 22 above and below the content), so a
+/// one-line row is shorter than a two-line row and both keep the same space
+/// around their text.
 ///
 /// The fill follows the `\.imSurfaceStyle` nesting contract: standing on the
 /// page (`.elevated`) the row paints its own fill; inside a `.imCard()`
@@ -49,9 +49,6 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
     /// chevron when both are present.
     public let trailing: Trailing
     /// Text-area content rendered where the title/subtitle VStack sits.
-    /// The surrounding ZStack still pins the row to a two-line height via its
-    /// hidden placeholder, so single-line content rows stay the same height as
-    /// two-line rows.
     public let content: Content
 
     @Environment(\.imTokens) private var tokens
@@ -75,17 +72,7 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
     public var body: some View {
         HStack(spacing: tokens.spacing.md) {
             leading
-            // ZStack anchors the column to a two-line height (via the hidden
-            // placeholder), so subtitle-less rows don't shrink. Visible content
-            // centers vertically when shorter, matching the no-subtitle spec.
-            ZStack(alignment: .leading) {
-                VStack(alignment: .leading, spacing: listRowTitleSubtitleSpacing) {
-                    Text(" ").font(tokens.typography.rowTitle)
-                    Text(" ").font(tokens.typography.caption)
-                }
-                .hidden()
-                content
-            }
+            content
             Spacer(minLength: tokens.spacing.sm)
             trailing
             if showsChevron {
@@ -94,9 +81,7 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
                     .foregroundStyle(IMTheme.Icon.muted)
             }
         }
-        // The row recipe: 16 sides, 12 top/bottom, 64 min — with the two-line
-        // placeholder above, one- and two-line rows both land on 64 at the
-        // default text size and stay matched at every Dynamic Type size.
+        // The row recipe: 22 above and below the content, 16 at the sides.
         .imRowPadding()
         // Own fill on the page, none inside a card (see `imFlatRowSurface`).
         .imFlatRowSurface()

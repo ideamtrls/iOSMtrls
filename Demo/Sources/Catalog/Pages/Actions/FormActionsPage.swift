@@ -68,7 +68,7 @@ struct FormActionsPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Each button is read as its own button, destructive first. The destructive role isn't announced, so name what is destroyed (“Delete Task”). Disabled buttons add “dimmed”."),
-        .dynamicType("Labels use the body style and wrap; the buttons keep their 64 pt minimum height and grow with the text. Long labels at large sizes squeeze two side-by-side buttons, so keep them short."),
+        .dynamicType("Labels use the body style and wrap; the buttons keep 22 pt above and below the label and grow with the text. Long labels at large sizes squeeze two side-by-side buttons, so keep them short."),
         .reduceMotion("Press feedback is a short opacity fade with no movement, so it's the same with Reduce Motion on."),
     ]
 }

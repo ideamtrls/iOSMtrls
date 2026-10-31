@@ -269,14 +269,13 @@ public enum IMTheme {
     /// row/tile reads as chosen without becoming a heavy border.
     public static let selectionRingWidth: CGFloat = hairlineWidth * 3
 
-    /// The universal row height — the row recipe's minimum (`.imRowPadding()`),
-    /// shared by every row-like primitive: list rows, labeled content, text
-    /// inputs, pickers, toggles, sliders, steppers, the disclosure header.
-    /// A two-line row (`typography.rowTitle` over `typography.caption`, 2 pt
-    /// apart — 40 pt of text) plus the recipe's 12 pt top and bottom lands
-    /// exactly here at the default text size, so one- and two-line rows are
-    /// the same height; only taller content grows a row.
-    public static let rowMinHeight: CGFloat = 64
+    /// The row recipe's top and bottom padding — the space every row keeps
+    /// above and below its content (`.imRowPadding()`). It is the space a
+    /// 64 pt row leaves around one line of `typography.rowTitle` text, so a
+    /// one-line text row is 64 pt; a second line, a switch, or a segmented
+    /// control adds its own height on top. Fixed, like the title-bar insets:
+    /// spacing overrides move a row's sides, not this.
+    public static let rowVerticalPadding: CGFloat = 22
 
     // MARK: - Motion
 

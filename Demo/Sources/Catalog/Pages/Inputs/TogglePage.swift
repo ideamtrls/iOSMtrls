@@ -53,7 +53,7 @@ struct TogglePage: View {
     }
 
     static let parameters: [ComponentParameter] = [
-        .init(".toggleStyle(_:)", type: "IMRowToggleStyle", "Pass `.imRow`. Lays out the label leading and the switch trailing on a 64 pt row."),
+        .init(".toggleStyle(_:)", type: "IMRowToggleStyle", "Pass `.imRow`. Lays out the label leading and the switch trailing, with 22 pt above and below the switch."),
         .init("titleKey", type: "String", "The `Toggle`'s own title. Shown as a headline; also names the switch for VoiceOver."),
         .init("isOn", type: "Binding<Bool>", "Whether the switch is on."),
         .init(
@@ -66,8 +66,8 @@ struct TogglePage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the label, “on” or “off”, and “switch button”; “dimmed” when disabled. The label is passed to the native switch, so it is named even though it is hidden there."),
-        .dynamicType("The label uses the headline style and wraps; the row grows with it from a 64 pt minimum."),
-        .touchTarget("The system switch keeps its standard size; the whole row is at least 64 pt tall."),
+        .dynamicType("The label uses the headline style and wraps; the row grows with it, keeping 22 pt above and below."),
+        .touchTarget("The system switch keeps its standard size and hit area."),
         .reduceMotion("No motion beyond the system switch's own."),
     ]
 }

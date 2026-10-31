@@ -50,7 +50,7 @@ struct ColorPickerPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the label as a color well button. The label is handed to the native picker, so the swatch is named even though the text is drawn separately."),
-        .dynamicType("The label uses the headline style and wraps; the row grows from a 64 pt minimum. The swatch keeps its system size."),
+        .dynamicType("The label uses the headline style and wraps; the row grows with it, keeping 22 pt above and below. The swatch keeps its system size."),
         .reduceMotion("No motion of its own. The picker sheet is the system's."),
     ]
 }

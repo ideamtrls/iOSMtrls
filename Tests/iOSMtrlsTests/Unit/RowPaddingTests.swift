@@ -3,57 +3,109 @@ import UIKit
 import XCTest
 @testable import iOSMtrls
 
-/// `.imRowPadding()` is the one row recipe: custom content padded with it
-/// matches a picker row's height and text inset, every library row (list
-/// rows, labeled content, text inputs) lands on the same height and inset,
-/// and the recipe follows token overrides.
+/// `.imRowPadding()` is the one row recipe: every row (custom content, list
+/// rows, labeled content, text inputs, picker rows) keeps
+/// `IMTheme.rowVerticalPadding` (22) above and below its content and starts
+/// its text at the same 16 pt inset, so one line of title text makes a 64 pt
+/// row and taller content — a second line, a control — makes a taller row.
 @MainActor
 final class RowPaddingTests: XCTestCase {
     private let width: CGFloat = 402
     private let space = NamedCoordinateSpace.named("row")
 
-    /// A one-line custom row is exactly as tall and as wide as a menu-picker
-    /// row, and its text starts at the picker label's inset.
-    func testMatchesPickerRowHeightAndInset() {
-        let custom = geometry {
+    /// Custom content gets 22 pt above and below and 16 pt at the leading
+    /// side, spanning the full width; one line of title text makes a 64 pt
+    /// row.
+    func testPadsTextOnEveryEdge() {
+        let row = geometry {
             Text("Project Atlas")
                 .font(.headline)
                 .recordFrame(into: $0, id: 0, in: space)
                 .imRowPadding()
         }
-        let picker = geometry { recorder in
+
+        XCTAssertEqual(row.size.width, width)
+        // One headline line is 20.3 pt, so the row is 64.3 pt on device; the
+        // 1x offscreen render rounds the line up to 21, so allow a point.
+        XCTAssertEqual(row.size.height, 64, accuracy: 1)
+        assertTextPadding(row, "custom row")
+        XCTAssertEqual(row.text.minX, IMTheme.Spacing.lg, accuracy: 0.01)
+    }
+
+    /// One- and two-line list rows and a labeled-content row keep the same
+    /// space above and below their text, so a one-line row is shorter than a
+    /// two-line row.
+    func testRowsPadTheirText() {
+        let oneLine = geometry { recorder in
+            IMListRow(leading: { EmptyView() }, trailing: { EmptyView() }) {
+                Text("Account")
+                    .font(.headline)
+                    .recordFrame(into: recorder, id: 0, in: space)
+            }
+        }
+        let twoLine = geometry { recorder in
+            IMListRow(leading: { EmptyView() }, trailing: { EmptyView() }) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Notifications").font(.headline)
+                    Text("Alerts and sounds").font(.caption)
+                }
+                .recordFrame(into: recorder, id: 0, in: space)
+            }
+        }
+        let labeled = geometry { recorder in
+            LabeledContent {
+                Text("Pro")
+            } label: {
+                Text("Plan")
+                    .recordFrame(into: recorder, id: 0, in: space)
+            }
+            .labeledContentStyle(.imRow)
+        }
+
+        assertTextPadding(oneLine, "one-line list row")
+        assertTextPadding(twoLine, "two-line list row")
+        assertTextPadding(labeled, "labeled content")
+        XCTAssertGreaterThan(twoLine.size.height, oneLine.size.height)
+    }
+
+    /// A picker row pads its tallest content: a menu picker (text on both
+    /// sides) is a one-line text row, and a row whose control is taller than
+    /// its label (a stepper's buttons, a switch) is taller than a text row,
+    /// with the label centered.
+    func testControlRowsPadTheirTallestContent() {
+        let text = geometry { _ in
+            Text("Padding").font(.headline).imRowPadding()
+        }
+        let menu = geometry { recorder in
             IMMenuPicker(selection: .constant(1), options: [1, 2], display: { "\($0)" }) {
                 Text("Padding")
                     .recordFrame(into: recorder, id: 0, in: space)
             }
         }
+        let stepper = geometry { recorder in
+            IMStepper(value: .constant(2), in: 0...9) {
+                Text("Guests")
+                    .recordFrame(into: recorder, id: 0, in: space)
+            }
+        }
+        let toggle = geometry { _ in
+            Toggle("Wi-Fi", isOn: .constant(true)).toggleStyle(.imRow)
+        }
 
-        XCTAssertEqual(custom.size, picker.size)
-        XCTAssertEqual(custom.size, CGSize(width: width, height: IMTheme.rowMinHeight))
-        XCTAssertEqual(custom.textX, picker.textX, accuracy: 0.01)
-        XCTAssertEqual(custom.textX, IMTheme.Spacing.lg, accuracy: 0.01)
+        assertTextPadding(menu, "menu picker")
+        XCTAssertEqual(menu.size, text.size)
+        XCTAssertEqual(menu.text.minX, IMTheme.Spacing.lg, accuracy: 0.01)
+        XCTAssertGreaterThan(stepper.size.height, text.size.height)
+        XCTAssertEqual(stepper.text.midY, stepper.size.height / 2, accuracy: 0.5)
+        XCTAssertGreaterThan(toggle.size.height, text.size.height)
     }
 
-    /// The universal row: one- and two-line list rows, a labeled-content row,
-    /// and a text field are all exactly `rowMinHeight` (64) tall at the default
-    /// text size.
-    func testEveryRowIsTheUniversalHeight() {
-        let oneLine = geometry { _ in IMListRow(title: "Account") }
-        let twoLine = geometry { _ in IMListRow(title: "Notifications", subtitle: "Alerts and sounds") }
-        let labeled = geometry { _ in
-            LabeledContent("Plan", value: "Pro")
-                .labeledContentStyle(.imRow)
-        }
+    /// A text field keeps 22 pt above and below the `UITextField` and starts
+    /// it at the 16 pt inset.
+    func testTextFieldPadsItsText() {
         let field = hostedTextField()
-
-        for (name, size) in [
-            ("one-line list row", oneLine.size),
-            ("two-line list row", twoLine.size),
-            ("labeled content", labeled.size),
-            ("text field", field.size),
-        ] {
-            XCTAssertEqual(size, CGSize(width: width, height: IMTheme.rowMinHeight), name)
-        }
+        assertTextPadding(field, "text field")
+        XCTAssertEqual(field.text.minX, IMTheme.Spacing.lg, accuracy: 0.01)
     }
 
     /// Every row's text starts at the row recipe's 16 pt side inset.
@@ -73,30 +125,33 @@ final class RowPaddingTests: XCTestCase {
             }
             .labeledContentStyle(.imRow)
         }
-        let field = hostedTextField()
 
         XCTAssertEqual(IMTheme.Spacing.lg, 16)
-        XCTAssertEqual(listRow.textX, IMTheme.Spacing.lg, accuracy: 0.01, "list row")
-        XCTAssertEqual(labeled.textX, IMTheme.Spacing.lg, accuracy: 0.01, "labeled content")
-        XCTAssertEqual(field.textX, IMTheme.Spacing.lg, accuracy: 0.01, "text field")
+        XCTAssertEqual(listRow.text.minX, IMTheme.Spacing.lg, accuracy: 0.01, "list row")
+        XCTAssertEqual(labeled.text.minX, IMTheme.Spacing.lg, accuracy: 0.01, "labeled content")
     }
 
-    /// Content taller than the minimum grows the row by the vertical inset.
+    /// Tall content grows the row by exactly the vertical inset.
     func testTallContentAddsVerticalInset() {
         let content = geometry { _ in tallContent }
         let padded = geometry { _ in tallContent.imRowPadding() }
-        XCTAssertEqual(padded.size.height, content.size.height + 2 * IMTheme.Spacing.md, accuracy: 0.01)
+        XCTAssertEqual(padded.size.height, content.size.height + 2 * IMTheme.rowVerticalPadding, accuracy: 0.01)
     }
 
-    /// The insets come from the inherited token set.
+    /// The side inset comes from the inherited token set; the top and bottom
+    /// padding is fixed.
     func testFollowsSpacingTokens() {
         let row = geometry { recorder in
             Text("Project Atlas")
                 .recordFrame(into: recorder, id: 0, in: space)
                 .imRowPadding()
-                .imTokens { $0.spacing.lg = 30 }
+                .imTokens {
+                    $0.spacing.lg = 30
+                    $0.spacing.md = 20
+                }
         }
-        XCTAssertEqual(row.textX, 30, accuracy: 0.01)
+        XCTAssertEqual(row.text.minX, 30, accuracy: 0.01)
+        XCTAssertEqual(row.text.minY, IMTheme.rowVerticalPadding, accuracy: 0.01)
     }
 
     // MARK: Helpers
@@ -105,9 +160,21 @@ final class RowPaddingTests: XCTestCase {
         Color.clear.frame(width: 10, height: 100)
     }
 
+    /// The text frame sits `IMTheme.rowVerticalPadding` (22) below the row's
+    /// top edge and above its bottom edge.
+    private func assertTextPadding(
+        _ row: (size: CGSize, text: CGRect),
+        _ name: String,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) {
+        XCTAssertEqual(row.text.minY, IMTheme.rowVerticalPadding, accuracy: 0.01, "\(name) top", file: file, line: line)
+        XCTAssertEqual(row.size.height - row.text.maxY, IMTheme.rowVerticalPadding, accuracy: 0.01, "\(name) bottom", file: file, line: line)
+    }
+
     private func geometry<V: View>(
         @ViewBuilder _ content: (GeometryRecorder) -> V
-    ) -> (size: CGSize, textX: CGFloat) {
+    ) -> (size: CGSize, text: CGRect) {
         let recorder = GeometryRecorder()
         let view = content(recorder)
             .recordSize(into: recorder)
@@ -115,15 +182,15 @@ final class RowPaddingTests: XCTestCase {
         performLayout(of: view, width: width)
         guard let size = recorder.size else {
             XCTFail("view was never laid out")
-            return (.zero, 0)
+            return (.zero, .null)
         }
-        return (size, recorder.frames[0]?.minX ?? -1)
+        return (size, recorder.frames[0] ?? .null)
     }
 
     /// Lays out an `IMTextField` in an off-screen window — its `UITextField`
     /// bridge doesn't lay out under `ImageRenderer` — and returns the field's
-    /// size and the `UITextField`'s leading edge, where its text starts.
-    private func hostedTextField() -> (size: CGSize, textX: CGFloat) {
+    /// size and the `UITextField`'s frame, where its text sits.
+    private func hostedTextField() -> (size: CGSize, text: CGRect) {
         let recorder = GeometryRecorder()
         let host = UIHostingController(rootView:
             IMTextField(text: .constant("Project Atlas"), placeholder: "Title")
@@ -141,9 +208,9 @@ final class RowPaddingTests: XCTestCase {
 
         guard let size = recorder.size, let textField = host.view.firstSubview(of: UITextField.self) else {
             XCTFail("text field was never laid out")
-            return (.zero, -1)
+            return (.zero, .null)
         }
-        return (size, textField.convert(textField.bounds, to: host.view).minX)
+        return (size, textField.convert(textField.bounds, to: host.view))
     }
 }
 

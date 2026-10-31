@@ -50,7 +50,7 @@ struct DatePickerPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
-        .init(".datePickerStyle(_:)", type: "IMRowDatePickerStyle", "Pass `.imRow`. Leading headline label, trailing compact picker, on a 64 pt row."),
+        .init(".datePickerStyle(_:)", type: "IMRowDatePickerStyle", "Pass `.imRow`. Leading headline label, trailing compact picker, with 22 pt above and below the picker."),
         .init("title", type: "String", "The `DatePicker`'s own title. Shown as a headline; also names the control for VoiceOver."),
         .init("selection", type: "Binding<Date>", "The chosen date."),
         .init("in", type: "ClosedRange<Date> / PartialRangeFrom<Date> / PartialRangeThrough<Date>", default: "unbounded", "Earliest and latest selectable dates, read from the `DatePicker` itself."),

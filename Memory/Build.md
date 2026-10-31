@@ -164,9 +164,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
   compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
   pinned by resolved generic type (`TrailingClosureSlotTests`); the row recipe
-  (`RowPaddingTests`: `.imRowPadding()` vs a picker row, and one- and two-line
-  `IMListRow`, `.imRow` `LabeledContent`, and `IMTextField` all 64 pt tall with
-  text at 16 pt — the text field is laid out in a `UIHostingController` in an
+  (`RowPaddingTests`: 22 pt above and below the text of a custom row (64 pt for
+  one headline line), one- and two-line `IMListRow`, `.imRow` `LabeledContent`,
+  a menu picker, and `IMTextField`; stepper and toggle rows taller than a text
+  row; text at 16 pt — the text field is laid out in a `UIHostingController` in an
   off-screen `UIWindow()`, since its UIKit bridge doesn't lay out under
   `ImageRenderer`); harness self-checks.
 

@@ -79,7 +79,7 @@ enum IMTextFieldBridge {
 }
 
 /// Row chrome shared by the text input primitives: the row recipe
-/// (`.imRowPadding()` — 16 sides, 12 top/bottom, 64 minimum), so an input's
+/// (`.imRowPadding()` — 16 sides, 22 top/bottom), so an input's
 /// first character sits at the same inset as every other row's text, plus a
 /// full-row `contentShape` so taps anywhere in the row reach the focus
 /// gesture. Inputs own ALL of their interior spacing, so the canonical wrap

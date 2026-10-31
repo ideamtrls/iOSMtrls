@@ -190,11 +190,17 @@ public struct IMTokens: Sendable, Equatable {
 // MARK: - Derived insets
 
 extension IMTokens {
-    /// The row recipe's insets (horizontal `lg`, vertical `md`) resolved
-    /// against this token set — the padding `.imRowPadding()` gives every
-    /// row-like primitive. Environment-aware counterpart of `EdgeInsets.imRow`.
+    /// The row recipe's insets — `spacing.lg` at the sides,
+    /// `IMTheme.rowVerticalPadding` (22) above and below — resolved against
+    /// this token set: the padding `.imRowPadding()` gives every row-like
+    /// primitive. Environment-aware counterpart of `EdgeInsets.imRow`.
     public var rowInsets: EdgeInsets {
-        EdgeInsets(top: spacing.md, leading: spacing.lg, bottom: spacing.md, trailing: spacing.lg)
+        EdgeInsets(
+            top: IMTheme.rowVerticalPadding,
+            leading: spacing.lg,
+            bottom: IMTheme.rowVerticalPadding,
+            trailing: spacing.lg
+        )
     }
 
     /// Uniform `lg` insets for prose / block cards. Counterpart of

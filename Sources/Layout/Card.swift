@@ -89,13 +89,13 @@ extension View {
     /// rows (list rows, labeled content, inputs, pickers, toggles) in the same
     /// card or stack.
     ///
-    /// Leading-aligns the content across the full width, insets it by the
-    /// inherited `\.imTokens` spacing — `spacing.lg` (16) horizontally,
-    /// `spacing.md` (12) vertically — and holds the row at
-    /// `IMTheme.rowMinHeight` (64), vertically centered. A row's two lines are
-    /// a `typography.rowTitle` title over a `typography.caption` subtitle,
-    /// 2 pt apart: 40 pt of text, so one- and two-line rows both land on 64 at
-    /// the default text size; only longer content grows. Draws no surface:
+    /// The recipe is padding, not a fixed height: `IMTheme.rowVerticalPadding`
+    /// (22) above and below the row's content and the inherited `spacing.lg`
+    /// (16) at the sides (`IMTokens.rowInsets`), with the content
+    /// leading-aligned across the full width. A row is its tallest content
+    /// plus that padding: one line of `typography.rowTitle` text makes a
+    /// 64 pt row; a `typography.caption` subtitle under it, a switch, or a
+    /// segmented control makes it taller by its own height. Draws no surface:
     /// pair it with a bare `.imCard()` (no `padding:`), or a `Surface.primary`
     /// strip for a flat row.
     ///
@@ -120,9 +120,7 @@ private struct RowPaddingModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, tokens.spacing.lg)
-            .padding(.vertical, tokens.spacing.md)
-            .frame(minHeight: IMTheme.rowMinHeight)
+            .padding(tokens.rowInsets)
     }
 }
 

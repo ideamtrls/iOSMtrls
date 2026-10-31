@@ -85,9 +85,11 @@ extension View {
 }
 
 extension EdgeInsets {
-    /// The row recipe's insets: horizontal `.lg` (16), vertical `.md` (12).
+    /// The row recipe's insets: horizontal `.lg` (16), vertical
+    /// `IMTheme.rowVerticalPadding` (22).
     /// For a row, prefer `.imRowPadding()`, which applies these insets from
-    /// the inherited tokens and adds the row min height.
+    /// the inherited tokens, spans the width, and still applies inside a
+    /// nested card.
     public static let imRow = IMTokens.standard.rowInsets
 
     /// Uniform card insets at `.lg` on every edge — for prose / block cards

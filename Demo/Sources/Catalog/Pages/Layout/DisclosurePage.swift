@@ -90,7 +90,7 @@ struct DisclosurePage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the label as an expandable button with its expanded or collapsed state, from SwiftUI's own `DisclosureGroup`. The chevron is decorative."),
-        .dynamicType("The label scales with text size and the header keeps a 64 pt minimum height; long labels wrap."),
+        .dynamicType("The label scales with text size and the header keeps 22 pt above and below it; long labels wrap."),
         .reduceMotion("With Reduce Motion on, the toggle softens to a gentle fade and the content fades in place instead of sliding."),
     ]
 }

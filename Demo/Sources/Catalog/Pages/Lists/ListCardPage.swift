@@ -104,7 +104,7 @@ struct ListCardPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
-        .init("padding", type: "EdgeInsets?", default: "nil", "Interior padding. `nil` uses the row recipe, `.imRowPadding()` (16 pt sides, 12 pt top and bottom, 64 pt minimum height), so a title and subtitle line up with every other row."),
+        .init("padding", type: "EdgeInsets?", default: "nil", "Interior padding. `nil` uses the row recipe, `.imRowPadding()` (16 pt sides, 22 pt top and bottom), so a title and subtitle line up with every other row."),
         .init("content", type: "() -> some View", "The card's contents, stacked leading-aligned with small spacing. For a row's two lines, stack a headline title over a caption subtitle 2 pt apart. The card spans the available width."),
         .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the default padding, inner spacing, corner radius, and elevation for everything below it."),
     ]

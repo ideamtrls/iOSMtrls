@@ -97,12 +97,13 @@ panel title bars keep their own tighter rhythm. The static ``SwiftUICore/EdgeIns
 same insets resolved against ``IMTokens/standard``.
 
 Every row-like component shares one row recipe, ``SwiftUICore/View/imRowPadding()``: the row
-insets plus a 64 pt minimum height (``IMTheme/rowMinHeight``). List rows, labeled content, the
-`.imBar` progress row, ``IMListCard``, text inputs, pickers, toggles, sliders, and steppers all
-apply it, and so does any custom row you pad with it. A row's two lines are a `rowTitle` title
-over a `caption` subtitle, 2 pt apart, so one- and two-line rows are both 64 pt tall at the
-default text size. Because the recipe reads `spacing.lg` and `spacing.md`, a spacing override
-moves every row together, and ``IMFieldLabel`` and ``IMTextEditor`` follow the same side inset.
+insets, with no fixed height. A row keeps ``IMTheme/rowVerticalPadding`` (22 pt) above and below
+its content, the space a 64 pt row leaves around one line of `rowTitle` text, so a one-line text
+row is 64 pt and anything taller (a `caption` subtitle, a switch, a segmented control) adds its
+own height. List rows, labeled content, the `.imBar` progress row, ``IMListCard``, text inputs,
+pickers, toggles, sliders, steppers, and filled buttons all apply it, and so does any custom row
+you pad with it. The sides read `spacing.lg`, so a spacing override moves every row's inset
+together, and ``IMFieldLabel`` and ``IMTextEditor`` follow the same side inset.
 
 ### Semantic tints
 
