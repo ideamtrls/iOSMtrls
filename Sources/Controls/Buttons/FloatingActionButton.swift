@@ -85,10 +85,14 @@ public struct IMFloatingActionButton: View {
     @State private var liveDrag: CGSize = .zero
     @State private var isLifted: Bool = false
     @State private var liftTask: Task<Void, Never>? = nil
+    /// True for the life of a touch. SwiftUI resets it when the gesture ends
+    /// *or is cancelled* — `onEnded` only covers the former.
+    @GestureState private var isTouching: Bool = false
     #if canImport(UIKit)
-    // Prepped on touch-down so the Taptic Engine is warm by the time the
-    // lift timer fires — eliminates first-haptic latency.
-    @State private var liftHaptics = UIImpactFeedbackGenerator(style: .medium)
+    // Created and prepped on the first touch-down (not per init — the FAB
+    // re-inits on every scene-root render) so the Taptic Engine is warm by
+    // the time the lift timer fires — eliminates first-haptic latency.
+    @State private var liftHaptics: UIImpactFeedbackGenerator? = nil
     #endif
     @Environment(\.imTokens) private var tokens
 
@@ -159,6 +163,16 @@ public struct IMFloatingActionButton: View {
             .accessibilityLabel(accessibilityLabel)
             .accessibilityAddTraits(.isButton)
             .gesture(dragGesture)
+            // `onEnded` never runs for a cancelled touch (system interruption,
+            // competing gesture), so the gesture-state reset is the catch-all:
+            // it kills the pending lift so a stale task can't lift the button,
+            // fire the haptic, or turn the next tap into a drag commit. On a
+            // normal release it lands after `onEnded` and is a no-op; either
+            // order leaves a tap intact, since a tap never lifts.
+            .onChange(of: isTouching) { _, touching in
+                if !touching { resetTouch() }
+            }
+            .onDisappear(perform: resetTouch)
     }
 
     /// One gesture handles tap, long-press lift, and drag. A hold timer
@@ -166,17 +180,20 @@ public struct IMFloatingActionButton: View {
     /// the finger's translation in screen-space. Quick releases fire `action`.
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
+            .updating($isTouching) { _, touching, _ in touching = true }
             .onChanged { value in
                 if liftTask == nil {
                     #if canImport(UIKit)
-                    liftHaptics.prepare()
+                    let haptics = liftHaptics ?? UIImpactFeedbackGenerator(style: .medium)
+                    if liftHaptics == nil { liftHaptics = haptics }
+                    haptics.prepare()
                     #endif
                     liftTask = Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(Self.liftHoldMilliseconds))
                         guard !Task.isCancelled else { return }
                         isLifted = true
                         #if canImport(UIKit)
-                        liftHaptics.impactOccurred()
+                        haptics.impactOccurred()
                         #endif
                     }
                 }
@@ -185,19 +202,22 @@ public struct IMFloatingActionButton: View {
                 }
             }
             .onEnded { value in
-                liftTask?.cancel()
-                liftTask = nil
-
                 if isLifted {
                     dragOffset.width += value.translation.width
                     dragOffset.height += value.translation.height
                 } else if hypot(value.translation.width, value.translation.height) < Self.tapSlop {
                     action()
                 }
-
-                liveDrag = .zero
-                isLifted = false
+                resetTouch()
             }
+    }
+
+    /// Ends a touch: cancels any pending lift and drops the button to rest.
+    private func resetTouch() {
+        liftTask?.cancel()
+        liftTask = nil
+        liveDrag = .zero
+        isLifted = false
     }
 }
 

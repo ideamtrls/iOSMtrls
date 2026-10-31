@@ -164,14 +164,8 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
     func makeUIView(context: Context) -> UITextField {
         let tf = UITextField()
         IMTextFieldBridge.configure(tf, text: text, placeholder: placeholder)
-        tf.keyboardType = config.keyboard
-        tf.autocorrectionType = config.autocorrection
-        tf.autocapitalizationType = config.autocapitalization
-        tf.returnKeyType = config.returnKey
+        syncKeyboardTraits(tf)
         tf.isSecureTextEntry = config.isSecure
-        if let contentType = config.textContentType {
-            tf.textContentType = contentType
-        }
         tf.delegate = context.coordinator
         tf.addTarget(
             context.coordinator,
@@ -185,7 +179,15 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
     }
 
     func updateUIView(_ uiView: UITextField, context: Context) {
+        // Fresh closures/config every pass, so a caller's `onSubmit` capturing
+        // plain values (and `resignOnReturn`) never goes stale.
+        context.coordinator.parent = self
         if uiView.text != text { uiView.text = text }
+        if (uiView.placeholder ?? "") != placeholder { uiView.placeholder = placeholder }
+        // A live keyboard doesn't pick up trait changes until it reloads.
+        if syncKeyboardTraits(uiView), uiView.isFirstResponder {
+            uiView.reloadInputViews()
+        }
         // Toggling isSecureTextEntry mid-edit can desync the caret on iOS; pin
         // it back to the end of the current text after the change so reveal
         // doesn't visibly jump. The mismatch guard makes this idempotent — and
@@ -211,6 +213,34 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
         context: Context
     ) -> CGSize? {
         IMTextFieldBridge.sizeThatFits(proposal: proposal, uiView: uiView)
+    }
+
+    /// Writes each keyboard-affecting `config` knob that differs from the
+    /// field — never an unchanged one — and reports whether any changed.
+    @discardableResult
+    private func syncKeyboardTraits(_ tf: UITextField) -> Bool {
+        var changed = false
+        if tf.keyboardType != config.keyboard {
+            tf.keyboardType = config.keyboard
+            changed = true
+        }
+        if tf.autocorrectionType != config.autocorrection {
+            tf.autocorrectionType = config.autocorrection
+            changed = true
+        }
+        if tf.autocapitalizationType != config.autocapitalization {
+            tf.autocapitalizationType = config.autocapitalization
+            changed = true
+        }
+        if tf.returnKeyType != config.returnKey {
+            tf.returnKeyType = config.returnKey
+            changed = true
+        }
+        if tf.textContentType != config.textContentType {
+            tf.textContentType = config.textContentType
+            changed = true
+        }
+        return changed
     }
 
     @MainActor
