@@ -57,7 +57,7 @@ struct SocialPostDetailView: View {
                 Button {
                     model.openProfile(author.id)
                 } label: {
-                    IMAvatar(url: author.avatarURL, initials: author.initials, size: .md)
+                    IMAvatar(url: author.avatarURL, name: author.initials, size: .md)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(author.name) profile")
@@ -112,7 +112,7 @@ struct SocialPostDetailView: View {
                     Button {
                         model.openProfile(author.id)
                     } label: {
-                        IMAvatar(url: author.avatarURL, initials: author.initials, size: .sm)
+                        IMAvatar(url: author.avatarURL, name: author.initials, size: .sm)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("\(author.name) profile")

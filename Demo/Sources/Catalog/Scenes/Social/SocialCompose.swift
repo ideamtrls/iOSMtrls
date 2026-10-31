@@ -26,7 +26,7 @@ struct SocialComposeSheet: View {
             HStack(alignment: .top, spacing: IMTheme.Spacing.sm) {
                 IMAvatar(
                     url: model.selfUser.avatarURL,
-                    initials: model.selfUser.initials,
+                    name: model.selfUser.initials,
                     size: .sm
                 )
                 // Tall cap so the editor grows to fill the full-height sheet

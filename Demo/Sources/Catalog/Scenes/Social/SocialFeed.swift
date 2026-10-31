@@ -136,7 +136,7 @@ private struct PostCard: View {
             Button {
                 model.openProfile(author.id)
             } label: {
-                IMAvatar(url: author.avatarURL, initials: author.initials, size: .md)
+                IMAvatar(url: author.avatarURL, name: author.initials, size: .md)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("\(author.name) profile")

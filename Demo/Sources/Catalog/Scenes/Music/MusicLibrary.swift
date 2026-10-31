@@ -102,7 +102,7 @@ struct MusicLibraryView: View {
             title: catalog.artistName,
             subtitle: "\(catalog.tracks.count) songs · \(catalog.albums.count) albums",
             showsChevron: true,
-            leading: { IMAvatar(url: nil, initials: catalog.artistName, size: .sm) }
+            leading: { IMAvatar(url: nil, name: catalog.artistName, size: .sm) }
         )
         .contentShape(Rectangle())
         .onTapGesture { onOpenArtist() }

@@ -202,7 +202,7 @@ public struct SocialScene: View {
         /// not a profile button — the preview is a snapshot, not a live card.
         private var cardPreview: some View {
             HStack(alignment: .top, spacing: IMTheme.Spacing.sm) {
-                IMAvatar(url: author.avatarURL, initials: author.initials, size: .md)
+                IMAvatar(url: author.avatarURL, name: author.initials, size: .md)
 
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                     PostIdentityHeader(author: author, timestamp: post.timestamp)

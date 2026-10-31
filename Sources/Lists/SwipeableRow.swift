@@ -12,7 +12,7 @@ import UIKit
 public struct IMSwipeAction: Sendable {
     /// The intent behind an action, which drives its default fill and reads
     /// through to assistive tech.
-    public enum Role: Sendable {
+    public enum Role: Sendable, Hashable {
         /// A normal action — fills with `tint`, or a neutral gray when none is
         /// given.
         case normal

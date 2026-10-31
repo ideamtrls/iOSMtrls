@@ -16,10 +16,13 @@ import SwiftUI
 /// external Edit/Done button; omit it to keep edit state internal (reorder
 /// then works via long-press anywhere on a row, no visible handles).
 ///
+/// Like `ForEach`, `Identifiable` items need no `id:`; pass an `id:` key path
+/// for anything else.
+///
 /// ```
 /// @State private var editMode: EditMode = .inactive
 ///
-/// IMReorderableRowList(items: $queue, id: \.id, editMode: $editMode) { track in
+/// IMReorderableRowList($queue, editMode: $editMode) { track in
 ///     IMListRow(title: track.title, subtitle: track.artist)
 /// }
 /// ```
@@ -32,11 +35,12 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
 
     @State private var internalEditMode: EditMode = .inactive
 
-    /// `items` is a binding because reorder writes the new order back.
-    /// `rowInsets` defaults to zero so full-bleed rows (`IMListRow`) touch
-    /// the list edges; pass insets to float card-shaped content instead.
+    /// `items` is a binding because reorder writes the new order back; `id`
+    /// must be stable across reorders. `rowInsets` defaults to zero so
+    /// full-bleed rows (`IMListRow`) touch the list edges; pass insets to
+    /// float card-shaped content instead.
     public init(
-        items: Binding<[Item]>,
+        _ items: Binding<[Item]>,
         id: KeyPath<Item, ID>,
         editMode: Binding<EditMode>? = nil,
         rowInsets: EdgeInsets = EdgeInsets(),
@@ -67,6 +71,20 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
     }
 }
 
+extension IMReorderableRowList where Item: Identifiable, ID == Item.ID {
+    /// Creates a reorderable list keyed on each item's `Identifiable` id —
+    /// the `ForEach(_:content:)` shape. `items`, `editMode`, and `rowInsets`
+    /// behave as in `init(_:id:editMode:rowInsets:content:)`.
+    public init(
+        _ items: Binding<[Item]>,
+        editMode: Binding<EditMode>? = nil,
+        rowInsets: EdgeInsets = EdgeInsets(),
+        @ViewBuilder content: @escaping (Item) -> Content
+    ) {
+        self.init(items, id: \.id, editMode: editMode, rowInsets: rowInsets, content: content)
+    }
+}
+
 // MARK: - Previews
 
 struct ReorderableRowListPreviewContent: View {
@@ -86,7 +104,7 @@ struct ReorderableRowListPreviewContent: View {
     @State private var editMode: EditMode = .active
 
     var body: some View {
-        IMReorderableRowList(items: $queue, id: \.id, editMode: $editMode) { track in
+        IMReorderableRowList($queue, editMode: $editMode) { track in
             IMListRow(title: track.title, subtitle: track.artist)
         }
         .background(IMTheme.Surface.page)

@@ -522,7 +522,7 @@ public struct NowPlayingScene: View {
                 )
                 .frame(maxHeight: .infinity)
             } else {
-                IMReorderableRowList(items: upNext, id: \.id) { track in
+                IMReorderableRowList(upNext, id: \.id) { track in
                     IMListRow(
                         title: track.title,
                         subtitle: track.artist,

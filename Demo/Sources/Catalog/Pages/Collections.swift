@@ -30,7 +30,7 @@ struct IMCardStackPage: View {
                                     .buttonStyle(.imPrimary)
                             }
                         } else {
-                            IMCardStack(deck, id: \.id, onSwipe: { item, _ in
+                            IMCardStack(deck, onSwipe: { item, _ in
                                 deck.removeAll { $0.id == item.id }
                             }) { card in
                                 EpisodeCard(episode: card)
@@ -119,7 +119,7 @@ struct IMCarouselPage: View {
         ComponentPage(entry: Self.entry) {
             catalogGroup(title: "Default") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                    IMCarousel(stories, id: \.id, currentIndex: $index) { story in
+                    IMCarousel(stories, currentIndex: $index) { story in
                         StoryCard(story: story)
                     }
                     .frame(height: 180)

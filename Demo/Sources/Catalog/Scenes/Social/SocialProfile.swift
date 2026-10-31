@@ -28,7 +28,7 @@ struct SocialProfileView: View {
 
     private func headerBlock(_ user: SocialUser) -> some View {
         VStack(spacing: IMTheme.Spacing.sm) {
-            IMAvatar(url: user.avatarURL, initials: user.initials, size: .lg)
+            IMAvatar(url: user.avatarURL, name: user.initials, size: .lg)
             Text(user.name)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(IMTheme.Text.primary)

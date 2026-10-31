@@ -13,8 +13,8 @@ import SwiftUI
 /// Apply via the `.imBadge` view modifier:
 ///
 /// ```
-/// IMAvatar(url: nil, initials: "JD").imBadge()            // dot
-/// IMAvatar(url: nil, initials: "JD").imBadge(count: 12)   // count
+/// IMAvatar(url: nil, name: "Jane Doe").imBadge()            // dot
+/// IMAvatar(url: nil, name: "Jane Doe").imBadge(count: 12)   // count
 /// Image(systemName: "bell").imBadge(count: 3, tint: .blue)
 /// ```
 ///
@@ -24,7 +24,7 @@ public struct IMBadge: View {
 
     /// The two badge flavors: a bare attention dot, or a numeric count
     /// capsule ("99+" past two digits, hidden at zero).
-    public enum Content: Sendable {
+    public enum Content: Sendable, Hashable {
         /// 8pt unread/attention pip with no text.
         case dot
         /// Count capsule; zero hides the badge, values over 99 render "99+".

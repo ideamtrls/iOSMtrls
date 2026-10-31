@@ -11,8 +11,11 @@ import UIKit
 /// Use this for card content (typically wrapped in `IMListCard`). For
 /// row-style content, use `IMReorderableRowList`.
 ///
+/// Like `ForEach`, `Identifiable` items need no `id:`; pass an `id:` key path
+/// for anything else.
+///
 /// ```
-/// IMReorderableCardList(items: $tasks, id: \.id) { task in
+/// IMReorderableCardList($tasks) { task in
 ///     IMListCard {
 ///         Text(task.title).font(.headline)
 ///         // …
@@ -30,7 +33,7 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
     /// back. `id` must be stable across reorders — it's the diffable data
     /// source's identity.
     public init(
-        items: Binding<[Item]>,
+        _ items: Binding<[Item]>,
         id: KeyPath<Item, ID>,
         @ViewBuilder content: @escaping (Item) -> Content
     ) {
@@ -228,6 +231,18 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
     }
 }
 
+extension IMReorderableCardList where Item: Identifiable, ID == Item.ID {
+    /// Creates a reorderable card list keyed on each item's `Identifiable`
+    /// id — the `ForEach(_:content:)` shape. The id doubles as the diffable
+    /// data source's identity, so it must be stable across reorders.
+    public init(
+        _ items: Binding<[Item]>,
+        @ViewBuilder content: @escaping (Item) -> Content
+    ) {
+        self.init(items, id: \.id, content: content)
+    }
+}
+
 // MARK: - Previews
 
 struct ReorderableCardListPreviewContent: View {
@@ -245,7 +260,7 @@ struct ReorderableCardListPreviewContent: View {
     ]
 
     var body: some View {
-        IMReorderableCardList(items: $tasks, id: \.id) { task in
+        IMReorderableCardList($tasks) { task in
             IMListCard {
                 Text(task.title)
                     .font(.headline)

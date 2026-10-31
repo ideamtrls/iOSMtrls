@@ -263,7 +263,7 @@ public struct GalleryScene: View {
                 .foregroundStyle(IMTheme.Text.primary)
                 .padding(.top, IMTheme.Spacing.sm)
 
-            IMReorderableRowList(items: $albums, id: \.name) { album in
+            IMReorderableRowList($albums, id: \.name) { album in
                 Button {
                     addTargets(to: album.name)
                 } label: {

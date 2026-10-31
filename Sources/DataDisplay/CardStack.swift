@@ -1,5 +1,14 @@
 import SwiftUI
 
+/// Direction an `IMCardStack`'s top card flew off in. Semantics are the
+/// caller's job — the stack just reports which way the gesture went.
+/// Top-level (rather than nested in `IMCardStack`) because the stack is
+/// generic and Swift can't name a nested type of a generic without spelling
+/// its type arguments; `IMCardStack.SwipeDirection` aliases it.
+public enum IMCardStackSwipeDirection: Sendable, Hashable {
+    case left, right
+}
+
 /// Tinder-style swipeable card stack. Renders the top item plus a couple of
 /// peeks behind it; the top card is draggable and flings off on horizontal
 /// swipe past a distance or velocity threshold, springing back otherwise.
@@ -14,8 +23,11 @@ import SwiftUI
 /// the depth peek read as a "stack." Give the `IMCardStack` an explicit frame
 /// from the outside.
 ///
+/// Like `ForEach`, `Identifiable` items need no `id:`; pass an `id:` key path
+/// for anything else.
+///
 /// ```
-/// IMCardStack(episodes, id: \.id, onSwipe: { episode, _ in
+/// IMCardStack(episodes, onSwipe: { episode, _ in
 ///     episodes.removeAll { $0.id == episode.id }
 /// }) { episode in
 ///     EpisodeCardView(episode: episode)
@@ -24,11 +36,9 @@ import SwiftUI
 /// ```
 public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: View {
 
-    /// Direction the top card flew off in. Semantics are the caller's job —
-    /// the primitive just reports which way the gesture went.
-    public enum SwipeDirection: Sendable {
-        case left, right
-    }
+    /// Nested spelling of `IMCardStackSwipeDirection` for contexts where
+    /// `IMCardStack`'s generic parameters are known.
+    public typealias SwipeDirection = IMCardStackSwipeDirection
 
     // MARK: - Per-fling tuning
     //
@@ -332,6 +342,20 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     }
 }
 
+extension IMCardStack where Item: Identifiable, ID == Item.ID {
+    /// Creates a card stack keyed on each item's `Identifiable` id — the
+    /// `ForEach(_:content:)` shape. `visibleDepth` and `onSwipe` behave as in
+    /// `init(_:id:visibleDepth:onSwipe:content:)`.
+    public init(
+        _ items: [Item],
+        visibleDepth: Int = 3,
+        onSwipe: @escaping (Item, SwipeDirection) -> Void,
+        @ViewBuilder content: @escaping (Item) -> Content
+    ) {
+        self.init(items, id: \.id, visibleDepth: visibleDepth, onSwipe: onSwipe, content: content)
+    }
+}
+
 // MARK: - Previews
 
 struct CardStackPreviewContent: View {
@@ -350,7 +374,7 @@ struct CardStackPreviewContent: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            IMCardStack(episodes, id: \.id, onSwipe: { episode, _ in
+            IMCardStack(episodes, onSwipe: { episode, _ in
                 episodes.removeAll { $0.id == episode.id }
             }) { episode in
                 RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)

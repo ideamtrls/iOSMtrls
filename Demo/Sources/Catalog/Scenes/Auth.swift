@@ -200,7 +200,7 @@ public struct AuthScene: View {
             Spacer(minLength: 0)
 
             VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                IMAvatar(url: nil, initials: "AL", size: .lg)
+                IMAvatar(url: nil, name: "AL", size: .lg)
                 VStack(spacing: IMTheme.Spacing.sm) {
                     IMPageHeader("Welcome back, Ada")
                     Text("You're all set.")

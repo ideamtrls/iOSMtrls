@@ -61,7 +61,7 @@ final class ReorderableCardListTests: XCTestCase {
         init(items: [Task]) {
             let layout = UICollectionViewCompositionalLayout.list(using: .init(appearance: .plain))
             collectionView = UICollectionView(frame: CGRect(x: 0, y: 0, width: 390, height: 800), collectionViewLayout: layout)
-            let list = IMReorderableCardList(items: .constant(items), id: \.id) { Text($0.title) }
+            let list = IMReorderableCardList(.constant(items), id: \.id) { Text($0.title) }
             coordinator = list.makeCoordinator()
             coordinator.attach(to: collectionView)
             coordinator.applySnapshot(animated: false)

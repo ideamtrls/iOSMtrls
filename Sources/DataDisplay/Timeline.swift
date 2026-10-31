@@ -19,7 +19,7 @@ private let timelineTitleSubtitleSpacing: CGFloat = 2
 // MARK: - Position
 
 /// Where a row sits in its timeline — controls which connector segments draw.
-public enum IMTimelinePosition: Sendable, Equatable {
+public enum IMTimelinePosition: Sendable, Hashable {
     /// First row: line below only.
     case first
     /// Middle row: line above and below.
@@ -267,6 +267,9 @@ extension IMTimelineRow where Marker == IMTimelineDot, Content == IMTimelineRowS
 /// No surface fill is applied — wrap the timeline in `.imCard(padding: .imBlock)`
 /// for the elevated card treatment.
 ///
+/// Like `ForEach`, a collection of `Identifiable` elements needs no `id:`;
+/// pass an `id:` key path for anything else.
+///
 /// ## Marker alignment note
 /// Custom `marker` closures that return views wider than `timelineDotSize`
 /// (10 pt) are valid, but all markers in one timeline should share a consistent
@@ -353,6 +356,40 @@ extension IMTimeline where Marker == IMTimelineDot {
     }
 }
 
+// MARK: - Identifiable conveniences
+
+extension IMTimeline where Data.Element: Identifiable, ID == Data.Element.ID {
+    /// Creates a data-driven timeline keyed on each element's `Identifiable`
+    /// id — the `ForEach(_:content:)` shape.
+    ///
+    /// - Parameters:
+    ///   - data: The collection to display.
+    ///   - marker: View builder for the left-rail marker, given each element.
+    ///   - content: View builder for the right content column, given each element.
+    public init(
+        _ data: Data,
+        @ViewBuilder marker: @escaping (Data.Element) -> Marker,
+        @ViewBuilder content: @escaping (Data.Element) -> Content
+    ) {
+        self.init(data, id: \.id, marker: marker, content: content)
+    }
+}
+
+extension IMTimeline where Marker == IMTimelineDot, Data.Element: Identifiable, ID == Data.Element.ID {
+    /// Creates a data-driven timeline keyed on each element's `Identifiable`
+    /// id, using the default `IMTimelineDot` marker for every row.
+    ///
+    /// - Parameters:
+    ///   - data: The collection to display.
+    ///   - content: View builder for the right content column, given each element.
+    public init(
+        _ data: Data,
+        @ViewBuilder content: @escaping (Data.Element) -> Content
+    ) {
+        self.init(data, id: \.id, content: content)
+    }
+}
+
 // MARK: - Previews
 
 struct TimelinePreviewContent: View {
@@ -392,7 +429,7 @@ struct TimelinePreviewContent: View {
                 // with IMTheme.Semantic.success to demonstrate the tint param.
                 // Per-element tint requires the marker: + content: form because
                 // the string-convenience init takes a fixed tint at construction.
-                IMTimeline(events, id: \.id) { event in
+                IMTimeline(events) { event in
                     IMTimelineDot(tint: event.tint)
                 } content: { event in
                     IMTimelineRowStringLabel(title: event.title, subtitle: event.subtitle)
@@ -400,8 +437,8 @@ struct TimelinePreviewContent: View {
                 .imCard(padding: .imBlock)
 
                 // 2. Custom-marker timeline using IMAvatar in the rail slot.
-                IMTimeline(people, id: \.id) { person in
-                    IMAvatar(url: nil, initials: person.initials, size: .sm)
+                IMTimeline(people) { person in
+                    IMAvatar(url: nil, name: person.initials, size: .sm)
                 } content: { person in
                     IMTimelineRowStringLabel(title: person.name, subtitle: person.detail)
                 }

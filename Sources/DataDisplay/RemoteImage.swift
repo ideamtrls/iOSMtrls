@@ -19,23 +19,24 @@ public struct IMRemoteImage<Fallback: View>: View {
     /// How the loaded image fills the square frame. Defaults to `.fill`.
     public let contentMode: ContentMode
     /// View rendered while loading, on failure, or when `url` is `nil`.
-    @ViewBuilder public var fallback: () -> Fallback
+    public let fallback: Fallback
 
     @Environment(\.imTokens) private var tokens
 
-    /// Creates a remote image with a fully custom fallback view.
+    /// Creates a remote image with a fully custom fallback view. The
+    /// `fallback` builder runs once, here, and the built view is stored.
     public init(
         url: URL?,
         size: CGFloat,
         cornerRadius: CGFloat? = nil,
         contentMode: ContentMode = .fill,
-        @ViewBuilder fallback: @escaping () -> Fallback
+        @ViewBuilder fallback: () -> Fallback
     ) {
         self.url = url
         self.size = size
         self.cornerRadius = cornerRadius
         self.contentMode = contentMode
-        self.fallback = fallback
+        self.fallback = fallback()
     }
 
     public var body: some View {
@@ -43,7 +44,7 @@ public struct IMRemoteImage<Fallback: View>: View {
             img.resizable()
                 .aspectRatio(contentMode: contentMode)
         } fallback: {
-            fallback()
+            fallback
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius ?? tokens.radius.sm, style: .continuous))

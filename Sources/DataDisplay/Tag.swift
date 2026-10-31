@@ -18,7 +18,7 @@ import SwiftUI
 /// because the tag is generic and Swift can't reference a nested type of a
 /// generic without spelling the type arguments — `IMTagTint` keeps
 /// annotations like `let tint: IMTagTint` clean.
-public enum IMTagTint: Sendable {
+public enum IMTagTint: Sendable, Hashable {
     /// Primary text on the neutral fill — categories with no semantic charge.
     case neutral
     /// Informational blue wash — neutral status worth noticing.

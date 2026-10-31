@@ -2,12 +2,12 @@ import SwiftUI
 
 /// Profile glyph in either a circular or rounded-square silhouette. When `url`
 /// resolves, renders the image clipped to the chosen shape. Otherwise renders
-/// initials on a tinted background — the hue is derived from a stable hash of
-/// the initials so the same person always lands on the same color.
+/// the initials of `name` on a tinted background — the hue is derived from a
+/// stable hash of the name so the same person always lands on the same color.
 public struct IMAvatar: View {
     /// Fixed diameter presets — 32/44/64 pt — with a matched initials font
     /// size so the glyph scales with the circle.
-    public enum Size: Sendable {
+    public enum Size: Sendable, Hashable {
         case sm, md, lg
 
         /// Point diameter of this preset — 32/44/64 pt. Public so callers can
@@ -34,24 +34,25 @@ public struct IMAvatar: View {
     /// squares suit grid and workspace contexts — pass one of the
     /// `IMTheme.Radius` values (`sm`/`md`/`lg`) as the corner radius so square
     /// avatars stay on the system's radius scale.
-    public enum Shape: Sendable, Equatable {
+    public enum Shape: Sendable, Hashable {
         case circle
         case square(cornerRadius: CGFloat)
     }
 
     /// Image source; `nil` (or a load failure) falls back to initials.
     public let url: URL?
-    /// Raw name string the fallback initials are derived from; `nil` renders
-    /// a generic person glyph instead.
-    public let initials: String?
+    /// The person's name — the fallback shows the first letter of up to two
+    /// of its words ("Christopher Knight" → "CK") and hashes the whole string
+    /// for the fill hue. `nil` renders a generic person glyph instead.
+    public let name: String?
     /// Diameter preset for the avatar.
     public let size: Size
     /// Silhouette shape. `.circle` is the default; `.square(cornerRadius:)`
     /// suits grid and workspace layouts.
     public let shape: Shape
 
-    // Derived once at init so `body` doesn't re-parse the initials string and
-    // re-hash for the hue on every render.
+    // Derived once at init so `body` doesn't re-parse the name and re-hash
+    // for the hue on every render.
     private let extractedInitials: String
     private let backgroundHue: Double
 
@@ -61,16 +62,17 @@ public struct IMAvatar: View {
     private static let fallbackBrightness: Double = 0.85
 
     /// Creates an avatar. Pass `url: nil` to always render the initials
-    /// fallback; pass `initials: nil` for the generic person-glyph fallback.
-    /// `shape` controls the clip silhouette: `.circle` (default) or
-    /// `.square(cornerRadius:)` for grid/workspace contexts.
-    public init(url: URL?, initials: String? = nil, size: Size = .md, shape: Shape = .circle) {
+    /// fallback; pass `name: nil` for the generic person-glyph fallback.
+    /// `name` is the full name the initials are derived from, not the
+    /// initials themselves. `shape` controls the clip silhouette: `.circle`
+    /// (default) or `.square(cornerRadius:)` for grid/workspace contexts.
+    public init(url: URL?, name: String? = nil, size: Size = .md, shape: Shape = .circle) {
         self.url = url
-        self.initials = initials
+        self.name = name
         self.size = size
         self.shape = shape
-        self.extractedInitials = Self.extractInitials(initials)
-        self.backgroundHue = Self.hue(for: initials ?? "")
+        self.extractedInitials = Self.extractInitials(name)
+        self.backgroundHue = Self.hue(for: name ?? "")
     }
 
     /// A `RoundedRectangle` that represents the chosen shape.
@@ -143,25 +145,25 @@ struct AvatarPreviewContent: View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // All three sizes largest → smallest, initials fallback.
             HStack(spacing: IMTheme.Spacing.lg) {
-                IMAvatar(url: nil, initials: "Jane Doe", size: .lg)
-                IMAvatar(url: nil, initials: "Jane Doe", size: .md)
-                IMAvatar(url: nil, initials: "Jane Doe", size: .sm)
+                IMAvatar(url: nil, name: "Jane Doe", size: .lg)
+                IMAvatar(url: nil, name: "Jane Doe", size: .md)
+                IMAvatar(url: nil, name: "Jane Doe", size: .sm)
             }
             // Shape axis at .lg: circle, then rounded squares from largest to
             // smallest corner radius.
             HStack(spacing: IMTheme.Spacing.lg) {
-                IMAvatar(url: nil, initials: "Jane Doe", size: .lg, shape: .circle)
-                IMAvatar(url: nil, initials: "Jane Doe", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.lg))
-                IMAvatar(url: nil, initials: "Jane Doe", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.md))
-                IMAvatar(url: nil, initials: "Jane Doe", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.sm))
+                IMAvatar(url: nil, name: "Jane Doe", size: .lg, shape: .circle)
+                IMAvatar(url: nil, name: "Jane Doe", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.lg))
+                IMAvatar(url: nil, name: "Jane Doe", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.md))
+                IMAvatar(url: nil, name: "Jane Doe", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.sm))
             }
             // Fallback variants: hashed-hue initials, person glyph, remote URL.
             HStack(spacing: IMTheme.Spacing.lg) {
-                IMAvatar(url: nil, initials: "Christopher Knight")
+                IMAvatar(url: nil, name: "Christopher Knight")
                 IMAvatar(url: nil)
                 IMAvatar(
                     url: URL(string: "https://example.com/avatar.png"),
-                    initials: "Jane Doe"
+                    name: "Jane Doe"
                 )
             }
         }

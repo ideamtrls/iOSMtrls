@@ -17,25 +17,25 @@ struct IMAvatarPage: View {
             // largest → smallest. The square radii ride the radius scale
             // (lg → md → sm), tagged with a tiny legend.
             catalogGroup(title: "Circle") {
-                shapeRow(.circle, initials: "Jane Doe")
+                shapeRow(.circle, name: "Jane Doe")
             }
             catalogGroup(title: "Square") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                    shapeRow(.square(cornerRadius: IMTheme.Radius.lg), initials: "Alex Rivera", legend: "radius lg")
-                    shapeRow(.square(cornerRadius: IMTheme.Radius.md), initials: "Taylor Smith", legend: "radius md")
-                    shapeRow(.square(cornerRadius: IMTheme.Radius.sm), initials: "Christopher Knight", legend: "radius sm")
+                    shapeRow(.square(cornerRadius: IMTheme.Radius.lg), name: "Alex Rivera", legend: "radius lg")
+                    shapeRow(.square(cornerRadius: IMTheme.Radius.md), name: "Taylor Smith", legend: "radius md")
+                    shapeRow(.square(cornerRadius: IMTheme.Radius.sm), name: "Christopher Knight", legend: "radius sm")
                 }
             }
         }
     }
 
     @ViewBuilder
-    private func shapeRow(_ shape: IMAvatar.Shape, initials: String, legend: String? = nil) -> some View {
+    private func shapeRow(_ shape: IMAvatar.Shape, name: String, legend: String? = nil) -> some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
             HStack(spacing: IMTheme.Spacing.md) {
-                IMAvatar(url: nil, initials: initials, size: .lg, shape: shape)
-                IMAvatar(url: nil, initials: initials, size: .md, shape: shape)
-                IMAvatar(url: nil, initials: initials, size: .sm, shape: shape)
+                IMAvatar(url: nil, name: name, size: .lg, shape: shape)
+                IMAvatar(url: nil, name: name, size: .md, shape: shape)
+                IMAvatar(url: nil, name: name, size: .sm, shape: shape)
             }
             if let legend {
                 Text(legend)
@@ -125,11 +125,11 @@ struct IMBadgePage: View {
         ComponentPage(entry: Self.entry) {
             catalogGroup(title: "Dots") {
                 HStack(spacing: IMTheme.Spacing.xl) {
-                    IMAvatar(url: nil, initials: "JD", size: .md)
+                    IMAvatar(url: nil, name: "JD", size: .md)
                         .imBadge()
-                    IMAvatar(url: nil, initials: "AR", size: .md)
+                    IMAvatar(url: nil, name: "AR", size: .md)
                         .imBadge(tint: IMTheme.Semantic.info)
-                    IMAvatar(url: nil, initials: "TS", size: .md)
+                    IMAvatar(url: nil, name: "TS", size: .md)
                         .imBadge(tint: IMTheme.Semantic.success)
                 }
                 .frame(maxWidth: .infinity)
@@ -337,7 +337,7 @@ struct IMSkeletonPage: View {
             // and sweep it — instead of hand-maintaining a skeleton twin.
             catalogGroup(title: "Redacted") {
                 HStack(spacing: IMTheme.Spacing.md) {
-                    IMAvatar(url: nil, initials: "AL", size: .md)
+                    IMAvatar(url: nil, name: "AL", size: .md)
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                         Text("Ada Lovelace")
                             .font(.subheadline.weight(.semibold))
@@ -516,8 +516,8 @@ struct IMTimelinePage: View {
 
             catalogGroup(title: "Markers") {
                 // The container derives first/middle/last positions itself.
-                IMTimeline(teamEvents, id: \.id) { event in
-                    IMAvatar(url: nil, initials: event.initials, size: .sm)
+                IMTimeline(teamEvents) { event in
+                    IMAvatar(url: nil, name: event.initials, size: .sm)
                 } content: { event in
                     VStack(alignment: .leading, spacing: 2) {
                         Text(event.name).font(.subheadline).fontWeight(.medium)

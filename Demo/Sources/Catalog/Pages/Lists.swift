@@ -160,7 +160,7 @@ struct IMReorderableRowListPage: View {
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
                     .padding(.horizontal, IMTheme.Spacing.lg)
-                IMReorderableRowList(items: $queue, id: \.id) { item in
+                IMReorderableRowList($queue) { item in
                     IMListRow(title: item.title, subtitle: item.show)
                 }
                 .frame(minHeight: 320)
@@ -201,7 +201,7 @@ struct IMReorderableCardListPage: View {
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
                     .padding(.horizontal, IMTheme.Spacing.lg)
-                IMReorderableCardList(items: $tasks, id: \.id) { task in
+                IMReorderableCardList($tasks) { task in
                     IMListCard {
                         Text(task.title)
                             .font(.headline)

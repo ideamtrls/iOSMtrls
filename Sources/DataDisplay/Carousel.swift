@@ -8,8 +8,11 @@ import SwiftUI
 /// Visual mechanics only — caller owns the items and the current-index
 /// binding. Pair with `IMPageIndicator` for the dot strip.
 ///
+/// Like `ForEach`, `Identifiable` items need no `id:`; pass an `id:` key path
+/// for anything else.
+///
 /// ```
-/// IMCarousel(stories, id: \.id, currentIndex: $page) { story in
+/// IMCarousel(stories, currentIndex: $page) { story in
 ///     StoryCardView(story: story).imCard()
 /// }
 /// .frame(height: 220)
@@ -169,6 +172,21 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
     }
 }
 
+extension IMCarousel where Item: Identifiable, ID == Item.ID {
+    /// Creates a carousel keyed on each item's `Identifiable` id — the
+    /// `ForEach(_:content:)` shape. `currentIndex`, `sideInset`, and
+    /// `spacing` behave as in `init(_:id:currentIndex:sideInset:spacing:content:)`.
+    public init(
+        _ items: [Item],
+        currentIndex: Binding<Int>,
+        sideInset: CGFloat? = nil,
+        spacing: CGFloat? = nil,
+        @ViewBuilder content: @escaping (Item) -> Content
+    ) {
+        self.init(items, id: \.id, currentIndex: currentIndex, sideInset: sideInset, spacing: spacing, content: content)
+    }
+}
+
 // MARK: - Previews
 
 struct CarouselPreviewContent: View {
@@ -189,7 +207,7 @@ struct CarouselPreviewContent: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            IMCarousel(stories, id: \.id, currentIndex: $page) { story in
+            IMCarousel(stories, currentIndex: $page) { story in
                 RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                     .fill(IMTheme.Surface.primary)
                     .overlay(

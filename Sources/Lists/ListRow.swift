@@ -1,5 +1,10 @@
 import SwiftUI
 
+/// Gap between the title and subtitle lines — tighter than `spacing.xs` so
+/// the pair reads as one text block, not two stacked rows. Shared by the
+/// row's two-line height placeholder and `IMListRowStringLabel`.
+private let listRowTitleSubtitleSpacing: CGFloat = 2
+
 /// Full-bleed row for vertical lists. Fills the available width with
 /// `IMTheme.Surface.primary`, no rounded corners, no shadow — meant to sit
 /// flush against neighboring rows or a container's surface. Horizontal
@@ -15,64 +20,63 @@ import SwiftUI
 ///
 /// The `content` slot replaces the default title/subtitle VStack — use the
 /// `title:`/`subtitle:` convenience inits to get the standard text rendering
-/// without supplying a custom slot.
+/// (an `IMListRowStringLabel`) without supplying a custom slot.
+///
+/// Every slot builder runs once in `init` and the row stores the built views,
+/// so SwiftUI can compare rows and skip the ones that didn't change.
 public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
-    /// Gap between the title and subtitle lines — tighter than `spacing.xs`
-    /// so the pair reads as one text block, not two stacked rows.
-    private static var titleSubtitleSpacing: CGFloat { 2 }
-
     /// Draws the selection ring overlay when true — see the `overlay` note
     /// in `body` for why it's a `strokeBorder`.
-    public var isSelected: Bool
+    public let isSelected: Bool
     /// Renders the trailing `chevron.right` drill-down glyph — see the
     /// type-level note on where it sits relative to `trailing` content.
-    public var showsChevron: Bool
-    /// Slot ahead of the text block — avatar, icon, artwork. Pass
-    /// `EmptyView` (or use a convenience init) to omit.
-    @ViewBuilder public var leading: () -> Leading
+    public let showsChevron: Bool
+    /// Slot ahead of the text block — avatar, icon, artwork. `EmptyView`
+    /// when built with a convenience init that omits it.
+    public let leading: Leading
     /// Slot after the text block — status tag, value label. Sits before the
     /// chevron when both are present.
-    @ViewBuilder public var trailing: () -> Trailing
-    /// Custom text-area content rendered where the title/subtitle VStack sits.
+    public let trailing: Trailing
+    /// Text-area content rendered where the title/subtitle VStack sits.
     /// The surrounding ZStack still pins the row to a two-line height via its
     /// hidden placeholder, so single-line content rows stay the same height as
     /// two-line rows.
-    @ViewBuilder public var content: () -> Content
+    public let content: Content
 
     @Environment(\.imTokens) private var tokens
 
     /// Designated init — supply a fully custom `content` slot in place of the
-    /// default title/subtitle VStack.
+    /// default title/subtitle VStack. Each builder runs once, here.
     public init(
         isSelected: Bool = false,
         showsChevron: Bool = false,
-        @ViewBuilder leading: @escaping () -> Leading,
-        @ViewBuilder trailing: @escaping () -> Trailing,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder content: () -> Content
     ) {
         self.isSelected = isSelected
         self.showsChevron = showsChevron
-        self.leading = leading
-        self.trailing = trailing
-        self.content = content
+        self.leading = leading()
+        self.trailing = trailing()
+        self.content = content()
     }
 
     public var body: some View {
         HStack(spacing: tokens.spacing.md) {
-            leading()
+            leading
             // ZStack anchors the column to a two-line height (via the hidden
             // placeholder), so subtitle-less rows don't shrink. Visible content
             // centers vertically when shorter, matching the no-subtitle spec.
             ZStack(alignment: .leading) {
-                VStack(alignment: .leading, spacing: Self.titleSubtitleSpacing) {
+                VStack(alignment: .leading, spacing: listRowTitleSubtitleSpacing) {
                     Text(" ").font(.headline)
                     Text(" ").font(.caption)
                 }
                 .hidden()
-                content()
+                content
             }
             Spacer(minLength: tokens.spacing.sm)
-            trailing()
+            trailing
             if showsChevron {
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
@@ -96,10 +100,44 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
     }
 }
 
+// MARK: - String label
+
+/// Standard title + optional subtitle label for an `IMListRow`.
+///
+/// Title renders at `.headline` / `IMTheme.Text.primary`, the subtitle (when
+/// non-empty) at `.caption` / `IMTheme.Text.secondary`, each limited to one
+/// line and stacked with the row's tight title/subtitle spacing.
+public struct IMListRowStringLabel: View {
+    let title: String
+    let subtitle: String?
+
+    /// Creates the standard title/subtitle label. Not for direct construction
+    /// — reach for `IMListRow(title:subtitle:…)`, which builds it for you.
+    init(title: String, subtitle: String? = nil) {
+        self.title = title
+        self.subtitle = subtitle
+    }
+
+    public var body: some View {
+        VStack(alignment: .leading, spacing: listRowTitleSubtitleSpacing) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+                .lineLimit(1)
+            if let subtitle, !subtitle.isEmpty {
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(IMTheme.Text.secondary)
+                    .lineLimit(1)
+            }
+        }
+    }
+}
+
 // MARK: - String convenience inits
 
-extension IMListRow {
-    /// Renders the standard headline/caption VStack into the `content` slot —
+extension IMListRow where Content == IMListRowStringLabel {
+    /// Fills the `content` slot with the standard `IMListRowStringLabel` —
     /// title in headline/primary, optional subtitle in caption/secondary, each
     /// limited to one line. Use this when the row only needs text; supply a
     /// custom `content` slot for anything richer.
@@ -108,30 +146,16 @@ extension IMListRow {
         subtitle: String? = nil,
         isSelected: Bool = false,
         showsChevron: Bool = false,
-        @ViewBuilder leading: @escaping () -> Leading,
-        @ViewBuilder trailing: @escaping () -> Trailing
-    ) where Content == AnyView {
-        let spacing = Self.titleSubtitleSpacing
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
         self.init(
             isSelected: isSelected,
             showsChevron: showsChevron,
             leading: leading,
             trailing: trailing
         ) {
-            AnyView(
-                VStack(alignment: .leading, spacing: spacing) {
-                    Text(title)
-                        .font(.headline)
-                        .foregroundStyle(IMTheme.Text.primary)
-                        .lineLimit(1)
-                    if let subtitle, !subtitle.isEmpty {
-                        Text(subtitle)
-                            .font(.caption)
-                            .foregroundStyle(IMTheme.Text.secondary)
-                            .lineLimit(1)
-                    }
-                }
-            )
+            IMListRowStringLabel(title: title, subtitle: subtitle)
         }
     }
 }
@@ -143,8 +167,8 @@ extension IMListRow where Trailing == EmptyView {
         subtitle: String? = nil,
         isSelected: Bool = false,
         showsChevron: Bool = false,
-        @ViewBuilder leading: @escaping () -> Leading
-    ) where Content == AnyView {
+        @ViewBuilder leading: () -> Leading
+    ) where Content == IMListRowStringLabel {
         self.init(
             title: title,
             subtitle: subtitle,
@@ -159,8 +183,8 @@ extension IMListRow where Trailing == EmptyView {
     public init(
         isSelected: Bool = false,
         showsChevron: Bool = false,
-        @ViewBuilder leading: @escaping () -> Leading,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder content: () -> Content
     ) {
         self.init(
             isSelected: isSelected,
@@ -179,8 +203,8 @@ extension IMListRow where Leading == EmptyView {
         subtitle: String? = nil,
         isSelected: Bool = false,
         showsChevron: Bool = false,
-        @ViewBuilder trailing: @escaping () -> Trailing
-    ) where Content == AnyView {
+        @ViewBuilder trailing: () -> Trailing
+    ) where Content == IMListRowStringLabel {
         self.init(
             title: title,
             subtitle: subtitle,
@@ -195,8 +219,8 @@ extension IMListRow where Leading == EmptyView {
     public init(
         isSelected: Bool = false,
         showsChevron: Bool = false,
-        @ViewBuilder trailing: @escaping () -> Trailing,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder content: () -> Content
     ) {
         self.init(
             isSelected: isSelected,
@@ -215,7 +239,7 @@ extension IMListRow where Leading == EmptyView, Trailing == EmptyView {
         subtitle: String? = nil,
         isSelected: Bool = false,
         showsChevron: Bool = false
-    ) where Content == AnyView {
+    ) where Content == IMListRowStringLabel {
         self.init(
             title: title,
             subtitle: subtitle,
@@ -230,7 +254,7 @@ extension IMListRow where Leading == EmptyView, Trailing == EmptyView {
     public init(
         isSelected: Bool = false,
         showsChevron: Bool = false,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder content: () -> Content
     ) {
         self.init(
             isSelected: isSelected,

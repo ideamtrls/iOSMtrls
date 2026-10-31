@@ -33,9 +33,9 @@ struct SocialNotificationsView: View {
                 } label: {
                     IMListRow(leading: {
                         if notification.isRead {
-                            IMAvatar(url: actor.avatarURL, initials: actor.initials, size: .sm)
+                            IMAvatar(url: actor.avatarURL, name: actor.initials, size: .sm)
                         } else {
-                            IMAvatar(url: actor.avatarURL, initials: actor.initials, size: .sm)
+                            IMAvatar(url: actor.avatarURL, name: actor.initials, size: .sm)
                                 .imBadge(tint: IMTheme.Semantic.info)
                         }
                     }, trailing: {
