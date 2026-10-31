@@ -15,20 +15,27 @@ struct StepperPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PreviewStepper()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewStepper()
+                .imCard()
         } playground: {
             StepperPlayground()
         } examples: {
-            ExampleGroup("Flat") {
-                Example("Titled", layout: .fullBleed) {
+            ExampleGroup("Surfaces") {
+                ExamplePair("Titled") {
                     FlatStepper()
+                } card: {
+                    CardStepper()
                 }
-                Example("Custom step", layout: .fullBleed) {
-                    StepByFive()
+                ExamplePair("Custom step") {
+                    FlatStepByFive()
+                } card: {
+                    CardStepByFive()
                 }
-            }
-
-            ExampleGroup("Card") {
-                Example("Stacked in a card") {
+                ExamplePair("Stacked") {
+                    FlatSteppers()
+                } card: {
                     CardSteppers()
                 }
             }
@@ -68,11 +75,10 @@ private struct PreviewStepper: View {
 
     var body: some View {
         IMStepper("Guests", value: $guests, in: 1...12)
-            .imCard()
     }
 }
 
-// example: Titled
+// example: Titled / Flat
 private struct FlatStepper: View {
     @State private var guests = 2
 
@@ -83,8 +89,19 @@ private struct FlatStepper: View {
 }
 // end example
 
-// example: Custom step
-private struct StepByFive: View {
+// example: Titled / Card
+private struct CardStepper: View {
+    @State private var guests = 2
+
+    var body: some View {
+        IMStepper("Guests", value: $guests, in: 1...12)
+            .imCard()
+    }
+}
+// end example
+
+// example: Custom step / Flat
+private struct FlatStepByFive: View {
     @State private var minutes = 15
 
     var body: some View {
@@ -94,7 +111,37 @@ private struct StepByFive: View {
 }
 // end example
 
-// example: Stacked in a card
+// example: Custom step / Card
+private struct CardStepByFive: View {
+    @State private var minutes = 15
+
+    var body: some View {
+        IMStepper("Reminder (min)", value: $minutes, in: 5...60, step: 5)
+            .imCard()
+    }
+}
+// end example
+
+// example: Stacked / Flat
+private struct FlatSteppers: View {
+    @State private var adults = 2
+    @State private var children = 0
+    @State private var rooms = 1
+
+    var body: some View {
+        VStack(spacing: 0) {
+            IMStepper("Adults", value: $adults, in: 1...8)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMStepper("Children", value: $children, in: 0...6)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMStepper("Rooms", value: $rooms, in: 1...4)
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Stacked / Card
 private struct CardSteppers: View {
     @State private var adults = 2
     @State private var children = 0

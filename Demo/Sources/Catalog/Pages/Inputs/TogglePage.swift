@@ -15,15 +15,20 @@ struct TogglePage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PreviewToggle()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewToggle()
+                .imCard()
         } examples: {
-            ExampleGroup("Flat") {
-                Example("Single row", layout: .fullBleed) {
+            ExampleGroup("Surfaces") {
+                ExamplePair("Single row") {
                     FlatToggle()
+                } card: {
+                    CardToggle()
                 }
-            }
-
-            ExampleGroup("Card") {
-                Example("Stacked in a card") {
+                ExamplePair("Stacked") {
+                    FlatToggles()
+                } card: {
                     CardToggles()
                 }
             }
@@ -73,11 +78,10 @@ private struct PreviewToggle: View {
     var body: some View {
         Toggle("Notifications", isOn: $isOn)
             .toggleStyle(.imRow)
-            .imCard()
     }
 }
 
-// example: Single row
+// example: Single row / Flat
 private struct FlatToggle: View {
     @State private var isOn = true
 
@@ -89,7 +93,39 @@ private struct FlatToggle: View {
 }
 // end example
 
-// example: Stacked in a card
+// example: Single row / Card
+private struct CardToggle: View {
+    @State private var isOn = true
+
+    var body: some View {
+        Toggle("Airplane Mode", isOn: $isOn)
+            .toggleStyle(.imRow)
+            .imCard()
+    }
+}
+// end example
+
+// example: Stacked / Flat
+private struct FlatToggles: View {
+    @State private var push = true
+    @State private var email = false
+    @State private var sounds = true
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Toggle("Push Notifications", isOn: $push)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            Toggle("Email Digest", isOn: $email)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            Toggle("Sounds", isOn: $sounds)
+        }
+        .toggleStyle(.imRow)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Stacked / Card
 private struct CardToggles: View {
     @State private var push = true
     @State private var email = false

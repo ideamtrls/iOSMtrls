@@ -1,7 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// Live configurator: the component on a stage, the controls that drive it
+/// Live configurator: the component on the page, the controls that drive it
 /// in a card (built from the library's own widgets, hairline-separated), and
 /// the Swift code for the current options, regenerated on every change.
 ///
@@ -20,7 +20,8 @@ import iOSMtrls
 /// }
 /// ```
 ///
-/// `layout` sets how the stage lays out the preview (`StageLayout`).
+/// `layout` sets where the preview sits (`StageLayout`): floating within the
+/// gutters by default, `.fill` for a screen-like preview.
 struct Playground<Preview: View, Controls: View>: View {
     let layout: StageLayout
     let preview: Preview
@@ -28,7 +29,7 @@ struct Playground<Preview: View, Controls: View>: View {
     let code: String
 
     init(
-        layout: StageLayout = .padded,
+        layout: StageLayout = .floating,
         @ViewBuilder preview: () -> Preview,
         @ViewBuilder controls: () -> Controls,
         @CodeBuilder code: () -> [String]

@@ -13,23 +13,21 @@ struct ActionGridPage: View {
     ) { ActionGridPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fill) {
-            GridFrame {
-                IMActionGrid {
-                    IMActionGridRow(
-                        IMActionGridButton(systemImage: "square.and.pencil", title: "Compose", action: compose),
-                        IMActionGridButton(systemImage: "magnifyingglass", title: "Search", action: search)
-                    )
-                    IMActionGridRow(
-                        IMActionGridButton(systemImage: "list.bullet.rectangle", title: "Feed", action: openFeed),
-                        IMActionGridButton(systemImage: "bell", title: "Alerts", action: openAlerts),
-                        IMActionGridButton(systemImage: "rectangle.portrait.and.arrow.right", title: "Exit", action: signOut)
-                    )
-                }
+        // The grid carries its own side and bottom insets, so its preview
+        // and examples run full-bleed, the way it spans a screen.
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
+            IMActionGrid {
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "square.and.pencil", title: "Compose", action: compose),
+                    IMActionGridButton(systemImage: "magnifyingglass", title: "Search", action: search)
+                )
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "list.bullet.rectangle", title: "Feed", action: openFeed),
+                    IMActionGridButton(systemImage: "bell", title: "Alerts", action: openAlerts),
+                    IMActionGridButton(systemImage: "rectangle.portrait.and.arrow.right", title: "Exit", action: signOut)
+                )
             }
         } examples: {
-            // The grid carries its own side and bottom insets, so its
-            // examples run full-bleed, the way it spans a screen.
             ExampleGroup("Variants") {
                 Example("Row of two", layout: .fullBleed) {
                     // example: Row of two
@@ -111,24 +109,6 @@ private func search() {}
 private func openFeed() {}
 private func openAlerts() {}
 private func signOut() {}
-
-/// The grid is anchored to the bottom of whatever it fills, so the preview
-/// gives it a fixed-height area to sit in, on a `.fill` stage whose frame is
-/// that area's edge.
-private struct GridFrame<Content: View>: View {
-    let content: Content
-
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
-    }
-
-    var body: some View {
-        content
-            .frame(maxWidth: .infinity)
-            .frame(height: 280)
-            .background(IMTheme.Surface.page)
-    }
-}
 
 // example: In an actions overlay
 private struct NotesScreen: View {

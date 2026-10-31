@@ -15,12 +15,19 @@ struct CalendarPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             MonthCalendar()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            MonthCalendar()
+                .imCard()
         } playground: {
             CalendarPlayground()
         } examples: {
-            ExampleGroup("Variants") {
-                Example("Flat") { FlatCalendar() }
-                Example("In a card") { CardCalendar() }
+            ExampleGroup("Surfaces") {
+                ExamplePair {
+                    FlatCalendar()
+                } card: {
+                    CardCalendar()
+                }
             }
 
             ExampleGroup("States") {
@@ -76,7 +83,6 @@ private struct MonthCalendar: View {
 
     var body: some View {
         IMCalendar(month: selectedDay, selection: $selectedDay, markers: sampleMarkers)
-            .imCard()
     }
 }
 
@@ -93,7 +99,7 @@ private struct FlatCalendar: View {
 }
 // end example
 
-// example: In a card
+// example: Card
 private struct CardCalendar: View {
     @State private var selectedDay = Date()
 

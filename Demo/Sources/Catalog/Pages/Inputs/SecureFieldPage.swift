@@ -15,15 +15,18 @@ struct SecureFieldPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PreviewField()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewField()
+                .imCard()
         } playground: {
             SecureFieldPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
-                Example("Card") {
-                    CardField()
-                }
-                Example("Flat", layout: .fullBleed) {
+                ExamplePair {
                     FlatField()
+                } card: {
+                    CardField()
                 }
             }
 
@@ -79,20 +82,8 @@ private struct PreviewField: View {
 
     var body: some View {
         IMSecureField(text: $password)
-            .imCard()
     }
 }
-
-// example: Card
-private struct CardField: View {
-    @State private var password = ""
-
-    var body: some View {
-        IMSecureField(text: $password)
-            .imCard()
-    }
-}
-// end example
 
 // example: Flat
 private struct FlatField: View {
@@ -101,6 +92,17 @@ private struct FlatField: View {
     var body: some View {
         IMSecureField(text: $password)
             .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Card
+private struct CardField: View {
+    @State private var password = ""
+
+    var body: some View {
+        IMSecureField(text: $password)
+            .imCard()
     }
 }
 // end example

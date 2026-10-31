@@ -15,23 +15,32 @@ struct SliderPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PreviewSlider()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewSlider()
+                .imCard()
         } playground: {
             SliderPlayground()
         } examples: {
-            ExampleGroup("Flat") {
-                Example("Labeled", layout: .fullBleed) {
+            ExampleGroup("Surfaces") {
+                ExamplePair("Labeled") {
                     FlatLabeledSlider()
+                } card: {
+                    CardLabeledSlider()
                 }
-                Example("Icon ends", layout: .fullBleed) {
+                ExamplePair("Icon ends") {
                     FlatIconSlider()
+                } card: {
+                    CardIconSlider()
                 }
-                Example("Text ends", layout: .fullBleed) {
+                ExamplePair("Text ends") {
                     FlatTextSlider()
+                } card: {
+                    CardTextSlider()
                 }
-            }
-
-            ExampleGroup("Card") {
-                Example("Stacked in a card") {
+                ExamplePair("Stacked") {
+                    FlatSliders()
+                } card: {
                     CardSliders()
                 }
             }
@@ -75,11 +84,10 @@ private struct PreviewSlider: View {
 
     var body: some View {
         IMSlider(value: $volume, in: 0...1, label: "Volume", leading: .icon("speaker.fill"), trailing: .icon("speaker.wave.3.fill"))
-            .imCard()
     }
 }
 
-// example: Labeled
+// example: Labeled / Flat
 private struct FlatLabeledSlider: View {
     @State private var volume = 0.6
 
@@ -90,7 +98,18 @@ private struct FlatLabeledSlider: View {
 }
 // end example
 
-// example: Icon ends
+// example: Labeled / Card
+private struct CardLabeledSlider: View {
+    @State private var volume = 0.6
+
+    var body: some View {
+        IMSlider(value: $volume, in: 0...1, label: "Volume")
+            .imCard()
+    }
+}
+// end example
+
+// example: Icon ends / Flat
 private struct FlatIconSlider: View {
     @State private var brightness = 0.4
 
@@ -106,7 +125,23 @@ private struct FlatIconSlider: View {
 }
 // end example
 
-// example: Text ends
+// example: Icon ends / Card
+private struct CardIconSlider: View {
+    @State private var brightness = 0.4
+
+    var body: some View {
+        IMSlider(
+            value: $brightness,
+            in: 0...1,
+            leading: .icon("sun.min"),
+            trailing: .icon("sun.max.fill")
+        )
+        .imCard()
+    }
+}
+// end example
+
+// example: Text ends / Flat
 private struct FlatTextSlider: View {
     @State private var radius = 40.0
 
@@ -123,7 +158,43 @@ private struct FlatTextSlider: View {
 }
 // end example
 
-// example: Stacked in a card
+// example: Text ends / Card
+private struct CardTextSlider: View {
+    @State private var radius = 40.0
+
+    var body: some View {
+        IMSlider(
+            value: $radius,
+            in: 0...100,
+            label: "Search Radius",
+            leading: .text("0 km"),
+            trailing: .text("100 km")
+        )
+        .imCard()
+    }
+}
+// end example
+
+// example: Stacked / Flat
+private struct FlatSliders: View {
+    @State private var volume = 0.6
+    @State private var bass = 30.0
+    @State private var treble = 70.0
+
+    var body: some View {
+        VStack(spacing: 0) {
+            IMSlider(value: $volume, in: 0...1, label: "Volume", leading: .icon("speaker.fill"), trailing: .icon("speaker.wave.3.fill"))
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMSlider(value: $bass, in: 0...100, label: "Bass", leading: .text("0"), trailing: .text("100"))
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMSlider(value: $treble, in: 0...100, label: "Treble", leading: .text("0"), trailing: .text("100"))
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Stacked / Card
 private struct CardSliders: View {
     @State private var volume = 0.6
     @State private var bass = 30.0

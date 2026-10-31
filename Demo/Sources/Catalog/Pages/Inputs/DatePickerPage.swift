@@ -15,17 +15,22 @@ struct DatePickerPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PreviewDatePicker()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewDatePicker()
+                .imCard()
         } playground: {
             DatePickerPlayground()
         } examples: {
-            ExampleGroup("Flat") {
-                Example("Date and time", layout: .fullBleed) {
+            ExampleGroup("Surfaces") {
+                ExamplePair("Date and time") {
                     FlatDatePicker()
+                } card: {
+                    CardDatePicker()
                 }
-            }
-
-            ExampleGroup("Card") {
-                Example("Stacked in a card") {
+                ExamplePair("Stacked") {
+                    FlatDatePickers()
+                } card: {
                     CardDatePickers()
                 }
             }
@@ -66,11 +71,10 @@ private struct PreviewDatePicker: View {
     var body: some View {
         DatePicker("Starts", selection: $date)
             .datePickerStyle(.imRow)
-            .imCard()
     }
 }
 
-// example: Date and time
+// example: Date and time / Flat
 private struct FlatDatePicker: View {
     @State private var date = Date()
 
@@ -82,7 +86,36 @@ private struct FlatDatePicker: View {
 }
 // end example
 
-// example: Stacked in a card
+// example: Date and time / Card
+private struct CardDatePicker: View {
+    @State private var date = Date()
+
+    var body: some View {
+        DatePicker("Starts", selection: $date)
+            .datePickerStyle(.imRow)
+            .imCard()
+    }
+}
+// end example
+
+// example: Stacked / Flat
+private struct FlatDatePickers: View {
+    @State private var starts = Date()
+    @State private var ends = Date().addingTimeInterval(3600)
+
+    var body: some View {
+        VStack(spacing: 0) {
+            DatePicker("Starts", selection: $starts)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            DatePicker("Ends", selection: $ends)
+        }
+        .datePickerStyle(.imRow)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Stacked / Card
 private struct CardDatePickers: View {
     @State private var starts = Date()
     @State private var ends = Date().addingTimeInterval(3600)

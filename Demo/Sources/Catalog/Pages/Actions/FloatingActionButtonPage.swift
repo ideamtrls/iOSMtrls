@@ -23,7 +23,7 @@ struct FloatingActionButtonPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 // The hub fills the scene it's attached to, so each example
-                // gives it a small scene that fills the example's frame.
+                // gives it a small scene on an edge-to-edge `.fill` band.
                 Example("Hub with an actions menu", layout: .fill) {
                     SceneFrame { NotesScreen() }
                 }
@@ -73,9 +73,9 @@ private func archive() {}
 // MARK: - Catalog framing
 
 /// Gives a hub a small scene to attach to, since `.imFloatingActions` fills
-/// whatever it wraps: a fixed-height area on the page substrate. Hosted on a
-/// `.fill` stage, which frames and clips it, so the stage's edge is the
-/// scene's edge.
+/// whatever it wraps: a fixed-height area. Hosted with `layout: .fill`,
+/// which runs it edge to edge on a clipped `Surface.primary` band, so the
+/// band is the scene.
 private struct SceneFrame<Content: View>: View {
     let content: Content
 
@@ -87,7 +87,6 @@ private struct SceneFrame<Content: View>: View {
         content
             .frame(maxWidth: .infinity)
             .frame(height: 380)
-            .background(IMTheme.Surface.page)
     }
 }
 

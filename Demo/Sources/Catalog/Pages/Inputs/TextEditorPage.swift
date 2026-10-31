@@ -15,15 +15,18 @@ struct TextEditorPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PreviewEditor()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewEditor()
+                .imCard()
         } playground: {
             TextEditorPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
-                Example("Card") {
-                    CardEditor()
-                }
-                Example("Flat", layout: .fullBleed) {
+                ExamplePair {
                     FlatEditor()
+                } card: {
+                    CardEditor()
                 }
             }
 
@@ -71,20 +74,8 @@ private struct PreviewEditor: View {
 
     var body: some View {
         IMTextEditor(text: $notes, placeholder: "Write a note…")
-            .imCard()
     }
 }
-
-// example: Card
-private struct CardEditor: View {
-    @State private var notes = ""
-
-    var body: some View {
-        IMTextEditor(text: $notes, placeholder: "Write a note…")
-            .imCard()
-    }
-}
-// end example
 
 // example: Flat
 private struct FlatEditor: View {
@@ -93,6 +84,17 @@ private struct FlatEditor: View {
     var body: some View {
         IMTextEditor(text: $notes, placeholder: "Write a note…")
             .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Card
+private struct CardEditor: View {
+    @State private var notes = ""
+
+    var body: some View {
+        IMTextEditor(text: $notes, placeholder: "Write a note…")
+            .imCard()
     }
 }
 // end example

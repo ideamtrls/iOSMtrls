@@ -15,15 +15,20 @@ struct ColorPickerPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PreviewColorPicker()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewColorPicker()
+                .imCard()
         } examples: {
-            ExampleGroup("Flat") {
-                Example("Single row", layout: .fullBleed) {
+            ExampleGroup("Surfaces") {
+                ExamplePair("Single row") {
                     FlatColorPicker()
+                } card: {
+                    CardColorPicker()
                 }
-            }
-
-            ExampleGroup("Card") {
-                Example("Stacked in a card") {
+                ExamplePair("Stacked") {
+                    FlatColorPickers()
+                } card: {
                     CardColorPickers()
                 }
             }
@@ -55,11 +60,10 @@ private struct PreviewColorPicker: View {
 
     var body: some View {
         IMColorPicker("Accent Color", selection: $accent)
-            .imCard()
     }
 }
 
-// example: Single row
+// example: Single row / Flat
 private struct FlatColorPicker: View {
     @State private var accent = Color.blue
 
@@ -70,7 +74,34 @@ private struct FlatColorPicker: View {
 }
 // end example
 
-// example: Stacked in a card
+// example: Single row / Card
+private struct CardColorPicker: View {
+    @State private var accent = Color.blue
+
+    var body: some View {
+        IMColorPicker("Accent Color", selection: $accent)
+            .imCard()
+    }
+}
+// end example
+
+// example: Stacked / Flat
+private struct FlatColorPickers: View {
+    @State private var background = Color.indigo
+    @State private var text = Color.white
+
+    var body: some View {
+        VStack(spacing: 0) {
+            IMColorPicker("Background", selection: $background)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMColorPicker("Text", selection: $text)
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Stacked / Card
 private struct CardColorPickers: View {
     @State private var background = Color.indigo
     @State private var text = Color.white
