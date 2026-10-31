@@ -167,9 +167,12 @@ Layout of `Tests/iOSMtrlsTests/`:
   (`RowPaddingTests`: 22 pt above and below the text of a custom row (64 pt for
   one headline line), one- and two-line `IMListRow`, `.imRow` `LabeledContent`,
   a menu picker, and `IMTextField`; stepper and toggle rows taller than a text
-  row; text at 16 pt — the text field is laid out in a `UIHostingController` in an
-  off-screen `UIWindow()`, since its UIKit bridge doesn't lay out under
-  `ImageRenderer`); harness self-checks.
+  row; text at 16 pt — the text field's `UIHostingController` is rendered
+  once through swift-snapshot-testing's own off-screen window
+  (`Snapshotting.image(on:).snapshot(host).run`), since its UIKit bridge lays
+  out neither under `ImageRenderer` nor in a view with no window, hostless
+  tests have no `UIWindowScene` for `UIWindow(windowScene:)`, and `UIWindow()`
+  / `init(frame:)` are deprecated on iOS 26); harness self-checks.
 
 **Preview structs are the snapshot subjects.** Every `*PreviewContent` struct
 in `Sources/` is internal (never `private`) so tests render it through

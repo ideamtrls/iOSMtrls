@@ -1,3 +1,4 @@
+import SnapshotTesting
 import SwiftUI
 import UIKit
 import XCTest
@@ -187,9 +188,11 @@ final class RowPaddingTests: XCTestCase {
         return (size, recorder.frames[0] ?? .null)
     }
 
-    /// Lays out an `IMTextField` in an off-screen window — its `UITextField`
-    /// bridge doesn't lay out under `ImageRenderer` — and returns the field's
-    /// size and the `UITextField`'s frame, where its text sits.
+    /// Lays out an `IMTextField` in a window — its `UITextField` bridge
+    /// doesn't lay out under `ImageRenderer`, nor in a view with no window —
+    /// and returns the field's size and the `UITextField`'s frame, where its
+    /// text sits. The tests run hostless, with no `UIWindowScene` for a
+    /// `UIWindow(windowScene:)`, so the window is swift-snapshot-testing's.
     private func hostedTextField() -> (size: CGSize, text: CGRect) {
         let recorder = GeometryRecorder()
         let host = UIHostingController(rootView:
@@ -198,13 +201,15 @@ final class RowPaddingTests: XCTestCase {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .ignoresSafeArea()
         )
-        let window = UIWindow()
-        window.frame = CGRect(x: 0, y: 0, width: width, height: 400)
-        window.rootViewController = host
-        window.isHidden = false
-        defer { window.isHidden = true }
-        host.view.frame = window.bounds
-        host.view.layoutIfNeeded()
+        // Render it once through the snapshot harness's own off-screen
+        // window — the one every snapshot test draws in — and read the
+        // geometry it leaves behind.
+        let laidOut = expectation(description: "text field laid out")
+        Snapshotting<UIViewController, UIImage>
+            .image(on: SnapshotDevice.config)
+            .snapshot(host)
+            .run { _ in laidOut.fulfill() }
+        wait(for: [laidOut], timeout: 10)
 
         guard let size = recorder.size, let textField = host.view.firstSubview(of: UITextField.self) else {
             XCTFail("text field was never laid out")
