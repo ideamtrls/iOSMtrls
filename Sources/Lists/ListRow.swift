@@ -13,6 +13,11 @@ private let listRowTitleSubtitleSpacing: CGFloat = 2
 /// one-line row is shorter than a two-line row and both keep the same space
 /// around their text.
 ///
+/// The `title:`/`subtitle:` text wraps rather than truncating, so a long title
+/// or a large text size makes the row taller. To keep each line to one, apply
+/// `.lineLimit(1)` to the row (or to a whole list of rows) — the label honors
+/// the environment's line limit, like any SwiftUI text.
+///
 /// The fill follows the `\.imSurfaceStyle` nesting contract: standing on the
 /// page (`.elevated`) the row paints its own fill; inside a `.imCard()`
 /// (`.flat`) it paints none, so `IMListRow(title: "Account").imCard()` keeps
@@ -104,8 +109,10 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
 /// Standard title + optional subtitle label for an `IMListRow`.
 ///
 /// Title renders at `.headline` / `IMTheme.Text.primary`, the subtitle (when
-/// non-empty) at `.caption` / `IMTheme.Text.secondary`, each limited to one
-/// line and stacked with the row's tight title/subtitle spacing.
+/// non-empty) at `.caption` / `IMTheme.Text.secondary`, stacked with the row's
+/// tight title/subtitle spacing. Both wrap onto as many lines as they need and
+/// honor `.lineLimit(_:)` from the environment, so `IMListRow(…).lineLimit(1)`
+/// truncates each to one line instead.
 public struct IMListRowStringLabel: View {
     let title: String
     let subtitle: String?
@@ -123,12 +130,10 @@ public struct IMListRowStringLabel: View {
             Text(title)
                 .font(tokens.typography.rowTitle)
                 .foregroundStyle(IMTheme.Text.primary)
-                .lineLimit(1)
             if let subtitle, !subtitle.isEmpty {
                 Text(subtitle)
                     .font(tokens.typography.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
-                    .lineLimit(1)
             }
         }
     }
@@ -138,9 +143,9 @@ public struct IMListRowStringLabel: View {
 
 extension IMListRow where Content == IMListRowStringLabel {
     /// Fills the `content` slot with the standard `IMListRowStringLabel` —
-    /// title in headline/primary, optional subtitle in caption/secondary, each
-    /// limited to one line. Use this when the row only needs text; supply a
-    /// custom `content` slot for anything richer.
+    /// title in headline/primary, optional subtitle in caption/secondary, both
+    /// wrapping unless a `.lineLimit(_:)` says otherwise. Use this when the
+    /// row only needs text; supply a custom `content` slot for anything richer.
     public init(
         title: String,
         subtitle: String? = nil,
