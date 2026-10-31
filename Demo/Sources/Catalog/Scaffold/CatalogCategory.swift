@@ -30,7 +30,7 @@ enum CatalogCategory: String, CaseIterable, Identifiable, Hashable, Sendable {
         case .lists:       "Lists"
         case .feedback:    "Feedback"
         case .overlays:    "Overlays"
-        case .dataDisplay: "Data Display"
+        case .dataDisplay: "Data display"
         case .showcase:    "Showcase"
         }
     }
