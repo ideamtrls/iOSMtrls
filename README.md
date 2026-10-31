@@ -118,6 +118,7 @@ scene-root view, not to a sub-component.
 | | `IMTabs` | In-page tab strip that switches content. |
 | | `IMPageIndicator` | Dot strip for paged content. |
 | Layout | `.imCard()` | The floating surface: fill, radius, two-layer shadow. |
+| | `.imRowPadding()` | The one row recipe every row uses: 16 pt sides, 12 pt top and bottom, 64 pt minimum height. |
 | | `IMSection` | Titled group with a card or flat content block and an optional footer. |
 | | `.disclosureGroupStyle(.imCard)` | Expandable card. |
 | | `IMDivider` | Hairline separator with an optional leading inset. |

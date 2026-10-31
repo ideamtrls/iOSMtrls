@@ -91,4 +91,4 @@ Paging: `onEnded` computes `pageShift = Int((-predicted / stride).rounded())` fr
 - `Selection.md` — `IMChipGroup`, `IMCalendar`, `IMSelectionMark`
 - `Navigation.md` — `IMTabs`, `IMPageIndicator`
 - `Layout.md` — the `.imCard` modifier
-- `Lists.md` — `IMListRow`, the chevroned list-row cousin and the inset-14 reference; `IMSwipeableRow`
+- `Lists.md` — `IMListRow`, the chevroned list-row cousin on the shared row recipe; `IMSwipeableRow`

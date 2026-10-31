@@ -43,7 +43,7 @@ struct FieldLabelPage: View {
         ),
         .init(
             ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "The label's leading padding is `tokens.input.inset`, so it stays aligned with the first character of an input if you re-tune the inset. Its font is `tokens.typography.sectionHeader`."
+            "The label's leading padding is `tokens.spacing.lg`, the row recipe's side inset every input uses, so it stays aligned with the first character of an input if you re-tune spacing. Its font is `tokens.typography.sectionHeader`."
         ),
     ]
 
@@ -109,7 +109,7 @@ private struct PriorityPicker: View {
                     .init(label: "High", value: "high"),
                 ]
             )
-            .padding(.horizontal, IMTheme.Input.inset)
+            .padding(.horizontal, IMTheme.Spacing.lg)
         }
     }
 }

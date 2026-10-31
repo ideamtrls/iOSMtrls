@@ -90,10 +90,19 @@ struct StatTile: View {
 ```
 
 ``IMTokens`` derives the standard insets from the live spacing scale:
-``IMTokens/rowInsets``, ``IMTokens/blockInsets``, ``IMTokens/listRowInsets``, and
-``IMTokens/titleBarInsets``. The static ``SwiftUICore/EdgeInsets/imRow`` and
-``SwiftUICore/EdgeInsets/imBlock`` shorthands are the same insets resolved against
-``IMTokens/standard``.
+``IMTokens/rowInsets`` (16 sides, 12 top and bottom) and ``IMTokens/blockInsets`` (16 on every
+edge). ``IMTokens/titleBarInsets`` is fixed at 14 sides and 10 top and bottom, so toolbars and
+panel title bars keep their own tighter rhythm. The static ``SwiftUICore/EdgeInsets/imRow``,
+``SwiftUICore/EdgeInsets/imBlock``, and ``SwiftUICore/EdgeInsets/imTitleBar`` shorthands are the
+same insets resolved against ``IMTokens/standard``.
+
+Every row-like component shares one row recipe, ``SwiftUICore/View/imRowPadding()``: the row
+insets plus a 64 pt minimum height (``IMTheme/rowMinHeight``). List rows, labeled content, the
+`.imBar` progress row, ``IMListCard``, text inputs, pickers, toggles, sliders, and steppers all
+apply it, and so does any custom row you pad with it. A row's two lines are a `rowTitle` title
+over a `caption` subtitle, 2 pt apart, so one- and two-line rows are both 64 pt tall at the
+default text size. Because the recipe reads `spacing.lg` and `spacing.md`, a spacing override
+moves every row together, and ``IMFieldLabel`` and ``IMTextEditor`` follow the same side inset.
 
 ### Semantic tints
 

@@ -96,7 +96,6 @@ public struct IMTextField: View {
                 focusToken: focusToken,
                 onSubmit: onSubmit
             )
-            .padding(.vertical, tokens.spacing.md)
 
             if !text.isEmpty {
                 IMInputClearButton(text: $text)

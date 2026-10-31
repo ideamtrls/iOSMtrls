@@ -66,7 +66,6 @@ public struct IMSecureField: View {
                 focusToken: focusToken,
                 onSubmit: onSubmit
             )
-            .padding(.vertical, tokens.spacing.md)
 
             if showRevealButton {
                 Button {

@@ -84,17 +84,20 @@ extension View {
         modifier(CardModifier(padding: padding, radius: radius, elevation: elevation))
     }
 
-    /// Pads custom content to the standard row rhythm so it lines up with
-    /// library rows (pickers, toggles, inputs) in the same card.
+    /// Pads content to the row recipe — the one padding every row-like thing
+    /// in iOSMtrls shares — so a hand-built row lines up with the library's
+    /// rows (list rows, labeled content, inputs, pickers, toggles) in the same
+    /// card or stack.
     ///
     /// Leading-aligns the content across the full width, insets it by the
-    /// inherited `\.imTokens` spacing — `spacing.lg` horizontally,
-    /// `spacing.md` vertically — and holds the row at
-    /// `IMTheme.rowMinHeight`, vertically centered. This is the exact recipe
-    /// the library's own rows use, so a hand-built row stacked beside them
-    /// shares their text inset and height. Draws no surface: pair it with a
-    /// bare `.imCard()` (no `padding:`), or a `Surface.primary` strip for a
-    /// flat row.
+    /// inherited `\.imTokens` spacing — `spacing.lg` (16) horizontally,
+    /// `spacing.md` (12) vertically — and holds the row at
+    /// `IMTheme.rowMinHeight` (64), vertically centered. A row's two lines are
+    /// a `typography.rowTitle` title over a `typography.caption` subtitle,
+    /// 2 pt apart: 40 pt of text, so one- and two-line rows both land on 64 at
+    /// the default text size; only longer content grows. Draws no surface:
+    /// pair it with a bare `.imCard()` (no `padding:`), or a `Surface.primary`
+    /// strip for a flat row.
     ///
     /// ```swift
     /// Text("Project Atlas")
@@ -106,9 +109,11 @@ extension View {
     }
 }
 
-/// The one definition of the row rhythm, shared by `.imRowPadding()` and the
-/// library's own rows (the picker-row widgets via `imPickerRow()`, the card
-/// disclosure header, the filled button body).
+/// The one definition of the row recipe, behind `.imRowPadding()` — which
+/// every library row applies: `IMListRow`, the `.imRow` `LabeledContent`
+/// style, the `.imBar` progress row, `IMListCard`'s default padding, the text
+/// inputs (`imInputRow()`), the picker-row widgets (`imPickerRow()`), the
+/// card disclosure header, and the filled button body.
 private struct RowPaddingModifier: ViewModifier {
     @Environment(\.imTokens) private var tokens
 

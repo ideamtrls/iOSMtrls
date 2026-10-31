@@ -202,7 +202,7 @@ struct RelatedLinks: View {
         VStack(spacing: 0) {
             ForEach(entries) { entry in
                 if entry.id != entries.first?.id {
-                    IMDivider(inset: IMTheme.Input.inset)
+                    IMDivider(inset: IMTheme.Spacing.lg)
                 }
                 Button {
                     openEntry(entry)

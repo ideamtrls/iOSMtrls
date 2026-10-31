@@ -55,12 +55,12 @@ struct ColorPage: View {
             ExampleGroup("Text & icon") {
                 Example("Hierarchy") {
                     // example: Hierarchy
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("Weekly summary")
                             .font(.headline)
                             .foregroundStyle(IMTheme.Text.primary)
                         Text("Updated 5 minutes ago")
-                            .font(.subheadline)
+                            .font(.caption)
                             .foregroundStyle(IMTheme.Text.secondary)
                     }
                     .imRowPadding()

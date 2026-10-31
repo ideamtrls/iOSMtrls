@@ -78,19 +78,18 @@ enum IMTextFieldBridge {
     }
 }
 
-/// Row chrome shared by the text input primitives: the `Input.inset`
-/// horizontal padding, the row-min-height frame, and a full-row
-/// `contentShape` so taps anywhere in the row reach the focus gesture.
-/// Inputs own ALL of their interior spacing — same recipe as the picker
-/// row widgets — so the canonical wrap is a bare `.imCard()` (no
-/// `padding:`) and the row lands at the standard `rowMinHeight` rhythm.
-/// They still carry no surface of their own: no fill, no shadow — the
-/// caller's card, section, or sheet supplies that.
+/// Row chrome shared by the text input primitives: the row recipe
+/// (`.imRowPadding()` — 16 sides, 12 top/bottom, 64 minimum), so an input's
+/// first character sits at the same inset as every other row's text, plus a
+/// full-row `contentShape` so taps anywhere in the row reach the focus
+/// gesture. Inputs own ALL of their interior spacing, so the canonical wrap
+/// is a bare `.imCard()` (no `padding:`). They still carry no surface of
+/// their own: no fill, no shadow — the caller's card, section, or sheet
+/// supplies that.
 private struct IMInputRow: ViewModifier {
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, IMTheme.Input.inset)
-            .frame(minHeight: IMTheme.rowMinHeight)
+            .imRowPadding()
             .contentShape(Rectangle())
     }
 }

@@ -163,8 +163,12 @@ Layout of `Tests/iOSMtrlsTests/`:
   `IMReorderableCardList.Coordinator` diffable id rebuild; `IMTabsBuilder`
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
   compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
-  pinned by resolved generic type (`TrailingClosureSlotTests`); harness
-  self-checks.
+  pinned by resolved generic type (`TrailingClosureSlotTests`); the row recipe
+  (`RowPaddingTests`: `.imRowPadding()` vs a picker row, and one- and two-line
+  `IMListRow`, `.imRow` `LabeledContent`, and `IMTextField` all 64 pt tall with
+  text at 16 pt — the text field is laid out in a `UIHostingController` in an
+  off-screen `UIWindow()`, since its UIKit bridge doesn't lay out under
+  `ImageRenderer`); harness self-checks.
 
 **Preview structs are the snapshot subjects.** Every `*PreviewContent` struct
 in `Sources/` is internal (never `private`) so tests render it through

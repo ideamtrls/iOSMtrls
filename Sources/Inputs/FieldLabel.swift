@@ -6,10 +6,10 @@ import SwiftUI
 /// identifiable.
 ///
 /// Renders in `IMSectionHeader` typography, leading-aligned across the full
-/// width, with horizontal padding equal to the input inset token
-/// (`tokens.input.inset`) — so the label's first glyph sits directly above the
-/// field's first character and tracks the input metrics automatically if they
-/// are re-tuned via `.imTokens`.
+/// width, with horizontal padding equal to the row recipe's side inset
+/// (`tokens.spacing.lg`) — the inset every input takes — so the label's first
+/// glyph sits directly above the field's first character and tracks it
+/// automatically if spacing is re-tuned via `.imTokens`.
 ///
 /// ```swift
 /// VStack(alignment: .leading, spacing: tokens.spacing.xs) {
@@ -33,7 +33,7 @@ public struct IMFieldLabel: View {
             // out of VoiceOver's headings rotor.
             .accessibilityRemoveTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, tokens.input.inset)
+            .padding(.horizontal, tokens.spacing.lg)
     }
 }
 

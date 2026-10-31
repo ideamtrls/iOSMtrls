@@ -53,10 +53,11 @@ public struct IMTextEditor: View {
     public var body: some View {
         content
             // Inputs own their interior spacing (canonical wrap is a bare
-            // `.imCard()`). Horizontal lands the first character at
-            // `Input.inset` once TextEditor's internal leading inset is
-            // counted, lining up with the single-line fields.
-            .padding(.horizontal, IMTheme.Input.inset - editorInternalLeadingInset)
+            // `.imCard()`). Horizontal lands the first character at the row
+            // recipe's side inset (`spacing.lg`) once TextEditor's internal
+            // leading inset is counted, lining up with the single-line fields
+            // and every other row.
+            .padding(.horizontal, tokens.spacing.lg - editorInternalLeadingInset)
             .padding(.vertical, editorVerticalInset)
             .contentShape(Rectangle())
             // Tap anywhere — text area, placeholder, or padding — focuses the editor.

@@ -92,8 +92,11 @@ public struct IMTokens: Sendable, Equatable {
         }
     }
 
-    /// Metrics shared by the text-input primitives (`IMTextField`,
-    /// `IMSecureField`, `IMSearchField`, `IMTextEditor`).
+    /// Metrics for the text-input primitives (`IMTextField`,
+    /// `IMSecureField`, `IMSearchField`, `IMTextEditor`). `inset` defaults to
+    /// 16, the row recipe's side inset; the inputs and `IMFieldLabel` take
+    /// their side inset from the row recipe (`spacing.lg`), so they line up
+    /// with every other row under any spacing override.
     public struct Input: Sendable, Hashable {
         public var inset: CGFloat
         public var radius: CGFloat
@@ -208,9 +211,9 @@ public struct IMTokens: Sendable, Equatable {
 // MARK: - Derived insets
 
 extension IMTokens {
-    /// Card-row interior insets (horizontal `lg`, vertical `md`) resolved
-    /// against this token set. Environment-aware counterpart of
-    /// `EdgeInsets.imRow`.
+    /// The row recipe's insets (horizontal `lg`, vertical `md`) resolved
+    /// against this token set — the padding `.imRowPadding()` gives every
+    /// row-like primitive. Environment-aware counterpart of `EdgeInsets.imRow`.
     public var rowInsets: EdgeInsets {
         EdgeInsets(top: spacing.md, leading: spacing.lg, bottom: spacing.md, trailing: spacing.lg)
     }
@@ -221,16 +224,11 @@ extension IMTokens {
         EdgeInsets(top: spacing.lg, leading: spacing.lg, bottom: spacing.lg, trailing: spacing.lg)
     }
 
-    /// Full-bleed list-row padding for primitives that are their own surface.
-    /// Counterpart of `EdgeInsets.imListRow`.
-    public var listRowInsets: EdgeInsets {
-        EdgeInsets(top: spacing.lg, leading: input.inset, bottom: spacing.lg, trailing: input.inset)
-    }
-
-    /// Title-strip padding shared by `IMPanel` and `IMToolbar`. Counterpart
-    /// of `EdgeInsets.imTitleBar`.
+    /// Title-strip padding shared by `IMPanel` and `IMToolbar`: 10 vertical,
+    /// 14 horizontal. Fixed and tighter than the row recipe, so a bar reads
+    /// as chrome rather than as a row. Counterpart of `EdgeInsets.imTitleBar`.
     public var titleBarInsets: EdgeInsets {
-        EdgeInsets(top: 10, leading: input.inset, bottom: 10, trailing: input.inset)
+        EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14)
     }
 }
 

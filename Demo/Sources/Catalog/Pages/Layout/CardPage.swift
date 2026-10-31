@@ -116,7 +116,7 @@ struct CardPage: View {
                             Text("Weekly report")
                                 .font(.headline)
                             Text("Sent every Monday at 9:00 AM")
-                                .font(.subheadline)
+                                .font(.caption)
                                 .foregroundStyle(IMTheme.Text.secondary)
                         }
                         .imRowPadding()
@@ -146,7 +146,7 @@ struct CardPage: View {
         ),
         .init(
             ".imRowPadding()", type: "View modifier",
-            "Applied before the card, pads custom content to the library row rhythm (16 pt sides, 12 pt top and bottom, 64 pt minimum height) so it lines up with pickers, toggles, and inputs. Follows `.imTokens(_:)` spacing and still applies inside a nested card."
+            "Applied before the card, pads custom content to the row recipe every library row uses (16 pt sides, 12 pt top and bottom, 64 pt minimum height) so it lines up with list rows, inputs, pickers, and toggles. A headline title over a caption subtitle, 2 pt apart, lands on 64 pt. Follows `.imTokens(_:)` spacing and still applies inside a nested card."
         ),
         .init(
             ".imSurfaceStyle(_:)", type: "IMSurfaceStyle", default: ".elevated",
@@ -168,12 +168,12 @@ struct CardPage: View {
 
 private struct ProjectSummary: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
+        VStack(alignment: .leading, spacing: 2) {
             Text("Project Atlas")
                 .font(.headline)
                 .foregroundStyle(IMTheme.Text.primary)
             Text("12 tasks open, 3 due this week")
-                .font(.subheadline)
+                .font(.caption)
                 .foregroundStyle(IMTheme.Text.secondary)
         }
         .imRowPadding()
@@ -206,30 +206,41 @@ private struct CardPlayground: View {
                 )
             }
         } code: {
-            "Text(\"Project Atlas\")"
-            "    .font(.headline)"
+            "VStack(alignment: .leading, spacing: 2) {"
+            "    Text(\"Project Atlas\")"
+            "        .font(.headline)"
+            "    Text(\"12 tasks open, 3 due this week\")"
+            "        .font(.caption)"
+            "        .foregroundStyle(IMTheme.Text.secondary)"
+            "}"
             if padding == .row {
-                "    .imRowPadding()"
+                ".imRowPadding()"
             } else {
-                "    .frame(maxWidth: .infinity, alignment: .leading)"
+                ".frame(maxWidth: .infinity, alignment: .leading)"
             }
             if let argument = arguments {
-                "    .imCard(\(argument))"
+                ".imCard(\(argument))"
             } else {
-                "    .imCard()"
+                ".imCard()"
             }
         }
     }
 
-    /// Row padding lays the title out itself; every other option leaves the
-    /// insets to the card.
+    /// Row padding lays the title and subtitle out itself; every other option
+    /// leaves the insets to the card.
     @ViewBuilder
     private var title: some View {
-        let text = Text("Project Atlas").font(.headline)
+        let lines = VStack(alignment: .leading, spacing: 2) {
+            Text("Project Atlas")
+                .font(.headline)
+            Text("12 tasks open, 3 due this week")
+                .font(.caption)
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
         if padding == .row {
-            text.imRowPadding()
+            lines.imRowPadding()
         } else {
-            text.frame(maxWidth: .infinity, alignment: .leading)
+            lines.frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

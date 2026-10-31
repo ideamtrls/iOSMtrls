@@ -2,7 +2,7 @@
 scope: Design tokens (IMTheme statics + overridable IMTokens, including the typography roles), the inverted-layering signature aesthetic, and the IMPageHeader/IMSectionHeader typographic headers
 globs:
   - Sources/Foundations/**
-keywords: [IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+keywords: [row recipe, rowMinHeight, rowInsets, titleBarInsets, IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
 updated: 2026-10-31
 ---
 
@@ -33,7 +33,7 @@ A single component mixes both: e.g. `Buttons.swift` reads `@Environment(\.imToke
 - `.imTokens(_ tokens: IMTokens)` — install a whole set.
 - `.imTokens(_ transform: (inout IMTokens) -> Void)` — tweak individual fields starting from the inherited set (via `IMTokensTransformModifier`, which reads the inherited value, mutates a copy, re-installs). Example: `FeedView().imTokens { $0.spacing.lg = 20 }`.
 
-`IMTokens.rowInsets`/`blockInsets`/`listRowInsets`/`titleBarInsets` are environment-aware `EdgeInsets` derived from the live token set — the counterparts of the static `EdgeInsets.imRow`/`.imBlock`/`.imListRow`/`.imTitleBar` in `SurfaceStyle.swift`.
+`IMTokens.rowInsets`/`blockInsets`/`titleBarInsets` are `EdgeInsets` on the token set — the counterparts of the static `EdgeInsets.imRow`/`.imBlock`/`.imTitleBar` in `SurfaceStyle.swift`. `rowInsets` and `blockInsets` derive from the live spacing scale; `titleBarInsets` is fixed (10 × 14) so no token override moves the bars.
 
 ## Inverted layering (the signature look) — exact values
 
@@ -86,11 +86,10 @@ Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this
 
 **Who reads it:** only `CardModifier` reads `\.imSurfaceStyle` within the library. Widgets (pickers, sliders, toggles, text inputs) do NOT participate — they are flat row primitives whose container supplies the surface. The nesting contract applies only to container surfaces: `.imCard()` overrides the value to `.flat` for its content slot so **nested card primitives demote themselves automatically**, preventing shadow-on-shadow and double-padding. Override per-subtree with `.imSurfaceStyle(_:)` for custom surface primitives that join the contract. Key + `.imSurfaceStyle(_:)` modifier are public.
 
-This file also defines the static `EdgeInsets` presets. Each is defined *as* its `IMTokens.standard.*` counterpart — `.imRow = IMTokens.standard.rowInsets`, `.imBlock = .blockInsets`, `.imListRow = .listRowInsets`, `.imTitleBar = .titleBarInsets` — so the literal recipe lives in exactly one place (the `IMTokens` derived-insets extension) and the static and environment-aware forms can never drift. They are fixed public constants for call sites (e.g. `.imCard(padding: .imBlock)`); library primitives themselves read the environment-aware `tokens.rowInsets`/`blockInsets`/`listRowInsets`/`titleBarInsets` counterparts so `.imTokens` spacing overrides flow through:
-- `.imRow` = 12 vertical / 16 horizontal (interior padding for row widgets stacked inside `.imCard()`). For custom content that must line up with library rows, `.imRowPadding()` (`Layout.md`) applies these insets from the live tokens plus the row min height.
+This file also defines the static `EdgeInsets` presets. Each is defined *as* its `IMTokens.standard.*` counterpart — `.imRow = IMTokens.standard.rowInsets`, `.imBlock = .blockInsets`, `.imTitleBar = .titleBarInsets` — so the literal recipe lives in exactly one place (the `IMTokens` derived-insets extension) and the static and environment-aware forms can never drift. They are fixed public constants for call sites (e.g. `.imCard(padding: .imBlock)`); library primitives read the environment-aware forms (`.imRowPadding()`, `tokens.blockInsets`, `tokens.titleBarInsets`) so `.imTokens` spacing overrides flow through:
+- `.imRow` = 12 vertical / 16 horizontal — **the row recipe's insets**. Every row-like primitive applies them through `.imRowPadding()` (`Layout.md`), which adds the 64 pt `rowMinHeight`: `IMListRow`, the `.imRow` `LabeledContent` style, the `.imBar` progress row, `IMListCard`'s default padding, the text inputs, the picker-row widgets, the disclosure header, the filled buttons. There is no separate list-row inset — one recipe covers rows that are their own surface and rows inside a card.
 - `.imBlock` = uniform 16 (prose/block cards).
-- `.imListRow` = 16 vertical / `Input.inset` (14) horizontal (primitives that ARE their own surface: `IMListRow`, `IMRowLabeledContentStyle`, `IMBarProgressViewStyle`).
-- `.imTitleBar` = 10 vertical / 14 horizontal (shared by the panel title bar `IMPanelTitleBar` + `IMToolbar`).
+- `.imTitleBar` = 10 vertical / 14 horizontal, **fixed** (not derived from spacing or `Input.inset`) — shared by the panel title bar `IMPanelTitleBar` + `IMToolbar`, tighter than the row recipe so a bar reads as chrome.
 
 ## Token group structure (under `IMTheme`)
 
@@ -105,10 +104,10 @@ Sub-enums for roles with multiple variants; flat statics for one-offs.
 - `Radius` { sm 8, md 12, lg 16 } — chips→sm, inputs→md, cards/panels→lg.
 - `Press` { surfaceOpacity 0.85, ghostOpacity 0.6, glyphOpacity 0.5 } — per-affordance label dim while pressed (filled dims least, bare glyphs most).
 - `Overlay` { blurRadius 20, scrimOpacity 0.4 } — shared modal backdrop recipe.
-- `Input` { inset 14, radius 14 } — off-grid by design (between md 12 and lg 16), pill-ish input silhouette.
+- `Input` { inset 16, radius 14 } — `inset` equals `Spacing.lg`, the row recipe's side inset; no library primitive reads it (the inputs, `IMTextEditor`, and `IMFieldLabel` take their side inset from `spacing.lg` via the row recipe, so a spacing override moves them with every row). `radius` is off-grid (between md 12 and lg 16), a pill-ish input silhouette.
 - `Typography` { `pageTitle` `.title.weight(.bold)`, `sectionHeader` `.callout.weight(.semibold)` (16 pt at the default size), `rowTitle` `.headline`, `body` `.body`, `caption` `.caption`, `code` `.system(.footnote, design: .monospaced)` } — every role a system text style, so all scale with Dynamic Type (see "Typography roles" below).
 - `Motion` { `snapSpring` (resp 0.32, damp 0.86), `presentSpring` (0.35, 0.85), `modalSpring` (0.42, 0.86), `overlayFade` (easeInOut 0.18), `pressFade` (easeOut 0.12), `selectionFade` (easeInOut 0.15), `dismissThreshold` 60, `dismissThresholdCompact` 30 }.
-- Flat one-offs: `selectionRing`, `separator`, `destructive`/`success`/`warning` (also exposed inside `Semantic`), `press`, `neutralFill` (= `Color.primary.opacity(0.08)`, same recipe as `press` but a resting fill, not a transient hit overlay), `hairlineWidth` (0.5), `selectionRingWidth` (= `hairlineWidth * 3` = 1.5), `rowMinHeight` (64). Plus the static func `controlForeground(enabled:role:semantic:)` (internal — the shared glyph-color cascade, above).
+- Flat one-offs: `selectionRing`, `separator`, `destructive`/`success`/`warning` (also exposed inside `Semantic`), `press`, `neutralFill` (= `Color.primary.opacity(0.08)`, same recipe as `press` but a resting fill, not a transient hit overlay), `hairlineWidth` (0.5), `selectionRingWidth` (= `hairlineWidth * 3` = 1.5), `rowMinHeight` (64 — the universal row height: a two-line row, `rowTitle` over `caption` 2 pt apart ≈ 40 pt of text, plus the recipe's 12 + 12 lands on it, so one- and two-line rows match at the default size). Plus the static func `controlForeground(enabled:role:semantic:)` (internal — the shared glyph-color cascade, above).
 
 Note: `Semantic`, `Spacing`, `Radius`, `Input`, `Typography`, `Motion` are mirrored as overridable structs inside `IMTokens`. The flat color one-offs (`Surface`, `Shadow`, `selectionRing`, `separator`, `Text`, `Icon`, press recipe, `Overlay`, `hairlineWidth`, `rowMinHeight`) are NOT in `IMTokens` — they're signature-locked.
 

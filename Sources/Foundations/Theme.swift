@@ -259,17 +259,18 @@ public enum IMTheme {
 
     // MARK: - Input metrics
 
-    /// Off-grid constants shared by the single- and multi-line text input
-    /// primitives. Land between `Spacing.md` (12) and `Spacing.lg` (16) by
-    /// design — reads as a touch tighter than the surface-card default,
-    /// matching the pill-ish affordance of a URL bar.
+    /// Metrics for the single- and multi-line text input primitives.
     public enum Input {
-        /// Leading inset and trailing-edge breathing room for `IMTextField`,
-        /// `IMSecureField`, `IMSearchField`, and `IMTextEditor`.
-        public static let inset: CGFloat = 14
+        /// The text inputs' side inset: 16, equal to `Spacing.lg`, the row
+        /// recipe's side inset — an input's first character sits at the same
+        /// inset as every other row's text. The inputs, `IMTextEditor`, and
+        /// `IMFieldLabel` take that inset from the row recipe (the live
+        /// `spacing.lg`), so re-tune `spacing.lg` to move them together.
+        public static let inset: CGFloat = 16
 
-        /// Corner radius for the same input primitives. Matches `inset` so
-        /// single- and multi-line inputs share one pill-ish silhouette.
+        /// Corner radius for the same input primitives — off-grid (between
+        /// `Radius.md` 12 and `Radius.lg` 16), a pill-ish silhouette shared by
+        /// single- and multi-line inputs.
         public static let radius: CGFloat = 14
     }
 
@@ -285,11 +286,13 @@ public enum IMTheme {
     /// row/tile reads as chosen without becoming a heavy border.
     public static let selectionRingWidth: CGFloat = hairlineWidth * 3
 
-    /// Minimum height for single-row card widgets (Toggle, Disclosure header,
-    /// MenuPicker, DatePicker, SegmentedControl, Slider, Stepper). Pins these
-    /// to roughly the same height a `IMListRow` renders at default Dynamic
-    /// Type so stacking row widgets together reads as one consistent
-    /// rhythm — no shorter Toggle pinched between taller list rows.
+    /// The universal row height — the row recipe's minimum (`.imRowPadding()`),
+    /// shared by every row-like primitive: list rows, labeled content, text
+    /// inputs, pickers, toggles, sliders, steppers, the disclosure header.
+    /// A two-line row (`typography.rowTitle` over `typography.caption`, 2 pt
+    /// apart — 40 pt of text) plus the recipe's 12 pt top and bottom lands
+    /// exactly here at the default text size, so one- and two-line rows are
+    /// the same height; only taller content grows a row.
     public static let rowMinHeight: CGFloat = 64
 
     // MARK: - Motion

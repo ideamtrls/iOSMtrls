@@ -126,8 +126,7 @@ private struct FilteredList: View {
                 IMDivider(inset: IMTheme.Spacing.lg)
                 Text(city)
                     .foregroundStyle(IMTheme.Text.primary)
-                    .frame(maxWidth: .infinity, minHeight: IMTheme.rowMinHeight, alignment: .leading)
-                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    .imRowPadding()
             }
         }
         .imCard()
@@ -151,7 +150,7 @@ private struct SubmitAndCancel: View {
             Text(lastSearch)
                 .font(.footnote)
                 .foregroundStyle(IMTheme.Text.secondary)
-                .padding(.horizontal, IMTheme.Input.inset)
+                .padding(.horizontal, IMTheme.Spacing.lg)
         }
     }
 }

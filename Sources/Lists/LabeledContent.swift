@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Full-bleed row for label/value pairs. Non-tappable cousin of `IMListRow` —
 /// idiomatic because `LabeledContent` is the SwiftUI stock primitive for
-/// label/value.
+/// label/value. Padded with the row recipe (`.imRowPadding()`: 16 sides,
+/// 12 top/bottom, 64 minimum), so it lines up with every other row.
 ///
 /// Like `IMListRow`, it paints its own `IMTheme.Surface.primary` fill only
 /// when standing on the page (`\.imSurfaceStyle == .elevated`); inside a
@@ -23,8 +24,7 @@ public struct IMRowLabeledContentStyle: LabeledContentStyle {
                 .font(tokens.typography.body)
                 .foregroundStyle(IMTheme.Text.secondary)
         }
-        .padding(tokens.listRowInsets)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .imRowPadding()
         .imFlatRowSurface()
     }
 }
@@ -43,10 +43,10 @@ struct LabeledContentPreviewContent: View {
             VStack(spacing: 0) {
                 LabeledContent("Plan", value: "Pro")
                     .labeledContentStyle(.imRow)
-                IMDivider(inset: 14)
+                IMDivider(inset: IMTheme.Spacing.lg)
                 LabeledContent("Renews", value: "Jan 12, 2027")
                     .labeledContentStyle(.imRow)
-                IMDivider(inset: 14)
+                IMDivider(inset: IMTheme.Spacing.lg)
                 LabeledContent("Seats", value: "12 of 25")
                     .labeledContentStyle(.imRow)
             }

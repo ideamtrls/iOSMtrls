@@ -99,7 +99,7 @@ struct SpacingPage: View {
         .init("IMTheme.Spacing.sm", type: "CGFloat", default: "8", "Compact spacing between elements in a row."),
         .init("IMTheme.Spacing.xs", type: "CGFloat", default: "4", "Tight gaps between related glyphs or inline chips."),
         .init("tokens.spacing", type: "IMTokens.Spacing", default: "IMTokens.standard.spacing", "The overridable copy read by components. Use `@Environment(\\.imTokens)` so `.imTokens { $0.spacing.lg = 20 }` re-tunes your own views too."),
-        .init("EdgeInsets.imRow / .imBlock / .imListRow / .imTitleBar", type: "EdgeInsets", "Insets derived from the scale for card rows, block cards, list rows, and title bars."),
+        .init("EdgeInsets.imRow / .imBlock / .imTitleBar", type: "EdgeInsets", "The row recipe's insets (`lg` sides, `md` top and bottom; `.imRowPadding()` adds the 64 pt minimum height), block-card insets (`lg` all round), and the fixed title-bar insets (14 × 10)."),
     ]
 
     static let accessibility: [AccessibilityNote] = [

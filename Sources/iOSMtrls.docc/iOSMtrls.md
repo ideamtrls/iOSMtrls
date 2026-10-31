@@ -46,7 +46,6 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/EnvironmentValues/imSurfaceStyle``
 - ``SwiftUICore/EdgeInsets/imRow``
 - ``SwiftUICore/EdgeInsets/imBlock``
-- ``SwiftUICore/EdgeInsets/imListRow``
 - ``SwiftUICore/EdgeInsets/imTitleBar``
 - ``IMPageHeader``
 - ``IMSectionHeader``

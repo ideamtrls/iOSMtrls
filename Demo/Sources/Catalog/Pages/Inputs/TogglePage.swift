@@ -151,7 +151,7 @@ private struct DetailedToggle: View {
 
     var body: some View {
         Toggle(isOn: $isOn) {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text("Low Data Mode")
                     .font(.headline)
                 Text("Pause automatic updates and downloads")

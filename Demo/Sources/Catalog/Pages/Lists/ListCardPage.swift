@@ -8,30 +8,34 @@ struct ListCardPage: View {
         title: "List Card",
         summary: "Card-shaped list item with block padding",
         systemImage: "rectangle.on.rectangle",
-        keywords: ["IMListCard", "card", "imCard", "padding", "blockInsets", "cell"],
+        keywords: ["IMListCard", "card", "imCard", "padding", "imRowPadding", "row", "cell"],
         related: ["listRow", "reorderableCardList", "card", "cardButton"]
     ) { ListCardPage() }
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             IMListCard {
-                Text("Write the release notes")
-                    .font(.headline)
-                    .foregroundStyle(IMTheme.Text.primary)
-                Text("Due Friday · Docs")
-                    .font(.caption)
-                    .foregroundStyle(IMTheme.Text.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Write the release notes")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("Due Friday · Docs")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
             }
         } examples: {
             ExampleGroup("Variants") {
                 Example("Title and subtitle") {
                     // example: Title and subtitle
                     IMListCard {
-                        Text("Reasoning about reasoning")
-                            .font(.headline)
-                        Text("Notes on second-order metacognition.")
-                            .font(.caption)
-                            .foregroundStyle(IMTheme.Text.secondary)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Reasoning about reasoning")
+                                .font(.headline)
+                            Text("Notes on second-order metacognition.")
+                                .font(.caption)
+                                .foregroundStyle(IMTheme.Text.secondary)
+                        }
                     }
                     // end example
                 }
@@ -100,8 +104,8 @@ struct ListCardPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
-        .init("padding", type: "EdgeInsets?", default: "nil", "Interior padding. `nil` uses the token set's `blockInsets` (uniform large)."),
-        .init("content", type: "() -> some View", "The card's contents, stacked leading-aligned with small spacing. The card spans the available width."),
+        .init("padding", type: "EdgeInsets?", default: "nil", "Interior padding. `nil` uses the row recipe, `.imRowPadding()` (16 pt sides, 12 pt top and bottom, 64 pt minimum height), so a title and subtitle line up with every other row."),
+        .init("content", type: "() -> some View", "The card's contents, stacked leading-aligned with small spacing. For a row's two lines, stack a headline title over a caption subtitle 2 pt apart. The card spans the available width."),
         .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the default padding, inner spacing, corner radius, and elevation for everything below it."),
     ]
 

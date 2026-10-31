@@ -47,9 +47,6 @@ public struct IMSearchField: View {
     public var body: some View {
         HStack(spacing: tokens.spacing.sm) {
             fieldRow
-                .contentShape(Rectangle())
-                // Tap on the field area focuses the input.
-                .onTapGesture { focusToken &+= 1 }
 
             if isFocused {
                 Button {
@@ -76,15 +73,17 @@ public struct IMSearchField: View {
         // Snap spring through the Reduce-Motion resolver — softened to the
         // gentle `overlayFade` under RM.
         .animation(tokens.motion.resolved(tokens.motion.snapSpring, reduceMotion: reduceMotion), value: isFocused)
-        // Shared input row chrome (horizontal inset + row height). The focus
-        // tap stays scoped to `fieldRow` above so tapping near Cancel doesn't
-        // re-focus the field.
+        // Shared input row chrome (the row recipe + full-row hit shape).
         .imInputRow()
+        // Whole-row tap target focuses the field. The Cancel and clear
+        // buttons intercept their own taps; a tap beside Cancel lands while
+        // the field is already focused, where re-focusing is a no-op.
+        .onTapGesture { focusToken &+= 1 }
     }
 
     /// The inner search field row: magnifying glass icon, text input, and
-    /// optional clear button. Aligns flush with the parent surface's interior
-    /// padding edge — no horizontal insets of its own.
+    /// optional clear button. No insets of its own — the row recipe on the
+    /// outer stack supplies them.
     private var fieldRow: some View {
         HStack(spacing: tokens.spacing.sm) {
             Image(systemName: "magnifyingglass")
@@ -106,13 +105,11 @@ public struct IMSearchField: View {
                 onFocusChange: { isFocused = $0 },
                 onSubmit: onSubmit
             )
-            .padding(.vertical, tokens.spacing.md)
 
             if !text.isEmpty {
                 IMInputClearButton(text: $text)
             }
         }
-        .frame(minHeight: IMTheme.rowMinHeight)
     }
 
 }

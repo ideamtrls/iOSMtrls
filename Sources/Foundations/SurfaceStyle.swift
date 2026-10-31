@@ -85,27 +85,17 @@ extension View {
 }
 
 extension EdgeInsets {
-    /// Standard card-row interior insets: horizontal `.lg`, vertical `.md`.
-    /// For custom content that should line up with library rows, prefer
-    /// `.imRowPadding()`, which applies these insets from the inherited
-    /// tokens and adds the row min height.
+    /// The row recipe's insets: horizontal `.lg` (16), vertical `.md` (12).
+    /// For a row, prefer `.imRowPadding()`, which applies these insets from
+    /// the inherited tokens and adds the row min height.
     public static let imRow = IMTokens.standard.rowInsets
 
     /// Uniform card insets at `.lg` on every edge — for prose / block cards
     /// (Section, free-text blocks) where horizontal and vertical should match.
     public static let imBlock = IMTokens.standard.blockInsets
 
-    /// Full-bleed list-row padding for the self-filled flat rows —
-    /// `IMListRow`, `IMRowLabeledContentStyle`, `IMBarProgressViewStyle`.
-    /// Horizontal matches `IMTheme.Input.inset` so a stacked input and list
-    /// row line up; vertical is `.lg` (16) for the breathing room a tappable
-    /// row needs. Distinct from `.imRow` (12v/16h) which is the card-interior
-    /// padding for primitives that sit *inside* `.imCard(padding:)`.
-    public static let imListRow = IMTokens.standard.listRowInsets
-
-    /// Title-strip padding shared by `IMPanel` and `IMToolbar`. Tighter
-    /// vertical (10) than `.imListRow` so the strip reads as a header, not
-    /// a full row. Horizontal matches `.imListRow` so a header above a list
-    /// shares the same gutter.
+    /// Title-strip padding shared by `IMPanel` and `IMToolbar`: 10 vertical,
+    /// 14 horizontal — tighter than the row recipe, so the strip reads as a
+    /// header, not a row.
     public static let imTitleBar = IMTokens.standard.titleBarInsets
 }

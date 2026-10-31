@@ -2,9 +2,9 @@ import SwiftUI
 
 /// Card-shaped row for use in vertical lists of cards. Sibling to `IMListRow`
 /// (which is the flat row primitive). Wraps caller content in the standard
-/// `.imCard()` chrome with block interior padding (the inherited token set's
-/// `blockInsets`) and a greedy width so each card spans its container's
-/// content area.
+/// `.imCard()` chrome, padded with the row recipe (`.imRowPadding()`) and a
+/// greedy width so each card spans its container's content area and its text
+/// lines up with every other row.
 ///
 /// Pure visual: tap handling stays at the caller layer so the same card works
 /// inside `IMReorderableCardList`, a SwiftUI `List`, or a plain `VStack`.
@@ -26,8 +26,9 @@ public struct IMListCard<Content: View>: View {
 
     @Environment(\.imTokens) private var tokens
 
-    /// `padding` defaults to the inherited token set's block insets when
-    /// passed as `nil`.
+    /// `padding: nil` (the default) pads the content with the row recipe
+    /// (`.imRowPadding()`: 16 sides, 12 top/bottom, 64 minimum); pass insets
+    /// to pad the card with `.imCard(padding:)` instead.
     public init(
         padding: EdgeInsets? = nil,
         @ViewBuilder content: () -> Content
@@ -37,11 +38,20 @@ public struct IMListCard<Content: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: tokens.spacing.sm) {
+        let stack = VStack(alignment: .leading, spacing: tokens.spacing.sm) {
             content
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .imCard(padding: padding ?? tokens.blockInsets)
+        if let padding {
+            stack
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: padding)
+        } else {
+            // The row recipe — the card holds row-like content, so its text
+            // sits at the same inset and height as every other row.
+            stack
+                .imRowPadding()
+                .imCard()
+        }
     }
 }
 
@@ -50,21 +60,27 @@ public struct IMListCard<Content: View>: View {
 struct ListCardPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
+            // A row's two lines: row title over caption, 2 pt apart — lands
+            // on the 64 pt row height.
             IMListCard {
-                Text("Write the release notes")
-                    .font(.headline)
-                    .foregroundStyle(IMTheme.Text.primary)
-                Text("Due Friday · Docs")
-                    .font(.caption)
-                    .foregroundStyle(IMTheme.Text.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Write the release notes")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("Due Friday · Docs")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
             }
             IMListCard {
-                Text("Review the design tokens")
-                    .font(.headline)
-                    .foregroundStyle(IMTheme.Text.primary)
-                Text("Due Monday · Design")
-                    .font(.caption)
-                    .foregroundStyle(IMTheme.Text.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Review the design tokens")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("Due Monday · Design")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
             }
         }
         .padding(IMTheme.Spacing.lg)

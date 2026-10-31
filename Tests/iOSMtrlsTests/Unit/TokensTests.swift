@@ -93,16 +93,16 @@ final class TokensTests: XCTestCase {
         custom.input.inset = 7
         XCTAssertEqual(custom.rowInsets, EdgeInsets(top: 3, leading: 5, bottom: 3, trailing: 5))
         XCTAssertEqual(custom.blockInsets, EdgeInsets(top: 5, leading: 5, bottom: 5, trailing: 5))
-        XCTAssertEqual(custom.listRowInsets, EdgeInsets(top: 5, leading: 7, bottom: 5, trailing: 7))
-        XCTAssertEqual(custom.titleBarInsets, EdgeInsets(top: 10, leading: 7, bottom: 10, trailing: 7))
+        // The title bar is fixed chrome: no spacing or input override moves it.
+        XCTAssertEqual(custom.titleBarInsets, EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
     }
 
     func testStaticInsetsAreTheStandardSetsInsets() {
         XCTAssertEqual(EdgeInsets.imRow, IMTokens.standard.rowInsets)
         XCTAssertEqual(EdgeInsets.imBlock, IMTokens.standard.blockInsets)
-        XCTAssertEqual(EdgeInsets.imListRow, IMTokens.standard.listRowInsets)
         XCTAssertEqual(EdgeInsets.imTitleBar, IMTokens.standard.titleBarInsets)
         XCTAssertEqual(EdgeInsets.imRow, EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+        XCTAssertEqual(EdgeInsets.imTitleBar, EdgeInsets(top: 10, leading: 14, bottom: 10, trailing: 14))
     }
 
     // MARK: Reduce Motion resolvers

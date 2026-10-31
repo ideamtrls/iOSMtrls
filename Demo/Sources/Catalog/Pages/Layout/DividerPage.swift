@@ -28,7 +28,7 @@ struct DividerPage: View {
                 } card: {
                     CardTextDividers()
                 }
-                ExamplePair("Aligned with list rows") {
+                ExamplePair("Aligned with rows") {
                     FlatRowDividers()
                 } card: {
                     CardRowDividers()
@@ -56,7 +56,7 @@ struct DividerPage: View {
     static let parameters: [ComponentParameter] = [
         .init(
             "inset", type: "CGFloat", default: "0",
-            "Leading padding in points. Pass `IMTheme.Spacing.lg` to line up with control rows and content padded with `.imRowPadding()`, or `IMTheme.Input.inset` (14 by default) to line up with `IMListRow`'s leading edge."
+            "Leading padding in points. Pass `IMTheme.Spacing.lg` (16) to line up with the text of every row: list rows, labeled content, inputs, pickers, toggles, and content padded with `.imRowPadding()`."
         ),
     ]
 
@@ -111,13 +111,13 @@ private struct CardTextDividers: View {
 }
 // end example
 
-// example: Aligned with list rows / Flat
+// example: Aligned with rows / Flat
 private struct FlatRowDividers: View {
     var body: some View {
         VStack(spacing: 0) {
             Toggle("Wi-Fi", isOn: .constant(true))
                 .toggleStyle(.imRow)
-            IMDivider(inset: IMTheme.Input.inset)
+            IMDivider(inset: IMTheme.Spacing.lg)
             Toggle("Bluetooth", isOn: .constant(false))
                 .toggleStyle(.imRow)
         }
@@ -126,13 +126,13 @@ private struct FlatRowDividers: View {
 }
 // end example
 
-// example: Aligned with list rows / Card
+// example: Aligned with rows / Card
 private struct CardRowDividers: View {
     var body: some View {
         VStack(spacing: 0) {
             Toggle("Wi-Fi", isOn: .constant(true))
                 .toggleStyle(.imRow)
-            IMDivider(inset: IMTheme.Input.inset)
+            IMDivider(inset: IMTheme.Spacing.lg)
             Toggle("Bluetooth", isOn: .constant(false))
                 .toggleStyle(.imRow)
         }
@@ -169,13 +169,12 @@ private struct DividerPlayground: View {
     }
 
     enum Inset: CaseIterable {
-        case none, row, list, wide
+        case none, row, wide
 
         var title: String {
             switch self {
             case .none: "None"
             case .row: "Row"
-            case .list: "List"
             case .wide: "Wide"
             }
         }
@@ -184,7 +183,6 @@ private struct DividerPlayground: View {
             switch self {
             case .none: 0
             case .row: IMTheme.Spacing.lg
-            case .list: IMTheme.Input.inset
             case .wide: 48
             }
         }
@@ -193,7 +191,6 @@ private struct DividerPlayground: View {
             switch self {
             case .none: ""
             case .row: "inset: IMTheme.Spacing.lg"
-            case .list: "inset: IMTheme.Input.inset"
             case .wide: "inset: 48"
             }
         }

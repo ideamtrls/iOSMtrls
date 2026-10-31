@@ -8,7 +8,10 @@ private let listRowTitleSubtitleSpacing: CGFloat = 2
 /// Full-bleed row for vertical lists. Fills the available width with
 /// `IMTheme.Surface.primary`, no rounded corners, no shadow — meant to sit
 /// flush against neighboring rows or a container's surface. Horizontal
-/// leading/title/trailing layout, with internal padding for breathing room.
+/// leading/title/trailing layout, padded with the row recipe
+/// (`.imRowPadding()`: 16 sides, 12 top/bottom, 64 minimum). The text column
+/// is pinned to a two-line height, so a one-line row matches a two-line row
+/// at every Dynamic Type size — 64 pt at the default size.
 ///
 /// The fill follows the `\.imSurfaceStyle` nesting contract: standing on the
 /// page (`.elevated`) the row paints its own fill; inside a `.imCard()`
@@ -91,8 +94,10 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
                     .foregroundStyle(IMTheme.Icon.muted)
             }
         }
-        .padding(tokens.listRowInsets)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // The row recipe: 16 sides, 12 top/bottom, 64 min — with the two-line
+        // placeholder above, one- and two-line rows both land on 64 at the
+        // default text size and stay matched at every Dynamic Type size.
+        .imRowPadding()
         // Own fill on the page, none inside a card (see `imFlatRowSurface`).
         .imFlatRowSurface()
         // Selection ring is slightly thicker than the system hairline so

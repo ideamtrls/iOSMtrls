@@ -112,7 +112,7 @@ struct ToolbarPage: View {
         ),
         .init(
             ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "Sets the bar's padding (`titleBarInsets`, 14 × 10) and the gap between the edge clusters and the center."
+            "Sets the gap between the edge clusters and the center. The bar's padding (`titleBarInsets`, 14 × 10) is fixed chrome."
         ),
     ]
 

@@ -1,13 +1,14 @@
 import SwiftUI
 
 /// Hairline divider using `IMTheme.separator`. Optional leading `inset` lines
-/// up with `IMListRow`'s leading padding — pass `IMTheme.Input.inset` to track
-/// the token (14 by default) rather than hard-coding the value.
+/// up with the rows it separates — pass `IMTheme.Spacing.lg`, the row
+/// recipe's side inset (16), rather than hard-coding the value.
 ///
 /// IM-prefixed divider primitive. Themed hairline matching the library's stroke treatment.
 public struct IMDivider: View {
-    /// Leading padding, in points. Pass `IMTheme.Input.inset` to line up with
-    /// `IMListRow`'s leading edge (14 by default; tracks token overrides).
+    /// Leading padding, in points. Pass `IMTheme.Spacing.lg` to line up with
+    /// the text of every row (list rows, labeled content, inputs, pickers,
+    /// and content padded with `.imRowPadding()`).
     public let inset: CGFloat
 
     /// Creates a hairline divider with an optional leading inset.
@@ -36,10 +37,11 @@ struct DividerPreviewContent: View {
             }
             .background(IMTheme.Surface.primary)
 
-            // Inset hairline — lines up with IMListRow's leading padding.
+            // Inset hairline — lines up with the rows' text (the row recipe's
+            // side inset).
             VStack(spacing: 0) {
-                previewRow("Inset 14")
-                IMDivider(inset: 14)
+                previewRow("Inset 16")
+                IMDivider(inset: IMTheme.Spacing.lg)
                 previewRow("Below an inset divider")
             }
             .background(IMTheme.Surface.primary)
@@ -53,8 +55,7 @@ struct DividerPreviewContent: View {
         Text(title)
             .font(.subheadline)
             .foregroundStyle(IMTheme.Text.secondary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(IMTheme.Spacing.md)
+            .imRowPadding()
     }
 }
 

@@ -174,7 +174,7 @@ private struct NewPasswordForm: View {
                 Text("Passwords don't match")
                     .font(.footnote)
                     .foregroundStyle(IMTheme.Semantic.destructive)
-                    .padding(.horizontal, IMTheme.Input.inset)
+                    .padding(.horizontal, IMTheme.Spacing.lg)
             }
         }
     }

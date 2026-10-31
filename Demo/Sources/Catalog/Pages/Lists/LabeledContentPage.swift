@@ -44,12 +44,12 @@ struct LabeledContentPage: View {
         .init(".labeledContentStyle(_:)", type: "some LabeledContentStyle", "Pass `.imRow` to render each `LabeledContent` below it as a full-width label and value row."),
         .init("label", type: "some View", "The `LabeledContent` label, shown leading in headline style and `IMTheme.Text.primary`. It takes the leftover width."),
         .init("content", type: "some View", "The value, shown trailing in body style and `IMTheme.Text.secondary`. A `value:` string or any view."),
-        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row's insets (`listRowInsets`) and label/value spacing for everything below it."),
+        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row recipe's spacing (`spacing.lg` sides, `spacing.md` top and bottom) and the label/value spacing for everything below it."),
     ]
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the label then the value, as SwiftUI's own `LabeledContent` does. The row isn't a button and adds no traits."),
-        .dynamicType("Both texts scale with text size and wrap; the row grows taller to fit."),
+        .dynamicType("Both texts scale with text size and wrap. The row is 64 pt tall at the default size, like every other row, and grows taller to fit."),
         .reduceMotion("No motion."),
     ]
 }

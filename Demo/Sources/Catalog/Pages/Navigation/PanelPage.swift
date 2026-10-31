@@ -52,10 +52,6 @@ struct PanelPage: View {
             ".imPanelChrome(title:)", type: "String",
             "The same chrome without the presentation sugar, for your own `NavigationLink` or `navigationDestination`. Also takes a `trailing:` builder."
         ),
-        .init(
-            ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "Sets the title bar's padding (`titleBarInsets`)."
-        ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
