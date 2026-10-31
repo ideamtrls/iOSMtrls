@@ -8,6 +8,11 @@ import SwiftUI
 /// `selection` and moves the highlight. Cells outside the displayed month
 /// render blank — no gridlines, no per-cell boxes.
 ///
+/// The circles and cells are fixed sizes, so the day numbers and weekday
+/// symbols grow with text size only up to `.xxLarge` — the largest size at
+/// which a two-digit day still sits inside its circle with room to spare —
+/// and the whole grid stops there.
+///
 /// Like the other flat widgets, `IMCalendar` paints no card chrome and
 /// self-pads (horizontal `lg`, vertical `md`), so it can drop straight onto a
 /// full-bleed `IMTheme.Surface.primary` band or sit inside a bare `.imCard()`
@@ -44,8 +49,15 @@ public struct IMCalendar: View {
     private static let numberSize: CGFloat = 30
     private static let dotSize: CGFloat = 4
     private static let maxDots = 3
-    /// Floor for shrinking header and day text at accessibility sizes, so
-    /// both stay on one line instead of wrapping or truncating to "…".
+    /// The largest text size the grid grows to: the largest size at which a
+    /// two-digit semibold day ("28") still sits inside the 30 pt circle with
+    /// clear room on each side (about 4 pt; at `.xxxLarge` its corners nearly
+    /// touch the edge, and an accessibility size overflows it). Day numbers
+    /// and weekday symbols stop there together, so the grid stays uniform.
+    private static let largestTextSize = DynamicTypeSize.xxLarge
+    /// Floor for shrinking header and day text when a narrow container
+    /// squeezes the columns, so both stay on one line instead of wrapping or
+    /// truncating to "…".
     private static let minimumTextScale: CGFloat = 0.5
 
     /// Creates a month-grid calendar.
@@ -74,6 +86,9 @@ public struct IMCalendar: View {
             WeekdayHeader()
             dayGrid
         }
+        // The circle and cells are fixed sizes, so the text stops growing
+        // where the circle stops fitting it.
+        .dynamicTypeSize(...Self.largestTextSize)
         .padding(.horizontal, tokens.spacing.lg)
         .padding(.vertical, tokens.spacing.md)
         .frame(maxWidth: .infinity)
