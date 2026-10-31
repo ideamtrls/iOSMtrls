@@ -90,7 +90,7 @@ public struct NowPlayingScene: View {
                     destination(for: route)
                 }
         }
-        .imToast($toast)
+        .imToast(item: $toast)
         .imSheet(isPresented: $showQueue) { queueSheet }
         .imActionsOverlay(isPresented: queueMenuPresented) { queueTargetMenu }
         // The floating hub guarantees the FAB rule: the button floats above
@@ -294,7 +294,7 @@ public struct NowPlayingScene: View {
     /// the (empty) library or exits.
     private var emptyLayout: some View {
         IMEmptyState(
-            title: "No Music",
+            "No Music",
             systemImage: "music.note",
             description: "Add MP3 files to the app's Audio folder to build your library."
         )
@@ -517,7 +517,7 @@ public struct NowPlayingScene: View {
             // of the list.
             if upNext.wrappedValue.isEmpty {
                 IMEmptyState(
-                    title: "Nothing up next",
+                    "Nothing up next",
                     systemImage: "music.note.list"
                 )
                 .frame(maxHeight: .infinity)

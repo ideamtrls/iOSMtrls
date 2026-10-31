@@ -9,15 +9,18 @@ import SwiftUI
 /// For tinted or semantic feedback use `IMBanner`.
 ///
 /// Shows on a `IMToast.Item?` binding becoming non-nil, auto-dismisses after
-/// `duration`, downward swipe dismisses immediately. Attach `.imToast($item)`
-/// to your scene-root view so the toast presents at screen level. Anchor
-/// defaults to `.center`; `.trailing`/`.leading` pin the pill to a bottom
-/// corner when centered content shouldn't be covered.
+/// `duration`, downward swipe dismisses immediately. Attach
+/// `.imToast(item: $item)` to your scene-root view so the toast presents at
+/// screen level. Anchor defaults to `.center`; `.trailing`/`.leading` pin the
+/// pill to a bottom corner when centered content shouldn't be covered.
 ///
-/// Use via `.imToast($item)` — pattern mirrors `.imBanner($item)` and
-/// `.sheet(item:)`.
+/// Use via `.imToast(item: $item)` — pattern mirrors
+/// `.imBanner(item: $item)` and `.sheet(item:)`.
 public enum IMToast {
-    public struct Item: Identifiable, Equatable, Sendable, IMTransientItem {
+    /// Payload that drives a single toast presentation. Set the binding to a
+    /// non-nil `Item` to present the toast; it clears itself after
+    /// `duration`, on tap, or on a downward swipe.
+    public struct Item: Identifiable, Hashable, Sendable, IMTransientItem {
         public let id: UUID
         public var text: String
         public var systemImage: String?
@@ -36,9 +39,13 @@ public enum IMToast {
         }
     }
 
-    public enum Anchor: Sendable {
+    /// Where along the bottom edge the toast pill rides.
+    public enum Anchor: Sendable, Hashable {
+        /// Centered on the bottom edge (default).
         case center
+        /// Pinned to the bottom-trailing corner.
         case trailing
+        /// Pinned to the bottom-leading corner.
         case leading
 
         fileprivate var alignment: Alignment {
@@ -126,16 +133,18 @@ private struct ToastView: View {
 
 extension View {
     /// Show a bottom-anchored toast whenever `item.wrappedValue` is non-nil.
-    /// Toasts auto-dismiss after `item.duration`; swiping down dismisses
-    /// immediately. Pass `anchor:` to pin the pill to a bottom corner instead
-    /// of the center.
+    /// Toasts auto-dismiss after `item.duration`; tapping or swiping down
+    /// dismisses immediately, setting the item back to `nil`. Mirrors
+    /// `.sheet(item:)`. Pass `anchor:` to pin the pill to a bottom corner
+    /// instead of the center. Attach to your scene-root view so the toast
+    /// presents at screen level.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
     /// hub fades its button out of the toast's way — overlays take the user's
     /// attention and always render above a floating hub.
     public func imToast(
-        _ item: Binding<IMToast.Item?>,
+        item: Binding<IMToast.Item?>,
         anchor: IMToast.Anchor = .center
     ) -> some View {
         modifier(ToastModifier(item: item, anchor: anchor))
@@ -168,7 +177,7 @@ struct ToastPreviewContent: View {
             .padding(IMTheme.Spacing.lg)
         }
         .background(IMTheme.Surface.page)
-        .imToast($item)
+        .imToast(item: $item)
     }
 }
 

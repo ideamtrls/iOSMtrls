@@ -30,14 +30,14 @@ struct SocialSearchSheet: View {
         let trimmed = model.searchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.isEmpty {
             IMEmptyState(
-                title: "Search posts",
+                "Search posts",
                 systemImage: "magnifyingglass",
                 description: "Find posts by their text or author."
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if posts.isEmpty {
             IMEmptyState(
-                title: "No matches",
+                "No matches",
                 systemImage: "magnifyingglass",
                 description: "No posts match “\(trimmed)”."
             )

@@ -44,8 +44,8 @@ public struct AuthScene: View {
             }
 
         }
-        .imBanner($banner)
-        .imToast($toast)
+        .imBanner(item: $banner)
+        .imToast(item: $toast)
         .imLoadingOverlay(isPresented: $loading, message: "Signing in…")
         // The floating hub guarantees the FAB rule: overlays take the user's
         // attention, so the button fades out of the way whenever the banner,

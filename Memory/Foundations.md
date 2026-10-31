@@ -16,7 +16,7 @@ Tokens split into two tiers with different override rules:
 
 1. **Signature tokens — locked `IMTheme` statics** (`Theme.swift`). The aesthetic point of the library; NOT themable. Includes: `Surface` (inverted white/black), `Shadow` (two-layer recipe), `selectionRing`, `separator`, `hairlineWidth`, `Text`/`Icon` colors, the press recipe (`press`, `Press`, `neutralFill`), and the modal-`Overlay` treatment. `IMTheme` is a plain `enum` namespace (Apple's `UIFont.TextStyle` / `UIColor.systemBackground` pattern) — every member is a `static let`/`static var`.
 
-2. **Style tokens — overridable `IMTokens` struct** (`Tokens.swift`), flowing through the SwiftUI environment. `IMTokens` and every nested group are `Sendable, Equatable`, so SwiftUI can tell an unchanged token set from a changed one when an `.imTokens { }` transform re-runs and skip invalidating every token reader below it. Includes: `semantic` tints, `spacing` scale, `radius`, `input` metrics, `motion`. A consumer re-tunes them per app or per subtree; every primitive keeps the signature look because the signature tokens stay locked.
+2. **Style tokens — overridable `IMTokens` struct** (`Tokens.swift`), flowing through the SwiftUI environment. `IMTokens` and every nested group are `Sendable, Equatable` (`Semantic`, `Spacing`, `Radius`, `Input` are also `Hashable`; `Motion` and `IMTokens` itself stop at `Equatable` because SwiftUI's `Animation` is only `Equatable`), so SwiftUI can tell an unchanged token set from a changed one when an `.imTokens { }` transform re-runs and skip invalidating every token reader below it. Includes: `semantic` tints, `spacing` scale, `radius`, `input` metrics, `motion`. A consumer re-tunes them per app or per subtree; every primitive keeps the signature look because the signature tokens stay locked.
 
 `IMTokens.standard` (the environment default) has every member equal to its matching `IMTheme` static — apps that never touch `IMTokens` render the exact stock appearance, and the `IMTheme` statics are valid constants for direct use. Each `IMTokens` sub-struct's `init` defaults each field to the corresponding `IMTheme.*` static (e.g. `info: Color = IMTheme.Semantic.info`), which is what keeps `.standard` in lockstep with the statics.
 
@@ -49,7 +49,7 @@ Every elevation is TWO stacked `.shadow()` calls (near + far) so the cast feels 
 - `Shadow.near` and `Shadow.far` are **trait-adaptive dynamic colors** built by a single private `adaptiveBlack(dark:light:)` helper (a black `UIColor` whose alpha switches on `userInterfaceStyle`): light mode `0.10`/`0.08`; dark mode **`0.55`/`0.45`** — black shadows must register on the RGB(12,12,13) dark page where a 0.10 shadow is invisible.
 - `Shadow.textNear` = `0.12`; `Shadow.textFar` = `0.10` (tighter/darker, for glyph legibility; these are NOT adaptive — text shadows are always light-weight).
 
-`IMElevation` (a `Sendable` enum) cases and their (radius, y) per layer:
+`IMElevation` (a `Sendable, Hashable` enum) cases and their (radius, y) per layer:
 
 | Level | near (r, y, color) | far (r, y, color) | Use |
 |---|---|---|---|
@@ -79,7 +79,7 @@ Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this
 
 ## Surface style nesting — `IMSurfaceStyle` (`SurfaceStyle.swift`)
 
-`IMSurfaceStyle` (`.elevated` / `.flat`), propagated via `EnvironmentValues.imSurfaceStyle` (declared with the `@Entry` macro, **default `.elevated`**). Both environment keys in the token layer (`imTokens`, `imSurfaceStyle`) use `@Entry` rather than hand-written `EnvironmentKey` conformances.
+`IMSurfaceStyle` (`.elevated` / `.flat`; `Sendable, Hashable`), propagated via `EnvironmentValues.imSurfaceStyle` (declared with the `@Entry` macro, **default `.elevated`**). Both environment keys in the token layer (`imTokens`, `imSurfaceStyle`) use `@Entry` rather than hand-written `EnvironmentKey` conformances.
 
 - `.elevated`: rounded fill + corner radius + two-layer drop shadow + dark-mode hairline — the floating-surface look on `Surface.page`.
 - `.flat`: no fill, no corners, no shadow — the flush look `IMListRow` uses.

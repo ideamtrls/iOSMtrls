@@ -2,7 +2,7 @@
 scope: Transient and status feedback — banners, toasts, the loading overlay, empty states, progress styles, and skeleton/shimmer loading states
 globs:
   - Sources/Feedback/**
-keywords: [imBanner, IMBanner, imToast, IMToast, IMTransientItem, imAutoDismiss, anchor, scrim, imLoadingOverlay, IMEmptyState, ContentUnavailableView, imSpinner, imBar, imRow, IMSkeleton, imShimmer, shimmer, loading states, IMOverlayActivePreferenceKey, IMModalBackdrop]
+keywords: [imBanner, IMBanner, imToast, IMToast, IMTransientItem, imAutoDismiss, anchor, scrim, imLoadingOverlay, IMEmptyState, IMEmptyStateAction, IMEmptyStateActionButton, ContentUnavailableView, imSpinner, imBar, imRow, IMSkeleton, imShimmer, shimmer, loading states, IMOverlayActivePreferenceKey, IMModalBackdrop]
 updated: 2026-10-30
 ---
 
@@ -12,7 +12,7 @@ How the UI tells the user what is happening: banners and toasts (transient, auto
 
 ## `IMBanner` and `IMToast` (`Banner.swift`, `Toast.swift`)
 
-Both are `Item?`-binding overlays (see "Presentation ergonomics" in `Overlays.md`) sharing the internal `.imAutoDismiss` timer.
+Both are `Item?`-binding overlays — `.imBanner(item:)`, `.imToast(item:anchor:)` (see "Presentation ergonomics" in `Overlays.md`) — sharing the internal `.imAutoDismiss` timer. `IMBanner.Item` / `IMToast.Item` are `Identifiable, Hashable, Sendable` (every field is a plain value); `IMToast.Anchor` is `Sendable, Hashable`.
 
 Banner default duration 4s, Toast default 2s; both also dismiss on tap. `.imToast` takes `anchor: .center` (default) / `.trailing` / `.leading` — the corner anchors pin the pill away from centered content (the FAB needs no clearing; it fades while any overlay is up). Banner also renders a separate 220pt top scrim behind its card — a `Surface.primary` gradient, opaque through location 0.2 then fading to clear — so the (also `Surface.primary`) card blends into the screen top with only its hairline and shadow defining edges; the scrim is non-hit-testing and carries its own `.opacity` transition while the card slides.
 
@@ -22,7 +22,9 @@ Banner default duration 4s, Toast default 2s; both also dismiss on tap. `.imToas
 
 ## IMEmptyState — `EmptyState.swift`
 Themed wrapper over iOS 17+ `ContentUnavailableView` (keeps system a11y: large icon, dynamic type, VoiceOver order). Generic over `Actions: View`. The action buttons are fed into **`ContentUnavailableView`'s own `actions:` slot** (not a sibling VStack) so the system owns their layout, spacing, and VoiceOver ordering.
-- Two init surfaces: `action: Action?` (where `Actions == AnyView`) renders the single button with `.buttonStyle(.imPrimary)` **forced**; the `@ViewBuilder actions:` init does **NOT** force a style — caller owns the treatment, mirroring CUV's own `actions` slot. `IMEmptyState.Action` = title + optional systemImage + `perform` closure, and follows the canonical action-payload stance: a `public struct … : Sendable` whose `public let perform: @MainActor () -> Void` closure runs from a button tap (same shape as `IMAlert.Action` / `IMSwipeAction`; see `Conventions.md`).
+- Three init surfaces, shaped like CUV's own (unlabeled `_ title` first, then `systemImage:`, `description: String? = nil`): the designated `@ViewBuilder actions:` init does **NOT** force a style — caller owns the treatment, mirroring CUV's own `actions` slot; the no-action convenience is `where Actions == EmptyView` (the EmptyView-convenience rule in `Conventions.md`); the `action: Action` convenience is `where Actions == IMEmptyStateActionButton` and renders the single button with `.buttonStyle(.imPrimary)` **forced** + `.fixedSize(horizontal: true, vertical: false)`. No `AnyView` anywhere in the public surface.
+- `IMEmptyStateActionButton` follows the StringLabel visibility norm: public type (so the constraint can name it), internal `action` property and init, only `body` public.
+- The payload is top-level `IMEmptyStateAction` (title + optional systemImage + `action` closure, mirroring `Button(_:systemImage:action:)`) with a nested `public typealias Action = IMEmptyStateAction`, so call sites keep spelling `IMEmptyState.Action` / `.init(…)` — a nested type of the generic `IMEmptyState` couldn't be named without its type argument (the `IMTagTint` pattern in `Conventions.md`). It follows the canonical action-payload stance: a `public struct … : Sendable` whose `public let action: @MainActor () -> Void` closure runs from a button tap (same shape and closure name as `IMAlert.Action` / `IMSwipeAction`; see `Conventions.md`).
 
 ## ProgressView styles — `ProgressView.swift`
 - `.imSpinner` — centered `.circular` spinner + caption label below, wrapped in `.imCard()` for full-screen loading. `.imSpinner(compact: true)` drops the card so it composes inline inside an existing card.

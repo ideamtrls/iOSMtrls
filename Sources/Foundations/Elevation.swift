@@ -5,7 +5,7 @@ import SwiftUI
 /// tight shadow close to the surface plus a softer, wider one further out.
 /// `.none` opts out of the shadow entirely while keeping the view hierarchy
 /// identical across levels so animations remain smooth.
-public enum IMElevation: Sendable {
+public enum IMElevation: Sendable, Hashable {
     /// No shadow at all. For surfaces that keep the card fill and shape but must
     /// not cast — dense tile grids and horizontal card bands where per-item
     /// shadows stack into visual noise.

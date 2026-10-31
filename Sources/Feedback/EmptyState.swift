@@ -1,9 +1,11 @@
 import SwiftUI
 
 /// Themed wrapper around iOS 17+ `ContentUnavailableView`. Renders a centered
-/// icon + title + optional description, with two action affordances:
+/// icon + title + optional description, in the same three shapes as
+/// `ContentUnavailableView`'s own initializers:
 ///
-/// - **`action:` init** — supply a single `Action` value; the button is
+/// - **No actions** — `IMEmptyState("No Results", systemImage: "magnifyingglass")`.
+/// - **`action:` init** — supply a single `IMEmptyState.Action`; the button is
 ///   rendered with `.buttonStyle(.imPrimary)` automatically.
 /// - **`actions:` init** — supply an arbitrary `@ViewBuilder` block of action
 ///   buttons. Button styles are **not** forced to `.imPrimary`; the caller
@@ -14,25 +16,10 @@ import SwiftUI
 /// (large icon, dynamic type, VoiceOver focus order) and adds the iOSMtrls
 /// action affordance on top.
 public struct IMEmptyState<Actions: View>: View {
-    /// Single call-to-action for the `action:` convenience init — title,
-    /// optional SF Symbol, and the closure to run on tap.
-    public struct Action: Sendable {
-        /// Button title.
-        public let title: String
-        /// Optional SF Symbol rendered before the title.
-        public let systemImage: String?
-        /// Closure invoked when the button is tapped. Main-actor isolated — it
-        /// only ever runs from the empty state's button, so callers can touch
-        /// their view state directly.
-        public let perform: @MainActor () -> Void
-
-        /// Creates an action for the empty state's primary button.
-        public init(title: String, systemImage: String? = nil, perform: @MainActor @escaping () -> Void) {
-            self.title = title
-            self.systemImage = systemImage
-            self.perform = perform
-        }
-    }
+    /// Single call-to-action for the `action:` convenience init. Short
+    /// spelling of `IMEmptyStateAction`, which lives top-level because a
+    /// nested type of a generic can't be named without its type argument.
+    public typealias Action = IMEmptyStateAction
 
     /// Headline shown under the icon.
     public let title: String
@@ -49,8 +36,14 @@ public struct IMEmptyState<Actions: View>: View {
     /// supplied by the caller are **not** forced into `.imPrimary` — the
     /// caller owns their style, matching `ContentUnavailableView`'s own
     /// `actions` slot convention.
+    ///
+    /// - Parameters:
+    ///   - title: Headline shown under the icon.
+    ///   - systemImage: SF Symbol rendered large above the title.
+    ///   - description: Optional supporting copy below the title.
+    ///   - actions: The action buttons rendered beneath the block.
     public init(
-        title: String,
+        _ title: String,
         systemImage: String,
         description: String? = nil,
         @ViewBuilder actions: () -> Actions
@@ -78,39 +71,105 @@ public struct IMEmptyState<Actions: View>: View {
     }
 }
 
+// MARK: - No-action convenience
+
+extension IMEmptyState where Actions == EmptyView {
+    /// Creates an empty state with no action — icon, title, and optional
+    /// description only. Mirrors `ContentUnavailableView(_:systemImage:description:)`.
+    ///
+    /// - Parameters:
+    ///   - title: Headline shown under the icon.
+    ///   - systemImage: SF Symbol rendered large above the title.
+    ///   - description: Optional supporting copy below the title.
+    public init(
+        _ title: String,
+        systemImage: String,
+        description: String? = nil
+    ) {
+        self.init(title, systemImage: systemImage, description: description) {
+            EmptyView()
+        }
+    }
+}
+
 // MARK: - Action-based convenience
 
-extension IMEmptyState where Actions == AnyView {
-    /// Creates an empty state with an optional single `Action`. The action
-    /// button is rendered with `.buttonStyle(.imPrimary)` automatically. Use
-    /// this for the common one-button case; use the `actions:` init when the
-    /// empty state needs multiple buttons or caller-chosen styles.
-    public init(
-        title: String,
-        systemImage: String,
-        description: String? = nil,
-        action: Action? = nil
-    ) {
+/// Single call-to-action for `IMEmptyState`'s `action:` init — title,
+/// optional SF Symbol, and the closure to run on tap. Usually spelled
+/// `IMEmptyState.Action` (or `.init(…)` in argument position).
+public struct IMEmptyStateAction: Sendable {
+    /// Button title.
+    public let title: String
+    /// Optional SF Symbol rendered before the title.
+    public let systemImage: String?
+    /// Closure invoked when the button is tapped. Main-actor isolated — it
+    /// only ever runs from the empty state's button, so callers can touch
+    /// their view state directly.
+    public let action: @MainActor () -> Void
+
+    /// Creates an action for the empty state's primary button. Mirrors
+    /// `Button(_:systemImage:action:)`, so the closure reads as a trailing
+    /// closure at the call site.
+    ///
+    /// - Parameters:
+    ///   - title: Button title.
+    ///   - systemImage: Optional SF Symbol rendered before the title.
+    ///   - action: Called when the button is tapped.
+    public init(title: String, systemImage: String? = nil, action: @MainActor @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
-        self.description = description
-        if let action {
-            self.actions = AnyView(
-                Button {
-                    action.perform()
-                } label: {
-                    HStack {
-                        if let img = action.systemImage {
-                            Image(systemName: img)
-                        }
-                        Text(action.title)
-                    }
+        self.action = action
+    }
+}
+
+/// The `.imPrimary` button the `action:` init renders for its
+/// `IMEmptyStateAction`. Public only so that init's constraint can name it —
+/// it has no public initializer; reach for
+/// `IMEmptyState(_:systemImage:description:action:)`, which builds it.
+public struct IMEmptyStateActionButton: View {
+    /// The action whose title, glyph, and closure the button renders.
+    let action: IMEmptyStateAction
+
+    /// Not for direct construction — `IMEmptyState`'s `action:` init builds it.
+    init(_ action: IMEmptyStateAction) {
+        self.action = action
+    }
+
+    public var body: some View {
+        Button {
+            action.action()
+        } label: {
+            HStack {
+                if let img = action.systemImage {
+                    Image(systemName: img)
                 }
-                .buttonStyle(.imPrimary)
-                .fixedSize(horizontal: true, vertical: false)
-            )
-        } else {
-            self.actions = AnyView(EmptyView())
+                Text(action.title)
+            }
+        }
+        .buttonStyle(.imPrimary)
+        .fixedSize(horizontal: true, vertical: false)
+    }
+}
+
+extension IMEmptyState where Actions == IMEmptyStateActionButton {
+    /// Creates an empty state with a single `Action`. The action button is
+    /// rendered with `.buttonStyle(.imPrimary)` automatically. Use this for
+    /// the common one-button case; use the `actions:` init when the empty
+    /// state needs multiple buttons or caller-chosen styles.
+    ///
+    /// - Parameters:
+    ///   - title: Headline shown under the icon.
+    ///   - systemImage: SF Symbol rendered large above the title.
+    ///   - description: Optional supporting copy below the title.
+    ///   - action: The call-to-action rendered as an `.imPrimary` button.
+    public init(
+        _ title: String,
+        systemImage: String,
+        description: String? = nil,
+        action: Action
+    ) {
+        self.init(title, systemImage: systemImage, description: description) {
+            IMEmptyStateActionButton(action)
         }
     }
 }
@@ -122,7 +181,7 @@ struct EmptyStatePreviewContent: View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // With a primary action.
             IMEmptyState(
-                title: "No Results",
+                "No Results",
                 systemImage: "magnifyingglass",
                 description: "Try a different search term.",
                 action: .init(title: "Clear Search", systemImage: "xmark") {}
@@ -132,7 +191,7 @@ struct EmptyStatePreviewContent: View {
 
             // Without an action.
             IMEmptyState(
-                title: "Nothing Saved",
+                "Nothing Saved",
                 systemImage: "tray",
                 description: "Items you save will appear here."
             )

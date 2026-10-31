@@ -14,7 +14,7 @@ import iOSMtrls
 /// ComponentPage(entry: Self.entry) {
 ///     // stories
 /// }
-/// .imBanner($item)
+/// .imBanner(item: $item)
 /// ```
 struct ComponentPage<Content: View>: View {
     let entry: ComponentEntry

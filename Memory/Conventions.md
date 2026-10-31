@@ -18,14 +18,14 @@ The cross-cutting rules every public API in `Sources/**` must follow — naming,
 
 ## Action-payload Sendable stance (the canonical shape)
 
-An action-payload type — a value struct that carries a closure run from a tap — is a `Sendable` struct whose closure is **`@MainActor`-isolated**: the payload crosses actor boundaries as data, and because the handler only ever fires from the component's own button/gesture (already on the main actor) the closure can touch view state directly with no hop. The three that follow this exactly: **`IMAlert.Action`**, **`IMSwipeAction`**, **`IMEmptyState.Action`** — each `public struct … : Sendable` with a `public let … : @MainActor () -> Void` (or `@MainActor @escaping` in its init). This is the default stance for any new tap-run payload; do not mark such a struct non-`Sendable`. (Plain view-primitive `action: () -> Void` params that never leave the main actor and aren't stored on a `Sendable` payload stay unannotated — the stance is specifically for the stored-closure payload structs.)
+An action-payload type — a value struct that carries a closure run from a tap — is a `Sendable` struct whose closure is **`@MainActor`-isolated**: the payload crosses actor boundaries as data, and because the handler only ever fires from the component's own button/gesture (already on the main actor) the closure can touch view state directly with no hop. The three that follow this exactly: **`IMAlert.Action`**, **`IMSwipeAction`**, **`IMEmptyStateAction`** (spelled `IMEmptyState.Action` via a nested typealias) — each `public struct … : Sendable` with a stored `action: @MainActor () -> Void` (the closure is named `action` on all three, mirroring `Button(_:action:)`) (or `@MainActor @escaping` in its init). This is the default stance for any new tap-run payload; do not mark such a struct non-`Sendable`. (Plain view-primitive `action: () -> Void` params that never leave the main actor and aren't stored on a `Sendable` payload stay unannotated — the stance is specifically for the stored-closure payload structs.)
 
 ## The IM / im prefix rule
 
 **Everything iOSMtrls exposes carries a IM/im mark.** No bare public symbol.
 
 - Public **types** get uppercase `IM`: `IMTheme`, `IMTokens`, `IMCardButton`, `IMIconButton`, `IMTag`, `IMSegmentedControl`, `IMTextField`, `IMElevation`, etc. This includes supporting public types: enums (`IMIconButtonSize`, `IMTagTint`), nested types stay un-re-prefixed when already inside a `IM` type (`IMSegmentedControl.Option`, `IMBadge.Content`), and helper label views (`IMCardButtonStringLabel`, `IMTagStringLabel`). A supporting enum for a *generic* type sits top-level with the full prefix (`IMTagTint`) — Swift can't name a nested type of a generic without spelling the type arguments — with a nested `typealias` (`IMTag.Tint`) restoring the short spelling.
-- Public **extensions on SwiftUI types** use lowercase `.im`: view modifiers (`.imCard()`, `.imBanner(_:)`, `.imSheet(...)`, `.imElevation(_:)`, `.imHairline(...)`, `.imTokens(_:)`, `.imSurfaceStyle(_:)`) and style accessors (`.imPrimary`, `.imSecondary`, `.imGhost`, `.imCard` on `DisclosureGroupStyle`, `.imRow` on `ToggleStyle`/`DatePickerStyle`/`LabeledContentStyle`, `.imSpinner`, `.imBar`). Environment keys too: `EnvironmentValues.imTokens`. (Internal helpers like `imInputRow()` follow the same `im` casing but are not public API.)
+- Public **extensions on SwiftUI types** use lowercase `.im`: view modifiers (`.imCard()`, `.imBanner(item:)`, `.imSheet(...)`, `.imElevation(_:)`, `.imHairline(...)`, `.imTokens(_:)`, `.imSurfaceStyle(_:)`) and style accessors (`.imPrimary`, `.imSecondary`, `.imGhost`, `.imCard` on `DisclosureGroupStyle`, `.imRow` on `ToggleStyle`/`DatePickerStyle`/`LabeledContentStyle`, `.imSpinner`, `.imBar`). Environment keys too: `EnvironmentValues.imTokens`. (Internal helpers like `imInputRow()` follow the same `im` casing but are not public API.)
 - **Filenames stay concept-only**, no prefix: `IconButton.swift` holds `IMIconButton`, `Tag.swift` holds `IMTag`, `Tokens.swift` holds `IMTokens`. The type is prefixed; the file is not.
 - Why: avoids future collision with SwiftUI namespace additions, and lights up "this came from iOSMtrls" at every call site.
 
@@ -65,13 +65,13 @@ Components that render a string or SF Symbol are **generic over a `Label: View`*
 
 ## EmptyView convenience inits for optional slots
 
-Where a generic `@ViewBuilder` slot is optional (`.imPanelChrome`'s trailing accessory, `IMListRow.trailing`), provide a second init/overload that defaults it — so callers don't type `trailing: { EmptyView() }`.
+Where a generic `@ViewBuilder` slot is optional (`.imPanelChrome`'s trailing accessory, `IMListRow.trailing`, `IMEmptyState`'s `actions` — `where Actions == EmptyView`), provide a second init/overload that defaults it — so callers don't type `trailing: { EmptyView() }`.
 
 ## Visual-only primitives + quiet defaults
 
 - **Visual only.** Interaction (taps, swipes, selection) is the caller's job — keeps primitives composable with `List`/`Form`. `IMListRow` is non-tappable; `IMSegmentedControl` only writes a binding. Don't bake tap handling into a surface primitive.
 - **Quiet defaults.** Anything attention-grabbing is opt-in or state-driven: `IMTextField` `autofocus` defaults `false`; banners/sheets/overlays appear only when a binding flips. No surprise keyboards. A primitive sits still until the user acts.
-- **Screen-level presentation.** `.imBanner(_:)`, `.imSheet(...)`, `.imToast(_:)`, `.imLoadingOverlay(...)`, `.imActionsOverlay(...)` overlay whatever view they attach to — document "attach to your scene-root view" on every such API.
+- **Screen-level presentation.** `.imBanner(item:)`, `.imSheet(...)`, `.imToast(item:)`, `.imAlert(item:)`, `.imLoadingOverlay(...)`, `.imActionsOverlay(...)` overlay whatever view they attach to — document "attach to your scene-root view" on every such API.
 
 ## Enforcement doctrine — make the opinions hard to violate
 

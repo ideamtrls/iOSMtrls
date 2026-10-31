@@ -61,9 +61,9 @@ public struct GalleryScene: View {
                 // via imPanelChrome.
                 .toolbar(.hidden, for: .navigationBar)
         }
-        .imToast($toast)
+        .imToast(item: $toast)
         .imSheet(isPresented: $showingAlbumSheet) { albumSheet }
-        .imAlert($alert)
+        .imAlert(item: $alert)
         // The floating hub guarantees the FAB rule: the button floats above
         // every pushed panel and fades out of the way while the sheet, the
         // alert, the toast, or its menu is up. In select mode it rises above

@@ -1,6 +1,7 @@
 import SwiftUI
 
-// `.imSheet(isPresented:height:content:)` — modal companion to `IMPanel`. A content
+// `.imSheet(isPresented:height:content:)` / `.imSheet(item:height:content:)` —
+// modal companion to `IMPanel`. A content
 // card with a drag handle that slides up from the bottom; downward
 // drag-to-dismiss shares `.imActionsOverlay`'s dismiss-threshold token. Tap
 // outside the card also dismisses.
@@ -21,8 +22,8 @@ import SwiftUI
 // vocabulary (corner radius, top border, elevation) is ours, not the
 // system's.
 
-/// How tall an `IMSheet` card grows.
-public enum IMSheetHeight: Sendable {
+/// How tall an `.imSheet` card grows.
+public enum IMSheetHeight: Sendable, Hashable {
     /// Sizes to its content and rides the bottom edge, capped so it can never
     /// exceed the screen height.
     case content
@@ -51,13 +52,76 @@ extension View {
         height: IMSheetHeight = .full,
         @ViewBuilder content: @escaping () -> C
     ) -> some View {
-        modifier(IMSheetModifier(isPresented: isPresented, height: height, sheetContent: content))
+        modifier(IMSheetPresentedModifier(isPresented: isPresented, height: height, sheetContent: content))
+    }
+
+    /// Present a iOSMtrls sheet built from `item` whenever `item.wrappedValue`
+    /// is non-nil — the `.sheet(item:)` counterpart of
+    /// `imSheet(isPresented:height:content:)`, with the same card, `height`
+    /// behavior, and dismissal. Tap-outside or downward drag sets the item
+    /// back to `nil`. Replacing the item with one of a different `id` while
+    /// the sheet is up swaps its content in place with fresh view state, so
+    /// per-item `@State` never carries over. Attach to your scene-root view
+    /// so the card spans the full screen edge-to-edge.
+    ///
+    /// While presented it reports `true` through
+    /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
+    /// hub fades its button out of the sheet's way — overlays take the user's
+    /// attention and always render above a floating hub.
+    public func imSheet<Item: Identifiable, C: View>(
+        item: Binding<Item?>,
+        height: IMSheetHeight = .full,
+        @ViewBuilder content: @escaping (Item) -> C
+    ) -> some View {
+        modifier(IMItemSheetModifier(item: item, height: height, sheetContent: content))
     }
 }
 
-private struct IMSheetModifier<C: View>: ViewModifier {
+/// `isPresented:` driver: reads the Bool binding and hands the shared
+/// presenter its state and dismissal.
+private struct IMSheetPresentedModifier<C: View>: ViewModifier {
     @Binding var isPresented: Bool
     let height: IMSheetHeight
+    let sheetContent: () -> C
+
+    func body(content: Content) -> some View {
+        content.modifier(
+            IMSheetPresenter(
+                isPresented: isPresented,
+                height: height,
+                onDismiss: { isPresented = false },
+                sheetContent: sheetContent
+            )
+        )
+    }
+}
+
+/// `item:` driver: presents while the item is non-nil and dismisses by
+/// clearing it. The content is re-identified per item `id`, so replacing
+/// one item with another starts the new content with fresh view state.
+private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
+    @Binding var item: Item?
+    let height: IMSheetHeight
+    let sheetContent: (Item) -> C
+
+    func body(content: Content) -> some View {
+        content.modifier(
+            IMSheetPresenter(
+                isPresented: item != nil,
+                height: height,
+                onDismiss: { item = nil },
+                sheetContent: { item.map { sheetContent($0).id($0.id) } }
+            )
+        )
+    }
+}
+
+/// The sheet presentation both drivers share: preference report, tap-outside
+/// catcher, card, drag-dismiss, and the present/dismiss motion.
+private struct IMSheetPresenter<C: View>: ViewModifier {
+    let isPresented: Bool
+    let height: IMSheetHeight
+    let onDismiss: () -> Void
     let sheetContent: () -> C
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -94,8 +158,8 @@ private struct IMSheetModifier<C: View>: ViewModifier {
                             // same dismissal, since the tap target is invisible
                             // to assistive tech.
                             Color.clear
-                                .imTapCatcher { isPresented = false }
-                                .accessibilityAction(.escape) { isPresented = false }
+                                .imTapCatcher { onDismiss() }
+                                .accessibilityAction(.escape) { onDismiss() }
                                 .transition(.opacity)
 
                             // `sheetCard` is the direct child of the `if`, which
@@ -113,7 +177,7 @@ private struct IMSheetModifier<C: View>: ViewModifier {
                             .imDragDismiss(
                                 direction: .down,
                                 threshold: tokens.motion.dismissThreshold,
-                                onDismiss: { isPresented = false }
+                                onDismiss: { onDismiss() }
                             )
                             // Slides up from the bottom under normal motion;
                             // straight cross-dissolve under Reduce Motion.

@@ -11,8 +11,16 @@ struct IMSheetPage: View {
         systemImage: "rectangle.bottomhalf.inset.filled"
     ) { IMSheetPage() }
 
+    /// Payload for the `item:` example — the sheet is built from whichever
+    /// subject is set, and clears it on dismiss.
+    private struct SheetSubject: Identifiable {
+        let id: String
+        let systemImage: String
+    }
+
     @State private var presentedFull = false
     @State private var presentedContent = false
+    @State private var subject: SheetSubject?
 
     var body: some View {
         ComponentPage(entry: Self.entry) {
@@ -21,6 +29,16 @@ struct IMSheetPage: View {
                     Button("Full height") { presentedFull = true }
                         .buttonStyle(.imSecondary)
                     Button("Content height") { presentedContent = true }
+                        .buttonStyle(.imSecondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+            }
+            catalogGroup(title: "Item") {
+                VStack(spacing: IMTheme.Spacing.sm) {
+                    Button("Sunrise") { subject = SheetSubject(id: "Sunrise", systemImage: "sunrise") }
+                        .buttonStyle(.imSecondary)
+                    Button("Sunset") { subject = SheetSubject(id: "Sunset", systemImage: "sunset") }
                         .buttonStyle(.imSecondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -58,6 +76,22 @@ struct IMSheetPage: View {
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
                 Button("Close") { presentedContent = false }
+                    .buttonStyle(.imPrimary)
+            }
+            .padding(IMTheme.Spacing.xl)
+            .frame(maxWidth: .infinity)
+        }
+        // `item:` builds the sheet from the presented value and clears it on
+        // dismiss — the `.sheet(item:)` shape.
+        .imSheet(item: $subject, height: .content) { subject in
+            VStack(spacing: IMTheme.Spacing.md) {
+                Image(systemName: subject.systemImage)
+                    .font(.largeTitle)
+                    .foregroundStyle(IMTheme.Text.primary)
+                Text(subject.id)
+                    .font(.headline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                Button("Close") { self.subject = nil }
                     .buttonStyle(.imPrimary)
             }
             .padding(IMTheme.Spacing.xl)
@@ -145,7 +179,7 @@ struct IMBannerPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
         }
-        .imBanner($item)
+        .imBanner(item: $item)
     }
 }
 
@@ -195,8 +229,8 @@ struct IMToastPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
         }
-        .imToast($centerItem)
-        .imToast($trailingItem, anchor: .trailing)
+        .imToast(item: $centerItem)
+        .imToast(item: $trailingItem, anchor: .trailing)
     }
 }
 
@@ -292,7 +326,7 @@ struct IMAlertPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
         }
-        .imAlert($alert)
+        .imAlert(item: $alert)
     }
 }
 

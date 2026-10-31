@@ -61,7 +61,7 @@ struct CalendarLandingView: View {
 
             if events.isEmpty {
                 IMEmptyState(
-                    title: "Nothing scheduled",
+                    "Nothing scheduled",
                     systemImage: "calendar",
                     description: "No events on this day."
                 )

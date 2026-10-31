@@ -3,7 +3,7 @@ import SwiftUI
 /// Modal confirmation overlay — the "are you sure?" prompt that demands an
 /// explicit action before it dismisses. Mirrors `.imBanner` / `.imToast`
 /// ergonomics with an `Item?` binding: setting the item to non-nil presents
-/// the alert, tapping a button runs the handler and clears the item.
+/// the alert, tapping a button runs its action and clears the item.
 ///
 /// Unlike sheets and action overlays, there's no tap-outside dismissal —
 /// alerts exist to force a yes/no choice. Backdrop is `IMBackdropBlur` plus a
@@ -14,14 +14,14 @@ import SwiftUI
 /// cancel) alerts pass both. The confirm action's role drives the styling —
 /// `.destructive` turns the confirm button red.
 ///
-/// Attach `.imAlert($item)` to your scene-root view so the overlay covers the
-/// whole screen.
+/// Attach `.imAlert(item: $item)` to your scene-root view so the overlay
+/// covers the whole screen.
 ///
 /// ```
 /// @State private var alert: IMAlert.Item?
 ///
 /// NavigationStack { ... }
-///     .imAlert($alert)
+///     .imAlert(item: $alert)
 ///
 /// Button("Delete account") {
 ///     alert = IMAlert.Item(
@@ -85,22 +85,23 @@ public enum IMAlert {
         /// Closure invoked when the button is tapped, before the alert dismisses.
         /// Main-actor isolated — it only ever runs from the alert's buttons, so
         /// callers can touch their view state directly.
-        public var handler: @MainActor () -> Void
+        public var action: @MainActor () -> Void
 
-        /// Create an alert action.
+        /// Create an alert action. Mirrors `Button(_:role:action:)`, so the
+        /// closure reads as a trailing closure at the call site.
         ///
         /// - Parameters:
         ///   - label: Button label text.
         ///   - role: Optional semantic role (e.g. `.destructive`).
-        ///   - handler: Called when the button is tapped. Defaults to a no-op.
+        ///   - action: Called when the button is tapped. Defaults to a no-op.
         public init(
             label: String,
             role: ButtonRole? = nil,
-            handler: @MainActor @escaping () -> Void = {}
+            action: @MainActor @escaping () -> Void = {}
         ) {
             self.label = label
             self.role = role
-            self.handler = handler
+            self.action = action
         }
     }
 }
@@ -108,14 +109,15 @@ public enum IMAlert {
 extension View {
     /// Present a modal confirmation alert whenever `item.wrappedValue` is
     /// non-nil. The alert blocks input — only the buttons inside it dismiss
-    /// it. Attach to your scene-root view so the backdrop covers the full
-    /// screen.
+    /// it, each running its action and then setting the item back to `nil`.
+    /// Mirrors `.sheet(item:)`. Attach to your scene-root view so the backdrop
+    /// covers the full screen.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
     /// hub fades its button out of the alert's way — overlays take the user's
     /// attention and always render above a floating hub.
-    public func imAlert(_ item: Binding<IMAlert.Item?>) -> some View {
+    public func imAlert(item: Binding<IMAlert.Item?>) -> some View {
         modifier(IMAlertModifier(item: item))
     }
 }
@@ -203,7 +205,7 @@ private struct IMAlertCard: View {
             if let cancel = item.cancel {
                 HStack(spacing: tokens.spacing.md) {
                     Button(role: cancel.role) {
-                        cancel.handler()
+                        cancel.action()
                         onDismiss()
                     } label: {
                         Text(cancel.label).frame(maxWidth: .infinity)
@@ -211,7 +213,7 @@ private struct IMAlertCard: View {
                     .buttonStyle(.imSecondary)
 
                     Button(role: item.confirm.role) {
-                        item.confirm.handler()
+                        item.confirm.action()
                         onDismiss()
                     } label: {
                         Text(item.confirm.label).frame(maxWidth: .infinity)
@@ -220,7 +222,7 @@ private struct IMAlertCard: View {
                 }
             } else {
                 Button(role: item.confirm.role) {
-                    item.confirm.handler()
+                    item.confirm.action()
                     onDismiss()
                 } label: {
                     Text(item.confirm.label).frame(maxWidth: .infinity)
@@ -262,7 +264,7 @@ struct AlertPreviewContent: View {
             .padding(IMTheme.Spacing.lg)
         }
         .background(IMTheme.Surface.page)
-        .imAlert($alert)
+        .imAlert(item: $alert)
     }
 }
 

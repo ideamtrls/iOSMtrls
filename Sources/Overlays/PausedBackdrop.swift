@@ -30,7 +30,7 @@ import SwiftUI
 ///     DetailPanel(...)   // stays interactive above the backdrop
 /// }
 /// ```
-public enum IMPausedScrim: Sendable {
+public enum IMPausedScrim: Sendable, Hashable {
     /// Canonical modal backdrop: blur + a dark-mode-only black scrim at
     /// `IMTheme.Overlay.scrimOpacity` (light mode shows blur alone, matching
     /// `IMAlert` / `IMLoadingOverlay` / `IMActionsOverlay`).

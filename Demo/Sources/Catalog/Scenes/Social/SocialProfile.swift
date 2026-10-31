@@ -77,7 +77,7 @@ struct SocialProfileView: View {
         return VStack(spacing: 0) {
             if userPosts.isEmpty {
                 IMEmptyState(
-                    title: "No posts yet",
+                    "No posts yet",
                     systemImage: "text.bubble",
                     description: "When \(user.name) posts, it'll show up here."
                 )

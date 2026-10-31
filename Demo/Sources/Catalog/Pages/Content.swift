@@ -375,12 +375,12 @@ struct IMEmptyStatePage: View {
             catalogGroup(title: "Variants") {
                 VStack(spacing: IMTheme.Spacing.lg) {
                     IMEmptyState(
-                        title: "No items yet",
+                        "No items yet",
                         systemImage: "tray",
                         description: "Pull to refresh once you've added something."
                     )
                     IMEmptyState(
-                        title: "No results",
+                        "No results",
                         systemImage: "magnifyingglass",
                         description: "Try a different query.",
                         action: .init(title: "Reset", systemImage: "arrow.counterclockwise") {}

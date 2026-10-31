@@ -17,7 +17,7 @@ import SwiftUI
 /// surface. Override per-subtree with `.imSurfaceStyle(_:)` only to flatten
 /// or re-lift a *container* primitive, or to opt a custom surface primitive
 /// into the same nesting contract.
-public enum IMSurfaceStyle: Sendable {
+public enum IMSurfaceStyle: Sendable, Hashable {
     /// The default at the root of a screen: rounded fill, corner radius,
     /// two-layer drop shadow via `.imElevation(_:)`, and a dark-mode-only
     /// hairline. Containers render as floating surfaces over

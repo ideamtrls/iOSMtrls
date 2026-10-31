@@ -3,11 +3,14 @@ import SwiftUI
 /// Top-anchored transient surface: shows on a `IMBanner.Item?` binding becoming
 /// non-nil, auto-dismisses after `duration`, swipe-up dismisses immediately.
 ///
-/// Attach `.imBanner($item)` to your scene-root view so the banner overlays the
-/// full screen rather than just a sub-component. Pattern mirrors `.sheet(item:)`
-/// so it composes idiomatically with `@State`.
+/// Attach `.imBanner(item: $item)` to your scene-root view so the banner
+/// overlays the full screen rather than just a sub-component. Pattern mirrors
+/// `.sheet(item:)` so it composes idiomatically with `@State`.
 public enum IMBanner {
-    public struct Item: Identifiable, Equatable, Sendable, IMTransientItem {
+    /// Payload that drives a single banner presentation. Set the binding to a
+    /// non-nil `Item` to present the banner; it clears itself after
+    /// `duration`, on tap, or on an upward swipe.
+    public struct Item: Identifiable, Hashable, Sendable, IMTransientItem {
         public let id: UUID
         public var title: String
         public var message: String?
@@ -146,15 +149,16 @@ private struct BannerView: View {
 
 extension View {
     /// Show a top-anchored banner whenever `item.wrappedValue` is non-nil.
-    /// Banners auto-dismiss after `item.duration`; swiping up dismisses
-    /// immediately. Mirrors the `.sheet(item:)` pattern. Attach to your
-    /// scene-root view so the banner overlays the full screen.
+    /// Banners auto-dismiss after `item.duration`; tapping or swiping up
+    /// dismisses immediately, setting the item back to `nil`. Mirrors
+    /// `.sheet(item:)`. Attach to your scene-root view so the banner overlays
+    /// the full screen.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
     /// hub fades its button out of the banner's way — overlays take the
     /// user's attention and always render above a floating hub.
-    public func imBanner(_ item: Binding<IMBanner.Item?>) -> some View {
+    public func imBanner(item: Binding<IMBanner.Item?>) -> some View {
         modifier(BannerModifier(item: item))
     }
 }
@@ -186,7 +190,7 @@ struct BannerPreviewContent: View {
             .padding(IMTheme.Spacing.lg)
         }
         .background(IMTheme.Surface.page)
-        .imBanner($item)
+        .imBanner(item: $item)
     }
 }
 

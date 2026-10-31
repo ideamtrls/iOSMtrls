@@ -30,7 +30,7 @@ import SwiftUI
 public struct IMTokens: Sendable, Equatable {
     /// Semantic tint roles used by `IMTag`, `IMBanner`, `IMAlert`, and the
     /// destructive treatment in button styles.
-    public struct Semantic: Sendable, Equatable {
+    public struct Semantic: Sendable, Hashable {
         public var info: Color
         public var success: Color
         public var warning: Color
@@ -50,7 +50,7 @@ public struct IMTokens: Sendable, Equatable {
     }
 
     /// Spacing scale. Standard values sit on a 4pt grid.
-    public struct Spacing: Sendable, Equatable {
+    public struct Spacing: Sendable, Hashable {
         public var xs: CGFloat
         public var sm: CGFloat
         public var md: CGFloat
@@ -76,7 +76,7 @@ public struct IMTokens: Sendable, Equatable {
     }
 
     /// Corner radii for surface primitives.
-    public struct Radius: Sendable, Equatable {
+    public struct Radius: Sendable, Hashable {
         public var sm: CGFloat
         public var md: CGFloat
         public var lg: CGFloat
@@ -94,7 +94,7 @@ public struct IMTokens: Sendable, Equatable {
 
     /// Metrics shared by the text-input primitives (`IMTextField`,
     /// `IMSecureField`, `IMSearchField`, `IMTextEditor`).
-    public struct Input: Sendable, Equatable {
+    public struct Input: Sendable, Hashable {
         public var inset: CGFloat
         public var radius: CGFloat
 
@@ -109,6 +109,8 @@ public struct IMTokens: Sendable, Equatable {
 
     /// Animation curves and gesture thresholds shared across the system.
     /// Same roles as `IMTheme.Motion` — see there for when each applies.
+    /// `Equatable` but not `Hashable`, because SwiftUI's `Animation` is only
+    /// `Equatable` — which is also why `IMTokens` itself stops at `Equatable`.
     public struct Motion: Sendable, Equatable {
         public var snapSpring: Animation
         public var presentSpring: Animation

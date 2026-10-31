@@ -81,7 +81,7 @@ struct GalleryLibraryView: View {
                     loadingTwin
                 } else if photos.isEmpty {
                     IMEmptyState(
-                        title: "No photos",
+                        "No photos",
                         systemImage: "photo.on.rectangle",
                         description: "Photos you add appear here."
                     )
@@ -224,7 +224,7 @@ struct GalleryAlbumGridView: View {
     var body: some View {
         if photos.isEmpty {
             IMEmptyState(
-                title: emptyTitle,
+                emptyTitle,
                 systemImage: emptyGlyph,
                 description: emptyDescription
             )

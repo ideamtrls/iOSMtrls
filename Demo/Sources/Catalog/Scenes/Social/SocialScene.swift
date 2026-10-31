@@ -39,8 +39,8 @@ public struct SocialScene: View {
         // Feedback + modal presentations attach to the stack container so they
         // cover pushed panels too (a reply sheet raised from the detail, the
         // delete alert, the post-action toast).
-        .imToast($model.toast)
-        .imBanner($model.banner)
+        .imToast(item: $model.toast)
+        .imBanner(item: $model.banner)
         .imSheet(isPresented: Binding(
             get: { model.composing },
             set: { newValue in
@@ -59,7 +59,7 @@ public struct SocialScene: View {
         )) {
             SocialSearchSheet(model: model)
         }
-        .imAlert($model.alert)
+        .imAlert(item: $model.alert)
         .imActionsOverlay(isPresented: Binding(
             get: { model.postMenuID != nil },
             set: { if !$0 { model.postMenuID = nil } }
