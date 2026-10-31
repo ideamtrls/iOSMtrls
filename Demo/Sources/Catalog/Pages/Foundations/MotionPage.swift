@@ -15,7 +15,6 @@ struct MotionPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             MotionTokenTable()
-                .foundationsStrip()
         } examples: {
             ExampleGroup("Springs") {
                 Example("snapSpring: tabs underline") {
@@ -96,7 +95,7 @@ private struct MotionTokenTable: View {
     ]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+        FoundationsRowTable {
             ForEach(rows, id: \.name) { row in
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline) {
@@ -114,7 +113,6 @@ private struct MotionTokenTable: View {
                 }
                 .accessibilityElement(children: .combine)
             }
-            IMDivider()
             Label(
                 reduceMotion ? "Reduce Motion is on: springs soften to a fade" : "Reduce Motion is off: full springs",
                 systemImage: "figure.walk.motion"
@@ -122,7 +120,6 @@ private struct MotionTokenTable: View {
             .font(.footnote.weight(.medium))
             .foregroundStyle(IMTheme.Text.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -242,7 +239,7 @@ private struct CrossfadeDemo: View {
                 }
             }
             .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .imRowPadding()
             .imCrossfade(value: isSignedIn)
             .imCard()
 
@@ -269,7 +266,7 @@ private struct InstantSwitchDemo: View {
                 }
             }
             .font(.headline)
-            .frame(maxWidth: .infinity, minHeight: 56)
+            .imRowPadding()
             .imCard()
 
             Button("Switch Root") {

@@ -99,18 +99,16 @@ private struct ReviewDeck: View {
             })
             .frame(height: 300)
 
-            Group {
-                if deck.isEmpty {
-                    Button("Reset Deck") { deck = recipes }
-                        .buttonStyle(.imSecondary)
-                } else {
-                    Text("Drag a card sideways and release to send it away.")
-                        .font(.caption)
-                        .foregroundStyle(IMTheme.Text.secondary)
-                }
+            if deck.isEmpty {
+                Button("Reset Deck") { deck = recipes }
+                    .buttonStyle(.imSecondary)
+            } else {
+                Text("Drag a card sideways and release to send it away.")
+                    .font(.caption)
+                    .foregroundStyle(IMTheme.Text.secondary)
+                    .imRowPadding()
+                    .imCard()
             }
-            .frame(maxWidth: .infinity)
-            .imCard(padding: .imBlock)
         }
     }
 }
@@ -130,20 +128,18 @@ private struct ReadoutDeck: View {
             })
             .frame(height: 280)
 
-            VStack(spacing: IMTheme.Spacing.md) {
-                Text(lastSwipe)
-                    .font(.subheadline)
-                    .foregroundStyle(IMTheme.Text.secondary)
+            Text(lastSwipe)
+                .font(.subheadline)
+                .foregroundStyle(IMTheme.Text.secondary)
+                .imRowPadding()
+                .imCard()
 
-                Button("Reset") {
-                    deck = recipes
-                    lastSwipe = "Nothing yet"
-                }
-                .buttonStyle(.imSecondary)
-                .disabled(deck.count == recipes.count)
+            Button("Reset") {
+                deck = recipes
+                lastSwipe = "Nothing yet"
             }
-            .frame(maxWidth: .infinity)
-            .imCard(padding: .imBlock)
+            .buttonStyle(.imSecondary)
+            .disabled(deck.count == recipes.count)
         }
     }
 }

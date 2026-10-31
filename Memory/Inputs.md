@@ -4,7 +4,7 @@ globs:
   - Sources/Inputs/**
   - Sources/Internal/TextFieldBridge.swift
   - Sources/Internal/PickerRow.swift
-keywords: [IMFieldLabel, IMTextField, IMSecureField, IMSearchField, IMTextEditor, IMTextFieldBridge, IMUITextFieldRepresentable, IMUITextFieldConfig, syncKeyboardTraits, IMInputClearButton, imInputRow, IMInputRow, caret-at-start, autofocus, IMTextFieldAutofocus, IMTextField.Autofocus, autocorrectionDisabled, keyboard knobs, focusToken, IMColorPicker, IMRowDatePickerStyle, IMRowToggleStyle, imRow, imPickerRow, imPickerRowLabel, IMPickerRow, PickerRow.swift, IMSlider, IMSliderDecoration, IMSliderDecorationView, IMStepper, flat widgets, imCard]
+keywords: [IMFieldLabel, IMTextField, IMSecureField, IMSearchField, IMTextEditor, IMTextFieldBridge, IMUITextFieldRepresentable, IMUITextFieldConfig, syncKeyboardTraits, IMInputClearButton, imInputRow, IMInputRow, caret-at-start, autofocus, IMTextFieldAutofocus, IMTextField.Autofocus, autocorrectionDisabled, keyboard knobs, focusToken, IMColorPicker, IMRowDatePickerStyle, IMRowToggleStyle, imRow, imPickerRow, imPickerRowLabel, imRowPadding, PickerRow.swift, IMSlider, IMSliderDecoration, IMSliderDecorationView, IMStepper, flat widgets, imCard]
 updated: 2026-10-31
 ---
 
@@ -51,8 +51,8 @@ Multiline — wraps SwiftUI's `TextEditor` (the caret-at-0 problem is single-lin
 ## Row widgets (pickers, toggles, sliders, steppers)
 
 
-Split rule by SwiftUI extensibility: **`PickerStyle`, `ColorPickerStyle` are NOT publicly conformable → wrapper Views; `DatePickerStyle`, `ToggleStyle` ARE conformable → `.imRow` style extensions.** All six row widgets share ONE row recipe, the two internal helpers in `Pickers/PickerRow.swift`:
-- **`imPickerRow()`** (struct `IMPickerRow`) — the chrome: `padding(.horizontal, spacing.lg)` + `padding(.vertical, spacing.md)` + `frame(minHeight: rowMinHeight)`. Used by `IMColorPicker`, `IMMenuPicker`, `IMStepper`, `IMSlider`, and the `.imRow` date/toggle styles. The picker counterpart to `imInputRow()`.
+Split rule by SwiftUI extensibility: **`PickerStyle`, `ColorPickerStyle` are NOT publicly conformable → wrapper Views; `DatePickerStyle`, `ToggleStyle` ARE conformable → `.imRow` style extensions.** All six row widgets share ONE row recipe, the two internal helpers in `Sources/Internal/PickerRow.swift`:
+- **`imPickerRow()`** — the chrome, delegating to the public **`.imRowPadding()`** (`Layout.md`), which holds the one definition of the row rhythm: leading-aligned full width, `padding(.horizontal, spacing.lg)` + `padding(.vertical, spacing.md)` + `frame(minHeight: rowMinHeight)`. Used by `IMColorPicker`, `IMMenuPicker`, `IMStepper`, `IMSlider`, and the `.imRow` date/toggle styles. The picker counterpart to `imInputRow()`. Because callers pad custom content with the same `.imRowPadding()`, a hand-built row stacked beside these widgets lands at their exact inset and height.
 - **`imPickerRowLabel()`** — the leading-label treatment (private `IMPickerRowLabel` modifier, reads `@Environment(\.imTokens)`): `.font(tokens.typography.rowTitle)` (headline) + `IMTheme.Text.primary` + `frame(maxWidth: .infinity, alignment: .leading)` (pushes the trailing control to the edge). Used by `IMStepper`, `IMRowToggleStyle`, `IMColorPicker`, `IMMenuPicker`, `IMRowDatePickerStyle` — everyone **except `IMSlider`**, whose `rowTitle` label is bespoke *above* the track (it lives in the VStack, not the row's leading slot, so it uses `imPickerRow()` for chrome only).
 
 **No `.imCard()` at the end** — these are flat row primitives; stack them inside a `.imCard()` at the call site to get the elevated surface. Catalog pages show them in two groups, "Flat" first (`catalogFlatDemo`) then "Card" (rows stacked in a bare `.imCard()`). Pickers over a value set are **generic over `Hashable`**.

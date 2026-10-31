@@ -65,7 +65,7 @@ struct Playground<Preview: View, Controls: View>: View {
 /// A labeled playground row for a control that has no label of its own
 /// (`IMSegmentedControl`, a bare picker): headline label leading, control
 /// trailing, falling back to stacked when the row is too narrow (large text
-/// sizes). Matches the library's picker-row rhythm.
+/// sizes). Padded with `.imRowPadding()`, the library's row rhythm.
 struct PlaygroundRow<Control: View>: View {
     let label: String
     let control: Control
@@ -87,9 +87,7 @@ struct PlaygroundRow<Control: View>: View {
                 control
             }
         }
-        .padding(.horizontal, IMTheme.Spacing.lg)
-        .padding(.vertical, IMTheme.Spacing.md)
-        .frame(minHeight: IMTheme.rowMinHeight)
+        .imRowPadding()
     }
 
     private var labelText: some View {

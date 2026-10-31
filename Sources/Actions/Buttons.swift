@@ -22,9 +22,9 @@ private struct IMFilledButtonBody: View {
             ))
             .opacity(configuration.isPressed ? IMTheme.Press.surfaceOpacity : 1.0)
             .frame(maxWidth: .infinity)
-            .padding(.vertical, tokens.spacing.md)
-            .padding(.horizontal, tokens.spacing.lg)
-            .frame(minHeight: IMTheme.rowMinHeight)
+            // The library row rhythm, so a filled button stands as tall as the
+            // rows beside it (the centered label already spans the width).
+            .imRowPadding()
             // The press wash sits above the surface fill and stays in the tree,
             // fading by opacity, so a press never inserts or removes a view.
             .background(

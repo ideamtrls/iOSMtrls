@@ -60,6 +60,41 @@ extension View {
     }
 }
 
+/// A token table as a flat region (place it at `.fullBleed`): each subview is
+/// one row padded with `.imRowPadding()`, so the table sits at the same inset
+/// and height as library rows, with hairlines inset like theirs between rows,
+/// on an edge-to-edge `Surface.primary` strip. An optional title sits above
+/// the strip as a section header at the same inset.
+struct FoundationsRowTable<Rows: View>: View {
+    let title: String?
+    let rows: Rows
+
+    init(_ title: String? = nil, @ViewBuilder rows: () -> Rows) {
+        self.title = title
+        self.rows = rows()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+            if let title {
+                IMSectionHeader(title)
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+            }
+            Group(subviews: rows) { subviews in
+                VStack(spacing: 0) {
+                    ForEach(subviews) { row in
+                        row.imRowPadding()
+                        if row.id != subviews.last?.id {
+                            IMDivider(inset: IMTheme.Spacing.lg)
+                        }
+                    }
+                }
+            }
+            .background(IMTheme.Surface.primary)
+        }
+    }
+}
+
 /// A bar as wide as the spacing value, labelled with its name and points.
 struct FoundationsSpacingChip: View {
     let name: String

@@ -15,28 +15,27 @@ struct ColorPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
-                swatchGroup("Surface") {
+                FoundationsRowTable("Surface") {
                     FoundationsSwatch(name: "Surface.primary", color: IMTheme.Surface.primary, note: "Floating surfaces: white, then black")
                     FoundationsSwatch(name: "Surface.page", color: IMTheme.Surface.page, note: "The page behind them: gray, then off-black")
                 }
-                swatchGroup("Text & icon") {
+                FoundationsRowTable("Text & icon") {
                     FoundationsSwatch(name: "Text.primary", color: IMTheme.Text.primary, style: .glyph)
                     FoundationsSwatch(name: "Text.secondary", color: IMTheme.Text.secondary, style: .glyph)
                     FoundationsSwatch(name: "Icon.muted", color: IMTheme.Icon.muted, style: .glyph)
                     FoundationsSwatch(name: "Icon.disabled", color: IMTheme.Icon.disabled, style: .glyph)
                 }
-                swatchGroup("Semantic") {
+                FoundationsRowTable("Semantic") {
                     FoundationsSwatch(name: "Semantic.info", color: IMTheme.Semantic.info)
                     FoundationsSwatch(name: "Semantic.success", color: IMTheme.Semantic.success)
                     FoundationsSwatch(name: "Semantic.warning", color: IMTheme.Semantic.warning)
                     FoundationsSwatch(name: "Semantic.destructive", color: IMTheme.Semantic.destructive)
                 }
-                swatchGroup("Outlines") {
+                FoundationsRowTable("Outlines") {
                     FoundationsSwatch(name: "selectionRing", color: IMTheme.selectionRing, note: "Default .imHairline color")
                     FoundationsSwatch(name: "separator", color: IMTheme.separator, note: "System separator")
                 }
             }
-            .foundationsStrip()
         } examples: {
             ExampleGroup("Surfaces") {
                 Example("Card on the page") {
@@ -64,8 +63,8 @@ struct ColorPage: View {
                             .font(.subheadline)
                             .foregroundStyle(IMTheme.Text.secondary)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
+                    .imRowPadding()
+                    .imCard()
                     // end example
                 }
                 Example("Glyph states") {
@@ -79,8 +78,8 @@ struct ColorPage: View {
                             .foregroundStyle(IMTheme.Icon.disabled)
                     }
                     .font(.title2)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
+                    .imRowPadding()
+                    .imCard()
                     // end example
                 }
             }
@@ -99,8 +98,8 @@ struct ColorPage: View {
                             .foregroundStyle(IMTheme.Semantic.destructive)
                     }
                     .font(.footnote.weight(.medium))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
+                    .imRowPadding()
+                    .imCard()
                     // end example
                 }
                 Example("Follows overrides") {
@@ -123,27 +122,20 @@ struct ColorPage: View {
                 }
                 Example("Separator") {
                     // example: Separator
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                    VStack(spacing: 0) {
                         Text("Above")
+                            .imRowPadding()
                         Rectangle()
                             .fill(IMTheme.separator)
                             .frame(height: IMTheme.hairlineWidth)
+                            .padding(.leading, IMTheme.Spacing.lg)
                         Text("Below")
+                            .imRowPadding()
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
+                    .imCard()
                     // end example
                 }
             }
-        }
-    }
-
-    private func swatchGroup<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(IMTheme.Text.secondary)
-            content()
         }
     }
 
@@ -182,8 +174,8 @@ private struct StatusLabel: View {
 private struct TintedStatus: View {
     var body: some View {
         StatusLabel()
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .imCard(padding: .imBlock)
+            .imRowPadding()
+            .imCard()
             .imTokens { $0.semantic.success = .teal }
     }
 }

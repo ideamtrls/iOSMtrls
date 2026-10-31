@@ -67,9 +67,8 @@ private struct DisclosureBody: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .padding(.horizontal, tokens.spacing.lg)
-            .padding(.vertical, tokens.spacing.md)
-            .frame(minHeight: IMTheme.rowMinHeight)
+            // The library row rhythm, so the header matches the rows around it.
+            .imRowPadding()
             // Keep the header above the collapsing content so the divider +
             // body can't draw over the header row as they slide up and out.
             .zIndex(1)

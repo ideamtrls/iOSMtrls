@@ -121,6 +121,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 ### Layout
 
 - ``SwiftUICore/View/imCard(padding:radius:elevation:)``
+- ``SwiftUICore/View/imRowPadding()``
 - ``IMSection``
 - ``SwiftUI/DisclosureGroupStyle/imCard``
 - ``IMCardDisclosureGroupStyle``

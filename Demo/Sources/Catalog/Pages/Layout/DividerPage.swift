@@ -15,11 +15,10 @@ struct DividerPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PreviewDividers()
-                .padding(IMTheme.Spacing.lg)
                 .background(IMTheme.Surface.primary)
         } card: {
             PreviewDividers()
-                .imCard(padding: .imBlock)
+                .imCard()
         } playground: {
             DividerPlayground()
         } examples: {
@@ -57,7 +56,7 @@ struct DividerPage: View {
     static let parameters: [ComponentParameter] = [
         .init(
             "inset", type: "CGFloat", default: "0",
-            "Leading padding in points. Pass `IMTheme.Input.inset` (14 by default) to line up with `IMListRow`'s leading edge so the value tracks token overrides."
+            "Leading padding in points. Pass `IMTheme.Spacing.lg` to line up with control rows and content padded with `.imRowPadding()`, or `IMTheme.Input.inset` (14 by default) to line up with `IMListRow`'s leading edge."
         ),
     ]
 
@@ -71,10 +70,12 @@ struct DividerPage: View {
 
 private struct PreviewDividers: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+        VStack(spacing: 0) {
             Text("Inbox")
+                .imRowPadding()
             IMDivider()
             Text("Archive")
+                .imRowPadding()
         }
         .foregroundStyle(IMTheme.Text.primary)
     }
@@ -83,13 +84,13 @@ private struct PreviewDividers: View {
 // example: Full width / Flat
 private struct FlatTextDividers: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+        VStack(spacing: 0) {
             Text("Profile")
+                .imRowPadding()
             IMDivider()
             Text("Security")
+                .imRowPadding()
         }
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, alignment: .leading)
         .background(IMTheme.Surface.primary)
     }
 }
@@ -98,13 +99,14 @@ private struct FlatTextDividers: View {
 // example: Full width / Card
 private struct CardTextDividers: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+        VStack(spacing: 0) {
             Text("Profile")
+                .imRowPadding()
             IMDivider()
             Text("Security")
+                .imRowPadding()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .imCard(padding: .imBlock)
+        .imCard()
     }
 }
 // end example
@@ -145,14 +147,15 @@ private struct DividerPlayground: View {
 
     var body: some View {
         Playground {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            VStack(spacing: 0) {
                 Text("Inbox")
+                    .imRowPadding()
                 IMDivider(inset: inset.value)
                 Text("Archive")
+                    .imRowPadding()
             }
             .foregroundStyle(IMTheme.Text.primary)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .imCard(padding: .imBlock)
+            .imCard()
         } controls: {
             PlaygroundRow("Inset") {
                 IMSegmentedControl(
@@ -166,12 +169,13 @@ private struct DividerPlayground: View {
     }
 
     enum Inset: CaseIterable {
-        case none, row, wide
+        case none, row, list, wide
 
         var title: String {
             switch self {
             case .none: "None"
             case .row: "Row"
+            case .list: "List"
             case .wide: "Wide"
             }
         }
@@ -179,7 +183,8 @@ private struct DividerPlayground: View {
         var value: CGFloat {
             switch self {
             case .none: 0
-            case .row: IMTheme.Input.inset
+            case .row: IMTheme.Spacing.lg
+            case .list: IMTheme.Input.inset
             case .wide: 48
             }
         }
@@ -187,7 +192,8 @@ private struct DividerPlayground: View {
         var argument: String {
             switch self {
             case .none: ""
-            case .row: "inset: IMTheme.Input.inset"
+            case .row: "inset: IMTheme.Spacing.lg"
+            case .list: "inset: IMTheme.Input.inset"
             case .wide: "inset: 48"
             }
         }

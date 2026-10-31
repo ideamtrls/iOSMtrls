@@ -153,8 +153,7 @@ struct TagPage: View {
                             tag
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
+                    .imRowPadding()
                     .background(IMTheme.Surface.primary)
                     // end example
                 } card: {
@@ -173,8 +172,8 @@ struct TagPage: View {
                             tag
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
+                    .imRowPadding()
+                    .imCard()
                     // end example
                 }
             }

@@ -8,7 +8,7 @@ struct CardPage: View {
         title: "Card",
         summary: "The elevated surface every container builds on",
         systemImage: "rectangle.portrait",
-        keywords: ["imCard", "surface", "container", "elevation", "padding", "radius", "shadow", "imSurfaceStyle", "nested"],
+        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested"],
         related: ["section", "elevation", "radius", "listCard", "disclosure"]
     ) { CardPage() }
 
@@ -37,6 +37,21 @@ struct CardPage: View {
                     Toggle("Send weekly report", isOn: .constant(true))
                         .toggleStyle(.imRow)
                         .imCard()
+                    // end example
+                }
+            }
+
+            ExampleGroup("Padding") {
+                Example("Row and block padding") {
+                    // example: Row and block padding
+                    VStack(spacing: IMTheme.Spacing.lg) {
+                        Text("Row padding")
+                            .imRowPadding()
+                            .imCard()
+                        Text("Block padding")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .imCard(padding: .imBlock)
+                    }
                     // end example
                 }
             }
@@ -94,6 +109,24 @@ struct CardPage: View {
                     .imCard(padding: .imBlock)
                     // end example
                 }
+                Example("Custom row beside library rows") {
+                    // example: Custom row beside library rows
+                    VStack(spacing: 0) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Weekly report")
+                                .font(.headline)
+                            Text("Sent every Monday at 9:00 AM")
+                                .font(.subheadline)
+                                .foregroundStyle(IMTheme.Text.secondary)
+                        }
+                        .imRowPadding()
+                        IMDivider(inset: IMTheme.Spacing.lg)
+                        Toggle("Send weekly report", isOn: .constant(true))
+                            .toggleStyle(.imRow)
+                    }
+                    .imCard()
+                    // end example
+                }
             }
         }
     }
@@ -101,7 +134,7 @@ struct CardPage: View {
     static let parameters: [ComponentParameter] = [
         .init(
             "padding", type: "EdgeInsets?", default: "nil",
-            "Insets the content inside the card. `nil` adds none, for content that pads itself; `.imBlock` is the standard block inset. Skipped when the card is nested inside another card."
+            "Insets the content inside the card. `nil` adds none, for content that pads itself: a library row, or custom content padded with `.imRowPadding()`; `.imBlock` is the standard block inset. Skipped when the card is nested inside another card."
         ),
         .init(
             "radius", type: "CGFloat?", default: "nil",
@@ -112,12 +145,16 @@ struct CardPage: View {
             "The two-layer drop shadow: `.none`, `.low`, or `.medium`. `.text` is tuned for floating labels, not cards."
         ),
         .init(
+            ".imRowPadding()", type: "View modifier",
+            "Applied before the card, pads custom content to the library row rhythm (16 pt sides, 12 pt top and bottom, 64 pt minimum height) so it lines up with pickers, toggles, and inputs. Follows `.imTokens(_:)` spacing and still applies inside a nested card."
+        ),
+        .init(
             ".imSurfaceStyle(_:)", type: "IMSurfaceStyle", default: ".elevated",
             "Inherited environment value. A card sets `.flat` on its own content, so a nested card draws nothing and skips its padding."
         ),
         .init(
             ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "Supplies the default radius for everything below it."
+            "Supplies the default radius, and the spacing `.imRowPadding()` reads, for everything below it."
         ),
     ]
 
@@ -139,23 +176,20 @@ private struct ProjectSummary: View {
                 .font(.subheadline)
                 .foregroundStyle(IMTheme.Text.secondary)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .imCard(padding: .imBlock)
+        .imRowPadding()
+        .imCard()
     }
 }
 
 /// Padding, radius, and elevation, live.
 private struct CardPlayground: View {
-    @State private var padding = Padding.block
+    @State private var padding = Padding.row
     @State private var radius = Radius.large
     @State private var elevation = Elevation.low
 
     var body: some View {
         Playground {
-            Text("Project Atlas")
-                .font(.headline)
-                .foregroundStyle(IMTheme.Text.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+            title
                 .imCard(padding: padding.insets, radius: radius.value, elevation: elevation.value)
         } controls: {
             IMMenuPicker("Padding", selection: $padding, options: Padding.allCases, display: \.title)
@@ -173,11 +207,29 @@ private struct CardPlayground: View {
             }
         } code: {
             "Text(\"Project Atlas\")"
+            "    .font(.headline)"
+            if padding == .row {
+                "    .imRowPadding()"
+            } else {
+                "    .frame(maxWidth: .infinity, alignment: .leading)"
+            }
             if let argument = arguments {
                 "    .imCard(\(argument))"
             } else {
                 "    .imCard()"
             }
+        }
+    }
+
+    /// Row padding lays the title out itself; every other option leaves the
+    /// insets to the card.
+    @ViewBuilder
+    private var title: some View {
+        let text = Text("Project Atlas").font(.headline)
+        if padding == .row {
+            text.imRowPadding()
+        } else {
+            text.frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -187,11 +239,12 @@ private struct CardPlayground: View {
     }
 
     enum Padding: CaseIterable {
-        case none, block, spacious
+        case none, row, block, spacious
 
         var title: String {
             switch self {
             case .none: "None"
+            case .row: "Row"
             case .block: "Block"
             case .spacious: "Spacious"
             }
@@ -199,7 +252,7 @@ private struct CardPlayground: View {
 
         var insets: EdgeInsets? {
             switch self {
-            case .none: nil
+            case .none, .row: nil
             case .block: .imBlock
             case .spacious: EdgeInsets(top: 32, leading: 32, bottom: 32, trailing: 32)
             }
@@ -207,7 +260,7 @@ private struct CardPlayground: View {
 
         var argument: String? {
             switch self {
-            case .none: nil
+            case .none, .row: nil
             case .block: "padding: .imBlock"
             case .spacious: "padding: EdgeInsets(top: 32, leading: 32, bottom: 32, trailing: 32)"
             }

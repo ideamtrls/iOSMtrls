@@ -2,7 +2,7 @@
 scope: Static layout frames — Card, Section, Disclosure, and Divider; the always-present chrome a screen is composed from
 globs:
   - Sources/Layout/**
-keywords: [imCard, imElevatedSurface, IMSection, IMCardDisclosureGroupStyle, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, hairline]
+keywords: [imCard, imRowPadding, row rhythm, RowPaddingModifier, imElevatedSurface, IMSection, IMCardDisclosureGroupStyle, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, hairline]
 updated: 2026-10-31
 ---
 
@@ -22,6 +22,10 @@ Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 
 `IMSection`, `IMAlert`'s card, `IMCardDisclosureGroupStyle`, `IMBanner`'s card, and several style conformances all build on `.imCard()`.
 
+## `.imRowPadding()` — the row rhythm, public
+
+`Card.swift`, beside `.imCard()`. Pads custom content to the standard row rhythm so it lines up with library rows (pickers, toggles, inputs) in the same card: `frame(maxWidth: .infinity, alignment: .leading)` → `padding(.horizontal, tokens.spacing.lg)` → `padding(.vertical, tokens.spacing.md)` → `frame(minHeight: IMTheme.rowMinHeight)` (content vertically centered). Environment-aware (reads `\.imTokens`), draws no surface. The private `RowPaddingModifier` is the **one definition** of the rhythm: the internal `imPickerRow()` (all picker-row widgets, `Inputs.md`), the card disclosure header, and `IMFilledButtonBody` (`Actions.md`) all delegate to it. Canonical use: `Text("…").imRowPadding().imCard()` (bare card, no `padding:`), or `.imRowPadding().background(IMTheme.Surface.primary)` for a flat row; stack several with `IMDivider(inset: IMTheme.Spacing.lg)` between. Unlike `.imCard(padding:)`, it still applies inside a nested (flat) card — it is the row's own inset, not the card's. Prefer it over `.imCard(padding: .imRow)`, which lacks the min height. `RowPaddingTests` pins it to a menu-picker row's size and text inset and to token overrides.
+
 ## `IMSection` — header + card + footer bundle
 
 `Section.swift`. Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, inset: true) { content }`. The content is stored as a **built view** (`public let content: Content`; the non-escaping `@ViewBuilder` runs in `init`).
@@ -35,10 +39,10 @@ Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 - Header is a card row: caller's label leading, `chevron.down` trailing that rotates `-90°` collapsed → `0°` expanded. Tapping anywhere on the row toggles `configuration.isExpanded`.
 - Expanded content slides in **below the header inside the same `.imCard()`**: the `IMDivider()` and the content are **grouped in one `VStack`** carrying a single `.transition(.opacity.combined(with: .move(edge: .top)))`, so divider + body enter/leave as one motion. The header row has `.zIndex(1)` (content `.zIndex(0)`) so the collapsing content can't draw over the header as it slides up.
 - Toggle animation is a bespoke `disclosureToggleSpring = .spring(response: 0.35, dampingFraction: 0.86)` (between `snapSpring` and `presentSpring`). Under Reduce Motion the toggle animation softens to `overlayFade` and the transition drops to `.opacity`.
-- Header `.frame(minHeight: IMTheme.rowMinHeight)` so short rows match other surface-card primitives' height.
+- Header carries `.imRowPadding()`, so it sits at the same inset and height as the rows around it.
 
 ## IMDivider — `Divider.swift`
-Themed hairline = `Rectangle().fill(IMTheme.separator)` at `IMTheme.hairlineWidth`. `inset:` is leading padding; **pass `IMTheme.Input.inset` to line up with `IMListRow`'s leading inset** — the doc comment names the token so overrides track.
+Themed hairline = `Rectangle().fill(IMTheme.separator)` at `IMTheme.hairlineWidth`. `inset:` is leading padding; **pass `IMTheme.Spacing.lg` between picker rows / `.imRowPadding()` rows, or `IMTheme.Input.inset` to line up with `IMListRow`'s leading inset** — the doc comment names the token so overrides track.
 
 ## See also
 - `Foundations.md` — `IMSurfaceStyle`, hairlines, elevation, the token recipes behind surfaces

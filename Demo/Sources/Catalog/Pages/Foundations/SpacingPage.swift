@@ -28,8 +28,12 @@ struct SpacingPage: View {
                 Example("Between sections") {
                     // example: Between sections
                     VStack(spacing: IMTheme.Spacing.xl) {
-                        Text("Profile").imCard(padding: .imRow)
-                        Text("Privacy").imCard(padding: .imRow)
+                        Text("Profile")
+                            .imRowPadding()
+                            .imCard()
+                        Text("Privacy")
+                            .imRowPadding()
+                            .imCard()
                     }
                     // end example
                 }
@@ -50,8 +54,8 @@ struct SpacingPage: View {
                         Image(systemName: "mappin.circle.fill")
                         Text("Lisbon")
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
+                    .imRowPadding()
+                    .imCard()
                     // end example
                 }
             }

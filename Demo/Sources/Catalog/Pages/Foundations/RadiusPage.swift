@@ -34,7 +34,7 @@ struct RadiusPage: View {
                 Example("Medium: inputs and rows") {
                     // example: Medium: inputs and rows
                     Text("Row")
-                        .frame(maxWidth: .infinity, minHeight: 52)
+                        .imRowPadding()
                         .background(
                             IMTheme.Surface.primary,
                             in: RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
