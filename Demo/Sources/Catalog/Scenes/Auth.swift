@@ -120,9 +120,9 @@ public struct AuthScene: View {
                     placeholder: "Email",
                     keyboard: .emailAddress,
                     autocapitalization: .none,
-                    autocorrection: .no,
                     returnKey: .next
                 )
+                .autocorrectionDisabled()
                 IMSecureField(text: $password, placeholder: "Password")
             }
             .imCard()
@@ -168,9 +168,9 @@ public struct AuthScene: View {
                 placeholder: "123456",
                 keyboard: .numberPad,
                 autocapitalization: .none,
-                autocorrection: .no,
                 returnKey: .done
             )
+            .autocorrectionDisabled()
             .imCard()
 
             VStack(spacing: IMTheme.Spacing.sm) {

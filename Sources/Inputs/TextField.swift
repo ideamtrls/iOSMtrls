@@ -6,44 +6,57 @@ import UIKit
 /// land at the *start* of pre-filled text on first appearance — SwiftUI's
 /// `TextField` always parks it at the end with no public override.
 ///
-/// Focus is opt-in via `autofocus:`. The default (false) lets the field sit
+/// Focus is opt-in via `autofocus:`. The default (`.off`) lets the field sit
 /// quietly until the user taps it — important when several fields or other
-/// controls share the screen. Set `autofocus: true` for the URL-editor-sheet
-/// pattern where the field should grab focus immediately on appear.
-/// `caretAtStart` only takes effect when `autofocus` is also true.
+/// controls share the screen. Pass `.caretAtEnd` or `.caretAtStart` to grab
+/// focus immediately on appear; `.caretAtStart` is the URL-editor-sheet
+/// pattern.
+///
+/// Autocorrection follows SwiftUI's `.autocorrectionDisabled(_:)` modifier,
+/// read from the environment exactly as a stock `TextField` reads it. The
+/// keyboard type, autocapitalization, and return key are init parameters
+/// instead: SwiftUI's `.keyboardType(_:)`, `.textInputAutocapitalization(_:)`,
+/// and `.submitLabel(_:)` publish no readable environment value, so the
+/// UIKit bridge can't honor them.
+///
+/// ```swift
+/// IMTextField(
+///     text: $email,
+///     placeholder: "Email",
+///     keyboard: .emailAddress,
+///     autocapitalization: .none,
+///     returnKey: .next
+/// )
+/// .autocorrectionDisabled()
+/// ```
 public struct IMTextField: View {
     @Binding public var text: String
     public let placeholder: String
     public let keyboard: UIKeyboardType
     public let autocapitalization: UITextAutocapitalizationType
-    public let autocorrection: UITextAutocorrectionType
     public let returnKey: UIReturnKeyType
-    public let autofocus: Bool
-    public let caretAtStart: Bool
+    public let autofocus: Autofocus
     public let onSubmit: () -> Void
 
-    /// Creates a text field. Keyboard knobs (`keyboard`, `autocapitalization`,
-    /// `autocorrection`, `returnKey`) map straight onto the underlying
-    /// `UITextField`; `onSubmit` fires when the return key is tapped.
+    /// Creates a text field. `keyboard`, `autocapitalization`, and `returnKey`
+    /// map straight onto the underlying `UITextField`; `autofocus` decides
+    /// whether the field takes focus on appear and where the caret lands;
+    /// `onSubmit` fires when the return key is tapped.
     public init(
         text: Binding<String>,
         placeholder: String,
         keyboard: UIKeyboardType = .default,
         autocapitalization: UITextAutocapitalizationType = .sentences,
-        autocorrection: UITextAutocorrectionType = .default,
         returnKey: UIReturnKeyType = .default,
-        autofocus: Bool = false,
-        caretAtStart: Bool = false,
+        autofocus: Autofocus = .off,
         onSubmit: @escaping () -> Void = {}
     ) {
         self._text = text
         self.placeholder = placeholder
         self.keyboard = keyboard
         self.autocapitalization = autocapitalization
-        self.autocorrection = autocorrection
         self.returnKey = returnKey
         self.autofocus = autofocus
-        self.caretAtStart = caretAtStart
         self.onSubmit = onSubmit
     }
 
@@ -54,6 +67,7 @@ public struct IMTextField: View {
     @State private var focusToken: Int = 0
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.autocorrectionDisabled) private var autocorrectionDisabled
 
     public var body: some View {
         row
@@ -73,13 +87,13 @@ public struct IMTextField: View {
                 config: IMUITextFieldConfig(
                     keyboard: keyboard,
                     autocapitalization: autocapitalization,
-                    autocorrection: autocorrection,
+                    autocorrection: autocorrectionDisabled ? .no : .default,
                     returnKey: returnKey
                     // resignOnReturn defaults to false: Return submits but keeps
                     // the keyboard up so multi-field forms can advance.
                 ),
-                autofocus: autofocus,
-                caretAtStart: caretAtStart,
+                autofocus: autofocus != .off,
+                caretAtStart: autofocus == .caretAtStart,
                 focusToken: focusToken,
                 onSubmit: onSubmit
             )
@@ -91,6 +105,26 @@ public struct IMTextField: View {
         }
     }
 
+}
+
+// MARK: - Autofocus
+
+extension IMTextField {
+    /// Whether an `IMTextField` takes focus as it appears, and where the caret
+    /// lands in pre-filled text when it does. One value rather than two
+    /// `Bool`s, so "caret at start without focus" — which has no effect —
+    /// can't be written.
+    public enum Autofocus: Sendable, Hashable {
+        /// Sits quietly until the user taps it. The default, so several fields
+        /// can share a screen without fighting over the keyboard.
+        case off
+        /// Focuses on appear with the caret at the end of any pre-filled text.
+        case caretAtEnd
+        /// Focuses on appear with the caret at the start of pre-filled text —
+        /// the URL-editor-sheet pattern, where the start of the value is what
+        /// the user came to read or edit.
+        case caretAtStart
+    }
 }
 
 // MARK: - Previews
@@ -110,9 +144,9 @@ struct TextFieldPreviewContent: View {
                     placeholder: "https://example.com",
                     keyboard: .URL,
                     autocapitalization: .none,
-                    autocorrection: .no,
                     returnKey: .go
                 )
+                .autocorrectionDisabled()
             }
             .imCard()
         }

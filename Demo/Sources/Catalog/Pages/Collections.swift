@@ -270,7 +270,7 @@ struct IMChipGroupPage: View {
                         bottom: IMTheme.Spacing.lg,
                         trailing: IMTheme.Input.inset
                     )) {
-                        IMChipGroup(genres, id: \.id, label: \.name, selection: $picked)
+                        IMChipGroup(genres, label: \.name, selection: $picked)
                     }
 
                     Text("Selected: \(picked.sorted().map(String.init).joined(separator: ", "))")

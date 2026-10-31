@@ -9,12 +9,17 @@ import SwiftUI
 /// composite views for the leading area while keeping the fixed treatment —
 /// headline font, primary foreground — applied in the generic body. The string
 /// convenience init renders the label as plain `Text` — use it when the label
-/// is just a title.
+/// is just a title. Like `SwiftUI.Stepper`, the string form leads with the
+/// title:
+///
+/// ```swift
+/// IMStepper("Guests", value: $guests, in: 1...12)
+/// ```
 public struct IMStepper<Label: View>: View {
     @Binding public var value: Int
     public let range: ClosedRange<Int>
     public let step: Int
-    @ViewBuilder public var label: () -> Label
+    public let label: Label
 
     /// Spoken name for the native stepper, taken from the string convenience's
     /// label so VoiceOver announces "Guests" alongside the value. `nil` for the
@@ -24,23 +29,24 @@ public struct IMStepper<Label: View>: View {
     @Environment(\.imTokens) private var tokens
 
     /// Creates a stepper with a custom leading label. `value` is clamped to
-    /// `range` and moves by `step` per tap.
+    /// `range` and moves by `step` per tap. The `label` builder runs once,
+    /// here; the stepper stores the built view.
     public init(
         value: Binding<Int>,
         in range: ClosedRange<Int>,
         step: Int = 1,
-        @ViewBuilder label: @escaping () -> Label
+        @ViewBuilder label: () -> Label
     ) {
         self._value = value
         self.range = range
         self.step = step
-        self.label = label
+        self.label = label()
         self.accessibilityLabelText = nil
     }
 
     public var body: some View {
         HStack(spacing: tokens.spacing.md) {
-            label()
+            label
                 .imPickerRowLabel()
 
             nativeStepper
@@ -74,18 +80,19 @@ public struct IMStepper<Label: View>: View {
 
 extension IMStepper where Label == Text {
     /// Creates a stepper with a plain string label, rendered as `Text` with the
-    /// fixed headline treatment. Use the `@ViewBuilder` init when the label
-    /// needs an icon or composite view.
+    /// fixed headline treatment — the title leads, as in
+    /// `SwiftUI.Stepper(_:value:in:step:)`. Use the `@ViewBuilder` init when
+    /// the label needs an icon or composite view.
     public init(
+        _ label: String,
         value: Binding<Int>,
         in range: ClosedRange<Int>,
-        step: Int = 1,
-        label: String
+        step: Int = 1
     ) {
         self._value = value
         self.range = range
         self.step = step
-        self.label = { Text(label) }
+        self.label = Text(label)
         // Carry the string through so the native stepper is named for VoiceOver.
         self.accessibilityLabelText = label
     }
@@ -100,8 +107,8 @@ struct StepperPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             VStack(spacing: 0) {
-                IMStepper(value: $guests, in: 1...12, label: "Guests")
-                IMStepper(value: $copies, in: 0...100, step: 5, label: "Copies")
+                IMStepper("Guests", value: $guests, in: 1...12)
+                IMStepper("Copies", value: $copies, in: 0...100, step: 5)
             }
             .imCard()
         }

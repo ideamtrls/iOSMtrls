@@ -61,14 +61,14 @@ struct IMMenuPickerPage: View {
         ComponentPage(entry: Self.entry) {
             widgetCatalogPair {
                 IMMenuPicker(
-                    label: "Sort by",
+                    "Sort by",
                     selection: $flatSort,
                     options: Sort.allCases,
                     display: { $0.title }
                 )
             } card: {
                 IMMenuPicker(
-                    label: "Sort by",
+                    "Sort by",
                     selection: $cardSort,
                     options: Sort.allCases,
                     display: { $0.title }
@@ -155,9 +155,9 @@ struct IMStepperPage: View {
     var body: some View {
         ComponentPage(entry: Self.entry) {
             widgetCatalogPair {
-                IMStepper(value: $flatQuantity, in: 1...20, label: "Quantity")
+                IMStepper("Quantity", value: $flatQuantity, in: 1...20)
             } card: {
-                IMStepper(value: $cardQuantity, in: 1...20, label: "Quantity")
+                IMStepper("Quantity", value: $cardQuantity, in: 1...20)
             }
         }
     }

@@ -10,16 +10,24 @@ import SwiftUI
 /// closure; the chip's visual treatment (capsule, tint, selected ring) is
 /// fixed so all consumers look consistent.
 ///
+/// Like `ForEach`, chips key on an `id:` key path, or on the items' own `id`
+/// when `Item` is `Identifiable` (then `selection` holds `Item.ID`s).
+///
 /// String keypath:
 /// ```swift
-/// IMChipGroup(genres, id: \.id, label: \.name, selection: $picked)
+/// IMChipGroup(genres, label: \.name, selection: $picked)
 /// ```
 ///
 /// Custom-view label:
 /// ```swift
-/// IMChipGroup(genres, id: \.id, selection: $picked) { genre in
+/// IMChipGroup(genres, selection: $picked) { genre in
 ///     Label(genre.name, systemImage: "music.note")
 /// }
+/// ```
+///
+/// Explicit identity, for items that aren't `Identifiable`:
+/// ```swift
+/// IMChipGroup(tags, id: \.self, label: \.self, selection: $picked)
 /// ```
 public struct IMChipGroup<Item, ID, Label: View>: View where ID: Hashable {
 
@@ -93,6 +101,38 @@ extension IMChipGroup where Label == Text {
         self.makeLabel = { Text($0[keyPath: label]) }
         self.spacing = spacing
         self._selection = selection
+    }
+}
+
+// MARK: - Identifiable conveniences
+
+extension IMChipGroup where Item: Identifiable, ID == Item.ID {
+    /// Custom-view label init for `Identifiable` items — each chip keys on its
+    /// item's `id`, as in `ForEach(_:content:)`, so `selection` holds item IDs.
+    ///
+    /// `spacing` defaults to the inherited token (`spacing.sm`) when `nil`.
+    public init(
+        _ items: [Item],
+        selection: Binding<Set<ID>>,
+        spacing: CGFloat? = nil,
+        @ViewBuilder label: @escaping (Item) -> Label
+    ) {
+        self.init(items, id: \.id, selection: selection, spacing: spacing, label: label)
+    }
+}
+
+extension IMChipGroup where Item: Identifiable, ID == Item.ID, Label == Text {
+    /// String-keypath init for `Identifiable` items — each chip keys on its
+    /// item's `id`, as in `ForEach(_:content:)`, so `selection` holds item IDs.
+    ///
+    /// `spacing` defaults to the inherited token (`spacing.sm`) when `nil`.
+    public init(
+        _ items: [Item],
+        label: KeyPath<Item, String>,
+        selection: Binding<Set<ID>>,
+        spacing: CGFloat? = nil
+    ) {
+        self.init(items, id: \.id, label: label, selection: selection, spacing: spacing)
     }
 }
 
@@ -264,7 +304,7 @@ struct ChipGroupPreviewContent: View {
     @State private var picked: Set<Int> = [2, 4]
 
     var body: some View {
-        IMChipGroup(genres, id: \.id, label: \.name, selection: $picked)
+        IMChipGroup(genres, label: \.name, selection: $picked)
             .padding(IMTheme.Spacing.lg)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(IMTheme.Surface.page)

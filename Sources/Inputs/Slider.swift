@@ -8,11 +8,22 @@ import SwiftUI
 /// treatment.
 ///
 /// The generic `Leading` / `Trailing` slots accept any `View` for the
-/// decorations flanking the track. Pass `EmptyView` (via the no-decoration
-/// convenience inits) when a side is unused. For the common icon/text cases
-/// use the convenience initialiser that takes one `IMSliderDecoration` per
-/// side (`.icon(_)` or `.text(_)`) — it applies the fixed styling and makes
-/// the "both icon and text on one side" state unrepresentable.
+/// decorations flanking the track; each builder runs once in `init` and the
+/// slider stores the built view. Omit a side (via the no-decoration
+/// convenience inits) when it is unused. For the common icon/text cases use
+/// the convenience initializer that takes one `IMSliderDecoration` per side
+/// (`.icon(_)` or `.text(_)`) — it applies the fixed styling and makes the
+/// "both icon and text on one side" state unrepresentable.
+///
+/// ```swift
+/// IMSlider(
+///     value: $volume,
+///     in: 0...1,
+///     label: "Volume",
+///     leading: .icon("speaker.fill"),
+///     trailing: .icon("speaker.wave.3.fill")
+/// )
+/// ```
 public struct IMSlider<Leading: View, Trailing: View>: View {
     /// Nested spelling of `IMSliderDecoration` for contexts where `IMSlider`'s
     /// generic parameters are known.
@@ -21,8 +32,8 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
     @Binding public var value: Double
     public let range: ClosedRange<Double>
     public let label: String?
-    @ViewBuilder public var leading: () -> Leading
-    @ViewBuilder public var trailing: () -> Trailing
+    public let leading: Leading
+    public let trailing: Trailing
 
     @Environment(\.imTokens) private var tokens
 
@@ -33,14 +44,14 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
         value: Binding<Double>,
         in range: ClosedRange<Double>,
         label: String? = nil,
-        @ViewBuilder leading: @escaping () -> Leading,
-        @ViewBuilder trailing: @escaping () -> Trailing
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self._value = value
         self.range = range
         self.label = label
-        self.leading = leading
-        self.trailing = trailing
+        self.leading = leading()
+        self.trailing = trailing()
     }
 
     public var body: some View {
@@ -53,9 +64,9 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
                     .foregroundStyle(IMTheme.Text.primary)
             }
             HStack(spacing: tokens.spacing.sm) {
-                leading()
+                leading
                 slider
-                trailing()
+                trailing
             }
         }
         .imPickerRow()
@@ -99,7 +110,7 @@ extension IMSlider where Trailing == EmptyView {
         value: Binding<Double>,
         in range: ClosedRange<Double>,
         label: String? = nil,
-        @ViewBuilder leading: @escaping () -> Leading
+        @ViewBuilder leading: () -> Leading
     ) {
         self.init(
             value: value,
@@ -117,7 +128,7 @@ extension IMSlider where Leading == EmptyView {
         value: Binding<Double>,
         in range: ClosedRange<Double>,
         label: String? = nil,
-        @ViewBuilder trailing: @escaping () -> Trailing
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self.init(
             value: value,
@@ -142,36 +153,34 @@ public enum IMSliderDecoration: Sendable, Hashable {
     case text(String)
 }
 
-/// Internal view that renders an `IMSliderDecoration` with the fixed styling,
-/// keeping the icon/text rendering logic out of the generic slider body so the
-/// treatment (muted icons; caption monospaced-digit secondary text) is always
-/// applied.
-private struct IMSliderDecorationLabel: View {
-    let decoration: IMSliderDecoration
+/// One side's decoration as the icon/text convenience renders it — an
+/// `IMSliderDecoration` with the fixed styling (muted SF Symbol; caption
+/// monospaced-digit secondary text), or nothing when the side is omitted.
+///
+/// Public only so `IMSlider`'s icon/text initializer can name it in its
+/// `where` clause; it has no public initializer. Pass an `IMSliderDecoration`
+/// to `IMSlider(value:in:label:leading:trailing:)` instead of building one.
+public struct IMSliderDecorationView: View {
+    let decoration: IMSliderDecoration?
 
-    var body: some View {
-        switch decoration {
-        case .icon(let name):
-            Image(systemName: name)
-                .foregroundStyle(IMTheme.Icon.muted)
-        case .text(let string):
-            Text(string)
-                .font(.caption.monospacedDigit())
-                .foregroundStyle(IMTheme.Text.secondary)
+    public var body: some View {
+        if let decoration {
+            switch decoration {
+            case .icon(let name):
+                Image(systemName: name)
+                    .foregroundStyle(IMTheme.Icon.muted)
+            case .text(let string):
+                Text(string)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
         }
     }
 }
 
-/// Erases an optional decoration to the `AnyView` slot type the icon/text
-/// convenience uses; an absent side collapses to `EmptyView`.
-private func imSliderDecorationView(_ decoration: IMSliderDecoration?) -> AnyView {
-    guard let decoration else { return AnyView(EmptyView()) }
-    return AnyView(IMSliderDecorationLabel(decoration: decoration))
-}
-
 // MARK: - Icon/text convenience
 
-extension IMSlider where Leading == AnyView, Trailing == AnyView {
+extension IMSlider where Leading == IMSliderDecorationView, Trailing == IMSliderDecorationView {
     /// Creates a slider whose leading/trailing decorations are SF Symbols or
     /// short text readouts. Each side is one optional `IMSliderDecoration`
     /// (`.icon(_)` or `.text(_)`), so a side can never carry both an icon and
@@ -187,8 +196,8 @@ extension IMSlider where Leading == AnyView, Trailing == AnyView {
             value: value,
             in: range,
             label: label,
-            leading: { imSliderDecorationView(leading) },
-            trailing: { imSliderDecorationView(trailing) }
+            leading: { IMSliderDecorationView(decoration: leading) },
+            trailing: { IMSliderDecorationView(decoration: trailing) }
         )
     }
 }

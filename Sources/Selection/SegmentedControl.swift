@@ -13,7 +13,8 @@ import SwiftUI
 public struct IMSegmentedControl<Value: Hashable>: View {
     /// One segment: a display `label` paired with the `value` it selects.
     /// Identified by its value, so values must be unique within `options`.
-    public struct Option: Identifiable {
+    /// `Hashable` (and so `Equatable`) over both its label and value.
+    public struct Option: Identifiable, Hashable {
         public let label: String
         public let value: Value
 

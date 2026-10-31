@@ -15,12 +15,12 @@ import SwiftUI
 /// — headline font, primary foreground — applied in the generic body. The
 /// trailing value + chevron cluster is always fixed. The string convenience
 /// init renders the label as plain `Text` — use it when the label is just a
-/// title.
+/// title. Like `SwiftUI.Picker`, the string form leads with the title.
 ///
 /// ```swift
 /// // plain string label
 /// IMMenuPicker(
-///     label: "Sort by",
+///     "Sort by",
 ///     selection: $sort,
 ///     options: SortOption.allCases,
 ///     display: { $0.title }
@@ -39,23 +39,24 @@ public struct IMMenuPicker<Value: Hashable, Label: View>: View {
     @Binding public var selection: Value
     public let options: [Value]
     public let display: (Value) -> String
-    @ViewBuilder public var label: () -> Label
+    public let label: Label
 
     @Environment(\.imTokens) private var tokens
 
     /// Creates a menu picker with a custom leading label. `display` renders
     /// each option for both the menu entries and the trailing current-value
-    /// readout.
+    /// readout. The `label` builder runs once, here; the picker stores the
+    /// built view.
     public init(
         selection: Binding<Value>,
         options: [Value],
         display: @escaping (Value) -> String,
-        @ViewBuilder label: @escaping () -> Label
+        @ViewBuilder label: () -> Label
     ) {
         self._selection = selection
         self.options = options
         self.display = display
-        self.label = label
+        self.label = label()
     }
 
     public var body: some View {
@@ -73,7 +74,7 @@ public struct IMMenuPicker<Value: Hashable, Label: View>: View {
             }
         } label: {
             HStack(spacing: tokens.spacing.md) {
-                label()
+                label
                     .imPickerRowLabel()
 
                 HStack(spacing: tokens.spacing.xs) {
@@ -96,10 +97,11 @@ public struct IMMenuPicker<Value: Hashable, Label: View>: View {
 
 extension IMMenuPicker where Label == Text {
     /// Creates a menu picker with a plain string leading label, rendered as
-    /// `Text` with the fixed headline treatment. Use the `@ViewBuilder` init
+    /// `Text` with the fixed headline treatment — the title leads, as in
+    /// `SwiftUI.Picker(_:selection:content:)`. Use the `@ViewBuilder` init
     /// when the label needs an icon or composite view.
     public init(
-        label: String,
+        _ label: String,
         selection: Binding<Value>,
         options: [Value],
         display: @escaping (Value) -> String
@@ -122,7 +124,7 @@ struct MenuPickerPreviewContent: View {
         VStack(spacing: IMTheme.Spacing.lg) {
             VStack(spacing: 0) {
                 IMMenuPicker(
-                    label: "Sort by",
+                    "Sort by",
                     selection: $sort,
                     options: ["Newest", "Oldest", "A–Z"],
                     display: { $0 }
