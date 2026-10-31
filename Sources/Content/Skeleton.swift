@@ -97,15 +97,30 @@ private struct SkeletonTextBlock: View {
         // to its content vertically.
         let spacing = spacing ?? tokens.spacing.sm
         let totalHeight = CGFloat(lines) * lineHeight + CGFloat(max(0, lines - 1)) * spacing
+        let hasShortLine = lines > 1
+        let fullWidthLines = hasShortLine ? lines - 1 : lines
         return GeometryReader { proxy in
             VStack(alignment: .leading, spacing: spacing) {
-                ForEach(0..<lines, id: \.self) { index in
-                    let isLast = index == lines - 1
-                    let width = isLast && lines > 1
-                        ? proxy.size.width * Self.lastLineWidthFraction
-                        : proxy.size.width
+                // The full-width lines share one shimmer. Band geometry depends
+                // only on the container width and the gradient runs
+                // horizontally, so one sweep masked to the stack paints each
+                // line exactly as a per-line sweep would — one timeline, not
+                // n−1. The short last line keeps its own: its narrower
+                // container gives a different band.
+                if fullWidthLines > 0 {
+                    VStack(spacing: spacing) {
+                        ForEach(0..<fullWidthLines, id: \.self) { _ in
+                            Capsule()
+                                .fill(IMTheme.separator)
+                                .frame(height: lineHeight)
+                        }
+                    }
+                    .frame(width: proxy.size.width)
+                    .imShimmer()
+                }
+                if hasShortLine {
                     SkeletonShape(shape: Capsule())
-                        .frame(width: width, height: lineHeight)
+                        .frame(width: proxy.size.width * Self.lastLineWidthFraction, height: lineHeight)
                 }
             }
         }
@@ -145,9 +160,17 @@ extension View {
     /// ```
     ///
     /// The sweep is lifetime-bound (a `TimelineView(.animation)`, not a
-    /// `repeatForever` animation, so it stops the instant the view disappears)
-    /// and honors Reduce Motion — under `\.accessibilityReduceMotion` the view
+    /// `repeatForever` animation, so it stops the instant the view disappears),
+    /// pauses while scrolled out of its scroll view's visible region, and
+    /// honors Reduce Motion — under `\.accessibilityReduceMotion` the view
     /// renders static with no sweep.
+    ///
+    /// - Important: The sweep is masked by a second copy of this view, so while
+    ///   it runs the view is instantiated twice — `onAppear`, `.task`, `@State`
+    ///   and image loads inside it happen in both copies. Keep side effects
+    ///   outside the shimmered subtree (start the load in a parent; shimmer only
+    ///   the redacted placeholder). Under Reduce Motion there is no mask and the
+    ///   view exists once.
     public func imShimmer() -> some View {
         modifier(ShimmerModifier())
     }
@@ -162,8 +185,19 @@ extension View {
 /// removed), the timer stops too. `repeatForever` animations are backed by
 /// `CABasicAnimation` and keep running on the render server until explicitly
 /// cancelled.
+///
+/// The second placement of `content` (as the mask) is the cost of the look:
+/// SwiftUI has no single-copy way to clip an overlay to its host's silhouette
+/// while keeping the `.plusLighter` composite against what's behind it —
+/// `.sourceAtop`/`compositingGroup` or a layer shader each change how the
+/// band composites over translucent content.
 private struct ShimmerModifier: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Whether the shimmer is within its scroll view's visible region. Starts
+    /// `true` and only flips from `.onScrollVisibilityChange`, so outside a
+    /// scroll view the sweep always runs.
+    @State private var isOnScreen = true
 
     // Bespoke shimmer recipe — deliberately not theme tokens. The loading
     // affordance's rhythm and highlight shouldn't drift when an app re-tunes
@@ -184,48 +218,60 @@ private struct ShimmerModifier: ViewModifier {
     private static let bandWidthFraction: CGFloat = 0.4
     private static let bandMinWidth: CGFloat = 60
 
+    /// Visible fraction below which the sweep pauses — near zero, so it stops
+    /// only once fully scrolled away. Tracked outside the Reduce Motion branch
+    /// so the flag stays current while the sweep is absent.
+    private static let visibilityThreshold: Double = 0.001
+
+    /// The highlight band, built once — the per-frame closure only moves it.
+    private static let band = LinearGradient(
+        stops: [
+            .init(color: Color.white.opacity(0), location: 0),
+            .init(color: Color.white.opacity(highlightOpacity), location: 0.5),
+            .init(color: Color.white.opacity(0), location: 1),
+        ],
+        startPoint: .leading,
+        endPoint: .trailing
+    )
+
     func body(content: Content) -> some View {
-        content.overlay {
-            // Under Reduce Motion the overlay is empty — the content renders
-            // static with no sweep, and no TimelineView timer is created.
-            if !reduceMotion {
-                sweep.mask(content)
+        content
+            .overlay {
+                // Under Reduce Motion the overlay is empty — the content renders
+                // static with no sweep, and no TimelineView timer is created.
+                if !reduceMotion {
+                    sweep.mask(content)
+                }
             }
-        }
+            .onScrollVisibilityChange(threshold: Self.visibilityThreshold) { isOnScreen = $0 }
     }
 
     private var sweep: some View {
-        TimelineView(.animation) { context in
-            // Phase is a linear sawtooth: it ramps 0 → 1 over `cycle` seconds,
-            // then snaps back with no reverse sweep. The wrap point is
-            // invisible because only the band's transparent leading stop is
-            // still on-screen when the phase resets.
-            let elapsed = context.date.timeIntervalSinceReferenceDate
-            let phase = CGFloat(
-                elapsed.truncatingRemainder(dividingBy: Self.cycle) / Self.cycle
-            )
+        // Band geometry depends only on the container, so the GeometryReader
+        // sits outside the timeline and each frame only recomputes the offset.
+        GeometryReader { proxy in
+            let width = proxy.size.width
+            // Start off-screen left at phase 0 and slide off-screen right
+            // at phase 1 so the sweep enters and exits cleanly.
+            let bandWidth = max(width * Self.bandWidthFraction, Self.bandMinWidth)
+            let startX = -bandWidth
+            let endX = width
 
-            GeometryReader { proxy in
-                let width = proxy.size.width
-                // Start off-screen left at phase 0 and slide off-screen right
-                // at phase 1 so the sweep enters and exits cleanly.
-                let bandWidth = max(width * Self.bandWidthFraction, Self.bandMinWidth)
-                let startX = -bandWidth
-                let endX = width
-                let xOffset = startX + (endX - startX) * phase
-
-                LinearGradient(
-                    stops: [
-                        .init(color: Color.white.opacity(0), location: 0),
-                        .init(color: Color.white.opacity(Self.highlightOpacity), location: 0.5),
-                        .init(color: Color.white.opacity(0), location: 1),
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
+            TimelineView(.animation(paused: !isOnScreen)) { context in
+                // Phase is a linear sawtooth on the wall clock: it ramps 0 → 1
+                // over `cycle` seconds, then snaps back with no reverse sweep,
+                // and a resumed sweep picks up in step. The wrap point is
+                // invisible because only the band's transparent leading stop
+                // is still on-screen when the phase resets.
+                let elapsed = context.date.timeIntervalSinceReferenceDate
+                let phase = CGFloat(
+                    elapsed.truncatingRemainder(dividingBy: Self.cycle) / Self.cycle
                 )
-                .frame(width: bandWidth)
-                .offset(x: xOffset)
-                .blendMode(Self.highlightBlendMode)
+
+                Self.band
+                    .frame(width: bandWidth)
+                    .offset(x: startX + (endX - startX) * phase)
+                    .blendMode(Self.highlightBlendMode)
             }
         }
     }
