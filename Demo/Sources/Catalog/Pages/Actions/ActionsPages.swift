@@ -6,5 +6,12 @@ import SwiftUI
 enum ActionsPages {
     @MainActor static let entries: [ComponentEntry] = [
         ButtonStylesPage.entry,
+        IconButtonPage.entry,
+        CardButtonPage.entry,
+        CardActionRowPage.entry,
+        FormActionsPage.entry,
+        FloatingActionButtonPage.entry,
+        ActionGridPage.entry,
+        ActionGridButtonPage.entry,
     ]
 }
