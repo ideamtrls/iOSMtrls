@@ -4,5 +4,12 @@ import SwiftUI
 /// add a page file here and list its `entry` below (Memory/Demo.md →
 /// "Adding a component page").
 enum FeedbackPages {
-    @MainActor static let entries: [ComponentEntry] = []
+    @MainActor static let entries: [ComponentEntry] = [
+        BannerPage.entry,
+        ToastPage.entry,
+        LoadingOverlayPage.entry,
+        ProgressPage.entry,
+        SkeletonPage.entry,
+        EmptyStatePage.entry,
+    ]
 }
