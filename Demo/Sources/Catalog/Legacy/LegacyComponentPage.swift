@@ -7,17 +7,17 @@ import iOSMtrls
 /// light/dark override toggle in the navigation bar.
 ///
 /// Overlay-presenting pages (IMBanner, IMToast, IMSheet, …) attach their
-/// overlay modifier to the ComponentPage *outside* their content slot, so the
+/// overlay modifier to the LegacyComponentPage *outside* their content slot, so the
 /// overlay scopes to the full pushed page rather than to the stories block:
 ///
 /// ```swift
-/// ComponentPage(entry: Self.entry) {
+/// LegacyComponentPage(entry: Self.entry) {
 ///     // stories
 /// }
 /// .imBanner(item: $item)
 /// ```
-struct ComponentPage<Content: View>: View {
-    let entry: ComponentEntry
+struct LegacyComponentPage<Content: View>: View {
+    let entry: LegacyComponentEntry
     /// Pages whose content IS header typography (the Typography page) hide
     /// the scaffold title so it can't be mistaken for one of the specimens.
     var showsTitle: Bool = true
@@ -32,7 +32,7 @@ struct ComponentPage<Content: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
                 if showsTitle {
-                    catalogCategoryHeader(entry.title)
+                    legacyCatalogCategoryHeader(entry.title)
                 }
 
                 content()

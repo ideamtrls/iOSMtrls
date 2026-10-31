@@ -1,0 +1,49 @@
+import SwiftUI
+
+/// The five realistic scenes, listed last in the sidebar. Picking one
+/// presents the scene full-screen (`CatalogRoot`); each scene's own Exit
+/// tile brings you back.
+enum ShowcasePages {
+    @MainActor static let entries: [ComponentEntry] = [
+        ComponentEntry(
+            id: "social",
+            category: .showcase,
+            title: "Social",
+            summary: "A feed of cards with action rows",
+            systemImage: "person.2.fill",
+            keywords: ["feed", "avatar", "card button", "floating action button", "scene"]
+        ) { SocialScene() },
+        ComponentEntry(
+            id: "nowPlaying",
+            category: .showcase,
+            title: "Now Playing",
+            summary: "Player and library with a real queue",
+            systemImage: "play.circle.fill",
+            keywords: ["music", "player", "slider", "carousel", "queue", "scene"]
+        ) { NowPlayingScene() },
+        ComponentEntry(
+            id: "gallery",
+            category: .showcase,
+            title: "Gallery",
+            summary: "Browse, favorite, and organize photos",
+            systemImage: "photo.on.rectangle.angled",
+            keywords: ["photos", "albums", "backdrop blur", "toolbar", "sheet", "scene"]
+        ) { GalleryScene() },
+        ComponentEntry(
+            id: "calendar",
+            category: .showcase,
+            title: "Calendar",
+            summary: "A month calendar with a day's events",
+            systemImage: "calendar",
+            keywords: ["events", "month", "panel", "toast", "empty state", "scene"]
+        ) { CalendarScene() },
+        ComponentEntry(
+            id: "auth",
+            category: .showcase,
+            title: "Auth",
+            summary: "Sign-in, two-factor, and welcome flow",
+            systemImage: "lock.fill",
+            keywords: ["sign in", "login", "2FA", "text field", "secure field", "buttons", "scene"]
+        ) { AuthScene() },
+    ]
+}

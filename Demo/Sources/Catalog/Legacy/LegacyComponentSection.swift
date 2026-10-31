@@ -5,8 +5,8 @@ import iOSMtrls
 /// mirror the package's `Sources/` layout one-to-one, so a component's
 /// catalog section is the directory it lives in. Each section header labels
 /// a band of related primitives; tapping a row pushes the matching
-/// `ComponentPage`.
-enum ComponentSection: String, CaseIterable, Hashable, Identifiable {
+/// `LegacyComponentPage`.
+enum LegacyComponentSection: String, CaseIterable, Hashable, Identifiable {
     // `screens` leads: case order is root-screen order, and the Scenes band
     // is the big-picture pitch users should see first. The rest are curated:
     // foundations, then the interactive controls (inputs, buttons) with
@@ -41,7 +41,7 @@ enum ComponentSection: String, CaseIterable, Hashable, Identifiable {
     }
 
     @MainActor
-    var entries: [ComponentEntry] {
-        CatalogRegistry.entries(in: self)
+    var entries: [LegacyComponentEntry] {
+        LegacyCatalogRegistry.entries(in: self)
     }
 }

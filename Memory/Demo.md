@@ -1,103 +1,199 @@
 ---
-scope: The XcodeGen-driven demo catalog app — the ComponentEntry registry, per-component Pages, the ComponentPage scaffold, catalog helpers, and project generation.
+scope: The XcodeGen-driven demo catalog app — the split-view browser, CatalogCategory/ComponentEntry registry, the ComponentPage scaffold (preview, playground, examples with source-region code, parameters, accessibility, related), inspection controls, the Legacy pages, and project generation.
 globs:
   - Demo/**
-keywords: [Demo, catalog, ComponentEntry, CatalogRegistry, ComponentPage, ComponentSection, Pages, catalogGroup, catalogFlatDemo, widgetCatalogPair, catalogSwatch, catalogSpacingChip, SceneCarouselBand, EntryTileGrid, tileTitle, storybook, XcodeGen, project.yml, app icon, one-file, token discipline]
+keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, ActionsPages, ShowcasePages, ComponentPage, ExampleGroup, Example, example region, "// example:", "// end example", SourceRegions, "#filePath", folder reference, CodeBlock, Playground, PlaygroundRow, CodeBuilder, swiftLiteral, ComponentParameter, ParameterTable, AccessibilityNote, RelatedLinks, openEntry, Stage, PageSection, InspectionMenu, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogShowsCode, Showcase, Legacy, URLCache, XcodeGen, project.yml, app icon, adding a component page]
 updated: 2026-10-30
 ---
 
 # Demo
 
-The `Demo/` target is a data-driven catalog app: a flat registry of `ComponentEntry` values, one section per catalog grouping (components are drawn from several `Sources/` directories), where adding a component to the catalog touches exactly one file.
+`Demo/` is the catalog app: a searchable sidebar of every component grouped by category, a documentation page per component (live preview, playground, examples with their exact code, parameters, accessibility notes, related links), and the five Showcase scenes. It reads like Apple's UIKit Catalog crossed with a Storybook docs page, and dogfoods the library wherever a library piece fits.
 
-## Registry pattern — one file to add a component
+## Layout of `Demo/Sources`
 
-The whole catalog is a single flat array, `CatalogRegistry.all` (in `Demo/Sources/Catalog/ComponentEntry.swift`). It concatenates one per-section array from each `Pages/` file:
+| Path | What lives there | Who edits it |
+|---|---|---|
+| `App/DemoApp.swift` | `@main`; sizes `URLCache.shared` (32 MB memory / 256 MB disk) at launch; `CatalogRoot().catalogInspection()` | shared |
+| `App/CatalogRoot.swift` | `NavigationSplitView` browser, sidebar, Showcase presentation, welcome state | shared |
+| `App/Inspection.swift` | inspection settings, `.catalogInspection()`, `InspectionMenu` | shared |
+| `Catalog/Scaffold/` | `CatalogCategory`, `ComponentEntry` + `CatalogRegistry`, `ComponentPage`, `Example`/`ExampleGroup`/`Stage`/`PageSection`, `SourceRegions`, `CodeBlock`, `Playground`/`PlaygroundRow`/`CodeBuilder`, `Reference.swift` (parameters, accessibility, related, `OpenEntryAction`), `LaunchOptions` | shared |
+| `Catalog/Pages/<Category>/` | one `<Category>Pages.swift` (the category's `entries`) + one `<Name>Page.swift` per component | that category only |
+| `Catalog/Pages/Showcase/ShowcasePages.swift` | the five scene entries | shared |
+| `Catalog/Legacy/` | the previous catalog's pages, compiling but unregistered | read-only source material |
+| `Catalog/Scenes/` | the five scenes (`DemoScenes.md`) | scene work only |
 
-```swift
-enum CatalogRegistry {
-    @MainActor static let all: [ComponentEntry] =
-        ScreensPages.entries + FoundationsPages.entries
-        + FramesPages.entries + ListsPages.entries
-        + ButtonsPages.entries + TextInputsPages.entries
-        + PickersPages.entries + OverlaysPages.entries
-        + ContentPages.entries + CollectionsPages.entries
-    static func entries(in section: ComponentSection) -> [ComponentEntry] {
-        all.filter { $0.section == section }
-    }
-}
+Category folders: `Foundations`, `Actions`, `Inputs`, `Selection`, `Navigation`, `Layout`, `Lists`, `Feedback`, `Overlays`, `DataDisplay`. Every folder has its `<Category>Pages.swift` from the start (empty `entries` except Actions), so a category's pages never touch a file outside its folder.
+
+## Browsing — `CatalogRoot`
+
+- `NavigationSplitView`: sidebar column + detail column; collapses to a stack on iPhone (`preferredCompactColumn`).
+- **Sidebar** (`CatalogSidebar`): `List(selection:)` with one `Section` per `CatalogCategory` that has matching entries, headed by `IMSectionHeader(category.title)`. Component rows are `NavigationLink(value: entry.id)` — they drive the split view's selection (highlight on iPad, push with chevron on iPhone). Rows (`CatalogRow`) show the entry's SF Symbol, full title, and one-line summary (one line, truncating). Native list chrome on purpose: the sidebar is navigation, not a component demo.
+- **Search**: `.searchable(placement: .sidebar)`; `ComponentEntry.matches(_:)` checks title, summary, category name, and keywords (`localizedStandardContains`). No matches → `IMEmptyState("No Results", …)` overlay.
+- **Detail**: a `NavigationStack(path: [ComponentEntry])` whose root is the selected entry's page (`.id(entry.id)`), or `CatalogWelcome` (an `IMEmptyState`) when nothing is selected. Changing the selection clears the path.
+- **Showcase**: the last sidebar section. Its rows are `Button`s (trailing `ShowcaseGlyph`, an expand arrow, instead of a chevron) that present the scene with `.fullScreenCover(item:)`, re-applying `.catalogInspection()` inside the cover. A scene owns its own `NavigationStack`, which only a fresh presentation context allows; the scene's FAB Exit tile dismisses it.
+- **`openEntry`** (`EnvironmentValues.openEntry`, an `OpenEntryAction` set by `CatalogRoot`): Showcase entry → present full-screen; component entry → push onto the detail path. Related links and Showcase rows call it.
+- Toolbar: every `ComponentPage` and the welcome state carry `InspectionMenu` (`.topBarTrailing`); on iPhone the sidebar carries it too.
+
+## Registry
+
+- **`CatalogCategory`** (`Scaffold/CatalogCategory.swift`): `foundations, actions, inputs, selection, navigation, layout, lists, feedback, overlays, dataDisplay, showcase` — case order is sidebar order. Each has `title` ("Data Display") and `systemImage`. `entries` switches to the category's `<Category>Pages.entries`.
+- **`ComponentEntry`** (`Scaffold/ComponentEntry.swift`): `id`, `category`, `title` (full component name, no abbreviations — also the nav title), `summary` (one line), `systemImage`, `keywords`, `related` (entry ids), and a `@ViewBuilder page:` builder (stored type-erased; `entry.page()` builds it). `Identifiable, Hashable` on `id`.
+- **Id convention**: lowerCamelCase of the title — "Button Styles" → `buttonStyles`, "Floating Action Button" → `floatingActionButton`, "Now Playing" → `nowPlaying`. Pages link to related ids before those pages exist; unregistered ids are skipped by the Related section.
+- **`CatalogRegistry`** (`@MainActor enum`): `all` (every category's entries in order) and `entry(id:)`. Debug asserts catch an entry listed under the wrong category and duplicate ids.
+
+## The page scaffold — `ComponentPage`
+
+`ComponentPage(entry, parameters:, accessibility:) { preview } playground: { … } examples: { … }` (the playground-less overload omits `playground:`). Builders run in `init`; the page holds no state. Top to bottom, in a `ScrollView` on `IMTheme.Surface.page`, content capped at 720 pt wide (iPad) and centered:
+
+1. **Title + summary** — nav title `entry.title` (large); `entry.summary` in `.title3` secondary, then a `Label(category.title, systemImage:)` footnote.
+2. **Preview** — the default setup on a `Stage`.
+3. **Playground** — optional (`Playground`).
+4. **Examples** — the `examples` slot: `ExampleGroup`s of `Example`s.
+5. **Parameters** — `ParameterTable` (hidden when empty).
+6. **Accessibility** — `AccessibilityNotes` (hidden when empty).
+7. **Related** — `RelatedLinks(ids: entry.related)` (hidden when none resolve).
+
+Building blocks (`Scaffold/`):
+- **`PageSection(title) { }`** — `IMSectionHeader` over content, both inset `.lg`, `.id(title.lowercased())`. Preview/Playground/Parameters/Accessibility/Related and every `ExampleGroup` use it, so all section headers look alike (PREVIEW, PLAYGROUND, VARIANTS, STATES, …, PARAMETERS, ACCESSIBILITY, RELATED).
+- **`Stage { }`** — the component centered on the page substrate, `.xl` padding, framed by a separator hairline (`stageFrame()`, never clipped so shadows fall naturally). Surfaces (buttons, cards) sit on it bare, the way an app places them; flat widgets (rows, inputs, pickers) get their container (`.imCard()`, `IMSection`) inside the example code itself.
+- **`ExampleGroup("Variants") { }`** — a `PageSection` of examples, `.xl` apart.
+- **`Example("Title") { }`** — title (`.subheadline` semibold) over a hairline frame: the live content on top, an `IMDivider`, then a **Code** `DisclosureGroup` styled `.imCard` and flattened with `.imSurfaceStyle(.flat)` (the package animates the reveal), on a `Surface.primary` footer. Collapsed by default. `.id(title)`.
+- **`CodeBlock(code)`** — "Swift" caption, a Copy button (`.imGhost`, copies to `UIPasteboard`, success haptic, "Copied" for 1.5 s), and the code in `.footnote` monospaced, selectable, in a horizontal `ScrollView` that bleeds to the card edges; always left-to-right.
+- **`ParameterTable`** — stacked rows on compact width (name, type, purpose, "Default …"), a four-column `Grid` (Name · Type · Default · Purpose) on regular width, in `.imCard(padding: .imBlock)`.
+- **`AccessibilityNotes`** — icon column + topic + note per row, in `.imCard(padding: .imBlock)`.
+- **`RelatedLinks`** — chevron `IMListRow`s (Showcase targets show `ShowcaseGlyph`), `IMDivider`s between, clipped to the card radius, `.imCard()`; taps call `openEntry`.
+- Parameter purposes and accessibility notes render inline Markdown (`Text(markdown:)`), so `` `code` `` spans show monospaced.
+
+### Example code — compiled once, shown verbatim
+
+`project.yml` ships `Sources/Catalog/Pages` twice: compiled (inside `Sources`) and as a blue-folder **resources** reference, so the app bundle carries `Demo.app/Pages/<Category>/<File>.swift`. `Example("Primary")` captures its caller's `#filePath`, and `SourceRegions.code("Primary", in:)` maps the path to `Pages/<relative path>` in the bundle, finds the lines between `// example: Primary` and `// end example`, drops marker lines, trims blank edges, removes the common indentation, and caches each parsed file. The shown code is the code that runs; no script or generated file is involved.
+
+Region rules: markers sit on their own lines; the id after `// example:` is the Example's title, exactly; ids are unique per file; regions can sit inside the example closure or around a declaration anywhere in the same file; regions may nest. A missing file, missing region, duplicate id, unmatched `// end example`, or unclosed region is an `assertionFailure` in Debug — the page traps on open, so drift can't ship.
+
+### Playground
+
+`Playground { preview } controls: { … } code: { … }` lays out a `Stage` with the live preview, the controls in one `.imCard()` (each control a row; `Group(subviews:)` interleaves `IMDivider(inset: .lg)` automatically), and a `CodeBlock` of the generated code in `.imCard(padding: .imBlock)`. The `code:` closure is a `@CodeBuilder`: each string expression is one line, with `if`/`else`/`switch`/`for` supported. `String.swiftLiteral` quotes and escapes typed text for splicing into code. `PlaygroundRow("Label") { control }` labels a control that has no label of its own (`IMSegmentedControl`) — headline label leading, control trailing, stacking vertically when the row doesn't fit (large text).
+
+Controls come from the library: `IMSegmentedControl` (in a `PlaygroundRow`) for 2–4 short choices, `IMMenuPicker` for longer lists, `Toggle(…).toggleStyle(.imRow)` for Bools, `IMSlider`/`IMStepper` for numbers, `IMFieldLabel` + `IMTextField` for text.
+
+## Inspection controls
+
+`App/Inspection.swift`. Three `@AppStorage` settings — `inspection.appearance` (`InspectionAppearance`: System/Light/Dark), `inspection.textSize` (`InspectionTextSize`: System or one of the 12 `DynamicTypeSize`s), `inspection.layoutDirection` (`InspectionLayoutDirection`: LTR/RTL) — persisted app-wide. `InspectionMenu` (eye icon, `eye.fill` when anything is non-default) edits them: inline Appearance picker, Text Size and Layout Direction submenus, Reset. The private `InspectionModifier`, applied once at the root via `.catalogInspection()` (and again inside the Showcase cover), applies `.preferredColorScheme`, `.dynamicTypeSize(range)` (always a `ClosedRange` — the full range for System, `size...size` otherwise — so changing it never changes view identity), and `.environment(\.layoutDirection, …)`. Only the menu and the root modifier read the stored values; pages don't hold or re-read them.
+
+## Debug launch arguments — `LaunchOptions`
+
+For screenshots and page checks (ignored in Release):
+- `-catalogEntry <id>` — opens that entry on launch (iPhone starts on the detail column); a Showcase id presents its scene.
+- `-catalogScrollTo <id>` — scrolls the page: a lowercased section title (`preview`, `playground`, `parameters`, `accessibility`, `related`, or an example group like `states`) or an exact example title (`"Enabled by a condition"`).
+- `-catalogShowsCode YES` — every example starts with its Code disclosure open.
+- `@AppStorage` keys work as launch arguments too: `-inspection.appearance dark`, `-inspection.textSize accessibility2`, `-inspection.layoutDirection rightToLeft`.
+
+```bash
+xcrun simctl launch --terminate-running-process <sim> com.ideamtrls.iosmtrls.demo -catalogEntry buttonStyles -catalogScrollTo states -catalogShowsCode YES
+xcrun simctl io <sim> screenshot shot.png
 ```
 
-Each catalog page is a `View` struct that declares its own entry next to its stories:
+## Adding a component page
 
-```swift
-struct IMTextFieldPage: View {
-    @MainActor static let entry = ComponentEntry(
-        id: "imTextField", section: .textInputs, title: "Text Field",
-        intro: "Single-line text input…"
-    ) { IMTextFieldPage() }   // trailing @ViewBuilder builds the page
-    var body: some View { ComponentPage(entry: Self.entry) { /* stories */ } }
-}
-```
+The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy its shape. Follow these steps exactly; touch only your category's folder.
 
-At the bottom of each `Pages/` file, an enum lists that section's entries **in display order**:
+1. **File.** `Demo/Sources/Catalog/Pages/<Category>/<Name>Page.swift`, where `<Name>` is the title without spaces (`IconButtonPage`, `FloatingActionButtonPage`). One component per file. Start with `import SwiftUI` and `import iOSMtrls`.
 
-```swift
-enum TextInputsPages {
-    @MainActor static let entries: [ComponentEntry] = [
-        IMTextFieldPage.entry, IMSecureFieldPage.entry, /* … */
-    ]
-}
-```
+2. **Entry.** On the page struct:
+   ```swift
+   struct IconButtonPage: View {
+       static let entry = ComponentEntry(
+           id: "iconButton",                       // lowerCamelCase of the title
+           category: .actions,                     // this folder's category
+           title: "Icon Button",                   // full name, no abbreviations
+           summary: "Bare SF Symbol with a 44 pt tap target",  // one line, ≤ 45 characters, no period
+           systemImage: "ellipsis.circle",
+           keywords: ["IMIconButton", "glyph", "toolbar"],     // API names + synonyms
+           related: ["buttonStyles", "cardButton"]             // entry ids, any category
+       ) { IconButtonPage() }
+   ```
 
-**To add a component:** in the one relevant `Pages/<Section>.swift` file, write the `*Page` struct (with its `static let entry`), then append `MyPage.entry` to that file's `entries` array. Nothing else changes — `CatalogRegistry` and navigation pick it up automatically. The registry symbol is **`CatalogRegistry`** (an `enum`, all `@MainActor`).
+3. **Register.** Append `IconButtonPage.entry` to `entries` in `Pages/<Category>/<Category>Pages.swift`, flagship component first. Nothing else changes.
 
-`ComponentEntry` is `Identifiable, Hashable` keyed on `id` (a stable string). Fields: `id`, `section`, `title`, `tileTitle?`, `subtitle?`, `intro`, `systemImage?`, and a type-erased `makeView: @MainActor () -> AnyView`. `tileTitle` is the compact, ideally one-word label the home grid shows on each launcher tile (e.g. "Floating Action Button" → "FAB"); it falls back to `title` when nil, so single-word components leave it unset. **Every entry sets `subtitle` (a one-line pitch) and `systemImage`** — Scene cards on the root render icon + title + subtitle; component tiles render icon + `tileTitle`/`title` (subtitle unused on tiles but still required for consistency). Navigation in `ContentView.swift` routes through one `open(_:)` function: **component pages push** onto the catalog's `NavigationPath` via `navigationDestination(for: ComponentEntry.self)` (there is no per-section list page), while **`.screens` entries present as a `fullScreenCover(item:)`** — a scene owns its own `NavigationStack`, which a `fullScreenCover`'s fresh presentation context makes legal (the nesting mechanism is detailed in `DemoScenes.md` under Scene rules → Navigation architecture), so scenes read as the real apps they demo. The root and every pushed component page title the nav bar **"iOSMtrls Components"**; the per-component name shows only as the page's in-body `catalogCategoryHeader`. (Scenes carry no nav chrome at all; see `DemoScenes.md`.)
+4. **Body.**
+   ```swift
+       var body: some View {
+           ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+               // Preview: the default setup, live — no state, no code.
+           } playground: {
+               IconButtonPlayground()
+           } examples: {
+               ExampleGroup("Variants") { … }
+               ExampleGroup("Sizes") { … }
+               ExampleGroup("States") { … }
+           }
+       }
+   ```
+   Drop `playground:` (use the two-closure overload) when the component has no real options. No `@State` on the page struct — state lives in the playground view and in per-example views.
 
-## Sections and the Pages files
+5. **Examples.** Groups are short nouns, in this order when present: Variants, Sizes, States, then component-specific ones (Layouts, Content, …). Each example's title is its region id:
+   ```swift
+   Example("Primary") {
+       // example: Primary
+       Button("Save", action: save)
+           .buttonStyle(.imPrimary)
+       // end example
+   }
+   ```
+   - The region holds exactly what the user would write: the component plus its container when it needs one (`.imCard()` around a flat row). No catalog helpers inside regions.
+   - Stand-in actions are `private func save() {}` at file scope, so code reads `Button("Save", action: save)` like Apple's docs.
+   - Stateful example → a `private struct` view in the same file with the region around its declaration, and the `Example` closure just instantiates it:
+     ```swift
+     Example("Enabled by a condition") { TermsGate() }
+     …
+     // example: Enabled by a condition
+     private struct TermsGate: View { @State private var hasAgreed = false … }
+     // end example
+     ```
+   - Overlay components (banner, toast, sheet, alert): the example view holds the trigger state and attaches the presenter modifier itself.
+   - Sizes run largest → smallest. Use theme tokens (`IMTheme.Spacing.*`, `IMTheme.Text.secondary`, `IMTheme.Semantic.*`), never raw values or SwiftUI default colors.
 
-`ComponentSection` (in `ComponentSection.swift`) is a `String, CaseIterable` enum. Each case maps 1:1 to a `Pages/*.swift` file whose trailing enum is `<Name>Pages`. The catalog's sections are its own grouping and do not mirror the `Sources/` directories one-to-one — the table's "Source dirs" column names where each section's components live. **Three deliberate exceptions:** `IMPageHeader` and `IMSectionHeader` (which live in `Sources/Foundations/`) are demoed on the Foundations **Typography** page, not as Content tiles — they're typographic, and standalone "Page"/"Section" tiles would read as catalog structure rather than components; `.imSelectionCheck` (`Sources/Selection/SelectionMark.swift`) is demoed as the Pickers **Selection Check** page (tile "Select") — it reads as a selection control, not display content; and `IMBackdropBlur` (`Sources/Overlays/BackdropBlur.swift`) is demoed as the Content **Backdrop Blur** page (tile "Blur") — it's a read-only visual treatment, not an attention-taking presentation, so it reads as display content rather than an overlay. Foundations has two pages: **Theme** (color swatches + spacing/radius chips + the elevation scale) and **Typography** (chrome-free by design: `ComponentPage(entry:showsTitle: false)` hides the scaffold title and there are NO `catalogGroup` headers — just one `IMPageHeader("Page Header")` + one `IMSectionHeader("Section Header")` specimen pair whose strings name the component they render, then the bare type ramp title→caption2 largest-to-smallest, largeTitle and callout omitted since nothing in the kit uses them). The runtime `.imTokens { … }` override layer and `imCrossfade` carry no catalog page — the package `///` doc comments are their documentation.
+6. **Playground** (when options exist): a `private struct <Name>Playground: View` with one `@State` per option, returning
+   ```swift
+   Playground {
+       // the component built from the @State values
+   } controls: {
+       PlaygroundRow("Style") { IMSegmentedControl(selection: $style, options: …) }
+       IMMenuPicker("Role", selection: $role, options: Role.allCases, display: \.title)
+       Toggle("Disabled", isOn: $isDisabled).toggleStyle(.imRow)
+   } code: {
+       "Button(\(label.swiftLiteral)\(role.argument)) {"
+       "    // action"
+       "}"
+       ".buttonStyle(.\(style.accessor))"
+       if isDisabled { ".disabled(true)" }
+   }
+   ```
+   Option enums are nested in the playground struct and carry `title` (control text) plus the code spelling. Generated code omits arguments left at their defaults and must produce exactly the configuration the preview shows. Pick controls per the Playground section above.
 
-| Section case | Source dirs | Pages file | `<Name>Pages` enum |
-|---|---|---|---|
-| `.screens` | — (Scenes) | `Pages/Screens.swift` | `ScreensPages` |
-| `.foundations` | `Foundations/` | `Pages/Foundations.swift` | `FoundationsPages` |
-| `.frames` | `Layout/`, `Navigation/` (Panel, Toolbar) | `Pages/Frames.swift` | `FramesPages` |
-| `.lists` | `Lists/` | `Pages/Lists.swift` | `ListsPages` |
-| `.buttons` | `Actions/` | `Pages/Buttons.swift` | `ButtonsPages` |
-| `.textInputs` | `Inputs/` (text inputs) | `Pages/TextInputs.swift` | `TextInputsPages` |
-| `.pickers` | `Inputs/` (date, color, toggle, slider, stepper), `Selection/` (segmented, menu, selection check) | `Pages/Pickers.swift` | `PickersPages` |
-| `.overlays` | `Overlays/`, `Feedback/` (banner, toast, loading) | `Pages/Overlays.swift` | `OverlaysPages` |
-| `.content` | `DataDisplay/`, `Feedback/`, `Selection/` (calendar), `Layout/` (divider), `Lists/` (LabeledContent), `Overlays/` (backdrop blur) | `Pages/Content.swift` | `ContentPages` |
-| `.collections` | `DataDisplay/` (card stack, carousel), `Selection/` (chip group), `Navigation/` (page indicator, tabs) | `Pages/Collections.swift` | `CollectionsPages` |
+7. **Parameters.** `static let parameters: [ComponentParameter]`, one per public init argument (init order), then the modifiers/environment values that shape the component:
+   ```swift
+   .init("size", type: "IMIconButtonSize", default: ".medium", "Glyph size: `.large`, `.medium`, or `.small`."),
+   .init("systemImage", type: "String", "SF Symbol name."),   // required → no default
+   ```
+   `name` and `type` and `default` are written as in Swift; `purpose` is one sentence, with `` `code` `` for API names. Read the source and `.notes/specs/api-changes.md` — never guess a default.
 
-Case order is **curated root-screen order** (it does not follow the table's row order): screens, foundations, textInputs, buttons, content, pickers, frames, overlays, lists, collections — `.screens` leads (the big-picture pitch), then foundations + display content, then interactive controls, then structural surfaces, then list/collection containers. Per-section entry order in each file's `entries` array is flagship-first, EXCEPT Lists which is paired: Row, Reorderable Row, Card, Reorderable Card (see below).
+8. **Accessibility.** `static let accessibility: [AccessibilityNote]` — always `.voiceOver(…)`, `.dynamicType(…)`, `.reduceMotion(…)` (write "No motion." when there is none); add `.touchTarget(…)` / `.contrast(…)` when they matter. State facts verified in the component's source (labels, traits, sizes, which `IMTokens.Motion` resolver it uses), not hopes.
 
-Section order on the root screen comes from `allCases`; per-section order from each file's `entries` array. The root screen (`CatalogRoot` in `ContentView.swift`) renders each section as a `IMSectionHeader` plus: for `.screens`, a **`SceneCarouselBand`** — a `IMCarousel` of wide scene cards (icon top-left, title + one-line subtitle at bottom, 140pt tall, shadowless via `.imCard(elevation: .none)` + an explicit `.imHairline` for light-mode definition) with a `IMPageIndicator` under it; for every other section, an **`EntryTileGrid`** — a `LazyVGrid` of `IMActionGridButton` tiles, 3 columns by default with a `columns:` param; **Lists renders 2-wide** (row + its reorderable variant on line one, card + its variant on line two, the Swipeable Row tile trailing on line three) (icon + `tileTitle`, dogfooding the component, shadowless via the button's own `elevation: .none` param). The `.screens` header is special-cased to read "Scenes"; tapping any card/tile routes through `ContentView.open(_:)` — pages push via the shared `NavigationPath`, scene cards present their full-screen cover.
+9. **Related.** 2–5 ids in `entry.related`: siblings, alternatives, the Showcase scene that uses it most.
 
-## ComponentPage scaffold
+10. **Verify.** `cd Demo && xcodegen generate` (new files must be in the project), build, then launch with `-catalogEntry <id> -catalogShowsCode YES` (+ `-catalogScrollTo …`) and look at screenshots in light, dark (`-inspection.appearance dark`), and a large text size. Opening the page proves every region resolves. Run the motion grep (`Build.md`).
 
-`ComponentPage<Content>` (`ComponentPage.swift`) is the shared chrome for every primitive page: outer `ScrollView`, `Surface.page` background, and a `catalogCategoryHeader(entry.title)` — a **`IMPageHeader`** (the catalog's structural headers are all iOSMtrls components: `IMPageHeader` for the page title, `IMSectionHeader` for group titles) — then the caller's stories. `showsTitle: Bool = true` suppresses the scaffold title for pages whose content IS header typography (only the Typography page uses `showsTitle: false`). `entry.intro` is metadata only and is not displayed. It adds the **storybook light/dark toggle** as a `.topBarTrailing` toolbar button that cycles `schemeOverride` (nil → opposite of system → nil) and applies `.preferredColorScheme`, so any component can be inspected in both modes without leaving the page.
+Rules for category work: don't edit `App/`, `Scaffold/`, `Showcase/`, `Legacy/`, `Scenes/`, or another category's folder; file-scope helpers are `private` (two categories may both need a `save()`); a helper shared by several pages in one category goes in a `<Category>Support.swift` in that folder with a category-prefixed name. Missing scaffold capability → report it rather than patching shared files.
 
-Gotcha: overlay-presenting pages (IMBanner, IMToast, IMSheet, …) attach their overlay modifier to the `ComponentPage` **outside** the content slot, so the overlay scopes to the full pushed page rather than the stories block. The Panel page (`Frames.swift`) demos the native-push API by calling `.imPanel(isPresented:title:)` — which works because the catalog root is itself a `NavigationStack`, so the demo pushes onto it. The Toast page has an "Anchor" story alongside its default. The Backdrop Blur page (tile "Blur") shows the same `IMRemoteImage` photo crisp ("Default") and under an `IMBackdropBlur` overlay ("Blurred") so the effect reads side-by-side; `imPausedBackdrop` has no catalog page (the Gallery detail panel is its living demo).
+## Legacy pages
 
-## Helpers (`Helpers.swift`)
+`Catalog/Legacy/` holds the previous catalog's pages (`Buttons.swift`, `Collections.swift`, `Content.swift`, `Foundations.swift`, `Frames.swift`, `Lists.swift`, `Overlays.swift`, `Pickers.swift`, `Screens.swift`, `TextInputs.swift`) and the scaffolding they need (`Helpers.swift`, `LegacyComponentEntry.swift`, `LegacyComponentPage.swift`, `LegacyComponentSection.swift`). Every symbol carries a `Legacy`/`legacy` prefix (`LegacyIMIconButtonPage`, `legacyCatalogGroup`, `LegacyCatalogRegistry`) so nothing collides with new pages. They compile but nothing registers them; they are source material for porting demo content into new pages. Category work reads them and leaves them untouched; the folder is deleted as a whole once every category is ported.
 
-All `@MainActor` (SwiftUI views are MainActor-isolated under Swift 6) and `@ViewBuilder`; access is left implicit (internal) — the Demo is one app target, so `public` on these would be inert. The scenes' instant tab-bar-style root swap is the package's `imInstantSwitch` (`Tokens/Motion.swift`), not a Demo helper.
-- `catalogGroup(title:content:)` — section block: inset `IMSectionHeader` + flush content (sections decide their own horizontal padding). Every demo group on a primitive page is a `catalogGroup`; there is no code-snippet disclosure.
-- `catalogFlatDemo(padding:content:)` — a full-bleed `Surface.primary` strip (no `.imSurfaceStyle(.flat)` applied — widgets are flat by nature and need no override). **`padding` defaults to zero insets (`EdgeInsets()`)** — widgets self-pad horizontally, so the flat strip sits flush to the screen edges and the common call is just `catalogFlatDemo { … }`; pass explicit insets only for the rare widget that wants breathing room. Backs the "Flat" group.
-- `widgetCatalogPair(flat:card:)` — emits the **canonical Flat+Card two-group block** in one call: a `catalogGroup("Flat") { catalogFlatDemo { flat() } }` then a `catalogGroup("Card") { card().imCard().padding(.horizontal, .lg) }`. Takes the flat and card widgets as **separate builders** so each keeps its own state binding (dragging the flat slider must not move the card one). This is the byte-identical block every text-input and row-picker page opens with — used across `TextInputs.swift` (×4), `Pickers.swift` (×6), and the `Content.swift` Calendar page (11 call sites total).
-- Swatch/chip helpers all fill with theme tokens: `catalogSwatch` (strokes its color chip with `IMTheme.separator` at `IMTheme.hairlineWidth` so it defines against the page), `catalogSpacingChip` (fills its bar with `IMTheme.Semantic.info`), `catalogRadiusChip`, `catalogElevationChip`, `catalogTypeRow` (resolves live font name + pt size via `UIFont.preferredFont(forTextStyle:)`).
+## Motion in the catalog
 
-**Token discipline in Pages:** the `Pages/*.swift` files use `IMTheme.Text.secondary` (never a raw `.secondary`) for supporting copy and `IMTheme.Semantic.*` (e.g. `IMTheme.Semantic.destructive`) for semantic tints, so the catalog dogfoods the package's own tokens rather than SwiftUI defaults.
-
-Catalog pages carry **no "Playground" group** and **no "Show code" toggle** — each component is shown as plain `catalogGroup` blocks, not driven by live knobs.
-
-**Group-title + caption conventions (enforced across all Pages):** `catalogGroup` titles are short structural noun labels ("Default", "Sizes", "States", "Variants", "Flat", "Card", "Nested", "Badges") — never interaction instructions ("Hold to lift, then drag"), never sentences ("Zero hides the badge"), never dot-separated enumerations ("Sizes · small · medium · large"). A page's single basic demo group is titled "Default". Prose captions explaining rationale or API usage are banned from pages — that content lives in the package's `///` doc comments. The only in-group text allowed: tiny variant legends ("sm · AB", "count: 0", "3 pages"), live state readouts ("Selected: …", "Last result:"), and a one-line gesture hint on gesture-driven components (`.font(.caption)` + `Text.secondary`, e.g. "Long-press a card, then drag to reorder.").
-
-**Size ordering:** whenever one object is shown at multiple sizes — avatar sizes, icon-button sizes, the spacing/radius token chips, elevation chips — arrange **largest → smallest** (e.g. avatars lg→md→sm, spacing xxl→xs, elevation medium→low→none). Package `#Preview` blocks follow the same order. Avatar shapes order roundest → squarest: circle, then squares lg→md→sm.
-
-**Widget page structure (canonical pattern for inputs and row pickers):** exactly two groups, **flat first, card second** — **"Flat"** (`catalogFlatDemo`, zero insets, since the widgets self-pad horizontally) then **"Card"** (inputs AND row pickers stacked inside a bare `.imCard()` — no `padding:`, both self-pad and pin to `rowMinHeight`). These byte-identical pages emit the pair through the shared `widgetCatalogPair(flat:card:)` helper rather than re-spelling the two `catalogGroup`s. `TextInputs.swift` (including the Search Field page) and the row-widget pages in `Pickers.swift` follow this structure (Segmented Control, not a row widget, has a single "Default" group; the Content section's Calendar page shows `IMCalendar` in the same Flat-then-Card pair since the widget is flat by nature), matching the "Flat"/"Card" pair the Disclosure page in `Frames.swift` opens with (it adds a third "Nested" group). The Card page in `Frames.swift` has a nested demo titled "Nested". The Lists section has five pages mirroring the five `Sources/Lists/` types, ordered Row, Reorderable Row ("Reorder"), Card, Reorderable Card (tile "Move"), Swipeable Row (tile "Swipe") so the 2-wide root grid pairs each shape with its reorderable variant, the swipe tile trailing. Row and Swipeable-Row pages stack `IMListRow`s in a plain `VStack(spacing: 0)` with **no interleaved `IMDivider`s** — the bare-stack treatment (dividers are shown on the Sheet/other pages, not the list-row pages).
+The catalog writes no animation code: the split view, pushes, and the full-screen cover are native; the Code disclosure animates inside the package's `.imCard` disclosure style; the scroll-to-target jump and the copy label swap are instant. The motion grep in `Build.md` covers `Demo/Sources`, Legacy included.
 
 ## XcodeGen workflow
 
@@ -107,10 +203,11 @@ Catalog pages carry **no "Playground" group** and **no "Show code" toggle** — 
 cd Demo && xcodegen generate && open Demo.xcodeproj
 ```
 
-The build/run workflow and `project.yml` facts (deployment target, signing, bundle id, device family, local-package dependency) live in `Build.md`.
+The target's sources are `Sources` (compiled), `Resources/Audio` (folder resource), and `Sources/Catalog/Pages` (folder resource, for example regions — new page files appear in it automatically at build time; the compiled side still needs `xcodegen generate`). The build/run workflow and the other `project.yml` facts (deployment target, signing, bundle id, device family, local-package dependency) live in `Build.md`.
 
 **App icon:** `Demo/Sources/Assets.xcassets` holds the `AppIcon.appiconset` — an appearance-aware set of three 1024×1024 PNGs: `iOS-Light.png` (default/light), `iOS-Dark.png` (dark), and `iOS-Tinted-Dark.png` (tinted), wired via the `luminosity` appearances in `Contents.json`. XcodeGen emits `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon` for the app target by default and picks the catalog up from the `Sources` tree automatically, so no `project.yml` change is needed. To swap the icon, replace the three 1024×1024 PNGs (the Light variant should be opaque; Dark/Tinted variants may carry alpha).
 
 ## See also
-- `DemoScenes.md` — the five realistic scenes (Social, NowPlaying, Gallery, Calendar, Auth) and the scene rules they share.
-- `Build.md` — building/running the package and Demo (XcodeGen, simulators).
+- `DemoScenes.md` — the five Showcase scenes and the rules they share.
+- `Conventions.md` — the motion policy the catalog follows.
+- `Build.md` — building/running the package and Demo (XcodeGen, simulators, motion grep).

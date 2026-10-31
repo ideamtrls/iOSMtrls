@@ -10,7 +10,7 @@ import iOSMtrls
 
 @MainActor
 @ViewBuilder
-func catalogCategoryHeader(_ title: String) -> some View {
+func legacyCatalogCategoryHeader(_ title: String) -> some View {
     // The page title is a IMPageHeader (font, color, leading alignment, and
     // legibility shadow come from the component); this helper only adds the
     // catalog's page-edge padding.
@@ -25,7 +25,7 @@ func catalogCategoryHeader(_ title: String) -> some View {
 /// full-bleed sections don't).
 @MainActor
 @ViewBuilder
-func catalogGroup<Content: View>(
+func legacyCatalogGroup<Content: View>(
     title: String,
     @ViewBuilder content: () -> Content
 ) -> some View {
@@ -45,11 +45,11 @@ func catalogGroup<Content: View>(
 ///
 /// `padding` defaults to zero — widgets self-pad horizontally, so the flat strip
 /// sits flush to the screen edges (the common case, so widget pages just write
-/// `catalogFlatDemo { … }`). Pass explicit insets for the rare widget that needs
+/// `legacyCatalogFlatDemo { … }`). Pass explicit insets for the rare widget that needs
 /// breathing room around the strip (a standing-label form, a chip group).
 @MainActor
 @ViewBuilder
-func catalogFlatDemo<Content: View>(
+func legacyCatalogFlatDemo<Content: View>(
     padding: EdgeInsets = EdgeInsets(),
     @ViewBuilder content: () -> Content
 ) -> some View {
@@ -60,21 +60,21 @@ func catalogFlatDemo<Content: View>(
 }
 
 /// Emits the canonical widget catalog pair — the **"Flat"** group (the widget on
-/// a full-bleed `catalogFlatDemo` strip) then the **"Card"** group (the same
+/// a full-bleed `legacyCatalogFlatDemo` strip) then the **"Card"** group (the same
 /// widget in a bare `.imCard()`), the two-group block every text-input and
 /// row-picker page opens with. Takes the flat and card widgets as separate
 /// builders so each keeps its own state binding and the two demos stay
 /// independent (dragging the flat slider must not move the card one).
 @MainActor
 @ViewBuilder
-func widgetCatalogPair<Flat: View, Card: View>(
+func legacyWidgetCatalogPair<Flat: View, Card: View>(
     @ViewBuilder flat: () -> Flat,
     @ViewBuilder card: () -> Card
 ) -> some View {
-    catalogGroup(title: "Flat") {
-        catalogFlatDemo { flat() }
+    legacyCatalogGroup(title: "Flat") {
+        legacyCatalogFlatDemo { flat() }
     }
-    catalogGroup(title: "Card") {
+    legacyCatalogGroup(title: "Card") {
         card()
             .imCard()
             .padding(.horizontal, IMTheme.Spacing.lg)
@@ -83,7 +83,7 @@ func widgetCatalogPair<Flat: View, Card: View>(
 
 @MainActor
 @ViewBuilder
-func catalogSwatch(_ name: String, _ color: Color, textColor: Bool = false) -> some View {
+func legacyCatalogSwatch(_ name: String, _ color: Color, textColor: Bool = false) -> some View {
     HStack(spacing: IMTheme.Spacing.md) {
         if textColor {
             Text("Aa")
@@ -107,7 +107,7 @@ func catalogSwatch(_ name: String, _ color: Color, textColor: Bool = false) -> s
 
 @MainActor
 @ViewBuilder
-func catalogSpacingChip(_ name: String, _ value: CGFloat) -> some View {
+func legacyCatalogSpacingChip(_ name: String, _ value: CGFloat) -> some View {
     VStack(spacing: 4) {
         RoundedRectangle(cornerRadius: 2)
             .fill(IMTheme.Semantic.info)
@@ -119,7 +119,7 @@ func catalogSpacingChip(_ name: String, _ value: CGFloat) -> some View {
 
 @MainActor
 @ViewBuilder
-func catalogRadiusChip(_ name: String, _ value: CGFloat) -> some View {
+func legacyCatalogRadiusChip(_ name: String, _ value: CGFloat) -> some View {
     VStack(spacing: 4) {
         RoundedRectangle(cornerRadius: value, style: .continuous)
             .fill(IMTheme.Surface.primary)
@@ -132,7 +132,7 @@ func catalogRadiusChip(_ name: String, _ value: CGFloat) -> some View {
 
 @MainActor
 @ViewBuilder
-func catalogElevationChip(_ name: String, _ level: IMElevation) -> some View {
+func legacyCatalogElevationChip(_ name: String, _ level: IMElevation) -> some View {
     VStack(spacing: 6) {
         RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
             .fill(IMTheme.Surface.primary)
@@ -148,7 +148,7 @@ func catalogElevationChip(_ name: String, _ level: IMElevation) -> some View {
 /// name and point size pulled live from `UIFont.preferredFont(forTextStyle:)`.
 @MainActor
 @ViewBuilder
-func catalogTypeRow(_ name: String, _ font: Font, _ uiStyle: UIFont.TextStyle) -> some View {
+func legacyCatalogTypeRow(_ name: String, _ font: Font, _ uiStyle: UIFont.TextStyle) -> some View {
     let resolved = UIFont.preferredFont(forTextStyle: uiStyle)
     let labelColumnWidth: CGFloat = 90
 

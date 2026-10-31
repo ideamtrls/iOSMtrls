@@ -1,8 +1,8 @@
 import SwiftUI
 import iOSMtrls
 
-struct IMCardStackPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMCardStackPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imCardStack",
         section: .collections,
         title: "Card Stack",
@@ -10,13 +10,13 @@ struct IMCardStackPage: View {
         subtitle: "Swipeable card deck",
         intro: "Tinder-style swipeable stack of cards. Drag horizontally; release past the threshold to fling the top card off and reveal the next.",
         systemImage: "square.stack.fill"
-    ) { IMCardStackPage() }
+    ) { LegacyIMCardStackPage() }
 
     @State private var deck: [Episode] = Episode.deck
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     ZStack {
                         if deck.isEmpty {
@@ -96,15 +96,15 @@ struct IMCardStackPage: View {
     }
 }
 
-struct IMCarouselPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMCarouselPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imCarousel",
         section: .collections,
         title: "Carousel",
         subtitle: "Index-driven horizontal pager",
         intro: "Horizontal pager driven by a current-index binding. Swipe between pages; the current index updates as the user pages through.",
         systemImage: "arrow.left.arrow.right"
-    ) { IMCarouselPage() }
+    ) { LegacyIMCarouselPage() }
 
     @State private var index: Int = 0
 
@@ -116,8 +116,8 @@ struct IMCarouselPage: View {
     ]
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                     IMCarousel(stories, currentIndex: $index) { story in
                         StoryCard(story: story)
@@ -173,8 +173,8 @@ struct IMCarouselPage: View {
     }
 }
 
-struct IMPageIndicatorPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMPageIndicatorPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imPageIndicator",
         section: .collections,
         title: "Page Indicator",
@@ -182,13 +182,13 @@ struct IMPageIndicatorPage: View {
         subtitle: "Dot strip for paging",
         intro: "Dot strip that reads the current page out of a total. Pairs with IMCarousel — the active dot elongates to a capsule in primary text color while inactive dots stay small and muted.",
         systemImage: "ellipsis"
-    ) { IMPageIndicatorPage() }
+    ) { LegacyIMPageIndicatorPage() }
 
     @State private var index: Int = 1
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 VStack(spacing: IMTheme.Spacing.lg) {
                     IMPageIndicator(count: 5, currentIndex: index)
 
@@ -214,7 +214,7 @@ struct IMPageIndicatorPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Counts") {
+            legacyCatalogGroup(title: "Counts") {
                 VStack(spacing: IMTheme.Spacing.lg) {
                     ForEach([3, 5, 8], id: \.self) { count in
                         HStack(spacing: IMTheme.Spacing.md) {
@@ -235,8 +235,8 @@ struct IMPageIndicatorPage: View {
     }
 }
 
-struct IMChipGroupPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMChipGroupPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imChipGroup",
         section: .collections,
         title: "Chip Group",
@@ -244,7 +244,7 @@ struct IMChipGroupPage: View {
         subtitle: "Multi-select wrapping chips",
         intro: "Multi-select chip row. Caller supplies a list of items and a Set<ID> binding for the selection; the row wraps to fit the available width.",
         systemImage: "capsule.fill"
-    ) { IMChipGroupPage() }
+    ) { LegacyIMChipGroupPage() }
 
     @State private var picked: Set<Int> = [2, 4]
 
@@ -261,10 +261,10 @@ struct IMChipGroupPage: View {
     ]
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                    catalogFlatDemo(padding: EdgeInsets(
+                    legacyCatalogFlatDemo(padding: EdgeInsets(
                         top: IMTheme.Spacing.lg,
                         leading: IMTheme.Input.inset,
                         bottom: IMTheme.Spacing.lg,
@@ -288,22 +288,22 @@ struct IMChipGroupPage: View {
     }
 }
 
-struct IMTabsPage: View {
+struct LegacyIMTabsPage: View {
     enum Tab: String, Hashable { case posts, replies, media }
     @State private var current: Tab = .posts
 
-    @MainActor static let entry = ComponentEntry(
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imTabs",
         section: .collections,
         title: "Tabs",
         subtitle: "In-page content switcher",
         intro: "In-page content switcher with a horizontal tab strip. Segments content within a screen — not a bottom tab bar (iOSMtrls intentionally has no TabBar primitive).",
         systemImage: "rectangle.split.3x1"
-    ) { IMTabsPage() }
+    ) { LegacyIMTabsPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 IMTabs(selection: $current) {
                     IMTab(id: Tab.posts, label: "Posts") {
                         tabBody("Posts feed lives here — long-form, link-outs, quote-replies.")
@@ -335,12 +335,12 @@ struct IMTabsPage: View {
     }
 }
 
-enum CollectionsPages {
-    @MainActor static let entries: [ComponentEntry] = [
-        IMCardStackPage.entry,
-        IMCarouselPage.entry,
-        IMChipGroupPage.entry,
-        IMPageIndicatorPage.entry,
-        IMTabsPage.entry,
+enum LegacyCollectionsPages {
+    @MainActor static let entries: [LegacyComponentEntry] = [
+        LegacyIMCardStackPage.entry,
+        LegacyIMCarouselPage.entry,
+        LegacyIMChipGroupPage.entry,
+        LegacyIMPageIndicatorPage.entry,
+        LegacyIMTabsPage.entry,
     ]
 }

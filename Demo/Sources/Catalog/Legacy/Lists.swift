@@ -1,8 +1,8 @@
 import SwiftUI
 import iOSMtrls
 
-struct IMListRowPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMListRowPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imListRow",
         section: .lists,
         title: "List Row",
@@ -10,7 +10,7 @@ struct IMListRowPage: View {
         subtitle: "Flat list row",
         intro: "Flat row for vertical lists. Fills the available width with Surface.primary, no rounded corners, no shadow — meant to sit flush against neighboring rows. Composes a leading icon, a title (and optional subtitle), and a trailing accessory.",
         systemImage: "rectangle.grid.1x2"
-    ) { IMListRowPage() }
+    ) { LegacyIMListRowPage() }
 
     private let rows: [Row] = [
         .init(id: 1, title: "Title only",          subtitle: nil,                                  systemImage: "circle.fill",           tint: .accentColor, isSelected: false),
@@ -27,8 +27,8 @@ struct IMListRowPage: View {
     ]
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Variants") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Variants") {
                 VStack(spacing: 0) {
                     ForEach(rows, id: \.id) { row in
                         IMListRow(
@@ -41,7 +41,7 @@ struct IMListRowPage: View {
                 }
             }
 
-            catalogGroup(title: "With chevron") {
+            legacyCatalogGroup(title: "With chevron") {
                 VStack(spacing: 0) {
                     ForEach(navRows, id: \.id) { row in
                         IMListRow(
@@ -66,8 +66,8 @@ struct IMListRowPage: View {
     }
 }
 
-struct IMListCardPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMListCardPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imListCard",
         section: .lists,
         title: "List Card",
@@ -75,11 +75,11 @@ struct IMListCardPage: View {
         subtitle: "Card-shaped list row",
         intro: "Card-shaped row primitive — sibling to IMListRow. Wraps content in .imCard() with .imBlock padding and a greedy width, so each card spans its container.",
         systemImage: "rectangle.on.rectangle"
-    ) { IMListCardPage() }
+    ) { LegacyIMListCardPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Variants") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Variants") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     // Title + subtitle (note style)
                     IMListCard {
@@ -116,7 +116,7 @@ struct IMListCardPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "With action row") {
+            legacyCatalogGroup(title: "With action row") {
                 IMListCard {
                     Text("Recompute Mercury trajectory")
                         .font(.headline)
@@ -134,8 +134,8 @@ struct IMListCardPage: View {
     }
 }
 
-struct IMReorderableRowListPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMReorderableRowListPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imReorderableRowList",
         section: .lists,
         title: "Reorderable Row List",
@@ -143,7 +143,7 @@ struct IMReorderableRowListPage: View {
         subtitle: "Drag-to-reorder rows",
         intro: "SwiftUI List + .onMove for row-style content. Native iOS edit-mode UX: long-press anywhere to reorder, or drive an external Edit/Done button via the editMode binding.",
         systemImage: "line.3.horizontal"
-    ) { IMReorderableRowListPage() }
+    ) { LegacyIMReorderableRowListPage() }
 
     @State private var queue: [QueueItem] = [
         .init(id: 1, title: "Reasoning about reasoning",   show: "Latent Notes"),
@@ -154,8 +154,8 @@ struct IMReorderableRowListPage: View {
     ]
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 Text("Long-press a row, then drag to reorder.")
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
@@ -175,8 +175,8 @@ struct IMReorderableRowListPage: View {
     }
 }
 
-struct IMReorderableCardListPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMReorderableCardListPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imReorderableCardList",
         section: .lists,
         title: "Reorderable Card List",
@@ -184,7 +184,7 @@ struct IMReorderableCardListPage: View {
         subtitle: "Drag-to-reorder cards",
         intro: "UICollectionView-backed reorderable list for card-shaped content. Long-press lifts a card; neighbors animate to make room; cards never shift to accommodate chrome.",
         systemImage: "rectangle.stack"
-    ) { IMReorderableCardListPage() }
+    ) { LegacyIMReorderableCardListPage() }
 
     @State private var tasks: [TaskCardItem] = [
         .init(id: 1, title: "Draft inference-hour outline", due: "Today",  tint: .destructive),
@@ -195,8 +195,8 @@ struct IMReorderableCardListPage: View {
     ]
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 Text("Long-press a card, then drag to reorder.")
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
@@ -226,8 +226,8 @@ struct IMReorderableCardListPage: View {
     }
 }
 
-struct IMSwipeableRowPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMSwipeableRowPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imSwipeableRow",
         section: .lists,
         title: "Swipeable Row",
@@ -235,7 +235,7 @@ struct IMSwipeableRowPage: View {
         subtitle: "Swipe to reveal actions",
         intro: "Wraps a flat list row with iOS-style trailing swipe actions. Drag a row left to reveal buttons behind the trailing edge; release past halfway (or flick) snaps it open, otherwise it springs shut. The primitive owns the drag, overdrag, and snap so IMListRow gets swipe without a List.",
         systemImage: "hand.draw"
-    ) { IMSwipeableRowPage() }
+    ) { LegacyIMSwipeableRowPage() }
 
     @State private var status = "Swipe a row left to reveal actions."
 
@@ -247,8 +247,8 @@ struct IMSwipeableRowPage: View {
     ]
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 Text(status)
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
@@ -285,12 +285,12 @@ struct IMSwipeableRowPage: View {
     }
 }
 
-enum ListsPages {
-    @MainActor static let entries: [ComponentEntry] = [
-        IMListRowPage.entry,
-        IMReorderableRowListPage.entry,
-        IMListCardPage.entry,
-        IMReorderableCardListPage.entry,
-        IMSwipeableRowPage.entry,
+enum LegacyListsPages {
+    @MainActor static let entries: [LegacyComponentEntry] = [
+        LegacyIMListRowPage.entry,
+        LegacyIMReorderableRowListPage.entry,
+        LegacyIMListCardPage.entry,
+        LegacyIMReorderableCardListPage.entry,
+        LegacyIMSwipeableRowPage.entry,
     ]
 }

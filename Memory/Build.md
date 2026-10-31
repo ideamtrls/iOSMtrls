@@ -75,7 +75,10 @@ also ships `Demo/Resources/Audio` as a blue-folder resources reference (not a
 group), so the built app carries a real `Demo.app/Audio/` directory of MP3s that
 the catalog's Music scene scans at launch — drop a file into
 `Demo/Resources/Audio` and it appears next launch, no `xcodegen generate`
-needed since folder references sync at build time; universal
+needed since folder references sync at build time; ships
+`Demo/Sources/Catalog/Pages` a second time as a blue-folder resources
+reference, so the page sources `Sources` compiles also land verbatim in
+`Demo.app/Pages/` for the catalog's example-code regions (`Demo.md`); universal
 (`TARGETED_DEVICE_FAMILY "1,2"`); automatic code signing
 (`CODE_SIGN_STYLE: Automatic`) — simulator builds need no signing team; bundle id
 `com.ideamtrls.iosmtrls.demo`; `Info.plist` at `Demo/Sources/Info.plist`;

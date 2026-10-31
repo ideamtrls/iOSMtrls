@@ -1,25 +1,25 @@
 import SwiftUI
 import iOSMtrls
 
-struct IMAvatarPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMAvatarPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imAvatar",
         section: .content,
         title: "Avatar",
         subtitle: "Portrait with initials fallback",
         intro: "Portrait with an optional initials fallback, in a circle or rounded-square silhouette. Three sizes — sm, md, lg — sized to typical row and header contexts.",
         systemImage: "person.crop.circle.fill"
-    ) { IMAvatarPage() }
+    ) { LegacyIMAvatarPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
+        LegacyComponentPage(entry: Self.entry) {
             // Shapes order roundest → squarest; within each row sizes run
             // largest → smallest. The square radii ride the radius scale
             // (lg → md → sm), tagged with a tiny legend.
-            catalogGroup(title: "Circle") {
+            legacyCatalogGroup(title: "Circle") {
                 shapeRow(.circle, name: "Jane Doe")
             }
-            catalogGroup(title: "Square") {
+            legacyCatalogGroup(title: "Square") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                     shapeRow(.square(cornerRadius: IMTheme.Radius.lg), name: "Alex Rivera", legend: "radius lg")
                     shapeRow(.square(cornerRadius: IMTheme.Radius.md), name: "Taylor Smith", legend: "radius md")
@@ -47,15 +47,15 @@ struct IMAvatarPage: View {
     }
 }
 
-struct IMCalendarPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMCalendarPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imCalendar",
         section: .content,
         title: "Calendar",
         subtitle: "Month grid with day selection",
         intro: "Month-at-a-glance calendar — bare day numerals with a solid accent ring on today, a neutral highlight on the selected day, and per-day event dots capped at three; day taps report through the selection binding. Flat by nature: place it on a full-bleed surface or inside a card for the elevated treatment.",
         systemImage: "calendar"
-    ) { IMCalendarPage() }
+    ) { LegacyIMCalendarPage() }
 
     // Selected day per demo instance and a fixed displayed month, derived from
     // today — app code.
@@ -70,8 +70,8 @@ struct IMCalendarPage: View {
     }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            widgetCatalogPair {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyWidgetCatalogPair {
                 IMCalendar(month: month, selection: $flatDay, markers: markers)
             } card: {
                 IMCalendar(month: month, selection: $cardDay, markers: markers)
@@ -80,19 +80,19 @@ struct IMCalendarPage: View {
     }
 }
 
-struct IMTagPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMTagPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imTag",
         section: .content,
         title: "Tag",
         subtitle: "Tinted pill label",
         intro: "Pill-shaped label with an optional leading icon and a semantic tint (.neutral / .info / .success / .warning / .destructive).",
         systemImage: "tag.fill"
-    ) { IMTagPage() }
+    ) { LegacyIMTagPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Variants") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Variants") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.sm) {
                         IMTag("Neutral")
@@ -111,19 +111,19 @@ struct IMTagPage: View {
     }
 }
 
-struct IMBadgePage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMBadgePage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imBadge",
         section: .content,
         title: "Badge",
         subtitle: "Dot or count indicator",
         intro: "Micro-indicator that attaches to another element — dot for unread state or count for notifications. Sits at the top-trailing corner with a thin surface ring so it stays legible against any background.",
         systemImage: "1.circle.fill"
-    ) { IMBadgePage() }
+    ) { LegacyIMBadgePage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Dots") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Dots") {
                 HStack(spacing: IMTheme.Spacing.xl) {
                     IMAvatar(url: nil, name: "JD", size: .md)
                         .imBadge()
@@ -138,7 +138,7 @@ struct IMBadgePage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Counts") {
+            legacyCatalogGroup(title: "Counts") {
                 HStack(spacing: IMTheme.Spacing.xl) {
                     Image(systemName: "bell.fill")
                         .font(.title)
@@ -159,7 +159,7 @@ struct IMBadgePage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Zero count") {
+            legacyCatalogGroup(title: "Zero count") {
                 HStack(spacing: IMTheme.Spacing.xl) {
                     VStack(spacing: IMTheme.Spacing.sm) {
                         Image(systemName: "bell.fill")
@@ -189,8 +189,8 @@ struct IMBadgePage: View {
     }
 }
 
-struct IMRemoteImagePage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMRemoteImagePage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imRemoteImage",
         section: .content,
         title: "Remote Image",
@@ -198,11 +198,11 @@ struct IMRemoteImagePage: View {
         subtitle: "Async image with fallback",
         intro: "Async-loaded square image with a rounded shape and a fallback view for the loading/error states. Goes through URLCache.shared via AsyncImage.",
         systemImage: "photo.fill"
-    ) { IMRemoteImagePage() }
+    ) { LegacyIMRemoteImagePage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Fallbacks") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Fallbacks") {
                 HStack(spacing: IMTheme.Spacing.md) {
                     VStack(spacing: 4) {
                         IMRemoteImage(url: nil, size: 60, cornerRadius: IMTheme.Radius.sm)
@@ -237,8 +237,8 @@ struct IMRemoteImagePage: View {
     }
 }
 
-struct LabeledContentRowPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyLabeledContentRowPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "labeledContentRow",
         section: .content,
         title: "Labeled Content",
@@ -246,11 +246,11 @@ struct LabeledContentRowPage: View {
         subtitle: "Label/value row",
         intro: "Flat row for label/value pairs. The non-tappable cousin of IMListRow — applied via .labeledContentStyle(.imRow) on SwiftUI's LabeledContent.",
         systemImage: "list.bullet.rectangle"
-    ) { LabeledContentRowPage() }
+    ) { LegacyLabeledContentRowPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Label / value rows") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Label / value rows") {
                 VStack(spacing: 0) {
                     LabeledContent("Version", value: "1.0.0")
                         .labeledContentStyle(.imRow)
@@ -267,19 +267,19 @@ struct LabeledContentRowPage: View {
     }
 }
 
-struct ProgressViewStylesPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyProgressViewStylesPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "progressViewStyles",
         section: .content,
         title: "Progress",
         subtitle: "Spinner & bar styles",
         intro: "Two ProgressView styles: .imSpinner (a card-framed centered spinner) and .imBar (a flat linear progress bar with a value readout).",
         systemImage: "timelapse"
-    ) { ProgressViewStylesPage() }
+    ) { LegacyProgressViewStylesPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Spinner") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Spinner") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.md) {
                         ProgressView { Text("Loading") }
@@ -293,26 +293,26 @@ struct ProgressViewStylesPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Bar") {
+            legacyCatalogGroup(title: "Bar") {
                 AnimatedUploadBar()
             }
         }
     }
 }
 
-struct IMSkeletonPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMSkeletonPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imSkeleton",
         section: .content,
         title: "Skeleton",
         subtitle: "Shimmer loading placeholders",
         intro: "Shimmer placeholders for content that hasn't loaded yet. Three shapes — circle, rect, multi-line text. All share a 1.2s left-to-right gradient sweep.",
         systemImage: "rectangle.dashed"
-    ) { IMSkeletonPage() }
+    ) { LegacyIMSkeletonPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Row & text") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Row & text") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.circle(diameter: 40)
@@ -335,7 +335,7 @@ struct IMSkeletonPage: View {
 
             // Preferred pattern: shimmer the REAL layout — render it redacted
             // and sweep it — instead of hand-maintaining a skeleton twin.
-            catalogGroup(title: "Redacted") {
+            legacyCatalogGroup(title: "Redacted") {
                 HStack(spacing: IMTheme.Spacing.md) {
                     IMAvatar(url: nil, name: "AL", size: .md)
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
@@ -359,8 +359,8 @@ struct IMSkeletonPage: View {
     }
 }
 
-struct IMEmptyStatePage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMEmptyStatePage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imEmptyState",
         section: .content,
         title: "Empty State",
@@ -368,11 +368,11 @@ struct IMEmptyStatePage: View {
         subtitle: "Icon + message for empty screens",
         intro: "Centered icon + title + description for empty list/search/error states, with an optional primary action button.",
         systemImage: "tray.fill"
-    ) { IMEmptyStatePage() }
+    ) { LegacyIMEmptyStatePage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Variants") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Variants") {
                 VStack(spacing: IMTheme.Spacing.lg) {
                     IMEmptyState(
                         "No items yet",
@@ -419,19 +419,19 @@ private struct AnimatedUploadBar: View {
     }
 }
 
-struct IMDividerPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMDividerPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imDivider",
         section: .content,
         title: "Divider",
         subtitle: "1pt hairline separator",
         intro: "A 1pt hairline at IMTheme.separator — for separating rows or groups within a card. Supports a leading inset to line up with content under a row's leading icon.",
         systemImage: "minus"
-    ) { IMDividerPage() }
+    ) { LegacyIMDividerPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default & inset") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default & inset") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     Text("Above")
                     IMDivider()
@@ -447,15 +447,15 @@ struct IMDividerPage: View {
     }
 }
 
-struct IMTimelinePage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMTimelinePage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imTimeline",
         section: .content,
         title: "Timeline",
         subtitle: "Vertical activity rail",
         intro: "Vertical rail of markers connected by a line — dots by default, any view (avatars, icons) via the marker slot. Visual-only; wrap in .imCard() for the elevated surface.",
         systemImage: "calendar.day.timeline.left"
-    ) { IMTimelinePage() }
+    ) { LegacyIMTimelinePage() }
 
     private struct OrderEvent: Identifiable {
         let id: Int
@@ -485,8 +485,8 @@ struct IMTimelinePage: View {
     ]
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 VStack(spacing: 0) {
                     IMTimelineRow(
                         title: orderEvents[0].title,
@@ -514,7 +514,7 @@ struct IMTimelinePage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Markers") {
+            legacyCatalogGroup(title: "Markers") {
                 // The container derives first/middle/last positions itself.
                 IMTimeline(teamEvents) { event in
                     IMAvatar(url: nil, name: event.initials, size: .sm)
@@ -533,8 +533,8 @@ struct IMTimelinePage: View {
     }
 }
 
-struct IMBackdropBlurPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMBackdropBlurPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imBackdropBlur",
         section: .content,
         title: "Backdrop Blur",
@@ -542,7 +542,7 @@ struct IMBackdropBlurPage: View {
         subtitle: "Tint-free blur over content",
         intro: "The raw Gaussian blur the modal overlays layer over whatever sits behind them — the softened backdrop under a sheet, banner, or actions grid. A true blur of the content below with no vibrancy tint, unlike SwiftUI Materials, so the substrate's own color and brightness come through. Default radius roughly matches the system's thin material.",
         systemImage: "drop.fill"
-    ) { IMBackdropBlurPage() }
+    ) { LegacyIMBackdropBlurPage() }
 
     // Same photo source the Gallery scene uses, so the softening is easy to
     // read: the image is shown crisp, then again under IMBackdropBlur.
@@ -550,14 +550,14 @@ struct IMBackdropBlurPage: View {
     private let imageSize: CGFloat = 300
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 photoBlock
                     .frame(maxWidth: .infinity)
                     .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Blurred") {
+            legacyCatalogGroup(title: "Blurred") {
                 VStack(spacing: IMTheme.Spacing.sm) {
                     photoBlock
                         .overlay {
@@ -587,19 +587,19 @@ struct IMBackdropBlurPage: View {
     }
 }
 
-enum ContentPages {
-    @MainActor static let entries: [ComponentEntry] = [
-        IMAvatarPage.entry,
-        IMTimelinePage.entry,
-        IMCalendarPage.entry,
-        IMTagPage.entry,
-        IMBadgePage.entry,
-        IMDividerPage.entry,
-        LabeledContentRowPage.entry,
-        ProgressViewStylesPage.entry,
-        IMRemoteImagePage.entry,
-        IMBackdropBlurPage.entry,
-        IMSkeletonPage.entry,
-        IMEmptyStatePage.entry,
+enum LegacyContentPages {
+    @MainActor static let entries: [LegacyComponentEntry] = [
+        LegacyIMAvatarPage.entry,
+        LegacyIMTimelinePage.entry,
+        LegacyIMCalendarPage.entry,
+        LegacyIMTagPage.entry,
+        LegacyIMBadgePage.entry,
+        LegacyIMDividerPage.entry,
+        LegacyLabeledContentRowPage.entry,
+        LegacyProgressViewStylesPage.entry,
+        LegacyIMRemoteImagePage.entry,
+        LegacyIMBackdropBlurPage.entry,
+        LegacyIMSkeletonPage.entry,
+        LegacyIMEmptyStatePage.entry,
     ]
 }

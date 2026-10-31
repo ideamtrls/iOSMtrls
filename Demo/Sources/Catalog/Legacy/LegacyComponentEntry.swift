@@ -1,21 +1,19 @@
 import SwiftUI
 import iOSMtrls
 
-/// One row in the demo's catalog: the user-facing label, the parent section,
-/// the intro paragraph shown above the stories, and a closure that builds the
-/// page rendering the primitive's stories.
-///
-/// Entries are declared NEXT TO the page that renders them (as a
-/// `static let entry` on the page struct) and assembled into per-section
-/// arrays at the bottom of each page file. `CatalogRegistry` concatenates
-/// those arrays. Adding a component touches exactly one file: write the page
-/// struct, declare its `entry`, and append it to that file's local list.
-struct ComponentEntry: Identifiable, Hashable {
+// LEGACY — the pre-overhaul catalog pages, kept compiling but unregistered so
+// category pages can port their content. Nothing outside `Catalog/Legacy/`
+// references these types; delete a legacy page once its content is ported.
+// Every symbol here carries a `Legacy`/`legacy` prefix so it never collides
+// with the new catalog under `Catalog/Pages/`.
+
+/// One legacy catalog entry: label, section, intro, and a page builder.
+struct LegacyComponentEntry: Identifiable, Hashable {
     /// Stable identity used for navigation and hashing.
     let id: String
 
     /// Parent section in the root navigation.
-    let section: ComponentSection
+    let section: LegacyComponentSection
 
     /// User-facing label shown in the navigation row and as the page heading.
     /// Plain English — the IM/im type names show up at the call site, not in
@@ -38,13 +36,13 @@ struct ComponentEntry: Identifiable, Hashable {
     let systemImage: String?
 
     /// Builds the full page for this entry (typically a `*Page` struct that
-    /// wraps itself in `ComponentPage`). Type-erased so heterogeneous pages
+    /// wraps itself in `LegacyComponentPage`). Type-erased so heterogeneous pages
     /// can live in one list.
     let makeView: @MainActor () -> AnyView
 
     init(
         id: String,
-        section: ComponentSection,
+        section: LegacyComponentSection,
         title: String,
         tileTitle: String? = nil,
         subtitle: String? = nil,
@@ -63,7 +61,7 @@ struct ComponentEntry: Identifiable, Hashable {
         self.makeView = { AnyView(build()) }
     }
 
-    static func == (lhs: ComponentEntry, rhs: ComponentEntry) -> Bool {
+    static func == (lhs: LegacyComponentEntry, rhs: LegacyComponentEntry) -> Bool {
         lhs.id == rhs.id
     }
 
@@ -74,22 +72,22 @@ struct ComponentEntry: Identifiable, Hashable {
 
 /// Flat, ordered list of every catalog entry. Per-section ordering lives in
 /// the page files themselves (each contributes a local `entries` array);
-/// section ordering on the root screen comes from `ComponentSection.allCases`.
-enum CatalogRegistry {
-    @MainActor static let all: [ComponentEntry] =
-        ScreensPages.entries
-        + FoundationsPages.entries
-        + FramesPages.entries
-        + ListsPages.entries
-        + ButtonsPages.entries
-        + TextInputsPages.entries
-        + PickersPages.entries
-        + OverlaysPages.entries
-        + ContentPages.entries
-        + CollectionsPages.entries
+/// section ordering on the root screen comes from `LegacyComponentSection.allCases`.
+enum LegacyCatalogRegistry {
+    @MainActor static let all: [LegacyComponentEntry] =
+        LegacyScreensPages.entries
+        + LegacyFoundationsPages.entries
+        + LegacyFramesPages.entries
+        + LegacyListsPages.entries
+        + LegacyButtonsPages.entries
+        + LegacyTextInputsPages.entries
+        + LegacyPickersPages.entries
+        + LegacyOverlaysPages.entries
+        + LegacyContentPages.entries
+        + LegacyCollectionsPages.entries
 
     @MainActor
-    static func entries(in section: ComponentSection) -> [ComponentEntry] {
+    static func entries(in section: LegacyComponentSection) -> [LegacyComponentEntry] {
         all.filter { $0.section == section }
     }
 }

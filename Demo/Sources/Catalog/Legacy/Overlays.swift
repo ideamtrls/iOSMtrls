@@ -1,15 +1,15 @@
 import SwiftUI
 import iOSMtrls
 
-struct IMSheetPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMSheetPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imSheet",
         section: .overlays,
         title: "Sheet",
         subtitle: "Bottom sheet with drag dismiss",
         intro: "Modal sheet that slides up from the bottom — drag handle, downward-drag dismiss, tap-outside dismiss. Floats over the underlying content without blurring it, the way iOS's stock sheet does.",
         systemImage: "rectangle.bottomhalf.inset.filled"
-    ) { IMSheetPage() }
+    ) { LegacyIMSheetPage() }
 
     /// Payload for the `item:` example — the sheet is built from whichever
     /// subject is set, and clears it on dismiss.
@@ -23,8 +23,8 @@ struct IMSheetPage: View {
     @State private var subject: SheetSubject?
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Heights") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Heights") {
                 VStack(spacing: IMTheme.Spacing.sm) {
                     Button("Full height") { presentedFull = true }
                         .buttonStyle(.imSecondary)
@@ -34,7 +34,7 @@ struct IMSheetPage: View {
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
-            catalogGroup(title: "Item") {
+            legacyCatalogGroup(title: "Item") {
                 VStack(spacing: IMTheme.Spacing.sm) {
                     Button("Sunrise") { subject = SheetSubject(id: "Sunrise", systemImage: "sunrise") }
                         .buttonStyle(.imSecondary)
@@ -100,8 +100,8 @@ struct IMSheetPage: View {
     }
 }
 
-struct IMActionsOverlayPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMActionsOverlayPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imActionsOverlay",
         section: .overlays,
         title: "Actions Overlay",
@@ -109,14 +109,14 @@ struct IMActionsOverlayPage: View {
         subtitle: "Full-screen action grid layer",
         intro: "Full-screen layer that surfaces the actions available on a screen — blurred backdrop, optional dark scrim, tap-outside or drag-down to dismiss. Typically holds a grid of IMActionGridButtons.",
         systemImage: "square.grid.2x2.fill"
-    ) { IMActionsOverlayPage() }
+    ) { LegacyIMActionsOverlayPage() }
 
     @State private var presented = false
     @State private var fabOffset: CGSize = .zero
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 IMFloatingActionButton(
                     offset: $fabOffset,
                     alignment: .center,
@@ -142,21 +142,21 @@ struct IMActionsOverlayPage: View {
     }
 }
 
-struct IMBannerPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMBannerPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imBanner",
         section: .overlays,
         title: "Banner",
         subtitle: "Top-anchored transient notice",
         intro: "Top-anchored transient surface mirroring .sheet(item:) ergonomics. Auto-dismisses after duration; swipe-up dismisses immediately. Four styles (.info / .success / .warning / .destructive).",
         systemImage: "bell.badge.fill"
-    ) { IMBannerPage() }
+    ) { LegacyIMBannerPage() }
 
     @State private var item: IMBanner.Item?
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Styles") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Styles") {
                 VStack(spacing: IMTheme.Spacing.sm) {
                     HStack(spacing: IMTheme.Spacing.sm) {
                         Button("Info") {
@@ -183,22 +183,22 @@ struct IMBannerPage: View {
     }
 }
 
-struct IMToastPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMToastPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imToast",
         section: .overlays,
         title: "Toast",
         subtitle: "Bottom pill for confirmations",
         intro: "Bottom-anchored transient pill for short confirmations (\"Saved\", \"Copied\"). Smaller and shorter-lived than IMBanner. Anchor defaults to .center; .trailing/.leading pin it to a bottom corner.",
         systemImage: "text.bubble.fill"
-    ) { IMToastPage() }
+    ) { LegacyIMToastPage() }
 
     @State private var centerItem: IMToast.Item?
     @State private var trailingItem: IMToast.Item?
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Variants") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Variants") {
                 VStack(spacing: IMTheme.Spacing.sm) {
                     HStack(spacing: IMTheme.Spacing.sm) {
                         Button("Plain") {
@@ -220,7 +220,7 @@ struct IMToastPage: View {
 
             // Anchor .trailing slides the toast into the bottom-trailing
             // corner instead of the center.
-            catalogGroup(title: "Anchor") {
+            legacyCatalogGroup(title: "Anchor") {
                 Button("Trailing anchor") {
                     trailingItem = .init(text: "Bottom-trailing", systemImage: "arrow.down.right")
                 }
@@ -234,8 +234,8 @@ struct IMToastPage: View {
     }
 }
 
-struct IMLoadingOverlayPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMLoadingOverlayPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imLoadingOverlay",
         section: .overlays,
         title: "Loading Overlay",
@@ -243,13 +243,13 @@ struct IMLoadingOverlayPage: View {
         subtitle: "Blocking spinner over blur",
         intro: "Full-screen blocking spinner for moments where the user shouldn't touch anything until async work completes. Backdrop blur + tap-blocker; caller controls dismissal.",
         systemImage: "hourglass"
-    ) { IMLoadingOverlayPage() }
+    ) { LegacyIMLoadingOverlayPage() }
 
     @State private var presented = false
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 Button("Show 2-second overlay") {
                     presented = true
                     Task { @MainActor in
@@ -266,22 +266,22 @@ struct IMLoadingOverlayPage: View {
     }
 }
 
-struct IMAlertPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMAlertPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imAlert",
         section: .overlays,
         title: "Alert",
         subtitle: "Modal are-you-sure prompt",
         intro: "Modal confirmation overlay — the \"are you sure?\" prompt. Driven by an Item? binding, like .imBanner. No tap-outside dismiss; only a button choice clears it. Confirm action's role drives styling (destructive → red).",
         systemImage: "exclamationmark.bubble.fill"
-    ) { IMAlertPage() }
+    ) { LegacyIMAlertPage() }
 
     @State private var alert: IMAlert.Item?
     @State private var lastResult: String = "—"
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Triggers") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Triggers") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     Button("Confirm action") {
                         alert = IMAlert.Item(
@@ -330,13 +330,13 @@ struct IMAlertPage: View {
     }
 }
 
-enum OverlaysPages {
-    @MainActor static let entries: [ComponentEntry] = [
-        IMSheetPage.entry,
-        IMAlertPage.entry,
-        IMBannerPage.entry,
-        IMToastPage.entry,
-        IMActionsOverlayPage.entry,
-        IMLoadingOverlayPage.entry,
+enum LegacyOverlaysPages {
+    @MainActor static let entries: [LegacyComponentEntry] = [
+        LegacyIMSheetPage.entry,
+        LegacyIMAlertPage.entry,
+        LegacyIMBannerPage.entry,
+        LegacyIMToastPage.entry,
+        LegacyIMActionsOverlayPage.entry,
+        LegacyIMLoadingOverlayPage.entry,
     ]
 }

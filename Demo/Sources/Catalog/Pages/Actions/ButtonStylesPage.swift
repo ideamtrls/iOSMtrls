@@ -1,0 +1,251 @@
+import SwiftUI
+import iOSMtrls
+
+struct ButtonStylesPage: View {
+    static let entry = ComponentEntry(
+        id: "buttonStyles",
+        category: .actions,
+        title: "Button Styles",
+        summary: "Primary, secondary, and ghost button styles",
+        systemImage: "button.horizontal.top.press",
+        keywords: ["imPrimary", "imSecondary", "imGhost", "ButtonStyle", "buttonStyle", "CTA", "destructive", "disabled"],
+        related: ["iconButton", "cardButton", "formActions", "floatingActionButton", "auth"]
+    ) { ButtonStylesPage() }
+
+    var body: some View {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            VStack(spacing: IMTheme.Spacing.md) {
+                Button("Continue", action: save)
+                    .buttonStyle(.imPrimary)
+                Button("Save Draft", action: saveDraft)
+                    .buttonStyle(.imSecondary)
+                Button("Cancel", action: cancel)
+                    .buttonStyle(.imGhost)
+            }
+        } playground: {
+            ButtonStylesPlayground()
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Primary") {
+                    // example: Primary
+                    Button("Save", action: save)
+                        .buttonStyle(.imPrimary)
+                    // end example
+                }
+                Example("Secondary") {
+                    // example: Secondary
+                    Button("Save Draft", action: saveDraft)
+                        .buttonStyle(.imSecondary)
+                    // end example
+                }
+                Example("Ghost") {
+                    // example: Ghost
+                    Button("Cancel", action: cancel)
+                        .buttonStyle(.imGhost)
+                    // end example
+                }
+            }
+
+            ExampleGroup("States") {
+                Example("Disabled") {
+                    // example: Disabled
+                    VStack(spacing: IMTheme.Spacing.md) {
+                        Button("Save", action: save)
+                            .buttonStyle(.imPrimary)
+                        Button("Save Draft", action: saveDraft)
+                            .buttonStyle(.imSecondary)
+                        Button("Cancel", action: cancel)
+                            .buttonStyle(.imGhost)
+                    }
+                    .disabled(true)
+                    // end example
+                }
+                Example("Destructive") {
+                    // example: Destructive
+                    VStack(spacing: IMTheme.Spacing.md) {
+                        Button("Delete Project", role: .destructive, action: delete)
+                            .buttonStyle(.imPrimary)
+                        Button("Remove", role: .destructive, action: delete)
+                            .buttonStyle(.imGhost)
+                    }
+                    // end example
+                }
+                Example("Enabled by a condition") {
+                    TermsGate()
+                }
+            }
+
+            ExampleGroup("Layouts") {
+                Example("Side by side") {
+                    // example: Side by side
+                    HStack(spacing: IMTheme.Spacing.md) {
+                        Button("Not Now", action: cancel)
+                            .buttonStyle(.imSecondary)
+                        Button("Continue", action: save)
+                            .buttonStyle(.imPrimary)
+                    }
+                    // end example
+                }
+                Example("Stacked with ghost") {
+                    // example: Stacked with ghost
+                    VStack(spacing: IMTheme.Spacing.sm) {
+                        Button("Create Account", action: save)
+                            .buttonStyle(.imPrimary)
+                        Button("I Already Have an Account", action: cancel)
+                            .buttonStyle(.imGhost)
+                    }
+                    // end example
+                }
+            }
+        }
+    }
+
+    static let parameters: [ComponentParameter] = [
+        .init(
+            ".buttonStyle(_:)", type: "some ButtonStyle",
+            "Picks the weight: `.imPrimary` (filled, semibold label), `.imSecondary` (filled, regular label), or `.imGhost` (label only). Applies to every `Button` below it."
+        ),
+        .init(
+            "role", type: "ButtonRole?", default: "nil",
+            "The `Button`'s own role. `.destructive` switches the label to the destructive tint; other roles look the same as `nil`."
+        ),
+        .init(
+            ".disabled(_:)", type: "Bool", default: "false",
+            "SwiftUI's enabled environment. Dims the label to `IMTheme.Icon.disabled` and stops taps; filled styles keep their surface."
+        ),
+        .init(
+            "label", type: "some View",
+            "Any `Button` label: text, a `Label`, or a custom view. Filled styles stretch to the available width; ghost hugs its label."
+        ),
+        .init(
+            ".imTokens(_:)", type: "IMTokens", default: ".standard",
+            "Re-tunes spacing, corner radius, press fade, and the destructive tint for everything below it."
+        ),
+    ]
+
+    static let accessibility: [AccessibilityNote] = [
+        .voiceOver("Reads the label as a button and adds “dimmed” when disabled. The destructive role isn't announced, so make the label say what it destroys (“Delete Project”)."),
+        .dynamicType("Labels use the body style and scale with text size. Filled buttons keep a 64 pt minimum height and grow with their label; long labels wrap."),
+        .touchTarget("Ghost buttons hug their label, about 38 pt tall at the default size. Pair them with a filled button, or give a lone ghost a 44 pt minimum frame."),
+        .reduceMotion("Press feedback is a short opacity fade with no movement, so it's the same with Reduce Motion on."),
+    ]
+}
+
+// Stand-ins for your own actions.
+private func save() {}
+private func saveDraft() {}
+private func cancel() {}
+private func delete() {}
+
+// example: Enabled by a condition
+private struct TermsGate: View {
+    @State private var hasAgreed = false
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            Toggle("I agree to the terms", isOn: $hasAgreed)
+                .toggleStyle(.imRow)
+                .imCard()
+            Button("Continue", action: save)
+                .buttonStyle(.imPrimary)
+                .disabled(!hasAgreed)
+        }
+    }
+}
+// end example
+
+/// Style, role, disabled, and label, live.
+private struct ButtonStylesPlayground: View {
+    @State private var style = Style.primary
+    @State private var role = Role.noRole
+    @State private var isDisabled = false
+    @State private var label = "Continue"
+
+    var body: some View {
+        Playground {
+            styled(Button(label, role: role.buttonRole, action: save))
+                .disabled(isDisabled)
+        } controls: {
+            PlaygroundRow("Style") {
+                IMSegmentedControl(
+                    selection: $style,
+                    options: Style.allCases.map { .init(label: $0.title, value: $0) }
+                )
+            }
+            IMMenuPicker("Role", selection: $role, options: Role.allCases, display: \.title)
+            Toggle("Disabled", isOn: $isDisabled)
+                .toggleStyle(.imRow)
+            VStack(alignment: .leading, spacing: 0) {
+                IMFieldLabel("Label")
+                    .padding(.top, IMTheme.Spacing.md)
+                IMTextField(text: $label, placeholder: "Button label", autocapitalization: .words)
+            }
+        } code: {
+            "Button(\(label.swiftLiteral)\(role.argument)) {"
+            "    // action"
+            "}"
+            ".buttonStyle(.\(style.accessor))"
+            if isDisabled {
+                ".disabled(true)"
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func styled(_ button: Button<Text>) -> some View {
+        switch style {
+        case .primary: button.buttonStyle(.imPrimary)
+        case .secondary: button.buttonStyle(.imSecondary)
+        case .ghost: button.buttonStyle(.imGhost)
+        }
+    }
+
+    enum Style: CaseIterable {
+        case primary, secondary, ghost
+
+        var title: String {
+            switch self {
+            case .primary: "Primary"
+            case .secondary: "Secondary"
+            case .ghost: "Ghost"
+            }
+        }
+
+        var accessor: String {
+            switch self {
+            case .primary: "imPrimary"
+            case .secondary: "imSecondary"
+            case .ghost: "imGhost"
+            }
+        }
+    }
+
+    enum Role: CaseIterable {
+        case noRole, cancel, destructive
+
+        var title: String {
+            switch self {
+            case .noRole: "None"
+            case .cancel: "Cancel"
+            case .destructive: "Destructive"
+            }
+        }
+
+        var buttonRole: ButtonRole? {
+            switch self {
+            case .noRole: nil
+            case .cancel: .cancel
+            case .destructive: .destructive
+            }
+        }
+
+        /// The `role:` argument as it appears in code.
+        var argument: String {
+            switch self {
+            case .noRole: ""
+            case .cancel: ", role: .cancel"
+            case .destructive: ", role: .destructive"
+            }
+        }
+    }
+}

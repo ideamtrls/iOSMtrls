@@ -12,10 +12,10 @@ The Demo app's five realistic, full-screen scene compositions — Social, NowPla
 
 ## Scenes vs Pages
 
-- **Pages** (`Pages/*.swift`) = per-component reference. Each wraps itself in `ComponentPage` and shows stories.
-- **Scenes** = realistic, full-screen compositions built from many primitives across categories, showing how primitives fit together. They lead the app (first card band on the root, in display order: **Social, NowPlaying, Gallery, Calendar, Auth**) as public `*Scene` structs (e.g. `AuthScene`, `GalleryScene`), registered as entries in `Pages/Screens.swift` (`SocialScenePage`, `AuthScenePage`, `GalleryScenePage`, `CalendarScenePage`, `NowPlayingScenePage`), each carrying a `systemImage` for its card.
+- **Pages** (`Catalog/Pages/<Category>/*Page.swift`) = per-component reference, each built on the `ComponentPage` scaffold (see `Demo.md`).
+- **Scenes** = realistic, full-screen compositions built from many primitives across categories, showing how primitives fit together. They are the catalog sidebar's final **Showcase** section (display order: **Social, Now Playing, Gallery, Calendar, Auth**) as public `*Scene` structs (e.g. `AuthScene`, `GalleryScene`), registered as `ComponentEntry`s with `category: .showcase` in `Pages/Showcase/ShowcasePages.swift`, whose page builder returns the scene view directly (`{ AuthScene() }`).
 
-A Scene **is** its own page — it manages its own scrolling/toolbar/overlays and does NOT go through `ComponentPage`; the `*ScenePage` wrapper's `body` just returns the scene view directly (e.g. `var body: some View { AuthScene() }`). A scene lives in a single `Scenes/<Name>.swift` file — **Auth** (`Scenes/Auth.swift`) is the only one — or in a `Scenes/<Name>/` folder when one file per surface reads better: **Social**, **Music** (home of the NowPlaying scene), **Gallery**, and **Calendar**. Scene-level overlays (`.imToast`, `.imSheet`, `.imBanner`, `.imActionsOverlay`, `.imLoadingOverlay`) attach to the scene-root view so they cover the whole screen.
+A Scene **is** its own page — it manages its own scrolling/toolbar/overlays and does NOT go through `ComponentPage`. A scene lives in a single `Scenes/<Name>.swift` file — **Auth** (`Scenes/Auth.swift`) is the only one — or in a `Scenes/<Name>/` folder when one file per surface reads better: **Social**, **Music** (home of the NowPlaying scene), **Gallery**, and **Calendar**. Scene-level overlays (`.imToast`, `.imSheet`, `.imBanner`, `.imActionsOverlay`, `.imLoadingOverlay`) attach to the scene-root view so they cover the whole screen.
 
 ## Scene rules (all scenes)
 
@@ -78,4 +78,4 @@ FAB: `[Add Event, Today]` (2-up — Add Event pre-fills the selected day's event
 The only single-file scene, and the only one with **no `NavigationStack`** — it's a `ZStack` that swaps its wizard phases (email → two-factor → done) with **`.imCrossfade(value: phase)`** (no pushes). Each phase carries a bare `IMPageHeader` title ("Sign in" / "Two-factor" / "Welcome back, Ada"); credential forms sit in a bare `.imCard()`. The `.imGhost` buttons ("Create account", "Forgot password?", "Resend code") fire a default-centered `.imToast` (the FAB fades out of its way while it shows). FAB menu is an `IMActionGrid { IMActionGridRow(Start Over, Exit) }` (2-up); "Start Over" resets the sign-in flow.
 
 ## See also
-- `Demo.md` — the catalog side: `ComponentEntry`/registry plumbing, `Pages/Screens.swift` registration, root navigation (`ContentView.open(_:)`), XcodeGen.
+- `Demo.md` — the catalog side: `ComponentEntry`/registry plumbing, the Showcase registration, root navigation (`CatalogRoot`, which presents a Showcase entry as a `fullScreenCover`), XcodeGen.

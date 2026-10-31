@@ -1,8 +1,8 @@
 import SwiftUI
 import iOSMtrls
 
-struct ButtonStylesPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyButtonStylesPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "buttonStyles",
         section: .buttons,
         title: "Button Styles",
@@ -10,11 +10,11 @@ struct ButtonStylesPage: View {
         subtitle: "Button style variants",
         intro: "Three button styles for the three weight levels: .imPrimary (filled), .imSecondary (outlined), .imGhost (no fill). Apply via .buttonStyle(.imPrimary) on any SwiftUI Button.",
         systemImage: "hand.tap"
-    ) { ButtonStylesPage() }
+    ) { LegacyButtonStylesPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Variants") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Variants") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.md) {
                         Button("Primary") {}.buttonStyle(.imPrimary)
@@ -33,8 +33,8 @@ struct ButtonStylesPage: View {
     }
 }
 
-struct IMCardButtonPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMCardButtonPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imCardButton",
         section: .buttons,
         title: "Card Button",
@@ -42,11 +42,11 @@ struct IMCardButtonPage: View {
         subtitle: "Compact button for card rows",
         intro: "Icon-first compact button that lives inside a card\'s action row. Deliberately flat — the surrounding .imCard() already supplies fill and elevation. IMCardActionRow encodes the canonical arrangement: count-labeled buttons cluster leading, a Spacer separates them, and icon-only buttons cluster trailing with share before ellipsis.",
         systemImage: "checkmark.circle"
-    ) { IMCardButtonPage() }
+    ) { LegacyIMCardButtonPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMCardButton(systemImage: "heart", accessibilityLabel: "Like") {}
@@ -61,7 +61,7 @@ struct IMCardButtonPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Action Row") {
+            legacyCatalogGroup(title: "Action Row") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                     Text("A post with a couple of interactions on it.")
                         .font(.subheadline)
@@ -89,8 +89,8 @@ struct IMCardButtonPage: View {
     }
 }
 
-struct IMIconButtonPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMIconButtonPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imIconButton",
         section: .buttons,
         title: "Icon Button",
@@ -98,11 +98,11 @@ struct IMIconButtonPage: View {
         subtitle: "Bare icon, full tap target",
         intro: "Bare icon with a proper 44pt tap target. Primary text color, no fill, no chrome — use anywhere a tappable SF Symbol belongs (transport controls, inline affordances).",
         systemImage: "ellipsis.circle"
-    ) { IMIconButtonPage() }
+    ) { LegacyIMIconButtonPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     HStack(spacing: 0) {
                         IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle") {}
@@ -121,7 +121,7 @@ struct IMIconButtonPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Sizes") {
+            legacyCatalogGroup(title: "Sizes") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     HStack(alignment: .center, spacing: IMTheme.Spacing.lg) {
                         IMIconButton(systemImage: "play.fill", size: .large, accessibilityLabel: "Large") {}
@@ -134,7 +134,7 @@ struct IMIconButtonPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "States") {
+            legacyCatalogGroup(title: "States") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.lg) {
                         IMIconButton(systemImage: "shuffle", accessibilityLabel: "Active") {}
@@ -148,7 +148,7 @@ struct IMIconButtonPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Badges") {
+            legacyCatalogGroup(title: "Badges") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.lg) {
                         IMIconButton(
@@ -177,8 +177,8 @@ struct IMIconButtonPage: View {
     }
 }
 
-struct IMActionGridButtonPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMActionGridButtonPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imActionGridButton",
         section: .buttons,
         title: "Action Buttons",
@@ -186,14 +186,14 @@ struct IMActionGridButtonPage: View {
         subtitle: "Tile button for action grids",
         intro: "Tile-shaped button for the grids that live inside a IMActionsOverlay. Composes an icon, a short label, and an optional destructive role. Grid rows hold exactly 2, 3, or 4 tiles.",
         systemImage: "square.grid.2x2"
-    ) { IMActionGridButtonPage() }
+    ) { LegacyIMActionGridButtonPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
+        LegacyComponentPage(entry: Self.entry) {
             // One row at each legal width — grid rows hold exactly 2, 3, or 4
             // tiles. The destructive and disabled states ride along in the
             // wider rows.
-            catalogGroup(title: "Rows") {
+            legacyCatalogGroup(title: "Rows") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share") {}
@@ -218,13 +218,13 @@ struct IMActionGridButtonPage: View {
     }
 }
 
-struct IMFloatingActionButtonPage: View {
+struct LegacyIMFloatingActionButtonPage: View {
     @State private var fabOffset: CGSize = .zero
     @State private var hubOffset: CGSize = .zero
     @State private var hubMenuVisible = false
     @State private var lastHubAction = "—"
 
-    @MainActor static let entry = ComponentEntry(
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imFloatingActionButton",
         section: .buttons,
         title: "Floating Action Button",
@@ -232,11 +232,11 @@ struct IMFloatingActionButtonPage: View {
         subtitle: "Moveable primary-action button",
         intro: "Persistent affordance that triggers the screen\'s primary action. Always moveable — quick tap fires the action, long-press lifts the button and drags it. No static mode.",
         systemImage: "plus.circle.fill"
-    ) { IMFloatingActionButtonPage() }
+    ) { LegacyIMFloatingActionButtonPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     ZStack {
                         RoundedRectangle(cornerRadius: IMTheme.Radius.md)
@@ -260,7 +260,7 @@ struct IMFloatingActionButtonPage: View {
                 }
             }
 
-            catalogGroup(title: "Hub") {
+            legacyCatalogGroup(title: "Hub") {
                 Text("Last action: \(lastHubAction)")
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
@@ -287,8 +287,8 @@ struct IMFloatingActionButtonPage: View {
     }
 }
 
-struct IMFormActionsPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMFormActionsPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imFormActions",
         section: .buttons,
         title: "Form Actions",
@@ -296,11 +296,11 @@ struct IMFormActionsPage: View {
         subtitle: "Save / Delete form footer row",
         intro: "The paired action row that closes a form sheet: a disable-aware primary commit button, plus — for edit sheets — a destructive secondary beside it. Both fill the surface body of a filled button style, so one HStack splits them into equal widths.",
         systemImage: "checkmark.rectangle.stack"
-    ) { IMFormActionsPage() }
+    ) { LegacyIMFormActionsPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Save only") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Save only") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     IMFormActions {
                         Button("Save") {}
@@ -317,7 +317,7 @@ struct IMFormActionsPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Delete & Save") {
+            legacyCatalogGroup(title: "Delete & Save") {
                 IMFormActions {
                     Button("Save") {}
                 } destructive: {
@@ -330,13 +330,13 @@ struct IMFormActionsPage: View {
     }
 }
 
-enum ButtonsPages {
-    @MainActor static let entries: [ComponentEntry] = [
-        ButtonStylesPage.entry,
-        IMFormActionsPage.entry,
-        IMIconButtonPage.entry,
-        IMCardButtonPage.entry,
-        IMActionGridButtonPage.entry,
-        IMFloatingActionButtonPage.entry,
+enum LegacyButtonsPages {
+    @MainActor static let entries: [LegacyComponentEntry] = [
+        LegacyButtonStylesPage.entry,
+        LegacyIMFormActionsPage.entry,
+        LegacyIMIconButtonPage.entry,
+        LegacyIMCardButtonPage.entry,
+        LegacyIMActionGridButtonPage.entry,
+        LegacyIMFloatingActionButtonPage.entry,
     ]
 }

@@ -1,22 +1,22 @@
 import SwiftUI
 import iOSMtrls
 
-struct IMCardPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMCardPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imCard",
         section: .frames,
         title: "Card",
         subtitle: "The foundational surface card",
         intro: "The surface-card visual (Surface.primary fill + rounded corners + low elevation) exposed as a one-line modifier. The visual foundation other primitives compose on.",
         systemImage: "rectangle.fill"
-    ) { IMCardPage() }
+    ) { LegacyIMCardPage() }
 
     @State private var nestedFieldText: String = "Caret stays inside the parent card"
     @State private var nestedToggle: Bool = true
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 Text("The rain held off until evening, which gave the field crew a clean window to finish surveying the eastern fence line. By the time the first drops landed everyone was packed up and on the road back, comparing notes about which posts would need replacing before winter.")
                     .font(.subheadline)
                     .foregroundStyle(IMTheme.Text.primary)
@@ -33,7 +33,7 @@ struct IMCardPage: View {
             // demonstrates `\.imSurfaceStyle` environment demotion: the nested
             // card loses its shadow and rounded corners because the parent card
             // sets the environment to `.flat`.
-            catalogGroup(title: "Nested") {
+            legacyCatalogGroup(title: "Nested") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     IMTextField(text: $nestedFieldText, placeholder: "")
                     Toggle("Notifications", isOn: $nestedToggle).toggleStyle(.imRow)
@@ -51,18 +51,18 @@ struct IMCardPage: View {
     }
 }
 
-struct IMSectionPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMSectionPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imSection",
         section: .frames,
         title: "Section",
         subtitle: "Header, card & footer in one",
         intro: "Bundles IMSectionHeader + .imCard + an optional footer caption into one call. The escape hatch for the every-screen \"header + card + footnote\" pattern.",
         systemImage: "list.bullet.below.rectangle"
-    ) { IMSectionPage() }
+    ) { LegacyIMSectionPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
+        LegacyComponentPage(entry: Self.entry) {
             // IMSection carries its own header (and optional footer), so the
             // sections sit directly under the page title. Wrapping them in
             // another titled group would stack a second header on top.
@@ -86,15 +86,15 @@ struct IMSectionPage: View {
     }
 }
 
-struct IMPanelPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMPanelPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imPanel",
         section: .frames,
         title: "Panel",
         subtitle: "Detail panel on the nav stack",
         intro: "Detail view pushed onto the enclosing navigation stack, chromed with a floating title bar — a centered title over a leading back chip. Requires a NavigationStack; the back chip and the system edge-swipe both pop it. The flatter cousin to IMSheet.",
         systemImage: "sidebar.trailing"
-    ) { IMPanelPage() }
+    ) { LegacyIMPanelPage() }
 
     @State private var showPanel = false
 
@@ -105,8 +105,8 @@ struct IMPanelPage: View {
     ]
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Default") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Default") {
                 Button("Open panel") { showPanel = true }
                     .buttonStyle(.imSecondary)
                     .padding(.horizontal, IMTheme.Spacing.lg)
@@ -151,15 +151,15 @@ struct IMPanelPage: View {
     }
 }
 
-struct DisclosureGroupCardPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyDisclosureGroupCardPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "disclosureGroupCard",
         section: .frames,
         title: "Disclosure",
         subtitle: "Expandable card with chevron",
         intro: "Surface-card framing for SwiftUI's DisclosureGroup. Rotating chevron header that toggles a content slot below, all inside one .imCard().",
         systemImage: "chevron.down.circle.fill"
-    ) { DisclosureGroupCardPage() }
+    ) { LegacyDisclosureGroupCardPage() }
 
     @State private var flatExpanded = true
     @State private var flatStrict = true
@@ -169,9 +169,9 @@ struct DisclosureGroupCardPage: View {
     @State private var nestedStrict = true
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Flat") {
-                catalogFlatDemo {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Flat") {
+                legacyCatalogFlatDemo {
                     DisclosureGroup("Advanced", isExpanded: $flatExpanded) {
                         Toggle("Strict mode", isOn: $flatStrict).toggleStyle(.imRow)
                     }
@@ -179,7 +179,7 @@ struct DisclosureGroupCardPage: View {
                 }
             }
 
-            catalogGroup(title: "Card") {
+            legacyCatalogGroup(title: "Card") {
                 DisclosureGroup("Advanced", isExpanded: $cardExpanded) {
                     Toggle("Strict mode", isOn: $cardStrict).toggleStyle(.imRow)
                 }
@@ -187,7 +187,7 @@ struct DisclosureGroupCardPage: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
 
-            catalogGroup(title: "Nested") {
+            legacyCatalogGroup(title: "Nested") {
                 DisclosureGroup("Advanced", isExpanded: $nestedExpanded) {
                     Toggle("Strict mode", isOn: $nestedStrict).toggleStyle(.imRow)
                 }
@@ -199,19 +199,19 @@ struct DisclosureGroupCardPage: View {
     }
 }
 
-struct IMToolbarPage: View {
-    @MainActor static let entry = ComponentEntry(
+struct LegacyIMToolbarPage: View {
+    @MainActor static let entry = LegacyComponentEntry(
         id: "imToolbar",
         section: .frames,
         title: "Toolbar",
         subtitle: "Top bar with title & actions",
         intro: "Top bar with a centered title and optional leading + trailing IMToolbarButtons. Replaces SwiftUI\'s stock navigation bar when you want the iOSMtrls look on a non-navigation screen.",
         systemImage: "rectangle.topthird.inset.filled"
-    ) { IMToolbarPage() }
+    ) { LegacyIMToolbarPage() }
 
     var body: some View {
-        ComponentPage(entry: Self.entry) {
-            catalogGroup(title: "Variants") {
+        LegacyComponentPage(entry: Self.entry) {
+            legacyCatalogGroup(title: "Variants") {
                 VStack(spacing: IMTheme.Spacing.md) {
                     IMToolbar(title: "Inbox") {
                         IMToolbarButton(systemImage: "line.3.horizontal", accessibilityLabel: "Menu") {}
@@ -232,12 +232,12 @@ struct IMToolbarPage: View {
     }
 }
 
-enum FramesPages {
-    @MainActor static let entries: [ComponentEntry] = [
-        IMCardPage.entry,
-        IMSectionPage.entry,
-        IMToolbarPage.entry,
-        IMPanelPage.entry,
-        DisclosureGroupCardPage.entry,
+enum LegacyFramesPages {
+    @MainActor static let entries: [LegacyComponentEntry] = [
+        LegacyIMCardPage.entry,
+        LegacyIMSectionPage.entry,
+        LegacyIMToolbarPage.entry,
+        LegacyIMPanelPage.entry,
+        LegacyDisclosureGroupCardPage.entry,
     ]
 }
