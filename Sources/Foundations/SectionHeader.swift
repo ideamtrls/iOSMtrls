@@ -46,7 +46,7 @@ public struct IMSectionHeaderStringLabel: View {
 
     /// Creates the standard uppercased caption label from a raw title. Not for
     /// direct construction — reach for `IMSectionHeader(_:)`, which builds it.
-    init(_ title: String) {
+    nonisolated init(_ title: String) {
         self.title = title
     }
 
@@ -65,7 +65,7 @@ extension IMSectionHeader where Content == IMSectionHeaderStringLabel {
     /// The uppercase transform and tracking are applied here (Text-specific
     /// modifiers). The shared generic body contributes font, foreground, shadow,
     /// and leading alignment.
-    public init(_ title: String) {
+    nonisolated public init(_ title: String) {
         self.content = IMSectionHeaderStringLabel(title)
     }
 }

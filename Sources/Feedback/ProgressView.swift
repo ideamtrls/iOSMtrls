@@ -12,7 +12,7 @@ public struct IMSpinnerProgressViewStyle: ProgressViewStyle {
     @Environment(\.imTokens) private var tokens
     /// Creates the spinner style; `compact: false` (the default) wraps the
     /// spinner in a `.imCard()`.
-    public init(compact: Bool = false) { self.compact = compact }
+    nonisolated public init(compact: Bool = false) { self.compact = compact }
 
     public func makeBody(configuration: Configuration) -> some View {
         Group {
@@ -48,7 +48,7 @@ public struct IMSpinnerProgressViewStyle: ProgressViewStyle {
 public struct IMBarProgressViewStyle: ProgressViewStyle {
     @Environment(\.imTokens) private var tokens
     /// Creates the bar style. Prefer the `.imBar` static accessor at call sites.
-    public init() {}
+    nonisolated public init() {}
 
     /// Track thickness for the linear bar — deliberately slimmer than any
     /// spacing token so the bar reads as an indicator, not a layout band.

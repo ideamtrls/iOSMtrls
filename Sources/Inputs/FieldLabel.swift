@@ -23,7 +23,7 @@ public struct IMFieldLabel: View {
     @Environment(\.imTokens) private var tokens
 
     /// Creates a field label from a string title.
-    public init(_ text: String) {
+    nonisolated public init(_ text: String) {
         self.text = text
     }
 

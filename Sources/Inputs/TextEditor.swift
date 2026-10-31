@@ -36,7 +36,7 @@ public struct IMTextEditor: View {
     /// `minHeight` and `maxHeight`; content scrolls once the cap is reached.
     /// Set `autofocus: true` to focus the editor and raise the keyboard as soon
     /// as it appears (e.g. a compose sheet).
-    public init(
+    nonisolated public init(
         text: Binding<String>,
         placeholder: String = "",
         minHeight: CGFloat = 100,

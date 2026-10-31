@@ -119,7 +119,7 @@ public struct IMTagStringLabel: View {
 
     /// Creates the standard icon + text tag label. Not for direct construction
     /// — reach for `IMTag(_:systemImage:tint:)`, which builds it for you.
-    init(text: String, systemImage: String? = nil) {
+    nonisolated init(text: String, systemImage: String? = nil) {
         self.text = text
         self.systemImage = systemImage
     }
@@ -140,7 +140,7 @@ extension IMTag where Label == IMTagStringLabel {
     /// Creates a tag with the standard icon + text layout — an optional SF
     /// Symbol followed by caption-semibold text. Use the `@ViewBuilder label`
     /// init when the pill needs anything beyond that layout.
-    public init(_ text: String, systemImage: String? = nil, tint: Tint = .neutral) {
+    nonisolated public init(_ text: String, systemImage: String? = nil, tint: Tint = .neutral) {
         self.tint = tint
         self.label = IMTagStringLabel(text: text, systemImage: systemImage)
     }

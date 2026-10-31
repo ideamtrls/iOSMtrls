@@ -28,7 +28,7 @@ public struct IMBackdropBlur: View {
     /// system `.systemThinMaterial` was roughly equivalent to a 20pt blur.
     public var radius: CGFloat
 
-    public init(radius: CGFloat = IMTheme.Overlay.blurRadius) {
+    nonisolated public init(radius: CGFloat = IMTheme.Overlay.blurRadius) {
         self.radius = radius
     }
 

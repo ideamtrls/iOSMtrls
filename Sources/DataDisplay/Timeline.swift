@@ -57,7 +57,7 @@ public struct IMTimelineDot: View {
     /// - Parameter tint: Fill color for the circle. Defaults to
     ///   `IMTheme.selectionRing` — a quiet gray that recedes on both
     ///   light and dark surfaces.
-    public init(tint: Color = IMTheme.selectionRing) {
+    nonisolated public init(tint: Color = IMTheme.selectionRing) {
         self.tint = tint
     }
 

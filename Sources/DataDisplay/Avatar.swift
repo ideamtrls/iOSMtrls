@@ -66,7 +66,7 @@ public struct IMAvatar: View {
     /// `name` is the full name the initials are derived from, not the
     /// initials themselves. `shape` controls the clip silhouette: `.circle`
     /// (default) or `.square(cornerRadius:)` for grid/workspace contexts.
-    public init(url: URL?, name: String? = nil, size: Size = .md, shape: Shape = .circle) {
+    nonisolated public init(url: URL?, name: String? = nil, size: Size = .md, shape: Shape = .circle) {
         self.url = url
         self.name = name
         self.size = size
@@ -120,7 +120,7 @@ public struct IMAvatar: View {
 
     /// Take the first character of up to two whitespace-separated words.
     /// "Christopher Knight" → "CK", "Jane" → "J", "" → "".
-    static func extractInitials(_ raw: String?) -> String {
+    nonisolated static func extractInitials(_ raw: String?) -> String {
         guard let raw, !raw.isEmpty else { return "" }
         let parts = raw.split(whereSeparator: { $0.isWhitespace })
         let chars = parts.prefix(2).compactMap { $0.first.map(Character.init) }
@@ -129,7 +129,7 @@ public struct IMAvatar: View {
 
     /// Stable hue in [0,1) derived from the raw string. Same string always
     /// maps to the same hue so the same person lands on the same color.
-    static func hue(for raw: String) -> Double {
+    nonisolated static func hue(for raw: String) -> Double {
         var hash: UInt64 = 5381
         for scalar in raw.unicodeScalars {
             hash = ((hash << 5) &+ hash) &+ UInt64(scalar.value)

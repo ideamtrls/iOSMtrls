@@ -11,7 +11,7 @@ public struct IMDivider: View {
     public let inset: CGFloat
 
     /// Creates a hairline divider with an optional leading inset.
-    public init(inset: CGFloat = 0) {
+    nonisolated public init(inset: CGFloat = 0) {
         self.inset = inset
     }
 

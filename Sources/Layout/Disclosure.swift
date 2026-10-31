@@ -19,7 +19,7 @@ import SwiftUI
 /// .disclosureGroupStyle(.imCard)
 /// ```
 public struct IMCardDisclosureGroupStyle: DisclosureGroupStyle {
-    public init() {}
+    nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         DisclosureBody(configuration: configuration)

@@ -40,7 +40,7 @@ extension IMPageHeader where Content == Text {
     /// Creates a page header from a raw title string — the common case. Unlike
     /// `IMSectionHeader`, the title renders as-is (no uppercasing): a page title
     /// reads as a heading, not a label.
-    public init(_ title: String) {
+    nonisolated public init(_ title: String) {
         self.content = Text(title)
     }
 }

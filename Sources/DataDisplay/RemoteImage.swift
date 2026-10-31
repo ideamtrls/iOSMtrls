@@ -85,7 +85,7 @@ public struct IMRemoteImageFallback: View {
     private static let placeholderFillOpacity: Double = 0.1
 
     /// Creates the default placeholder with the given SF Symbol and slot size.
-    public init(systemImage: String, size: CGFloat) {
+    nonisolated public init(systemImage: String, size: CGFloat) {
         self.systemImage = systemImage
         self.size = size
     }

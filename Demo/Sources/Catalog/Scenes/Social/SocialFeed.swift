@@ -92,7 +92,7 @@ struct PostIdentityHeader: View {
 /// feed/preview, md in the detail). `textFont`/`imageSize` carry the
 /// per-context differences. Shared by the feed card, post-menu preview, and
 /// detail block.
-@ViewBuilder
+@MainActor @ViewBuilder
 func postBodyContent(_ post: SocialPost, textFont: Font = .subheadline, imageSize: CGFloat = 240) -> some View {
     Text(post.text)
         .font(textFont)

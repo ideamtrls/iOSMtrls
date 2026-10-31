@@ -6,7 +6,7 @@ import SwiftUI
 public struct IMRowLabeledContentStyle: LabeledContentStyle {
     @Environment(\.imTokens) private var tokens
     /// Creates the row style. Prefer the `.imRow` static accessor at call sites.
-    public init() {}
+    nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: tokens.spacing.md) {

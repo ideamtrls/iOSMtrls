@@ -83,7 +83,7 @@ extension IMStepper where Label == Text {
     /// fixed headline treatment — the title leads, as in
     /// `SwiftUI.Stepper(_:value:in:step:)`. Use the `@ViewBuilder` init when
     /// the label needs an icon or composite view.
-    public init(
+    nonisolated public init(
         _ label: String,
         value: Binding<Int>,
         in range: ClosedRange<Int>,

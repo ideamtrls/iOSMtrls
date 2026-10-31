@@ -23,7 +23,7 @@ public struct IMColorPicker: View {
 
     /// Creates a color-picker row. `supportsOpacity` passes through to the
     /// system picker — set it `false` to hide the opacity slider.
-    public init(
+    nonisolated public init(
         _ label: String,
         selection: Binding<Color>,
         supportsOpacity: Bool = true

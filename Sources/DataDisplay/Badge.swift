@@ -49,7 +49,7 @@ public struct IMBadge: View {
 
     /// Creates a standalone badge. Most callers should prefer the `.imBadge`
     /// view modifiers, which also handle the corner positioning.
-    public init(content: Content, tint: Color? = nil) {
+    nonisolated public init(content: Content, tint: Color? = nil) {
         self.content = content
         self.tint = tint
     }

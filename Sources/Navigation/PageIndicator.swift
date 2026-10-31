@@ -36,7 +36,7 @@ public struct IMPageIndicator: View {
 
     /// `currentIndex` is clamped into `0..<count` at render time, so a
     /// briefly out-of-range index never draws an empty strip.
-    public init(count: Int, currentIndex: Int) {
+    nonisolated public init(count: Int, currentIndex: Int) {
         self.count = count
         self.currentIndex = currentIndex
     }

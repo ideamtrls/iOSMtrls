@@ -11,7 +11,7 @@ public struct IMRowToggleStyle: ToggleStyle {
     @Environment(\.imTokens) private var tokens
 
     /// Creates the row toggle style.
-    public init() {}
+    nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: tokens.spacing.md) {

@@ -16,7 +16,7 @@ import SwiftUI
 /// positions the mark and shows it only while selected.
 public struct IMSelectionMark: View {
     /// Creates a selection checkmark.
-    public init() {}
+    nonisolated public init() {}
 
     public var body: some View {
         Image(systemName: "checkmark.circle.fill")

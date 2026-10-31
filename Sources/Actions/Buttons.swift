@@ -48,7 +48,7 @@ private struct IMFilledButtonBody: View {
 /// token when `role == .destructive`) and `.disabled()` (drops to `IMTheme.Icon.disabled`).
 public struct IMPrimaryButtonStyle: ButtonStyle {
     /// Creates the primary button style.
-    public init() {}
+    nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         IMFilledButtonBody(configuration: configuration, weight: .semibold)
@@ -61,7 +61,7 @@ public struct IMPrimaryButtonStyle: ButtonStyle {
 /// is non-critical but you still want the card affordance.
 public struct IMSecondaryButtonStyle: ButtonStyle {
     /// Creates the secondary button style.
-    public init() {}
+    nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         IMFilledButtonBody(configuration: configuration, weight: .regular)
@@ -77,7 +77,7 @@ public struct IMGhostButtonStyle: ButtonStyle {
     @Environment(\.imTokens) private var tokens
 
     /// Creates the ghost button style.
-    public init() {}
+    nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label

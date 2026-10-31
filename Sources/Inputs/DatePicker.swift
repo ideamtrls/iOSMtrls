@@ -14,7 +14,7 @@ public struct IMRowDatePickerStyle: DatePickerStyle {
     @Environment(\.imTokens) private var tokens
 
     /// Creates the row date-picker style.
-    public init() {}
+    nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
         // Evaluate the bounds once so the range construction doesn't repeat
