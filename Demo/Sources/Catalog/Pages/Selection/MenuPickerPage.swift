@@ -15,31 +15,29 @@ struct MenuPickerPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             SortRow()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            SortRow()
                 .imCard()
         } playground: {
             MenuPickerPlayground()
         } examples: {
-            ExampleGroup("Variants") {
-                Example("Custom label") { SortRowWithIcon() }
-            }
-
-            ExampleGroup("States") {
-                Example("Disabled") {
-                    // example: Disabled
-                    IMMenuPicker(
-                        "Sort by",
-                        selection: .constant("Newest"),
-                        options: ["Newest", "Oldest", "A–Z"],
-                        display: { $0 }
-                    )
-                    .disabled(true)
-                    .imCard()
-                    // end example
+            ExampleGroup("Surfaces") {
+                ExamplePair("Custom label") {
+                    FlatCustomLabel()
+                } card: {
+                    CardCustomLabel()
                 }
-            }
-
-            ExampleGroup("Composition") {
-                Example("In a section") { PlaybackSettings() }
+                ExamplePair("Disabled") {
+                    FlatDisabled()
+                } card: {
+                    CardDisabled()
+                }
+                ExamplePair("In a section") {
+                    FlatSection()
+                } card: {
+                    CardSection()
+                }
             }
         }
     }
@@ -92,8 +90,25 @@ private struct SortRow: View {
     }
 }
 
-// example: Custom label
-private struct SortRowWithIcon: View {
+// example: Custom label / Flat
+private struct FlatCustomLabel: View {
+    @State private var sort = "Newest"
+
+    var body: some View {
+        IMMenuPicker(
+            selection: $sort,
+            options: ["Newest", "Oldest", "A–Z"],
+            display: { $0 }
+        ) {
+            Label("Sort by", systemImage: "arrow.up.arrow.down")
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Custom label / Card
+private struct CardCustomLabel: View {
     @State private var sort = "Newest"
 
     var body: some View {
@@ -109,15 +124,39 @@ private struct SortRowWithIcon: View {
 }
 // end example
 
-// example: In a section
-private enum Quality: String, CaseIterable {
-    case low = "Low"
-    case standard = "Standard"
-    case high = "High"
+// example: Disabled / Flat
+private struct FlatDisabled: View {
+    var body: some View {
+        IMMenuPicker(
+            "Sort by",
+            selection: .constant("Newest"),
+            options: ["Newest", "Oldest", "A–Z"],
+            display: { $0 }
+        )
+        .disabled(true)
+        .background(IMTheme.Surface.primary)
+    }
 }
+// end example
 
-private struct PlaybackSettings: View {
-    @State private var quality = Quality.standard
+// example: Disabled / Card
+private struct CardDisabled: View {
+    var body: some View {
+        IMMenuPicker(
+            "Sort by",
+            selection: .constant("Newest"),
+            options: ["Newest", "Oldest", "A–Z"],
+            display: { $0 }
+        )
+        .disabled(true)
+        .imCard()
+    }
+}
+// end example
+
+// example: In a section / Flat
+private struct FlatSection: View {
+    @State private var quality = "Standard"
     @State private var sleepTimer = "Off"
 
     var body: some View {
@@ -125,8 +164,34 @@ private struct PlaybackSettings: View {
             IMMenuPicker(
                 "Streaming quality",
                 selection: $quality,
-                options: Quality.allCases,
-                display: \.rawValue
+                options: ["Low", "Standard", "High"],
+                display: { $0 }
+            )
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMMenuPicker(
+                "Sleep timer",
+                selection: $sleepTimer,
+                options: ["Off", "15 minutes", "30 minutes", "1 hour"],
+                display: { $0 }
+            )
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: In a section / Card
+private struct CardSection: View {
+    @State private var quality = "Standard"
+    @State private var sleepTimer = "Off"
+
+    var body: some View {
+        VStack(spacing: 0) {
+            IMMenuPicker(
+                "Streaming quality",
+                selection: $quality,
+                options: ["Low", "Standard", "High"],
+                display: { $0 }
             )
             IMDivider(inset: IMTheme.Spacing.lg)
             IMMenuPicker(

@@ -14,48 +14,32 @@ struct SwipeableRowPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                Text("Swipe the row left to reveal its actions.")
-                    .font(.caption)
-                    .foregroundStyle(IMTheme.Text.secondary)
-                IMSwipeableRow(actions: [
-                    IMSwipeAction("Archive", systemImage: "archivebox.fill", tint: IMTheme.Semantic.info, action: archive),
-                    IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete),
-                ]) {
-                    IMListRow(title: "Weekly digest", subtitle: "3 new highlights", leading: {
-                        Image(systemName: "envelope.fill").foregroundStyle(IMTheme.Semantic.info)
-                    })
-                }
-            }
+            PreviewRow()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewRow()
+                .imCard()
         } examples: {
-            ExampleGroup("Variants") {
-                Example("Single action") {
-                    // example: Single action
-                    IMSwipeableRow(actions: [
-                        IMSwipeAction("Flag", systemImage: "flag.fill", tint: IMTheme.Semantic.warning, action: flag),
-                    ]) {
-                        IMListRow(title: "Build succeeded", subtitle: "iOSMtrls · 2m ago")
-                    }
-                    // end example
+            ExampleGroup("Surfaces") {
+                ExamplePair("Single action") {
+                    FlatSingleAction()
+                } card: {
+                    CardSingleAction()
                 }
-                Example("Archive and delete") {
-                    // example: Archive and delete
-                    IMSwipeableRow(actions: [
-                        IMSwipeAction("Archive", systemImage: "archivebox.fill", tint: IMTheme.Semantic.info, action: archive),
-                        IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete),
-                    ]) {
-                        IMListRow(title: "Grace commented", subtitle: "On \u{201C}Cache policies\u{201D}")
-                    }
-                    // end example
+                ExamplePair("Archive and delete") {
+                    FlatArchiveDelete()
+                } card: {
+                    CardArchiveDelete()
                 }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Stacked rows") {
-                    StackedMessages()
+                ExamplePair("Stacked rows") {
+                    FlatStacked()
+                } card: {
+                    CardStacked()
                 }
-                Example("Observing open state") {
-                    ObservedRow()
+                ExamplePair("Observing open state") {
+                    FlatObserved()
+                } card: {
+                    CardObserved()
                 }
             }
         }
@@ -91,8 +75,82 @@ private struct Message: Identifiable {
     let subtitle: String
 }
 
-// example: Stacked rows
-private struct StackedMessages: View {
+private struct PreviewRow: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Swipe the row left to reveal its actions.")
+                .font(.caption)
+                .foregroundStyle(IMTheme.Text.secondary)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.vertical, IMTheme.Spacing.sm)
+            IMSwipeableRow(actions: [
+                IMSwipeAction("Archive", systemImage: "archivebox.fill", tint: IMTheme.Semantic.info, action: archive),
+                IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete),
+            ]) {
+                IMListRow(title: "Weekly digest", subtitle: "3 new highlights", leading: {
+                    Image(systemName: "envelope.fill").foregroundStyle(IMTheme.Semantic.info)
+                })
+            }
+        }
+    }
+}
+
+// example: Single action / Flat
+private struct FlatSingleAction: View {
+    var body: some View {
+        IMSwipeableRow(actions: [
+            IMSwipeAction("Flag", systemImage: "flag.fill", tint: IMTheme.Semantic.warning, action: flag),
+        ]) {
+            IMListRow(title: "Build succeeded", subtitle: "iOSMtrls · 2m ago")
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Single action / Card
+private struct CardSingleAction: View {
+    var body: some View {
+        IMSwipeableRow(actions: [
+            IMSwipeAction("Flag", systemImage: "flag.fill", tint: IMTheme.Semantic.warning, action: flag),
+        ]) {
+            IMListRow(title: "Build succeeded", subtitle: "iOSMtrls · 2m ago")
+        }
+        .imCard()
+    }
+}
+// end example
+
+// example: Archive and delete / Flat
+private struct FlatArchiveDelete: View {
+    var body: some View {
+        IMSwipeableRow(actions: [
+            IMSwipeAction("Archive", systemImage: "archivebox.fill", tint: IMTheme.Semantic.info, action: archive),
+            IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete),
+        ]) {
+            IMListRow(title: "Grace commented", subtitle: "On \u{201C}Cache policies\u{201D}")
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Archive and delete / Card
+private struct CardArchiveDelete: View {
+    var body: some View {
+        IMSwipeableRow(actions: [
+            IMSwipeAction("Archive", systemImage: "archivebox.fill", tint: IMTheme.Semantic.info, action: archive),
+            IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete),
+        ]) {
+            IMListRow(title: "Grace commented", subtitle: "On \u{201C}Cache policies\u{201D}")
+        }
+        .imCard()
+    }
+}
+// end example
+
+// example: Stacked rows / Flat
+private struct FlatStacked: View {
     private let messages: [Message] = [
         .init(id: 1, title: "Weekly digest", subtitle: "3 new highlights"),
         .init(id: 2, title: "Build succeeded", subtitle: "iOSMtrls · 2m ago"),
@@ -107,22 +165,53 @@ private struct StackedMessages: View {
                 ]) {
                     IMListRow(title: message.title, subtitle: message.subtitle)
                 }
-                IMDivider(inset: 14)
+                if message.id != messages.last?.id {
+                    IMDivider(inset: IMTheme.Spacing.lg)
+                }
             }
         }
+        .background(IMTheme.Surface.primary)
     }
 }
 // end example
 
-// example: Observing open state
-private struct ObservedRow: View {
+// example: Stacked rows / Card
+private struct CardStacked: View {
+    private let messages: [Message] = [
+        .init(id: 1, title: "Weekly digest", subtitle: "3 new highlights"),
+        .init(id: 2, title: "Build succeeded", subtitle: "iOSMtrls · 2m ago"),
+        .init(id: 3, title: "Storage almost full", subtitle: "1.2 GB remaining"),
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(messages) { message in
+                IMSwipeableRow(actions: [
+                    IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete),
+                ]) {
+                    IMListRow(title: message.title, subtitle: message.subtitle)
+                }
+                if message.id != messages.last?.id {
+                    IMDivider(inset: IMTheme.Spacing.lg)
+                }
+            }
+        }
+        .imCard()
+    }
+}
+// end example
+
+// example: Observing open state / Flat
+private struct FlatObserved: View {
     @State private var isOpen = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+        VStack(spacing: 0) {
             Text(isOpen ? "Open" : "Closed")
                 .font(.caption)
                 .foregroundStyle(IMTheme.Text.secondary)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.vertical, IMTheme.Spacing.sm)
             IMSwipeableRow(
                 actions: [IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete)],
                 isOpen: $isOpen
@@ -133,6 +222,33 @@ private struct ObservedRow: View {
                 .buttonStyle(.imGhost)
                 .disabled(!isOpen)
         }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Observing open state / Card
+private struct CardObserved: View {
+    @State private var isOpen = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Text(isOpen ? "Open" : "Closed")
+                .font(.caption)
+                .foregroundStyle(IMTheme.Text.secondary)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.vertical, IMTheme.Spacing.sm)
+            IMSwipeableRow(
+                actions: [IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete)],
+                isOpen: $isOpen
+            ) {
+                IMListRow(title: "Storage almost full", subtitle: "1.2 GB remaining")
+            }
+            Button("Close") { isOpen = false }
+                .buttonStyle(.imGhost)
+                .disabled(!isOpen)
+        }
+        .imCard()
     }
 }
 // end example

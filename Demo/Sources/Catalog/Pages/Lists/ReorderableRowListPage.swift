@@ -14,14 +14,20 @@ struct ReorderableRowListPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            LongPressQueue()
+            FlatLongPress()
+        } card: {
+            CardLongPress()
         } examples: {
-            ExampleGroup("Variants") {
-                Example("Long-press to reorder") {
-                    LongPressQueue()
+            ExampleGroup("Surfaces") {
+                ExamplePair("Long-press to reorder") {
+                    FlatLongPress()
+                } card: {
+                    CardLongPress()
                 }
-                Example("Edit button") {
-                    EditableQueue()
+                ExamplePair("Edit button") {
+                    FlatEdit()
+                } card: {
+                    CardEdit()
                 }
             }
         }
@@ -58,31 +64,55 @@ private extension [Track] {
     ]
 }
 
-// example: Long-press to reorder
-private struct LongPressQueue: View {
+// example: Long-press to reorder / Flat
+private struct FlatLongPress: View {
     @State private var queue: [Track] = .queue
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+        VStack(alignment: .leading, spacing: 0) {
             Text("Long-press a row, then drag it.")
                 .font(.caption)
                 .foregroundStyle(IMTheme.Text.secondary)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.vertical, IMTheme.Spacing.sm)
             IMReorderableRowList($queue) { track in
                 IMListRow(title: track.title, subtitle: track.show)
             }
             .frame(height: 340)
         }
+        .background(IMTheme.Surface.primary)
     }
 }
 // end example
 
-// example: Edit button
-private struct EditableQueue: View {
+// example: Long-press to reorder / Card
+private struct CardLongPress: View {
+    @State private var queue: [Track] = .queue
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Long-press a row, then drag it.")
+                .font(.caption)
+                .foregroundStyle(IMTheme.Text.secondary)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.vertical, IMTheme.Spacing.sm)
+            IMReorderableRowList($queue) { track in
+                IMListRow(title: track.title, subtitle: track.show)
+            }
+            .frame(height: 340)
+        }
+        .imCard()
+    }
+}
+// end example
+
+// example: Edit button / Flat
+private struct FlatEdit: View {
     @State private var queue: [Track] = .queue
     @State private var editMode: EditMode = .inactive
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack {
                 Text("Tap Edit, then drag the handles.")
                     .font(.caption)
@@ -93,11 +123,43 @@ private struct EditableQueue: View {
                 }
                 .buttonStyle(.imGhost)
             }
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .padding(.vertical, IMTheme.Spacing.sm)
             IMReorderableRowList($queue, editMode: $editMode) { track in
                 IMListRow(title: track.title, subtitle: track.show)
             }
             .frame(height: 340)
         }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Edit button / Card
+private struct CardEdit: View {
+    @State private var queue: [Track] = .queue
+    @State private var editMode: EditMode = .inactive
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack {
+                Text("Tap Edit, then drag the handles.")
+                    .font(.caption)
+                    .foregroundStyle(IMTheme.Text.secondary)
+                Spacer()
+                Button(editMode.isEditing ? "Done" : "Edit") {
+                    editMode = editMode.isEditing ? .inactive : .active
+                }
+                .buttonStyle(.imGhost)
+            }
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .padding(.vertical, IMTheme.Spacing.sm)
+            IMReorderableRowList($queue, editMode: $editMode) { track in
+                IMListRow(title: track.title, subtitle: track.show)
+            }
+            .frame(height: 340)
+        }
+        .imCard()
     }
 }
 // end example

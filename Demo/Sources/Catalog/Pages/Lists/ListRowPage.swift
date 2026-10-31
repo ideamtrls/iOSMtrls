@@ -14,88 +14,54 @@ struct ListRowPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            VStack(spacing: 0) {
-                IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true, leading: {
-                    Image(systemName: "bell.fill").foregroundStyle(IMTheme.Semantic.destructive)
-                })
-                IMDivider(inset: 14)
-                IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true, leading: {
-                    Image(systemName: "internaldrive.fill").foregroundStyle(IMTheme.Semantic.info)
-                })
-            }
-            .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
+            PreviewRows()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewRows()
+                .imCard()
         } playground: {
             ListRowPlayground()
         } examples: {
-            ExampleGroup("Variants") {
-                Example("Title only") {
-                    // example: Title only
-                    IMListRow(title: "Account")
-                    // end example
+            ExampleGroup("Surfaces") {
+                ExamplePair("Title only") {
+                    FlatTitleOnly()
+                } card: {
+                    CardTitleOnly()
                 }
-                Example("Title and subtitle") {
-                    // example: Title and subtitle
-                    IMListRow(title: "Account", subtitle: "ada@example.com")
-                    // end example
+                ExamplePair("Title and subtitle") {
+                    FlatTitleSubtitle()
+                } card: {
+                    CardTitleSubtitle()
                 }
-                Example("Leading icon") {
-                    // example: Leading icon
-                    IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
-                        Image(systemName: "person.crop.circle.fill")
-                            .foregroundStyle(IMTheme.Semantic.info)
-                    })
-                    // end example
+                ExamplePair("Leading icon") {
+                    FlatLeadingIcon()
+                } card: {
+                    CardLeadingIcon()
                 }
-                Example("Navigation chevron") {
-                    // example: Navigation chevron
-                    IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
-                    // end example
+                ExamplePair("Navigation chevron") {
+                    FlatChevron()
+                } card: {
+                    CardChevron()
                 }
-                Example("Trailing tag") {
-                    // example: Trailing tag
-                    IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true) {
-                        IMTag("82% full", tint: .warning)
-                    }
-                    // end example
+                ExamplePair("Trailing tag") {
+                    FlatTrailingTag()
+                } card: {
+                    CardTrailingTag()
                 }
-            }
-
-            ExampleGroup("States") {
-                Example("Selected") {
-                    // example: Selected
-                    VStack(spacing: 0) {
-                        IMListRow(title: "Standard", subtitle: "Free for everyone")
-                        IMListRow(title: "Plus", subtitle: "Unlimited projects", isSelected: true)
-                        IMListRow(title: "Team", subtitle: "Shared workspaces")
-                    }
-                    // end example
+                ExamplePair("Selected") {
+                    FlatSelected()
+                } card: {
+                    CardSelected()
                 }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Custom content") {
-                    // example: Custom content
-                    IMListRow(showsChevron: true, leading: {
-                        Image(systemName: "waveform")
-                            .foregroundStyle(IMTheme.Semantic.info)
-                    }, content: {
-                        Text("Reasoning about reasoning")
-                            .font(.headline)
-                            .foregroundStyle(IMTheme.Text.primary)
-                    })
-                    // end example
+                ExamplePair("Custom content") {
+                    FlatCustomContent()
+                } card: {
+                    CardCustomContent()
                 }
-                Example("Separated stack") {
-                    // example: Separated stack
-                    VStack(spacing: 0) {
-                        IMListRow(title: "Account", subtitle: "ada@example.com", showsChevron: true)
-                        IMDivider(inset: 14)
-                        IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
-                        IMDivider(inset: 14)
-                        IMListRow(title: "About", showsChevron: true)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-                    // end example
+                ExamplePair("Separated stack") {
+                    FlatStack()
+                } card: {
+                    CardStack()
                 }
             }
         }
@@ -120,6 +86,208 @@ struct ListRowPage: View {
     ]
 }
 
+private struct PreviewRows: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true, leading: {
+                Image(systemName: "bell.fill").foregroundStyle(IMTheme.Semantic.destructive)
+            })
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true, leading: {
+                Image(systemName: "internaldrive.fill").foregroundStyle(IMTheme.Semantic.info)
+            })
+        }
+    }
+}
+
+// example: Title only / Flat
+private struct FlatTitleOnly: View {
+    var body: some View {
+        IMListRow(title: "Account")
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Title only / Card
+private struct CardTitleOnly: View {
+    var body: some View {
+        IMListRow(title: "Account")
+        .imCard()
+    }
+}
+// end example
+
+// example: Title and subtitle / Flat
+private struct FlatTitleSubtitle: View {
+    var body: some View {
+        IMListRow(title: "Account", subtitle: "ada@example.com")
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Title and subtitle / Card
+private struct CardTitleSubtitle: View {
+    var body: some View {
+        IMListRow(title: "Account", subtitle: "ada@example.com")
+        .imCard()
+    }
+}
+// end example
+
+// example: Leading icon / Flat
+private struct FlatLeadingIcon: View {
+    var body: some View {
+        IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
+            Image(systemName: "person.crop.circle.fill")
+                .foregroundStyle(IMTheme.Semantic.info)
+        })
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Leading icon / Card
+private struct CardLeadingIcon: View {
+    var body: some View {
+        IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
+            Image(systemName: "person.crop.circle.fill")
+                .foregroundStyle(IMTheme.Semantic.info)
+        })
+        .imCard()
+    }
+}
+// end example
+
+// example: Navigation chevron / Flat
+private struct FlatChevron: View {
+    var body: some View {
+        IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Navigation chevron / Card
+private struct CardChevron: View {
+    var body: some View {
+        IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
+        .imCard()
+    }
+}
+// end example
+
+// example: Trailing tag / Flat
+private struct FlatTrailingTag: View {
+    var body: some View {
+        IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true) {
+            IMTag("82% full", tint: .warning)
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Trailing tag / Card
+private struct CardTrailingTag: View {
+    var body: some View {
+        IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true) {
+            IMTag("82% full", tint: .warning)
+        }
+        .imCard()
+    }
+}
+// end example
+
+// example: Selected / Flat
+private struct FlatSelected: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            IMListRow(title: "Standard", subtitle: "Free for everyone")
+            IMListRow(title: "Plus", subtitle: "Unlimited projects", isSelected: true)
+            IMListRow(title: "Team", subtitle: "Shared workspaces")
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Selected / Card
+private struct CardSelected: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            IMListRow(title: "Standard", subtitle: "Free for everyone")
+            IMListRow(title: "Plus", subtitle: "Unlimited projects", isSelected: true)
+            IMListRow(title: "Team", subtitle: "Shared workspaces")
+        }
+        .imCard()
+    }
+}
+// end example
+
+// example: Custom content / Flat
+private struct FlatCustomContent: View {
+    var body: some View {
+        IMListRow(showsChevron: true, leading: {
+            Image(systemName: "waveform")
+                .foregroundStyle(IMTheme.Semantic.info)
+        }, content: {
+            Text("Reasoning about reasoning")
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+        })
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Custom content / Card
+private struct CardCustomContent: View {
+    var body: some View {
+        IMListRow(showsChevron: true, leading: {
+            Image(systemName: "waveform")
+                .foregroundStyle(IMTheme.Semantic.info)
+        }, content: {
+            Text("Reasoning about reasoning")
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+        })
+        .imCard()
+    }
+}
+// end example
+
+// example: Separated stack / Flat
+private struct FlatStack: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            IMListRow(title: "Account", subtitle: "ada@example.com", showsChevron: true)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "About", showsChevron: true)
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Separated stack / Card
+private struct CardStack: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            IMListRow(title: "Account", subtitle: "ada@example.com", showsChevron: true)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "About", showsChevron: true)
+        }
+        .imCard()
+    }
+}
+// end example
+
 /// Subtitle, leading icon, trailing tag, chevron, and selection, live.
 private struct ListRowPlayground: View {
     @State private var title = "Notifications"
@@ -132,6 +300,7 @@ private struct ListRowPlayground: View {
     var body: some View {
         Playground {
             row
+                .imCard()
         } controls: {
             VStack(alignment: .leading, spacing: 0) {
                 IMFieldLabel("Title")
@@ -169,6 +338,7 @@ private struct ListRowPlayground: View {
             } else {
                 ")"
             }
+            ".imCard()"
         }
     }
 

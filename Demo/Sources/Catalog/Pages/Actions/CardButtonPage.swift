@@ -14,72 +14,54 @@ struct CardButtonPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            HStack(spacing: IMTheme.Spacing.xl) {
-                IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
-                IMCardButton(systemImage: "heart", label: "48", accessibilityLabel: "Like", action: like)
-                IMCardButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: share)
-            }
+            PreviewActions()
+                .padding(IMTheme.Spacing.lg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewActions()
+                .padding(IMTheme.Spacing.lg)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard()
         } playground: {
             CardButtonPlayground()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Icon with count") {
-                    // example: Icon with count
-                    IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
-                    // end example
+                ExamplePair("Icon with count") {
+                    FlatCount()
+                } card: {
+                    CardCount()
                 }
-                Example("Icon only") {
-                    // example: Icon only
-                    IMCardButton(systemImage: "ellipsis", accessibilityLabel: "More", action: more)
-                    // end example
+                ExamplePair("Icon only") {
+                    FlatIconOnly()
+                } card: {
+                    CardIconOnly()
                 }
-                Example("Custom label") {
-                    // example: Custom label
-                    IMCardButton(accessibilityLabel: "Comments, 1.2 thousand", action: reply) {
-                        Image(systemName: "bubble.left.and.bubble.right")
-                        Text("1.2K")
-                    }
-                    // end example
+                ExamplePair("Custom label") {
+                    FlatCustom()
+                } card: {
+                    CardCustom()
                 }
             }
 
             ExampleGroup("States") {
-                Example("Active") {
-                    // example: Active
-                    HStack(spacing: IMTheme.Spacing.xl) {
-                        IMCardButton(
-                            systemImage: "arrow.2.squarepath",
-                            label: "4",
-                            active: true,
-                            accessibilityLabel: "Reposted",
-                            action: repost
-                        )
-                        IMCardButton(
-                            systemImage: "heart.fill",
-                            label: "49",
-                            active: true,
-                            activeTint: IMTheme.destructive,
-                            accessibilityLabel: "Liked",
-                            action: like
-                        )
-                    }
-                    // end example
+                ExamplePair("Active") {
+                    FlatActive()
+                } card: {
+                    CardActive()
                 }
-                Example("Toggled by tapping") { LikeToggle() }
+                ExamplePair("Toggled by tapping") {
+                    FlatToggled()
+                } card: {
+                    CardToggled()
+                }
             }
 
             ExampleGroup("Composition") {
-                Example("In a card") {
-                    // example: In a card
-                    HStack(spacing: IMTheme.Spacing.xl) {
-                        IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
-                        IMCardButton(systemImage: "arrow.2.squarepath", label: "3", accessibilityLabel: "Repost", action: repost)
-                        IMCardButton(systemImage: "heart", label: "48", accessibilityLabel: "Like", action: like)
-                    }
-                    .padding(IMTheme.Spacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard()
-                    // end example
+                ExamplePair("Row of actions") {
+                    FlatRow()
+                } card: {
+                    CardRow()
                 }
             }
         }
@@ -110,8 +92,144 @@ private func like() {}
 private func share() {}
 private func more() {}
 
-// example: Toggled by tapping
-private struct LikeToggle: View {
+private struct PreviewActions: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.xl) {
+            IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
+            IMCardButton(systemImage: "heart", label: "48", accessibilityLabel: "Like", action: like)
+            IMCardButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: share)
+        }
+    }
+}
+
+// example: Icon with count / Flat
+private struct FlatCount: View {
+    var body: some View {
+        IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Icon with count / Card
+private struct CardCount: View {
+    var body: some View {
+        IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard()
+    }
+}
+// end example
+
+// example: Icon only / Flat
+private struct FlatIconOnly: View {
+    var body: some View {
+        IMCardButton(systemImage: "ellipsis", accessibilityLabel: "More", action: more)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Icon only / Card
+private struct CardIconOnly: View {
+    var body: some View {
+        IMCardButton(systemImage: "ellipsis", accessibilityLabel: "More", action: more)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard()
+    }
+}
+// end example
+
+// example: Custom label / Flat
+private struct FlatCustom: View {
+    var body: some View {
+        IMCardButton(accessibilityLabel: "Comments, 1.2 thousand", action: reply) {
+            Image(systemName: "bubble.left.and.bubble.right")
+            Text("1.2K")
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Custom label / Card
+private struct CardCustom: View {
+    var body: some View {
+        IMCardButton(accessibilityLabel: "Comments, 1.2 thousand", action: reply) {
+            Image(systemName: "bubble.left.and.bubble.right")
+            Text("1.2K")
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard()
+    }
+}
+// end example
+
+// example: Active / Flat
+private struct FlatActive: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.xl) {
+            IMCardButton(
+                systemImage: "arrow.2.squarepath",
+                label: "4",
+                active: true,
+                accessibilityLabel: "Reposted",
+                action: repost
+            )
+            IMCardButton(
+                systemImage: "heart.fill",
+                label: "49",
+                active: true,
+                activeTint: IMTheme.destructive,
+                accessibilityLabel: "Liked",
+                action: like
+            )
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Active / Card
+private struct CardActive: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.xl) {
+            IMCardButton(
+                systemImage: "arrow.2.squarepath",
+                label: "4",
+                active: true,
+                accessibilityLabel: "Reposted",
+                action: repost
+            )
+            IMCardButton(
+                systemImage: "heart.fill",
+                label: "49",
+                active: true,
+                activeTint: IMTheme.destructive,
+                accessibilityLabel: "Liked",
+                action: like
+            )
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard()
+    }
+}
+// end example
+
+// example: Toggled by tapping / Flat
+private struct FlatToggled: View {
     @State private var isLiked = false
     @State private var likeCount = 48
 
@@ -126,6 +244,62 @@ private struct LikeToggle: View {
             isLiked.toggle()
             likeCount += isLiked ? 1 : -1
         }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Toggled by tapping / Card
+private struct CardToggled: View {
+    @State private var isLiked = false
+    @State private var likeCount = 48
+
+    var body: some View {
+        IMCardButton(
+            systemImage: isLiked ? "heart.fill" : "heart",
+            label: "\(likeCount)",
+            active: isLiked,
+            activeTint: IMTheme.destructive,
+            accessibilityLabel: isLiked ? "Liked" : "Like"
+        ) {
+            isLiked.toggle()
+            likeCount += isLiked ? 1 : -1
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard()
+    }
+}
+// end example
+
+// example: Row of actions / Flat
+private struct FlatRow: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.xl) {
+            IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
+            IMCardButton(systemImage: "arrow.2.squarepath", label: "3", accessibilityLabel: "Repost", action: repost)
+            IMCardButton(systemImage: "heart", label: "48", accessibilityLabel: "Like", action: like)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Row of actions / Card
+private struct CardRow: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.xl) {
+            IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
+            IMCardButton(systemImage: "arrow.2.squarepath", label: "3", accessibilityLabel: "Repost", action: repost)
+            IMCardButton(systemImage: "heart", label: "48", accessibilityLabel: "Like", action: like)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard()
     }
 }
 // end example
@@ -146,6 +320,9 @@ private struct CardButtonPlayground: View {
                 accessibilityLabel: "Like",
                 action: like
             )
+            .padding(IMTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imCard()
         } controls: {
             Toggle("Count", isOn: $showsCount)
                 .toggleStyle(.imRow)

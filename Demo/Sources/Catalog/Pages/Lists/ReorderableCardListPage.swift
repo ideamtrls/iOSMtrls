@@ -63,18 +63,14 @@ private struct TaskBoard: View {
     @State private var tasks: [TaskItem] = .board
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            Text("Long-press a card, then drag it.")
-                .font(.caption)
-                .foregroundStyle(IMTheme.Text.secondary)
-            IMReorderableCardList($tasks) { task in
-                IMListCard {
-                    Text(task.title).font(.headline)
-                    IMTag(task.due, systemImage: "calendar", tint: task.tint)
-                }
+        IMReorderableCardList($tasks) { task in
+            IMListCard {
+                Text(task.title).font(.headline)
+                IMTag(task.due, systemImage: "calendar", tint: task.tint)
             }
-            .frame(height: 420)
         }
+        .frame(height: 420)
+        .accessibilityHint("Long-press a card, then drag it.")
     }
 }
 // end example
@@ -84,17 +80,13 @@ private struct SimpleCards: View {
     @State private var names = ["Inbox", "Today", "Upcoming", "Someday"]
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            Text("Long-press a card, then drag it.")
-                .font(.caption)
-                .foregroundStyle(IMTheme.Text.secondary)
-            IMReorderableCardList($names, id: \.self) { name in
-                IMListCard {
-                    Text(name).font(.headline)
-                }
+        IMReorderableCardList($names, id: \.self) { name in
+            IMListCard {
+                Text(name).font(.headline)
             }
-            .frame(height: 280)
         }
+        .frame(height: 280)
+        .accessibilityHint("Long-press a card, then drag it.")
     }
 }
 // end example

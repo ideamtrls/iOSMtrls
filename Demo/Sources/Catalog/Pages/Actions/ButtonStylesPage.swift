@@ -14,14 +14,15 @@ struct ButtonStylesPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            VStack(spacing: IMTheme.Spacing.md) {
-                Button("Continue", action: save)
-                    .buttonStyle(.imPrimary)
-                Button("Save Draft", action: saveDraft)
-                    .buttonStyle(.imSecondary)
-                Button("Cancel", action: cancel)
-                    .buttonStyle(.imGhost)
-            }
+            PreviewButtons()
+                .padding(IMTheme.Spacing.lg)
+                .frame(maxWidth: .infinity)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewButtons()
+                .padding(IMTheme.Spacing.lg)
+                .frame(maxWidth: .infinity)
+                .imCard()
         } playground: {
             ButtonStylesPlayground()
         } examples: {
@@ -38,37 +39,23 @@ struct ButtonStylesPage: View {
                         .buttonStyle(.imSecondary)
                     // end example
                 }
-                Example("Ghost") {
-                    // example: Ghost
-                    Button("Cancel", action: cancel)
-                        .buttonStyle(.imGhost)
-                    // end example
+                ExamplePair("Ghost") {
+                    FlatGhost()
+                } card: {
+                    CardGhost()
                 }
             }
 
             ExampleGroup("States") {
-                Example("Disabled") {
-                    // example: Disabled
-                    VStack(spacing: IMTheme.Spacing.md) {
-                        Button("Save", action: save)
-                            .buttonStyle(.imPrimary)
-                        Button("Save Draft", action: saveDraft)
-                            .buttonStyle(.imSecondary)
-                        Button("Cancel", action: cancel)
-                            .buttonStyle(.imGhost)
-                    }
-                    .disabled(true)
-                    // end example
+                ExamplePair("Disabled") {
+                    FlatDisabled()
+                } card: {
+                    CardDisabled()
                 }
-                Example("Destructive") {
-                    // example: Destructive
-                    VStack(spacing: IMTheme.Spacing.md) {
-                        Button("Delete Project", role: .destructive, action: delete)
-                            .buttonStyle(.imPrimary)
-                        Button("Remove", role: .destructive, action: delete)
-                            .buttonStyle(.imGhost)
-                    }
-                    // end example
+                ExamplePair("Destructive") {
+                    FlatDestructive()
+                } card: {
+                    CardDestructive()
                 }
                 Example("Enabled by a condition") {
                     TermsGate()
@@ -86,15 +73,10 @@ struct ButtonStylesPage: View {
                     }
                     // end example
                 }
-                Example("Stacked with ghost") {
-                    // example: Stacked with ghost
-                    VStack(spacing: IMTheme.Spacing.sm) {
-                        Button("Create Account", action: save)
-                            .buttonStyle(.imPrimary)
-                        Button("I Already Have an Account", action: cancel)
-                            .buttonStyle(.imGhost)
-                    }
-                    // end example
+                ExamplePair("Stacked with ghost") {
+                    FlatStackedGhost()
+                } card: {
+                    CardStackedGhost()
                 }
             }
         }
@@ -137,6 +119,145 @@ private func saveDraft() {}
 private func cancel() {}
 private func delete() {}
 
+private struct PreviewButtons: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            Button("Continue", action: save)
+                .buttonStyle(.imPrimary)
+            Button("Save Draft", action: saveDraft)
+                .buttonStyle(.imSecondary)
+            Button("Cancel", action: cancel)
+                .buttonStyle(.imGhost)
+        }
+    }
+}
+
+// example: Ghost / Flat
+private struct FlatGhost: View {
+    var body: some View {
+        Button("Cancel", action: cancel)
+            .buttonStyle(.imGhost)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Ghost / Card
+private struct CardGhost: View {
+    var body: some View {
+        Button("Cancel", action: cancel)
+            .buttonStyle(.imGhost)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+// example: Disabled / Flat
+private struct FlatDisabled: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            Button("Save", action: save)
+                .buttonStyle(.imPrimary)
+            Button("Save Draft", action: saveDraft)
+                .buttonStyle(.imSecondary)
+            Button("Cancel", action: cancel)
+                .buttonStyle(.imGhost)
+        }
+        .disabled(true)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Disabled / Card
+private struct CardDisabled: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            Button("Save", action: save)
+                .buttonStyle(.imPrimary)
+            Button("Save Draft", action: saveDraft)
+                .buttonStyle(.imSecondary)
+            Button("Cancel", action: cancel)
+                .buttonStyle(.imGhost)
+        }
+        .disabled(true)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+// example: Destructive / Flat
+private struct FlatDestructive: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            Button("Delete Project", role: .destructive, action: delete)
+                .buttonStyle(.imPrimary)
+            Button("Remove", role: .destructive, action: delete)
+                .buttonStyle(.imGhost)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Destructive / Card
+private struct CardDestructive: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            Button("Delete Project", role: .destructive, action: delete)
+                .buttonStyle(.imPrimary)
+            Button("Remove", role: .destructive, action: delete)
+                .buttonStyle(.imGhost)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+// example: Stacked with ghost / Flat
+private struct FlatStackedGhost: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.sm) {
+            Button("Create Account", action: save)
+                .buttonStyle(.imPrimary)
+            Button("I Already Have an Account", action: cancel)
+                .buttonStyle(.imGhost)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Stacked with ghost / Card
+private struct CardStackedGhost: View {
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.sm) {
+            Button("Create Account", action: save)
+                .buttonStyle(.imPrimary)
+            Button("I Already Have an Account", action: cancel)
+                .buttonStyle(.imGhost)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
 // example: Enabled by a condition
 private struct TermsGate: View {
     @State private var hasAgreed = false
@@ -165,6 +286,9 @@ private struct ButtonStylesPlayground: View {
         Playground {
             styled(Button(label, role: role.buttonRole, action: save))
                 .disabled(isDisabled)
+                .padding(IMTheme.Spacing.lg)
+                .frame(maxWidth: .infinity)
+                .imCard()
         } controls: {
             PlaygroundRow("Style") {
                 IMSegmentedControl(

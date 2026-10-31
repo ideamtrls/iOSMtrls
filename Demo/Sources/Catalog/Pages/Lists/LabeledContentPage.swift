@@ -14,44 +14,27 @@ struct LabeledContentPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            VStack(spacing: 0) {
-                LabeledContent("Plan", value: "Pro")
-                IMDivider(inset: 14)
-                LabeledContent("Renews", value: "Jan 12, 2027")
-            }
-            .labeledContentStyle(.imRow)
-            .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
+            PreviewRows()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewRows()
+                .imCard()
         } examples: {
-            ExampleGroup("Variants") {
-                Example("Single row") {
-                    // example: Single row
-                    LabeledContent("Plan", value: "Pro")
-                        .labeledContentStyle(.imRow)
-                    // end example
+            ExampleGroup("Surfaces") {
+                ExamplePair("Single row") {
+                    FlatSingleRow()
+                } card: {
+                    CardSingleRow()
                 }
-                Example("Custom value view") {
-                    // example: Custom value view
-                    LabeledContent("Status") {
-                        IMTag("Active", tint: .success)
-                    }
-                    .labeledContentStyle(.imRow)
-                    // end example
+                ExamplePair("Custom value view") {
+                    FlatCustomValue()
+                } card: {
+                    CardCustomValue()
                 }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Separated stack") {
-                    // example: Separated stack
-                    VStack(spacing: 0) {
-                        LabeledContent("Plan", value: "Pro")
-                        IMDivider(inset: 14)
-                        LabeledContent("Renews", value: "Jan 12, 2027")
-                        IMDivider(inset: 14)
-                        LabeledContent("Seats", value: "12 of 25")
-                    }
-                    .labeledContentStyle(.imRow)
-                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-                    // end example
+                ExamplePair("Separated stack") {
+                    FlatStack()
+                } card: {
+                    CardStack()
                 }
             }
         }
@@ -70,3 +53,90 @@ struct LabeledContentPage: View {
         .reduceMotion("No motion."),
     ]
 }
+
+private struct PreviewRows: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            LabeledContent("Plan", value: "Pro")
+            IMDivider(inset: IMTheme.Spacing.lg)
+            LabeledContent("Renews", value: "Jan 12, 2027")
+        }
+        .labeledContentStyle(.imRow)
+    }
+}
+
+// example: Single row / Flat
+private struct FlatSingleRow: View {
+    var body: some View {
+        LabeledContent("Plan", value: "Pro")
+            .labeledContentStyle(.imRow)
+            .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Single row / Card
+private struct CardSingleRow: View {
+    var body: some View {
+        LabeledContent("Plan", value: "Pro")
+            .labeledContentStyle(.imRow)
+            .imCard()
+    }
+}
+// end example
+
+// example: Custom value view / Flat
+private struct FlatCustomValue: View {
+    var body: some View {
+        LabeledContent("Status") {
+            IMTag("Active", tint: .success)
+        }
+        .labeledContentStyle(.imRow)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Custom value view / Card
+private struct CardCustomValue: View {
+    var body: some View {
+        LabeledContent("Status") {
+            IMTag("Active", tint: .success)
+        }
+        .labeledContentStyle(.imRow)
+        .imCard()
+    }
+}
+// end example
+
+// example: Separated stack / Flat
+private struct FlatStack: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            LabeledContent("Plan", value: "Pro")
+            IMDivider(inset: IMTheme.Spacing.lg)
+            LabeledContent("Renews", value: "Jan 12, 2027")
+            IMDivider(inset: IMTheme.Spacing.lg)
+            LabeledContent("Seats", value: "12 of 25")
+        }
+        .labeledContentStyle(.imRow)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Separated stack / Card
+private struct CardStack: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            LabeledContent("Plan", value: "Pro")
+            IMDivider(inset: IMTheme.Spacing.lg)
+            LabeledContent("Renews", value: "Jan 12, 2027")
+            IMDivider(inset: IMTheme.Spacing.lg)
+            LabeledContent("Seats", value: "12 of 25")
+        }
+        .labeledContentStyle(.imRow)
+        .imCard()
+    }
+}
+// end example

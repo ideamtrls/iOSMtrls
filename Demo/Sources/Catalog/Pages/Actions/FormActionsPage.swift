@@ -84,6 +84,7 @@ private struct CreateForm: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
             IMTextField(text: $title, placeholder: "Task title")
+                .imCard()
             IMFormActions {
                 Button("Save", action: save)
                     .disabled(title.isEmpty)
@@ -101,6 +102,8 @@ private struct EditForm: View {
         VStack(spacing: IMTheme.Spacing.md) {
             IMFieldLabel("Title")
             IMTextField(text: $title, placeholder: "Task title")
+                .imCard()
+                .imCard()
             IMFormActions {
                 Button("Save", action: save)
                     .disabled(title.isEmpty)

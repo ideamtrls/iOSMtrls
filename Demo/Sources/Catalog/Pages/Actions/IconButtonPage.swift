@@ -14,84 +14,57 @@ struct IconButtonPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            HStack(spacing: IMTheme.Spacing.lg) {
-                IMIconButton(systemImage: "backward.fill", accessibilityLabel: "Previous", action: previous)
-                IMIconButton(systemImage: "play.fill", size: .large, accessibilityLabel: "Play", action: play)
-                IMIconButton(systemImage: "forward.fill", accessibilityLabel: "Next", action: next)
-            }
+            PreviewControls()
+                .padding(IMTheme.Spacing.lg)
+                .frame(maxWidth: .infinity)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewControls()
+                .padding(IMTheme.Spacing.lg)
+                .frame(maxWidth: .infinity)
+                .imCard()
         } playground: {
             IconButtonPlayground()
         } examples: {
             ExampleGroup("Sizes") {
-                Example("Large, medium, small") {
-                    // example: Large, medium, small
-                    HStack(spacing: IMTheme.Spacing.lg) {
-                        IMIconButton(systemImage: "play.fill", size: .large, accessibilityLabel: "Play", action: play)
-                        IMIconButton(systemImage: "play.fill", size: .medium, accessibilityLabel: "Play", action: play)
-                        IMIconButton(systemImage: "play.fill", size: .small, accessibilityLabel: "Play", action: play)
-                    }
-                    // end example
+                ExamplePair("Large, medium, small") {
+                    FlatSizes()
+                } card: {
+                    CardSizes()
                 }
             }
 
             ExampleGroup("States") {
-                Example("Active, inactive, disabled") {
-                    // example: Active, inactive, disabled
-                    HStack(spacing: IMTheme.Spacing.lg) {
-                        IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle on", action: shuffle)
-                        IMIconButton(systemImage: "shuffle", active: false, accessibilityLabel: "Shuffle off", action: shuffle)
-                        IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle unavailable", action: shuffle)
-                            .disabled(true)
-                    }
-                    // end example
+                ExamplePair("Active, inactive, disabled") {
+                    FlatStates()
+                } card: {
+                    CardStates()
                 }
-                Example("Toggled by tapping") { ShuffleToggle() }
+                ExamplePair("Toggled by tapping") {
+                    FlatToggled()
+                } card: {
+                    CardToggled()
+                }
             }
 
             ExampleGroup("Badges") {
-                Example("State marker") {
-                    // example: State marker
-                    IMIconButton(
-                        systemImage: "repeat",
-                        badge: .count(1),
-                        accessibilityLabel: "Repeat one",
-                        action: repeatOne
-                    )
-                    // end example
+                ExamplePair("State marker") {
+                    FlatMarker()
+                } card: {
+                    CardMarker()
                 }
-                Example("Notification count") {
-                    // example: Notification count
-                    HStack(spacing: IMTheme.Spacing.lg) {
-                        IMIconButton(
-                            systemImage: "bell",
-                            badge: .count(3),
-                            badgeTint: IMTheme.destructive,
-                            accessibilityLabel: "Notifications, 3 unread",
-                            action: openNotifications
-                        )
-                        IMIconButton(
-                            systemImage: "tray",
-                            badge: .dot,
-                            badgeTint: IMTheme.destructive,
-                            accessibilityLabel: "Inbox, new items",
-                            action: openInbox
-                        )
-                    }
-                    // end example
+                ExamplePair("Notification count") {
+                    FlatNotifications()
+                } card: {
+                    CardNotifications()
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("Transport controls") {
-                    // example: Transport controls
-                    HStack(spacing: IMTheme.Spacing.md) {
-                        IMIconButton(systemImage: "shuffle", size: .small, active: false, accessibilityLabel: "Shuffle", action: shuffle)
-                        IMIconButton(systemImage: "backward.fill", accessibilityLabel: "Previous", action: previous)
-                        IMIconButton(systemImage: "pause.fill", size: .large, accessibilityLabel: "Pause", action: play)
-                        IMIconButton(systemImage: "forward.fill", accessibilityLabel: "Next", action: next)
-                        IMIconButton(systemImage: "repeat", size: .small, accessibilityLabel: "Repeat", action: repeatOne)
-                    }
-                    // end example
+                ExamplePair("Transport controls") {
+                    FlatTransport()
+                } card: {
+                    CardTransport()
                 }
             }
         }
@@ -125,8 +98,80 @@ private func repeatOne() {}
 private func openNotifications() {}
 private func openInbox() {}
 
-// example: Toggled by tapping
-private struct ShuffleToggle: View {
+private struct PreviewControls: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.lg) {
+            IMIconButton(systemImage: "backward.fill", accessibilityLabel: "Previous", action: previous)
+            IMIconButton(systemImage: "play.fill", size: .large, accessibilityLabel: "Play", action: play)
+            IMIconButton(systemImage: "forward.fill", accessibilityLabel: "Next", action: next)
+        }
+    }
+}
+
+// example: Large, medium, small / Flat
+private struct FlatSizes: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.lg) {
+            IMIconButton(systemImage: "play.fill", size: .large, accessibilityLabel: "Play", action: play)
+            IMIconButton(systemImage: "play.fill", size: .medium, accessibilityLabel: "Play", action: play)
+            IMIconButton(systemImage: "play.fill", size: .small, accessibilityLabel: "Play", action: play)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Large, medium, small / Card
+private struct CardSizes: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.lg) {
+            IMIconButton(systemImage: "play.fill", size: .large, accessibilityLabel: "Play", action: play)
+            IMIconButton(systemImage: "play.fill", size: .medium, accessibilityLabel: "Play", action: play)
+            IMIconButton(systemImage: "play.fill", size: .small, accessibilityLabel: "Play", action: play)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+// example: Active, inactive, disabled / Flat
+private struct FlatStates: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.lg) {
+            IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle on", action: shuffle)
+            IMIconButton(systemImage: "shuffle", active: false, accessibilityLabel: "Shuffle off", action: shuffle)
+            IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle unavailable", action: shuffle)
+                .disabled(true)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Active, inactive, disabled / Card
+private struct CardStates: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.lg) {
+            IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle on", action: shuffle)
+            IMIconButton(systemImage: "shuffle", active: false, accessibilityLabel: "Shuffle off", action: shuffle)
+            IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle unavailable", action: shuffle)
+                .disabled(true)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+// example: Toggled by tapping / Flat
+private struct FlatToggled: View {
     @State private var isShuffling = true
 
     var body: some View {
@@ -137,6 +182,146 @@ private struct ShuffleToggle: View {
         ) {
             isShuffling.toggle()
         }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Toggled by tapping / Card
+private struct CardToggled: View {
+    @State private var isShuffling = true
+
+    var body: some View {
+        IMIconButton(
+            systemImage: "shuffle",
+            active: isShuffling,
+            accessibilityLabel: isShuffling ? "Shuffle on" : "Shuffle off"
+        ) {
+            isShuffling.toggle()
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+// example: State marker / Flat
+private struct FlatMarker: View {
+    var body: some View {
+        IMIconButton(
+            systemImage: "repeat",
+            badge: .count(1),
+            accessibilityLabel: "Repeat one",
+            action: repeatOne
+        )
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: State marker / Card
+private struct CardMarker: View {
+    var body: some View {
+        IMIconButton(
+            systemImage: "repeat",
+            badge: .count(1),
+            accessibilityLabel: "Repeat one",
+            action: repeatOne
+        )
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+// example: Notification count / Flat
+private struct FlatNotifications: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.lg) {
+            IMIconButton(
+                systemImage: "bell",
+                badge: .count(3),
+                badgeTint: IMTheme.destructive,
+                accessibilityLabel: "Notifications, 3 unread",
+                action: openNotifications
+            )
+            IMIconButton(
+                systemImage: "tray",
+                badge: .dot,
+                badgeTint: IMTheme.destructive,
+                accessibilityLabel: "Inbox, new items",
+                action: openInbox
+            )
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Notification count / Card
+private struct CardNotifications: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.lg) {
+            IMIconButton(
+                systemImage: "bell",
+                badge: .count(3),
+                badgeTint: IMTheme.destructive,
+                accessibilityLabel: "Notifications, 3 unread",
+                action: openNotifications
+            )
+            IMIconButton(
+                systemImage: "tray",
+                badge: .dot,
+                badgeTint: IMTheme.destructive,
+                accessibilityLabel: "Inbox, new items",
+                action: openInbox
+            )
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+// example: Transport controls / Flat
+private struct FlatTransport: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.md) {
+            IMIconButton(systemImage: "shuffle", size: .small, active: false, accessibilityLabel: "Shuffle", action: shuffle)
+            IMIconButton(systemImage: "backward.fill", accessibilityLabel: "Previous", action: previous)
+            IMIconButton(systemImage: "pause.fill", size: .large, accessibilityLabel: "Pause", action: play)
+            IMIconButton(systemImage: "forward.fill", accessibilityLabel: "Next", action: next)
+            IMIconButton(systemImage: "repeat", size: .small, accessibilityLabel: "Repeat", action: repeatOne)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Transport controls / Card
+private struct CardTransport: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.md) {
+            IMIconButton(systemImage: "shuffle", size: .small, active: false, accessibilityLabel: "Shuffle", action: shuffle)
+            IMIconButton(systemImage: "backward.fill", accessibilityLabel: "Previous", action: previous)
+            IMIconButton(systemImage: "pause.fill", size: .large, accessibilityLabel: "Pause", action: play)
+            IMIconButton(systemImage: "forward.fill", accessibilityLabel: "Next", action: next)
+            IMIconButton(systemImage: "repeat", size: .small, accessibilityLabel: "Repeat", action: repeatOne)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity)
+        .imCard()
     }
 }
 // end example
@@ -160,6 +345,9 @@ private struct IconButtonPlayground: View {
                 action: openNotifications
             )
             .disabled(isDisabled)
+            .padding(IMTheme.Spacing.lg)
+            .frame(maxWidth: .infinity)
+            .imCard()
         } controls: {
             PlaygroundRow("Size") {
                 IMSegmentedControl(

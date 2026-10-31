@@ -89,7 +89,6 @@ private struct GenreChips: View {
 
     var body: some View {
         IMChipGroup(genres, label: \.name, selection: $picked)
-            .padding(.horizontal, IMTheme.Spacing.lg)
     }
 }
 
@@ -178,7 +177,6 @@ private struct ChipGroupPlayground: View {
                     IMChipGroup(shown, label: \.name, selection: $picked, spacing: spacing)
                 }
             }
-            .padding(.horizontal, IMTheme.Spacing.lg)
         } controls: {
             IMStepper("Chips", value: $count, in: 2...8)
             Toggle("Icon labels", isOn: $showsIcons)
