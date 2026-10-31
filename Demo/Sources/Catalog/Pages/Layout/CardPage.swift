@@ -1,0 +1,272 @@
+import SwiftUI
+import iOSMtrls
+
+struct CardPage: View {
+    static let entry = ComponentEntry(
+        id: "card",
+        category: .layout,
+        title: "Card",
+        summary: "The elevated surface every container builds on",
+        systemImage: "rectangle.portrait",
+        keywords: ["imCard", "surface", "container", "elevation", "padding", "radius", "shadow", "imSurfaceStyle", "nested"],
+        related: ["section", "elevation", "radius", "listCard", "disclosure"]
+    ) { CardPage() }
+
+    var body: some View {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            ProjectSummary()
+        } playground: {
+            CardPlayground()
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Padded content") {
+                    // example: Padded content
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
+                        Text("Weekly report")
+                            .font(.headline)
+                        Text("Sent every Monday at 9:00 AM")
+                            .font(.subheadline)
+                            .foregroundStyle(IMTheme.Text.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
+                    // end example
+                }
+                Example("Wrapping a row that pads itself") {
+                    // example: Wrapping a row that pads itself
+                    Toggle("Send weekly report", isOn: .constant(true))
+                        .toggleStyle(.imRow)
+                        .imCard()
+                    // end example
+                }
+            }
+
+            ExampleGroup("Elevation") {
+                Example("None, low, and medium") {
+                    // example: None, low, and medium
+                    VStack(spacing: IMTheme.Spacing.lg) {
+                        Text("No shadow")
+                            .frame(maxWidth: .infinity)
+                            .imCard(padding: .imBlock, elevation: .none)
+                        Text("Low (default)")
+                            .frame(maxWidth: .infinity)
+                            .imCard(padding: .imBlock)
+                        Text("Medium")
+                            .frame(maxWidth: .infinity)
+                            .imCard(padding: .imBlock, elevation: .medium)
+                    }
+                    // end example
+                }
+            }
+
+            ExampleGroup("Radius") {
+                Example("Small, medium, and large") {
+                    // example: Small, medium, and large
+                    HStack(spacing: IMTheme.Spacing.lg) {
+                        Text("sm")
+                            .frame(maxWidth: .infinity)
+                            .imCard(padding: .imBlock, radius: IMTheme.Radius.sm)
+                        Text("md")
+                            .frame(maxWidth: .infinity)
+                            .imCard(padding: .imBlock, radius: IMTheme.Radius.md)
+                        Text("lg")
+                            .frame(maxWidth: .infinity)
+                            .imCard(padding: .imBlock, radius: IMTheme.Radius.lg)
+                    }
+                    // end example
+                }
+            }
+
+            ExampleGroup("Composition") {
+                Example("Nested cards demote") {
+                    // example: Nested cards demote
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                        Text("Notifications")
+                            .font(.headline)
+                        Text("The inner card draws no fill, shadow, or padding.")
+                            .font(.footnote)
+                            .foregroundStyle(IMTheme.Text.secondary)
+                        Toggle("Email digest", isOn: .constant(true))
+                            .toggleStyle(.imRow)
+                            .imCard(padding: .imBlock)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
+                    // end example
+                }
+            }
+        }
+    }
+
+    static let parameters: [ComponentParameter] = [
+        .init(
+            "padding", type: "EdgeInsets?", default: "nil",
+            "Insets the content inside the card. `nil` adds none, for content that pads itself; `.imBlock` is the standard block inset. Skipped when the card is nested inside another card."
+        ),
+        .init(
+            "radius", type: "CGFloat?", default: "nil",
+            "Corner radius of the continuous rounded rectangle. `nil` uses `tokens.radius.lg` (16 pt)."
+        ),
+        .init(
+            "elevation", type: "IMElevation", default: ".low",
+            "The two-layer drop shadow: `.none`, `.low`, or `.medium`. `.text` is tuned for floating labels, not cards."
+        ),
+        .init(
+            ".imSurfaceStyle(_:)", type: "IMSurfaceStyle", default: ".elevated",
+            "Inherited environment value. A card sets `.flat` on its own content, so a nested card draws nothing and skips its padding."
+        ),
+        .init(
+            ".imTokens(_:)", type: "IMTokens", default: ".standard",
+            "Supplies the default radius for everything below it."
+        ),
+    ]
+
+    static let accessibility: [AccessibilityNote] = [
+        .voiceOver("The card is decoration. It adds no element or trait, so VoiceOver reads only the content inside it."),
+        .dynamicType("The card hugs its content and grows with it; padding and radius are fixed in points."),
+        .reduceMotion("No motion."),
+        .contrast("In dark mode a hairline outlines the card, because a shadow alone can't separate it from the page. Light mode relies on the shadow."),
+    ]
+}
+
+private struct ProjectSummary: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
+            Text("Project Atlas")
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+            Text("12 tasks open, 3 due this week")
+                .font(.subheadline)
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard(padding: .imBlock)
+    }
+}
+
+/// Padding, radius, and elevation, live.
+private struct CardPlayground: View {
+    @State private var padding = Padding.block
+    @State private var radius = Radius.large
+    @State private var elevation = Elevation.low
+
+    var body: some View {
+        Playground {
+            Text("Project Atlas")
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: padding.insets, radius: radius.value, elevation: elevation.value)
+        } controls: {
+            IMMenuPicker("Padding", selection: $padding, options: Padding.allCases, display: \.title)
+            PlaygroundRow("Radius") {
+                IMSegmentedControl(
+                    selection: $radius,
+                    options: Radius.allCases.map { .init(label: $0.title, value: $0) }
+                )
+            }
+            PlaygroundRow("Elevation") {
+                IMSegmentedControl(
+                    selection: $elevation,
+                    options: Elevation.allCases.map { .init(label: $0.title, value: $0) }
+                )
+            }
+        } code: {
+            "Text(\"Project Atlas\")"
+            if let argument = arguments {
+                "    .imCard(\(argument))"
+            } else {
+                "    .imCard()"
+            }
+        }
+    }
+
+    private var arguments: String? {
+        let parts = [padding.argument, radius.argument, elevation.argument].compactMap { $0 }
+        return parts.isEmpty ? nil : parts.joined(separator: ", ")
+    }
+
+    enum Padding: CaseIterable {
+        case none, block, spacious
+
+        var title: String {
+            switch self {
+            case .none: "None"
+            case .block: "Block"
+            case .spacious: "Spacious"
+            }
+        }
+
+        var insets: EdgeInsets? {
+            switch self {
+            case .none: nil
+            case .block: .imBlock
+            case .spacious: EdgeInsets(top: 32, leading: 32, bottom: 32, trailing: 32)
+            }
+        }
+
+        var argument: String? {
+            switch self {
+            case .none: nil
+            case .block: "padding: .imBlock"
+            case .spacious: "padding: EdgeInsets(top: 32, leading: 32, bottom: 32, trailing: 32)"
+            }
+        }
+    }
+
+    enum Radius: CaseIterable {
+        case small, medium, large
+
+        var title: String {
+            switch self {
+            case .small: "S"
+            case .medium: "M"
+            case .large: "L"
+            }
+        }
+
+        var value: CGFloat? {
+            switch self {
+            case .small: IMTheme.Radius.sm
+            case .medium: IMTheme.Radius.md
+            case .large: nil
+            }
+        }
+
+        var argument: String? {
+            switch self {
+            case .small: "radius: IMTheme.Radius.sm"
+            case .medium: "radius: IMTheme.Radius.md"
+            case .large: nil
+            }
+        }
+    }
+
+    enum Elevation: CaseIterable {
+        case none, low, medium
+
+        var title: String {
+            switch self {
+            case .none: "None"
+            case .low: "Low"
+            case .medium: "Medium"
+            }
+        }
+
+        var value: IMElevation {
+            switch self {
+            case .none: .none
+            case .low: .low
+            case .medium: .medium
+            }
+        }
+
+        var argument: String? {
+            switch self {
+            case .none: "elevation: .none"
+            case .low: nil
+            case .medium: "elevation: .medium"
+            }
+        }
+    }
+}

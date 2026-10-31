@@ -1,0 +1,163 @@
+import SwiftUI
+import iOSMtrls
+
+struct PanelPage: View {
+    static let entry = ComponentEntry(
+        id: "panel",
+        category: .navigation,
+        title: "Panel",
+        summary: "Styled native push with an iOSMtrls title bar",
+        systemImage: "rectangle.portrait.and.arrow.right",
+        keywords: ["imPanel", "imPanelChrome", "navigationDestination", "push", "NavigationStack", "detail", "back"],
+        related: ["toolbar", "toolbarButton", "sheet", "socialScene"]
+    ) { PanelPage() }
+
+    var body: some View {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            ProjectList()
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Push an item") { ProjectList() }
+                Example("With a trailing accessory") { MessageList() }
+            }
+
+            ExampleGroup("States") {
+                Example("Presented by a flag") { SettingsLink() }
+            }
+        }
+    }
+
+    static let parameters: [ComponentParameter] = [
+        .init(
+            "item", type: "Binding<Item?>",
+            "`Item: Hashable`. Setting it non-nil pushes the panel; the back chip and the system swipe-back set it back to `nil`. Preferred form: the item is captured at presentation, so the content can't blank out mid-pop."
+        ),
+        .init(
+            "isPresented", type: "Binding<Bool>",
+            "Alternative to `item:` for panels with no value to carry. The back chip and swipe-back set it to `false`."
+        ),
+        .init(
+            "title", type: "String or (Item) -> String",
+            "Centered headline in the title bar. A plain string for `isPresented:`, a closure over the captured item for `item:`."
+        ),
+        .init(
+            "trailing", type: "() -> some View or (Item) -> some View", default: "EmptyView",
+            "Optional accessory in the title bar, sized to the 36 pt back chip so it aligns. Pass an `IMToolbarButton`. Precedes `content:`."
+        ),
+        .init(
+            "content", type: "() -> some View or (Item) -> some View",
+            "The pushed screen, built lazily. Escaping."
+        ),
+        .init(
+            ".imPanelChrome(title:)", type: "String",
+            "The same chrome without the presentation sugar, for your own `NavigationLink` or `navigationDestination`. Also takes a `trailing:` builder."
+        ),
+        .init(
+            ".imTokens(_:)", type: "IMTokens", default: ".standard",
+            "Sets the title bar's padding (`titleBarInsets`)."
+        ),
+    ]
+
+    static let accessibility: [AccessibilityNote] = [
+        .voiceOver("The back chip reads “Back” as a button and runs the same dismiss the system back button does. The title is plain text rather than a header, so name the screen in your content too."),
+        .dynamicType("The title uses the headline style and scales with text size; the 36 pt chips stay fixed."),
+        .reduceMotion("The push, pop, and interactive edge-swipe back are all native system motion and follow the system Reduce Motion setting. The package adds no animation."),
+        .touchTarget("The back chip is 36 pt, under the 44 pt guideline. The system edge-swipe back works too."),
+    ]
+}
+
+private struct PreviewPush: View {
+    @State private var isShowing = false
+
+    var body: some View {
+        Button("Open Panel") {
+            isShowing = true
+        }
+        .buttonStyle(.imPrimary)
+        .imPanel(isPresented: $isShowing, title: "Project Atlas") {
+            Text("12 tasks open, 3 due this week")
+                .foregroundStyle(IMTheme.Text.secondary)
+                .padding(IMTheme.Spacing.lg)
+        }
+    }
+}
+
+private struct Project: Hashable, Identifiable {
+    let id: Int
+    let name: String
+    let summary: String
+
+    static let all = [
+        Project(id: 1, name: "Atlas", summary: "12 tasks open, 3 due this week"),
+        Project(id: 2, name: "Beacon", summary: "5 tasks open, none due"),
+    ]
+}
+
+// example: Push an item
+private struct ProjectList: View {
+    @State private var selected: Project?
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            ForEach(Project.all) { project in
+                Button(project.name) {
+                    selected = project
+                }
+                .buttonStyle(.imSecondary)
+            }
+        }
+        .imPanel(item: $selected) { project in
+            project.name
+        } content: { project in
+            VStack(spacing: IMTheme.Spacing.sm) {
+                Text(project.summary)
+                    .foregroundStyle(IMTheme.Text.secondary)
+                Spacer()
+            }
+            .padding(IMTheme.Spacing.lg)
+        }
+    }
+}
+// end example
+
+private struct Message: Hashable {
+    let subject: String
+}
+
+// example: With a trailing accessory
+private struct MessageList: View {
+    @State private var selected: Message?
+
+    var body: some View {
+        Button("Open Message", action: { selected = Message(subject: "Launch plan") })
+            .buttonStyle(.imSecondary)
+            .imPanel(item: $selected) { _ in
+                "Message"
+            } trailing: { _ in
+                IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: share)
+            } content: { message in
+                Text("Re: \(message.subject)")
+                    .padding(IMTheme.Spacing.lg)
+            }
+    }
+}
+// end example
+
+// example: Presented by a flag
+private struct SettingsLink: View {
+    @State private var showsSettings = false
+
+    var body: some View {
+        Button("Settings") {
+            showsSettings = true
+        }
+        .buttonStyle(.imSecondary)
+        .imPanel(isPresented: $showsSettings, title: "Settings") {
+            Text("Notifications, privacy, and account.")
+                .padding(IMTheme.Spacing.lg)
+        }
+    }
+}
+// end example
+
+private func share() {}
