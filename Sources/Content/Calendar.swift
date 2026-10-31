@@ -38,11 +38,15 @@ public struct IMCalendar: View {
     // `.environment(\.calendar, …)` / `\.locale` override a caller or preview
     // installs, and compose the way the rest of the library reads `\.imTokens`.
     @Environment(\.calendar) private var calendar
+    @Environment(\.locale) private var locale
 
     private static let cellHeight: CGFloat = 44
     private static let numberSize: CGFloat = 30
     private static let dotSize: CGFloat = 4
     private static let maxDots = 3
+    /// Floor for shrinking header and day text at accessibility sizes, so
+    /// both stay on one line instead of wrapping or truncating to "…".
+    private static let minimumTextScale: CGFloat = 0.5
 
     /// Creates a month-grid calendar.
     ///
@@ -61,13 +65,13 @@ public struct IMCalendar: View {
         self.markers = markers
     }
 
-    private var columns: [GridItem] {
+    private static var columns: [GridItem] {
         Array(repeating: GridItem(.flexible(), spacing: 0), count: 7)
     }
 
     public var body: some View {
         VStack(spacing: tokens.spacing.sm) {
-            weekdayHeader
+            WeekdayHeader()
             dayGrid
         }
         .padding(.horizontal, tokens.spacing.lg)
@@ -75,21 +79,33 @@ public struct IMCalendar: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var weekdayHeader: some View {
-        LazyVGrid(columns: columns, spacing: 0) {
-            ForEach(orderedWeekdaySymbols, id: \.self) { symbol in
-                Text(symbol)
-                    .font(.caption2.weight(.semibold))
-                    .foregroundStyle(IMTheme.Text.secondary)
-            }
-        }
-    }
-
     private var dayGrid: some View {
-        LazyVGrid(columns: columns, spacing: tokens.spacing.xs) {
-            ForEach(Array(monthDayCells.enumerated()), id: \.offset) { _, day in
-                if let day {
-                    dayCell(day)
+        // Layout, today, and selection resolve once per pass; cells then
+        // compare day numbers, and only cells whose inputs changed re-render.
+        let first = startOfMonth(month)
+        let cells = monthDayCells(from: first)
+        let today = dayNumber(of: Date(), inMonthOf: first)
+        let selected = dayNumber(of: selection, inMonthOf: first)
+        // The grid's own calendar, locale, and zone, so VoiceOver names the
+        // same day the numeral shows.
+        let labelStyle = Date.FormatStyle(
+            date: .complete, time: .omitted,
+            locale: locale, calendar: calendar, timeZone: calendar.timeZone
+        )
+
+        return LazyVGrid(columns: Self.columns, spacing: tokens.spacing.xs) {
+            ForEach(0..<cells.count, id: \.self) { index in
+                if let day = cells[index] {
+                    DayCell(
+                        date: day.date,
+                        number: day.number,
+                        isToday: day.number == today,
+                        isSelected: day.number == selected,
+                        dotCount: min(markers(day.date), Self.maxDots),
+                        labelStyle: labelStyle,
+                        action: { selection = day.date }
+                    )
+                    .equatable()
                 } else {
                     Color.clear.frame(height: Self.cellHeight)
                 }
@@ -97,75 +113,132 @@ public struct IMCalendar: View {
         }
     }
 
-    private func dayCell(_ day: Date) -> some View {
-        let isToday = calendar.isDateInToday(day)
-        let isSelected = calendar.isDate(selection, inSameDayAs: day)
-        let dotCount = min(markers(day), Self.maxDots)
-
-        return Button {
-            selection = day
-        } label: {
-            VStack(spacing: 2) {
-                Text("\(calendar.component(.day, from: day))")
-                    .font(.subheadline.weight(isToday ? .semibold : .regular))
-                    .monospacedDigit()
-                    .foregroundStyle(isToday ? Color.white : IMTheme.Text.primary)
-                    .frame(width: Self.numberSize, height: Self.numberSize)
-                    .background(
-                        // One circle carries both states: solid accent for
-                        // today, neutral wash for the selected day.
-                        Circle().fill(
-                            isToday
-                                ? Color.accentColor
-                                : isSelected ? IMTheme.neutralFill : Color.clear
-                        )
-                    )
-
-                // Three fixed slots so numbers align across rows; unused slots
-                // stay clear.
-                HStack(spacing: 3) {
-                    ForEach(0..<Self.maxDots, id: \.self) { index in
-                        Circle()
-                            .fill(index < dotCount ? Color.accentColor : Color.clear)
-                            .frame(width: Self.dotSize, height: Self.dotSize)
-                    }
-                }
-            }
-            .frame(maxWidth: .infinity)
-            .frame(height: Self.cellHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(day.formatted(date: .complete, time: .omitted))
-    }
-
     // MARK: - Calendar math
+
+    /// One in-month cell: its start-of-day date and day-of-month numeral.
+    private struct Day {
+        let date: Date
+        let number: Int
+    }
 
     /// The month laid out as week rows: leading `nil`s pad the first week out
     /// to the calendar's `firstWeekday`, then one entry per day, then trailing
     /// `nil`s complete the last week. Count is always a multiple of 7; blank
     /// cells render empty (no adjacent-month spillover numbers).
-    private var monthDayCells: [Date?] {
-        let first = startOfMonth(month)
+    private func monthDayCells(from first: Date) -> [Day?] {
         guard let dayRange = calendar.range(of: .day, in: .month, for: first) else { return [] }
         let leading = (calendar.component(.weekday, from: first) - calendar.firstWeekday + 7) % 7
-        var cells = [Date?](repeating: nil, count: leading)
+        var cells = [Day?](repeating: nil, count: leading)
         for offset in 0..<dayRange.count {
-            cells.append(calendar.date(byAdding: .day, value: offset, to: first))
+            cells.append(calendar.date(byAdding: .day, value: offset, to: first).map {
+                Day(date: $0, number: dayRange.lowerBound + offset)
+            })
         }
         while cells.count % 7 != 0 { cells.append(nil) }
         return cells
     }
 
-    /// Localized short weekday symbols rotated to the calendar's first weekday.
-    private var orderedWeekdaySymbols: [String] {
-        let symbols = calendar.shortWeekdaySymbols
-        let first = calendar.firstWeekday - 1
-        return Array(symbols[first...]) + Array(symbols[..<first])
+    /// `date`'s day-of-month when it falls in the month starting at `first`,
+    /// else `nil`.
+    private func dayNumber(of date: Date, inMonthOf first: Date) -> Int? {
+        guard calendar.isDate(date, equalTo: first, toGranularity: .month) else { return nil }
+        return calendar.component(.day, from: date)
     }
 
     private func startOfMonth(_ date: Date) -> Date {
         calendar.date(from: calendar.dateComponents([.year, .month], from: date)) ?? date
+    }
+
+    // MARK: - Subviews
+
+    /// Localized short weekday symbols rotated to the calendar's first
+    /// weekday. Its own view with no inputs, so a selection tap never
+    /// re-renders it; keyed by column because some locales repeat a symbol.
+    private struct WeekdayHeader: View {
+        @Environment(\.calendar) private var calendar
+        @Environment(\.locale) private var locale
+
+        var body: some View {
+            let symbols = orderedWeekdaySymbols
+            LazyVGrid(columns: IMCalendar.columns, spacing: 0) {
+                ForEach(symbols.indices, id: \.self) { index in
+                    Text(symbols[index])
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(IMTheme.Text.secondary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(IMCalendar.minimumTextScale)
+                        // Keeps neighbors apart once shrunk to the column width.
+                        .padding(.horizontal, 2)
+                }
+            }
+        }
+
+        /// Symbols in `\.locale`; order from the environment calendar's
+        /// `firstWeekday`.
+        private var orderedWeekdaySymbols: [String] {
+            var localized = calendar
+            localized.locale = locale
+            let symbols = localized.shortWeekdaySymbols
+            let first = calendar.firstWeekday - 1
+            return Array(symbols[first...]) + Array(symbols[..<first])
+        }
+    }
+
+    /// One in-month day. `==` compares every display input but ignores
+    /// `action` — rebuilt each pass, it always writes this cell's own `date`
+    /// — so a selection tap re-renders the two cells whose highlight moved.
+    private struct DayCell: View, Equatable {
+        let date: Date
+        let number: Int
+        let isToday: Bool
+        let isSelected: Bool
+        let dotCount: Int
+        let labelStyle: Date.FormatStyle
+        let action: () -> Void
+
+        nonisolated static func == (lhs: DayCell, rhs: DayCell) -> Bool {
+            lhs.date == rhs.date && lhs.number == rhs.number
+                && lhs.isToday == rhs.isToday && lhs.isSelected == rhs.isSelected
+                && lhs.dotCount == rhs.dotCount && lhs.labelStyle == rhs.labelStyle
+        }
+
+        var body: some View {
+            Button(action: action) {
+                VStack(spacing: 2) {
+                    Text("\(number)")
+                        .font(.subheadline.weight(isToday ? .semibold : .regular))
+                        .monospacedDigit()
+                        .foregroundStyle(isToday ? Color.white : IMTheme.Text.primary)
+                        .lineLimit(1)
+                        .minimumScaleFactor(IMCalendar.minimumTextScale)
+                        .frame(width: IMCalendar.numberSize, height: IMCalendar.numberSize)
+                        .background(
+                            // One circle carries both states: solid accent for
+                            // today, neutral wash for the selected day.
+                            Circle().fill(
+                                isToday
+                                    ? Color.accentColor
+                                    : isSelected ? IMTheme.neutralFill : Color.clear
+                            )
+                        )
+
+                    // Three fixed slots so numbers align across rows; unused slots
+                    // stay clear.
+                    HStack(spacing: 3) {
+                        ForEach(0..<IMCalendar.maxDots, id: \.self) { index in
+                            Circle()
+                                .fill(index < dotCount ? Color.accentColor : Color.clear)
+                                .frame(width: IMCalendar.dotSize, height: IMCalendar.dotSize)
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .frame(height: IMCalendar.cellHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(date.formatted(labelStyle))
+        }
     }
 }
 
@@ -174,10 +247,13 @@ public struct IMCalendar: View {
 struct CalendarPreviewContent: View {
     @Binding var selection: Date
 
+    // The calendar the component reads, so sample dots land on the days it draws.
+    @Environment(\.calendar) private var calendar
+
     // Sample dot counts keyed by day-of-month so a few days show dots.
     private func markers(_ day: Date) -> Int {
         [3: 1, 7: 3, 12: 2, 18: 1, 24: 3, 28: 2][
-            Calendar.current.component(.day, from: day), default: 0
+            calendar.component(.day, from: day), default: 0
         ]
     }
 

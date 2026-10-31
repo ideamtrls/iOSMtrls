@@ -125,8 +125,10 @@ public struct IMTimelineRowStringLabel: View {
 /// row has no trailing padding — callers supply card padding instead.
 public struct IMTimelineRow<Marker: View, Content: View>: View {
     private let position: IMTimelinePosition
-    private let markerBuilder: () -> Marker
-    private let contentBuilder: () -> Content
+    // Built once in `init` — stored views, not builder closures, so SwiftUI
+    // can compare rows and skip unchanged ones.
+    private let marker: Marker
+    private let content: Content
 
     @Environment(\.imTokens) private var tokens
 
@@ -146,12 +148,12 @@ public struct IMTimelineRow<Marker: View, Content: View>: View {
     ///   - content: View placed in the right content column.
     public init(
         position: IMTimelinePosition = .middle,
-        @ViewBuilder marker: @escaping () -> Marker,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder marker: () -> Marker,
+        @ViewBuilder content: () -> Content
     ) {
         self.position = position
-        self.markerBuilder = marker
-        self.contentBuilder = content
+        self.marker = marker()
+        self.content = content()
     }
 
     // MARK: Body
@@ -166,7 +168,7 @@ public struct IMTimelineRow<Marker: View, Content: View>: View {
             VStack(spacing: timelineMarkerGap) {
                 connector(visible: position.hasLineAbove)
                     .frame(height: markerTopInset)
-                markerBuilder()
+                marker
                     .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
                         markerHeight = $0
                     }
@@ -174,7 +176,7 @@ public struct IMTimelineRow<Marker: View, Content: View>: View {
                     .frame(maxHeight: .infinity)
             }
 
-            contentBuilder()
+            content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // Bottom padding only when there is a row below; the connecting
                 // line fills this space to bridge into the next row.
@@ -216,7 +218,7 @@ extension IMTimelineRow where Marker == IMTimelineDot {
     public init(
         position: IMTimelinePosition = .middle,
         tint: Color = IMTheme.selectionRing,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder content: () -> Content
     ) {
         self.init(
             position: position,
