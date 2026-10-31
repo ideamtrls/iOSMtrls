@@ -1,0 +1,174 @@
+import SwiftUI
+import iOSMtrls
+
+struct TagPage: View {
+    static let entry = ComponentEntry(
+        id: "tag",
+        category: .dataDisplay,
+        title: "Tag",
+        summary: "Capsule pill for status and category",
+        systemImage: "tag",
+        keywords: ["IMTag", "IMTagTint", "pill", "status", "label", "chip", "semantic"],
+        related: ["badge", "chipGroup", "banner", "listRow"]
+    ) { TagPage() }
+
+    var body: some View {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            HStack(spacing: IMTheme.Spacing.sm) {
+                IMTag("Draft")
+                IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
+                IMTag("Blocked", systemImage: "xmark.octagon.fill", tint: .destructive)
+            }
+        } playground: {
+            TagPlayground()
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Tints") {
+                    // example: Tints
+                    HStack(spacing: IMTheme.Spacing.sm) {
+                        IMTag("Draft")
+                        IMTag("In Review", tint: .info)
+                        IMTag("Live", tint: .success)
+                        IMTag("Delayed", tint: .warning)
+                        IMTag("Failed", tint: .destructive)
+                    }
+                    // end example
+                }
+                Example("With an icon") {
+                    // example: With an icon
+                    VStack(spacing: IMTheme.Spacing.sm) {
+                        HStack(spacing: IMTheme.Spacing.sm) {
+                            IMTag("Draft", systemImage: "pencil")
+                            IMTag("In Review", systemImage: "eye", tint: .info)
+                            IMTag("Live", systemImage: "checkmark", tint: .success)
+                        }
+                        HStack(spacing: IMTheme.Spacing.sm) {
+                            IMTag("Delayed", systemImage: "clock", tint: .warning)
+                            IMTag("Failed", systemImage: "xmark", tint: .destructive)
+                        }
+                    }
+                    // end example
+                }
+                Example("Custom label") {
+                    // example: Custom label
+                    IMTag(tint: .info) {
+                        Text("v2.4.1")
+                            .monospaced()
+                    }
+                    // end example
+                }
+            }
+
+            ExampleGroup("Composition") {
+                Example("Beside a title") {
+                    // example: Beside a title
+                    HStack {
+                        Text("Spring Launch")
+                            .font(.headline)
+                        Spacer()
+                        IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
+                    }
+                    .padding(IMTheme.Spacing.lg)
+                    .imCard()
+                    // end example
+                }
+            }
+        }
+    }
+
+    static let parameters: [ComponentParameter] = [
+        .init(
+            "text", type: "String",
+            "String-convenience form: the label, in caption semibold."
+        ),
+        .init(
+            "systemImage", type: "String?", default: "nil",
+            "String-convenience form: an SF Symbol shown before the text."
+        ),
+        .init(
+            "tint", type: "IMTagTint", default: ".neutral",
+            "`.neutral`, `.info`, `.success`, `.warning`, or `.destructive`. Charged tints use the same colors as a banner of that role."
+        ),
+        .init(
+            "label", type: "() -> some View",
+            "Trailing builder form: any label view inside the capsule. Replaces `text` and `systemImage`."
+        ),
+        .init(
+            ".imTokens(_:)", type: "IMTokens", default: ".standard",
+            "Re-tunes the capsule padding and the semantic colors for everything below it."
+        ),
+    ]
+
+    static let accessibility: [AccessibilityNote] = [
+        .voiceOver("Reads the label text, preceded by the symbol's own description when one is set. A tag is not interactive. Color alone carries the tint, so make the text say the status (“Blocked”, not just red)."),
+        .dynamicType("Text uses the caption style and scales with text size; padding stays fixed, so the capsule grows with its label."),
+        .contrast("Charged tints draw the role color as text over a faint wash of the same color. Neutral uses primary text on the neutral fill."),
+        .reduceMotion("No motion."),
+    ]
+}
+
+/// Tint, icon, and label, live.
+private struct TagPlayground: View {
+    @State private var tint = Tint.success
+    @State private var showsIcon = true
+    @State private var text = "Active"
+
+    var body: some View {
+        Playground {
+            IMTag(text, systemImage: showsIcon ? "checkmark.circle.fill" : nil, tint: tint.value)
+        } controls: {
+            IMMenuPicker("Tint", selection: $tint, options: Tint.allCases, display: \.title)
+            Toggle("Icon", isOn: $showsIcon)
+                .toggleStyle(.imRow)
+            VStack(alignment: .leading, spacing: 0) {
+                IMFieldLabel("Text")
+                    .padding(.top, IMTheme.Spacing.md)
+                IMTextField(text: $text, placeholder: "Tag text", autocapitalization: .words)
+            }
+        } code: {
+            codeText
+        }
+    }
+
+    private var codeText: String {
+        var args = [text.swiftLiteral]
+        if showsIcon { args.append("systemImage: \"checkmark.circle.fill\"") }
+        if let argument = tint.argument { args.append(argument) }
+        return "IMTag(" + args.joined(separator: ", ") + ")"
+    }
+
+    enum Tint: CaseIterable {
+        case neutral, info, success, warning, destructive
+
+        var title: String {
+            switch self {
+            case .neutral: "Neutral"
+            case .info: "Info"
+            case .success: "Success"
+            case .warning: "Warning"
+            case .destructive: "Destructive"
+            }
+        }
+
+        var value: IMTagTint {
+            switch self {
+            case .neutral: .neutral
+            case .info: .info
+            case .success: .success
+            case .warning: .warning
+            case .destructive: .destructive
+            }
+        }
+
+        /// `nil` at the default (`.neutral`).
+        var argument: String? {
+            switch self {
+            case .neutral: nil
+            case .info: "tint: .info"
+            case .success: "tint: .success"
+            case .warning: "tint: .warning"
+            case .destructive: "tint: .destructive"
+            }
+        }
+    }
+}

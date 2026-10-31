@@ -1,0 +1,165 @@
+import SwiftUI
+import iOSMtrls
+
+struct RemoteImagePage: View {
+    static let entry = ComponentEntry(
+        id: "remoteImage",
+        category: .dataDisplay,
+        title: "Remote Image",
+        summary: "Cached async image with a fallback",
+        systemImage: "photo",
+        keywords: ["IMRemoteImage", "IMRemoteImageFallback", "AsyncImage", "url", "thumbnail", "placeholder", "cache"],
+        related: ["avatar", "carousel", "skeleton", "galleryScene"]
+    ) { RemoteImagePage() }
+
+    var body: some View {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            IMRemoteImage(url: mountainURL, size: 160, cornerRadius: IMTheme.Radius.md)
+        } playground: {
+            RemoteImagePlayground()
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Loaded image") {
+                    // example: Loaded image
+                    IMRemoteImage(
+                        url: URL(string: "https://picsum.photos/seed/mountain/400"),
+                        size: 120
+                    )
+                    // end example
+                }
+                Example("Fallback when the URL is missing") {
+                    // example: Fallback when the URL is missing
+                    IMRemoteImage(url: nil, size: 120)
+                    // end example
+                }
+                Example("Custom fallback symbol") {
+                    // example: Custom fallback symbol
+                    IMRemoteImage(url: nil, size: 120, fallbackSystemImage: "mountain.2")
+                    // end example
+                }
+                Example("Custom fallback view") {
+                    // example: Custom fallback view
+                    IMRemoteImage(url: nil, size: 120) {
+                        ZStack {
+                            IMTheme.neutralFill
+                            Text("No cover")
+                                .font(.caption)
+                                .foregroundStyle(IMTheme.Text.secondary)
+                        }
+                    }
+                    // end example
+                }
+            }
+
+            ExampleGroup("Sizes") {
+                Example("Corner radius and size") {
+                    // example: Corner radius and size
+                    HStack(spacing: IMTheme.Spacing.md) {
+                        IMRemoteImage(
+                            url: URL(string: "https://picsum.photos/seed/mountain/400"),
+                            size: 96,
+                            cornerRadius: IMTheme.Radius.lg
+                        )
+                        IMRemoteImage(
+                            url: URL(string: "https://picsum.photos/seed/mountain/400"),
+                            size: 64,
+                            cornerRadius: IMTheme.Radius.md
+                        )
+                        IMRemoteImage(
+                            url: URL(string: "https://picsum.photos/seed/mountain/400"),
+                            size: 40,
+                            cornerRadius: IMTheme.Radius.sm
+                        )
+                    }
+                    // end example
+                }
+            }
+
+            ExampleGroup("Content") {
+                Example("Fit instead of fill") {
+                    // example: Fit instead of fill
+                    IMRemoteImage(
+                        url: URL(string: "https://picsum.photos/seed/mountain/600/300"),
+                        size: 120,
+                        contentMode: .fit
+                    )
+                    // end example
+                }
+            }
+        }
+    }
+
+    static let parameters: [ComponentParameter] = [
+        .init(
+            "url", type: "URL?",
+            "Image source. `nil`, loading, and failure all show the fallback; a failed load retries when the view reappears."
+        ),
+        .init(
+            "size", type: "CGFloat",
+            "Edge length of the square frame, in points."
+        ),
+        .init(
+            "cornerRadius", type: "CGFloat?", default: "nil",
+            "Corner radius of the clip. `nil` uses the token set's `radius.sm`."
+        ),
+        .init(
+            "contentMode", type: "ContentMode", default: ".fill",
+            "`.fill` crops to the square; `.fit` letterboxes the whole image."
+        ),
+        .init(
+            "fallbackSystemImage", type: "String", default: "\"photo\"",
+            "Symbol for the default fallback glyph, centered on a faint wash."
+        ),
+        .init(
+            "fallback", type: "() -> some View",
+            "Trailing builder form: any fallback view, built once. Replaces `fallbackSystemImage`."
+        ),
+    ]
+
+    static let accessibility: [AccessibilityNote] = [
+        .voiceOver("The image and the default fallback carry no label, so VoiceOver may skip them or read an unhelpful name. Add `.accessibilityLabel` describing the picture, or `.accessibilityHidden(true)` when it's decorative."),
+        .dynamicType("The frame is a fixed point size and does not scale with text size."),
+        .reduceMotion("No motion. The image appears when it loads, and a cached image shows on the first frame."),
+    ]
+}
+
+private let mountainURL = URL(string: "https://picsum.photos/seed/mountain/400")
+
+/// Source, size, corner radius, and content mode, live.
+private struct RemoteImagePlayground: View {
+    @State private var loadsImage = true
+    @State private var size = 140
+    @State private var rounded = true
+    @State private var fits = false
+
+    var body: some View {
+        Playground {
+            IMRemoteImage(
+                url: loadsImage ? mountainURL : nil,
+                size: CGFloat(size),
+                cornerRadius: rounded ? IMTheme.Radius.lg : nil,
+                contentMode: fits ? .fit : .fill
+            )
+        } controls: {
+            Toggle("Load image", isOn: $loadsImage)
+                .toggleStyle(.imRow)
+            Toggle("Large corner radius", isOn: $rounded)
+                .toggleStyle(.imRow)
+            Toggle("Fit", isOn: $fits)
+                .toggleStyle(.imRow)
+            IMStepper("Size", value: $size, in: 60...200, step: 20)
+        } code: {
+            codeText
+        }
+    }
+
+    private var codeText: String {
+        var args = [
+            loadsImage ? "url: URL(string: \"https://picsum.photos/seed/mountain/400\")" : "url: nil",
+            "size: \(size)",
+        ]
+        if rounded { args.append("cornerRadius: IMTheme.Radius.lg") }
+        if fits { args.append("contentMode: .fit") }
+        return "IMRemoteImage(\n" + args.map { "    " + $0 }.joined(separator: ",\n") + "\n)"
+    }
+}

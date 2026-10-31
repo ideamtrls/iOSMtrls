@@ -4,5 +4,13 @@ import SwiftUI
 /// add a page file here and list its `entry` below (Memory/Demo.md →
 /// "Adding a component page").
 enum DataDisplayPages {
-    @MainActor static let entries: [ComponentEntry] = []
+    @MainActor static let entries: [ComponentEntry] = [
+        AvatarPage.entry,
+        TagPage.entry,
+        BadgePage.entry,
+        RemoteImagePage.entry,
+        TimelinePage.entry,
+        CardStackPage.entry,
+        CarouselPage.entry,
+    ]
 }
