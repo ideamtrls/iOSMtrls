@@ -72,7 +72,7 @@ struct MenuPickerPage: View {
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("The row is a system `Menu` button: VoiceOver reads the label and current value, and activating it opens the menu, where the current option shows a checkmark."),
         .dynamicType("The label and value scale with text size and the row grows to fit; the label uses the shared picker-row treatment. At accessibility sizes the value and chevron move under the label, aligned with its leading edge."),
-        .touchTarget("The whole row is tappable, not only the chevron."),
+        .touchTarget("The whole row, padding included, opens the menu — not only the chevron."),
         .reduceMotion("The menu presentation is the system's; the package adds no motion."),
     ]
 }

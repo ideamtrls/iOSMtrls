@@ -39,7 +39,7 @@ Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 ## Disclosure — `.imCard` on `DisclosureGroupStyle`
 
 `Disclosure.swift`. Implemented as `IMCardDisclosureGroupStyle` (a conformance, not a wrapper view) because `DisclosureGroupStyle` is publicly conformable — the idiomatic extension point. Applied via `.disclosureGroupStyle(.imCard)`.
-- Header is a card row: caller's label leading, `chevron.down` trailing that rotates `-90°` collapsed → `0°` expanded. Tapping anywhere on the row toggles `configuration.isExpanded`.
+- Header is a card row: caller's label leading, `chevron.down` trailing that rotates `-90°` collapsed → `0°` expanded. A tap toggles `configuration.isExpanded`; the row padding sits outside the header button, so its label carries `.imMinimumHitArea()` (`Conventions.md`) and the header takes taps across its full width and at least 44 pt tall, reaching into that padding.
 - Expanded content slides in **below the header inside the same `.imCard()`**: the `IMDivider()` and the content are **grouped in one `VStack`** carrying a single `.transition(.opacity.combined(with: .move(edge: .top)))`, so divider + body enter/leave as one motion. The header row has `.zIndex(1)` (content `.zIndex(0)`) so the collapsing content can't draw over the header as it slides up.
 - Toggle animation is a bespoke `disclosureToggleSpring = .spring(response: 0.35, dampingFraction: 0.86)` (between `snapSpring` and `presentSpring`). Under Reduce Motion the toggle animation softens to `overlayFade` and the transition drops to `.opacity`.
 - Header carries `.imRowPadding()`, so it sits at the same inset and height as the rows around it.

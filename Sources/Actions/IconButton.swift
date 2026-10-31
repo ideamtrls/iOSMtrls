@@ -5,8 +5,14 @@ import SwiftUI
 /// transport controls in a media player, secondary actions inline with
 /// content, navigation affordances that aren't toolbar chips.
 ///
-/// **Sizes** — `small`: 32pt tap target / 16pt glyph; `medium` (default):
-/// 44pt / 22pt; `large`: 56pt / 28pt.
+/// **Sizes** — `small`: 32pt frame / 16pt glyph; `medium` (default):
+/// 44pt / 22pt; `large`: 56pt / 28pt. Every size takes taps across at least
+/// 44 × 44 pt (the HIG minimum) — `small` extends its hit area past its frame
+/// without changing layout.
+///
+/// **Large text** — the glyph is a fixed point size, so at accessibility text
+/// sizes a long press shows it, with `accessibilityLabel`, in the Large
+/// Content Viewer.
 ///
 /// **Active state** — defaults to `true`: the *active* look is the plain,
 /// not-muted glyph, so a bare `IMIconButton` reads as a normal button. Pass
@@ -82,10 +88,17 @@ public struct IMIconButton: View {
                     }
                 }
                 .frame(width: size.tapSize, height: size.tapSize)
-                .contentShape(Rectangle())
+                // Takes taps across at least 44 × 44 pt, so `.small` still
+                // meets the HIG minimum without growing its 32 pt frame.
+                .imMinimumHitArea()
         }
         .buttonStyle(IMGlyphPressStyle())
         .accessibilityLabel(accessibilityLabel)
+        // The glyph doesn't grow with text size, so a long press at
+        // accessibility sizes shows it in the Large Content Viewer.
+        .accessibilityShowsLargeContentViewer {
+            Label(accessibilityLabel, systemImage: systemImage)
+        }
     }
 
     private var foregroundColor: Color {
@@ -95,16 +108,18 @@ public struct IMIconButton: View {
     }
 }
 
-/// Size variants for `IMIconButton`. `medium` (44pt tap target, 22pt glyph)
+/// Size variants for `IMIconButton`. `medium` (44pt frame, 22pt glyph)
 /// is the default — meets the iOS HIG minimum and works in most contexts.
-/// Pick `small` for compact toolbars/rows where space is tight, and `large`
-/// for prominent media-control rows where the icon is the primary affordance.
+/// Pick `small` for compact toolbars/rows where space is tight (its hit area
+/// still extends to 44 × 44 pt), and `large` for prominent media-control rows
+/// where the icon is the primary affordance.
 public enum IMIconButtonSize: Sendable {
-    /// 32 pt tap target, 16 pt glyph — compact toolbars and dense rows.
+    /// 32 pt frame, 16 pt glyph — compact toolbars and dense rows. Its hit
+    /// area extends past the frame to 44 × 44 pt.
     case small
-    /// 44 pt tap target, 22 pt glyph — the HIG-minimum default.
+    /// 44 pt frame, 22 pt glyph — the HIG-minimum default.
     case medium
-    /// 56 pt tap target, 28 pt glyph — prominent media-control rows.
+    /// 56 pt frame, 28 pt glyph — prominent media-control rows.
     case large
 
     fileprivate var tapSize: CGFloat {

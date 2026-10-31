@@ -114,6 +114,9 @@ struct IMInputClearButton: View {
         } label: {
             Image(systemName: "xmark.circle.fill")
                 .foregroundStyle(IMTheme.Icon.muted)
+                // A 44 × 44 pt hit area around the small glyph, inside the
+                // row's padding.
+                .imMinimumHitArea()
         }
         .accessibilityLabel("Clear")
     }

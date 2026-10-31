@@ -106,8 +106,8 @@ struct ToolbarButtonPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads `accessibilityLabel` as a button, and adds “dimmed” when disabled. There is no fallback to the symbol name, so the label is required."),
-        .dynamicType("The chip is a fixed 36 or 60 pt and doesn't scale with text size."),
-        .touchTarget("The `.regular` chip is 36 pt, under the 44 pt guideline. Leave space between neighbors, or use `.prominent` for the primary action."),
+        .dynamicType("The chip is a fixed 36 or 60 pt and doesn't scale with text size. At accessibility sizes, a long press shows the symbol and `accessibilityLabel` in the Large Content Viewer."),
+        .touchTarget("Both sizes take taps across at least 44 × 44 pt. The 36 pt `.regular` chip extends its hit area invisibly past the circle, without changing layout."),
         .reduceMotion("No motion."),
     ]
 }

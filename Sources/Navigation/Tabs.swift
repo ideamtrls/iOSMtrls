@@ -243,7 +243,8 @@ private struct IMTabStrip<Selection: Hashable>: View {
                                     .matchedGeometryEffect(id: "underline", in: underline)
                             }
                         }
-                        .contentShape(Rectangle())
+                        // The whole cell, and never less than 44 pt tall.
+                        .imMinimumHitArea()
                 }
                 .buttonStyle(.plain)
                 // The active cell reports itself as selected, so VoiceOver

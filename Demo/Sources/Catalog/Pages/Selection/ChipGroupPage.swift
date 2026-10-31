@@ -63,6 +63,7 @@ struct ChipGroupPage: View {
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Each chip is a button that reads its label. Chips in the selection also carry the selected trait, so VoiceOver announces them as selected, not just by fill color."),
         .dynamicType("Chips use the caption style and scale with text size. Rows wrap onto more lines, and a chip wider than the container wraps its own label instead of overflowing."),
+        .touchTarget("A chip draws about 28 pt tall but takes taps 44 pt tall, reaching into the gap between rows; a tap on a chip's label always reaches that chip."),
         .contrast("Selected chips use white text on the accent color; unselected chips use primary text on the neutral fill with a hairline."),
         .reduceMotion("The fill cross-fades over 0.15 s (`IMTokens.Motion.selectionFade`) with no movement. Under Reduce Motion it routes through `resolved` and uses the gentle `overlayFade` ease instead."),
     ]

@@ -2,8 +2,9 @@ import SwiftUI
 
 /// Surface-card framing for SwiftUI's `DisclosureGroup`. Header is a card row
 /// (caller's label leading, rotating chevron trailing) that toggles the
-/// expanded state when tapped anywhere on the row; expanded content slides in
-/// directly below the header inside the same card.
+/// expanded state when tapped across its full width — at least 44 pt tall,
+/// reaching into the row padding; expanded content slides in directly below
+/// the header inside the same card.
 ///
 /// `DisclosureGroupStyle` is publicly conformable, so this is the idiomatic
 /// extension point — applied via `.disclosureGroupStyle(.imCard)`.
@@ -64,7 +65,9 @@ private struct DisclosureBody: View {
                         .foregroundStyle(IMTheme.Icon.muted)
                         .rotationEffect(.degrees(configuration.isExpanded ? 0 : -90))
                 }
-                .contentShape(Rectangle())
+                // The row padding sits outside the button, so the one-line
+                // header takes taps 44 pt tall, reaching into that padding.
+                .imMinimumHitArea()
             }
             .buttonStyle(.plain)
             // The library row rhythm, so the header matches the rows around it.

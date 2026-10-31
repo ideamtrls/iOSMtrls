@@ -26,12 +26,22 @@ import SwiftUI
 /// The generic `Label` slot customises *content* (custom glyph, formatted
 /// count, icon+badge composite) while keeping the fixed treatment — caption
 /// font, muted/active foreground, press-dim — applied in the generic body.
+///
+/// **Hit area** — the button draws only as large as its icon and count, but
+/// takes taps across at least 44 × 44 pt (the HIG minimum), centered on its
+/// content, without changing layout. **Large Content Viewer** — at
+/// accessibility text sizes a long press shows the button's symbol and count
+/// (or `accessibilityLabel`, when icon-only); a custom label shows its own
+/// content.
 public struct IMCardButton<Label: View>: View {
     public var active: Bool
     public var activeTint: Color
     public let accessibilityLabel: String
     public let action: () -> Void
     public let label: Label
+    /// What the Large Content Viewer shows for the string convenience; `nil`
+    /// for a custom label, which shows its own content.
+    private let largeContent: IMCardButtonLargeContent?
 
     @Environment(\.imTokens) private var tokens
 
@@ -46,9 +56,28 @@ public struct IMCardButton<Label: View>: View {
         action: @escaping () -> Void,
         @ViewBuilder label: () -> Label
     ) {
+        self.init(
+            active: active,
+            activeTint: activeTint,
+            accessibilityLabel: accessibilityLabel,
+            largeContent: nil,
+            action: action,
+            label: label
+        )
+    }
+
+    fileprivate init(
+        active: Bool,
+        activeTint: Color,
+        accessibilityLabel: String,
+        largeContent: IMCardButtonLargeContent?,
+        action: @escaping () -> Void,
+        @ViewBuilder label: () -> Label
+    ) {
         self.active = active
         self.activeTint = activeTint
         self.accessibilityLabel = accessibilityLabel
+        self.largeContent = largeContent
         self.action = action
         self.label = label()
     }
@@ -60,10 +89,36 @@ public struct IMCardButton<Label: View>: View {
             }
             .font(tokens.typography.caption)
             .foregroundStyle(active ? activeTint : IMTheme.Icon.muted)
-            .contentShape(Rectangle())
+            // Takes taps across at least 44 × 44 pt around the drawn icon
+            // and count (an icon-only "•••" draws about 13 × 3 pt).
+            .imMinimumHitArea()
         }
         .buttonStyle(IMGlyphPressStyle())
         .accessibilityLabel(accessibilityLabel)
+        .modifier(IMCardButtonLargeContentViewer(content: largeContent))
+    }
+}
+
+/// The symbol and title the Large Content Viewer shows for a string-label
+/// `IMCardButton`.
+private struct IMCardButtonLargeContent {
+    let title: String
+    let systemImage: String
+}
+
+/// Shows a card button in the Large Content Viewer: the string convenience's
+/// symbol and title, or a custom label's own content.
+private struct IMCardButtonLargeContentViewer: ViewModifier {
+    let content: IMCardButtonLargeContent?
+
+    func body(content button: Content) -> some View {
+        if let content {
+            button.accessibilityShowsLargeContentViewer {
+                Label(content.title, systemImage: content.systemImage)
+            }
+        } else {
+            button.accessibilityShowsLargeContentViewer()
+        }
     }
 }
 
@@ -102,6 +157,11 @@ extension IMCardButton where Label == IMCardButtonStringLabel {
             active: active,
             activeTint: activeTint,
             accessibilityLabel: accessibilityLabel,
+            // The visible count, or the spoken label when icon-only.
+            largeContent: IMCardButtonLargeContent(
+                title: label ?? accessibilityLabel,
+                systemImage: systemImage
+            ),
             action: action,
             label: { IMCardButtonStringLabel(systemImage: systemImage, text: label) }
         )

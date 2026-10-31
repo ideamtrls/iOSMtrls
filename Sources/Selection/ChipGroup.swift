@@ -178,6 +178,9 @@ private struct ChipLabelView<Label: View>: View {
                     Capsule(style: .continuous),
                     width: isSelected ? 0 : IMTheme.hairlineWidth
                 )
+                // A chip draws about 28 pt tall; it takes taps 44 pt tall,
+                // reaching into the gap between rows.
+                .imMinimumHitArea()
         }
         .buttonStyle(.plain)
         // A toggle button: VoiceOver announces the chip as a button and, while

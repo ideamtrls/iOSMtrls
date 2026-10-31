@@ -90,7 +90,8 @@ public struct IMGhostButtonStyle: ButtonStyle {
             .opacity(configuration.isPressed ? IMTheme.Press.ghostOpacity : 1.0)
             .padding(.vertical, tokens.spacing.sm)
             .padding(.horizontal, tokens.spacing.md)
-            .contentShape(Rectangle())
+            // About 38 pt tall as drawn; takes taps across at least 44 pt.
+            .imMinimumHitArea()
     }
 }
 

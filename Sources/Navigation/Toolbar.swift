@@ -80,6 +80,12 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
 /// One implementation, used by both the toolbar and the panel's back button so
 /// circle-chip affordances stay identical across the system.
 ///
+/// Both sizes take taps across at least 44 × 44 pt (the HIG minimum): the
+/// 36 pt `.regular` chip extends its hit area past the circle without changing
+/// layout. The chip doesn't grow with text size, so at accessibility sizes a
+/// long press shows the glyph and `accessibilityLabel` in the Large Content
+/// Viewer.
+///
 /// Disable it like any `Button`, with `.disabled(_:)`: the chip reads
 /// `\.isEnabled` from the environment, greys the glyph to
 /// `IMTheme.Icon.disabled`, and stops taps.
@@ -123,9 +129,17 @@ public struct IMToolbarButton: View {
                 // shadow, plus a dark-mode-only `selectionRing` hairline so the
                 // chip registers against the near-black page.
                 .imElevatedSurface(Circle())
+                // Takes taps across at least 44 × 44 pt, so the 36 pt
+                // `.regular` chip still meets the HIG minimum.
+                .imMinimumHitArea()
         }
         .buttonStyle(.plain)
         .accessibilityLabel(accessibilityLabel)
+        // The chip doesn't grow with text size, so a long press at
+        // accessibility sizes shows it in the Large Content Viewer.
+        .accessibilityShowsLargeContentViewer {
+            Label(accessibilityLabel, systemImage: systemImage)
+        }
     }
 
     /// Glyph color precedence: disabled (read from the environment) greys

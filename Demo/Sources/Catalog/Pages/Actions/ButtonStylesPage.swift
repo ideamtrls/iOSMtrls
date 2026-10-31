@@ -108,7 +108,7 @@ struct ButtonStylesPage: View {
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the label as a button and adds “dimmed” when disabled. The destructive role isn't announced, so make the label say what it destroys (“Delete Project”)."),
         .dynamicType("Labels use the body style and scale with text size. Filled buttons keep 22 pt above and below their label and grow with it; long labels wrap."),
-        .touchTarget("Ghost buttons hug their label, about 38 pt tall at the default size. Pair them with a filled button, or give a lone ghost a 44 pt minimum frame."),
+        .touchTarget("Filled buttons are row height. Ghost buttons draw about 38 pt tall at the default size and take taps across at least 44 pt, without changing layout."),
         .reduceMotion("Press feedback is a short opacity fade with no movement, so it's the same with Reduce Motion on."),
     ]
 }

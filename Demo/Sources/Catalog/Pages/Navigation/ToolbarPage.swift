@@ -120,7 +120,7 @@ struct ToolbarPage: View {
         .voiceOver("The toolbar is visual only: each slot's own controls are read in order, leading then trailing. Give every `IMToolbarButton` a clear `accessibilityLabel`, since the chip shows only a glyph."),
         .dynamicType("The title uses the headline style and scales with text size. Chips stay 36 pt, so very large sizes can crowd a long title."),
         .reduceMotion("No motion."),
-        .touchTarget("The toolbar adds no hit area of its own. `.regular` chips are 36 pt, under the 44 pt guideline, so keep clusters short."),
+        .touchTarget("The toolbar adds no hit area of its own. `.regular` chips draw at 36 pt and each take taps across 44 × 44 pt."),
     ]
 }
 

@@ -62,7 +62,7 @@ struct SearchFieldPage: View {
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the placeholder or the current query as a text field with a Search return key. Cancel is a button that exists only while the field has focus; the clear button is spoken as “Clear”. The magnifier is decoration, not read separately."),
         .dynamicType("The query uses the body style and Cancel uses the subheadline style; both scale with text size. The row keeps 22 pt above and below the text."),
-        .touchTarget("Tapping anywhere on the field row focuses it. Cancel is a text button sized to its label."),
+        .touchTarget("Tapping anywhere on the field row focuses it. Cancel and the clear button each take taps across at least 44 × 44 pt, reaching into the row's padding."),
         .reduceMotion("Cancel slides in and out with the theme's snap spring (`IMTokens.Motion.snapSpring`). Under Reduce Motion it fades in and out instead, with the gentle `overlayFade` (`resolved`)."),
     ]
 }

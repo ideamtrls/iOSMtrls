@@ -64,6 +64,8 @@ public struct IMSearchField: View {
                     Text("Cancel")
                         .font(.subheadline)
                         .foregroundStyle(IMTheme.Text.primary)
+                        // 44 pt tall to tap, inside the row's padding.
+                        .imMinimumHitArea()
                 }
                 // Slides in from the trailing edge; a plain fade under
                 // Reduce Motion.

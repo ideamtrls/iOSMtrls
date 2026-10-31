@@ -83,8 +83,8 @@ struct IconButtonPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads `accessibilityLabel` as a button. A badge isn't announced separately, so put the count in the label (“Notifications, 3 unread”). The `active` state isn't announced either; reflect it in the label (“Shuffle off”)."),
-        .dynamicType("The glyph is sized in points and doesn't scale with text size, and its badge stays at the default text size."),
-        .touchTarget("Medium and large meet the 44 pt minimum. Small is 32 pt, so keep it for dense rows with space around it."),
+        .dynamicType("The glyph is sized in points and doesn't scale with text size, and its badge stays at the default text size. At accessibility sizes, a long press shows the symbol and `accessibilityLabel` in the Large Content Viewer."),
+        .touchTarget("Every size takes taps across at least 44 × 44 pt. Small draws a 32 pt frame and extends its hit area invisibly to 44 pt, without changing layout."),
         .reduceMotion("Press feedback is a short opacity fade with no movement, so it's the same with Reduce Motion on."),
     ]
 }

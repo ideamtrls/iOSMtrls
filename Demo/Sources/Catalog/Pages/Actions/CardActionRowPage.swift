@@ -107,6 +107,7 @@ struct CardActionRowPage: View {
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("The row adds no accessibility element of its own. Each `IMCardButton` is read as a button in order, leading to trailing, so the fixed arrangement gives a predictable swipe order."),
         .dynamicType("Buttons scale with text size and the row stays on one line. Keep the count of buttons small so large sizes don't crowd the card."),
+        .touchTarget("Each button takes taps across at least 44 × 44 pt around its icon and count. Where neighbors' areas overlap, the `spacing.xl` gaps keep every glyph inside its own button's area, so a tap on a glyph always reaches that button."),
         .reduceMotion("No motion."),
     ]
 }

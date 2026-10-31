@@ -70,7 +70,7 @@ struct SecureFieldPage: View {
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the placeholder as a secure text field. The eye button is spoken as “Show password” or “Hide password” to match what a tap will do; without it, the clear button is spoken as “Clear”."),
         .dynamicType("Text uses the body style and scales with text size. The row keeps 22 pt above and below the text and grows with it."),
-        .touchTarget("The whole row focuses the field when tapped. The eye button is an icon sized to its glyph."),
+        .touchTarget("The whole row focuses the field when tapped. The eye and clear buttons take taps across 44 × 44 pt around their glyphs, reaching into the row's padding."),
         .reduceMotion("No motion."),
     ]
 }

@@ -88,10 +88,14 @@ public struct IMMenuPicker<Value: Hashable, Label: View>: View {
                         .foregroundStyle(IMTheme.Icon.muted)
                 }
             }
+            // The row padding goes inside the menu's label: a menu takes taps
+            // only within its laid-out frame (a content shape past it doesn't
+            // reach), so the whole padded row — never under 44 pt tall — opens
+            // the menu.
+            .imPickerRow()
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .imPickerRow()
     }
 }
 

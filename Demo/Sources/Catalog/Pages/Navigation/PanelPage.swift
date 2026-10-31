@@ -58,7 +58,7 @@ struct PanelPage: View {
         .voiceOver("The back chip reads “Back” as a button and runs the same dismiss the system back button does. The title is plain text rather than a header, so name the screen in your content too."),
         .dynamicType("The title uses the headline style and scales with text size; the 36 pt chips stay fixed."),
         .reduceMotion("The push, pop, and interactive edge-swipe back are all native system motion and follow the system Reduce Motion setting. The package adds no animation."),
-        .touchTarget("The back chip is 36 pt, under the 44 pt guideline. The system edge-swipe back works too."),
+        .touchTarget("The back chip draws a 36 pt circle and takes taps across 44 × 44 pt. The system edge-swipe back works too."),
     ]
 }
 
