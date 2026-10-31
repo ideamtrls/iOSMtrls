@@ -10,6 +10,11 @@ private let listRowTitleSubtitleSpacing: CGFloat = 2
 /// flush against neighboring rows or a container's surface. Horizontal
 /// leading/title/trailing layout, with internal padding for breathing room.
 ///
+/// The fill follows the `\.imSurfaceStyle` nesting contract: standing on the
+/// page (`.elevated`) the row paints its own fill; inside a `.imCard()`
+/// (`.flat`) it paints none, so `IMListRow(title: "Account").imCard()` keeps
+/// the card's rounded corners. The whole row stays hit-testable either way.
+///
 /// Pure visual: tap handling stays at the list level so callers can keep using
 /// `List`'s `.swipeActions` / `.contextMenu` / `.onTapGesture` plumbing.
 ///
@@ -88,7 +93,8 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
         }
         .padding(tokens.listRowInsets)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(IMTheme.Surface.primary)
+        // Own fill on the page, none inside a card (see `imFlatRowSurface`).
+        .imFlatRowSurface()
         // Selection ring is slightly thicker than the system hairline so
         // selected rows stand out against neighbors. `strokeBorder` keeps
         // the entire stroke inside the row bounds — a plain `.stroke` would

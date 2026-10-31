@@ -45,6 +45,10 @@ public struct IMSpinnerProgressViewStyle: ProgressViewStyle {
 /// Linear determinate progress on a full-bleed `IMTheme.Surface.primary` row.
 /// Renders the supplied `configuration.label` above the bar and
 /// `configuration.currentValueLabel` trailing the title.
+///
+/// Like `IMListRow`, the row paints its own fill only when standing on the
+/// page (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` (`.flat`) it
+/// paints none, so the card's rounded corners show.
 public struct IMBarProgressViewStyle: ProgressViewStyle {
     @Environment(\.imTokens) private var tokens
     /// Creates the bar style. Prefer the `.imBar` static accessor at call sites.
@@ -78,7 +82,7 @@ public struct IMBarProgressViewStyle: ProgressViewStyle {
         }
         .padding(tokens.listRowInsets)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(IMTheme.Surface.primary)
+        .imFlatRowSurface()
     }
 }
 

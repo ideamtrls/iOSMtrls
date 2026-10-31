@@ -49,6 +49,11 @@ public enum IMTagTint: Sendable, Hashable {
 /// `Label` view so callers can supply fully custom content while the capsule
 /// shape, tint fill, and foreground color remain on-system.
 ///
+/// The pill is always one line at its ideal width — it never wraps or
+/// compresses, at any text size. A row holding several tags should wrap
+/// itself at large sizes (a `ViewThatFits` falling back to a vertical stack,
+/// or a flow layout) rather than rely on the tags to shrink.
+///
 /// Use the `@ViewBuilder label` init for custom content:
 /// ```swift
 /// IMTag(tint: .success) { MyCustomView() }
@@ -97,11 +102,16 @@ public struct IMTag<Label: View>: View {
     public var body: some View {
         label
             .foregroundStyle(foreground)
+            // A pill never wraps: one line, at its ideal width. In a tight
+            // row the neighbors give way (or the caller wraps the row); the
+            // label is never hyphenated mid-word.
+            .lineLimit(1)
             .padding(.horizontal, tokens.spacing.sm)
             .padding(.vertical, tokens.spacing.xs)
             .background(
                 Capsule(style: .continuous).fill(fill)
             )
+            .fixedSize(horizontal: true, vertical: false)
     }
 }
 

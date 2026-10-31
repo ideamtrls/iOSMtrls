@@ -28,12 +28,17 @@ struct TagPage: View {
             ExampleGroup("Variants") {
                 ExamplePair("Tints") {
                     // example: Tints / Flat
-                    HStack(spacing: IMTheme.Spacing.sm) {
+                    let tags = Group {
                         IMTag("Draft")
                         IMTag("In Review", tint: .info)
                         IMTag("Live", tint: .success)
                         IMTag("Delayed", tint: .warning)
                         IMTag("Failed", tint: .destructive)
+                    }
+                    // One row while it fits; a column at large text sizes.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: IMTheme.Spacing.sm) { tags }
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) { tags }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
@@ -41,12 +46,17 @@ struct TagPage: View {
                     // end example
                 } card: {
                     // example: Tints / Card
-                    HStack(spacing: IMTheme.Spacing.sm) {
+                    let tags = Group {
                         IMTag("Draft")
                         IMTag("In Review", tint: .info)
                         IMTag("Live", tint: .success)
                         IMTag("Delayed", tint: .warning)
                         IMTag("Failed", tint: .destructive)
+                    }
+                    // One row while it fits; a column at large text sizes.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: IMTheme.Spacing.sm) { tags }
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) { tags }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
@@ -54,15 +64,24 @@ struct TagPage: View {
                 }
                 ExamplePair("With an icon") {
                     // example: With an icon / Flat
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                        HStack(spacing: IMTheme.Spacing.sm) {
-                            IMTag("Draft", systemImage: "pencil")
-                            IMTag("In Review", systemImage: "eye", tint: .info)
-                            IMTag("Live", systemImage: "checkmark", tint: .success)
+                    let planning = Group {
+                        IMTag("Draft", systemImage: "pencil")
+                        IMTag("In Review", systemImage: "eye", tint: .info)
+                        IMTag("Live", systemImage: "checkmark", tint: .success)
+                    }
+                    let trouble = Group {
+                        IMTag("Delayed", systemImage: "clock", tint: .warning)
+                        IMTag("Failed", systemImage: "xmark", tint: .destructive)
+                    }
+                    // Two rows while they fit; a column at large text sizes.
+                    ViewThatFits(in: .horizontal) {
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                            HStack(spacing: IMTheme.Spacing.sm) { planning }
+                            HStack(spacing: IMTheme.Spacing.sm) { trouble }
                         }
-                        HStack(spacing: IMTheme.Spacing.sm) {
-                            IMTag("Delayed", systemImage: "clock", tint: .warning)
-                            IMTag("Failed", systemImage: "xmark", tint: .destructive)
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                            planning
+                            trouble
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -71,15 +90,24 @@ struct TagPage: View {
                     // end example
                 } card: {
                     // example: With an icon / Card
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                        HStack(spacing: IMTheme.Spacing.sm) {
-                            IMTag("Draft", systemImage: "pencil")
-                            IMTag("In Review", systemImage: "eye", tint: .info)
-                            IMTag("Live", systemImage: "checkmark", tint: .success)
+                    let planning = Group {
+                        IMTag("Draft", systemImage: "pencil")
+                        IMTag("In Review", systemImage: "eye", tint: .info)
+                        IMTag("Live", systemImage: "checkmark", tint: .success)
+                    }
+                    let trouble = Group {
+                        IMTag("Delayed", systemImage: "clock", tint: .warning)
+                        IMTag("Failed", systemImage: "xmark", tint: .destructive)
+                    }
+                    // Two rows while they fit; a column at large text sizes.
+                    ViewThatFits(in: .horizontal) {
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                            HStack(spacing: IMTheme.Spacing.sm) { planning }
+                            HStack(spacing: IMTheme.Spacing.sm) { trouble }
                         }
-                        HStack(spacing: IMTheme.Spacing.sm) {
-                            IMTag("Delayed", systemImage: "clock", tint: .warning)
-                            IMTag("Failed", systemImage: "xmark", tint: .destructive)
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                            planning
+                            trouble
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -111,23 +139,41 @@ struct TagPage: View {
             ExampleGroup("Composition") {
                 ExamplePair("Beside a title") {
                     // example: Beside a title / Flat
-                    HStack {
-                        Text("Spring Launch")
-                            .font(.headline)
-                        Spacer()
-                        IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
+                    let title = Text("Spring Launch").font(.headline)
+                    let tag = IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
+                    // Side by side while they fit; stacked at large text sizes.
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            title
+                            Spacer()
+                            tag
+                        }
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                            title
+                            tag
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
                     // end example
                 } card: {
                     // example: Beside a title / Card
-                    HStack {
-                        Text("Spring Launch")
-                            .font(.headline)
-                        Spacer()
-                        IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
+                    let title = Text("Spring Launch").font(.headline)
+                    let tag = IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
+                    // Side by side while they fit; stacked at large text sizes.
+                    ViewThatFits(in: .horizontal) {
+                        HStack {
+                            title
+                            Spacer()
+                            tag
+                        }
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                            title
+                            tag
+                        }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
                     // end example
                 }
@@ -160,7 +206,7 @@ struct TagPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the label text, preceded by the symbol's own description when one is set. A tag is not interactive. Color alone carries the tint, so make the text say the status (“Blocked”, not just red)."),
-        .dynamicType("Text uses the caption style and scales with text size; padding stays fixed, so the capsule grows with its label."),
+        .dynamicType("Text uses the caption style and scales with text size; padding stays fixed, so the capsule grows with its label. The pill stays on one line and never wraps, so a row of tags should wrap itself at large sizes, as these examples do with `ViewThatFits`."),
         .contrast("Charged tints draw the role color as text over a faint wash of the same color. Neutral uses primary text on the neutral fill."),
         .reduceMotion("No motion."),
     ]
@@ -168,10 +214,15 @@ struct TagPage: View {
 
 private struct PreviewTags: View {
     var body: some View {
-        HStack(spacing: IMTheme.Spacing.sm) {
+        let tags = Group {
             IMTag("Draft")
             IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
             IMTag("Blocked", systemImage: "xmark.octagon.fill", tint: .destructive)
+        }
+        // Tags never wrap, so the row does: a column at large text sizes.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: IMTheme.Spacing.sm) { tags }
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) { tags }
         }
     }
 }

@@ -21,7 +21,10 @@ import SwiftUI
 ///   double-padding or stacking shadows when surfaces sit inside surfaces.
 ///
 /// The card always sets `.flat` on its own content slot, so any further
-/// surface primitives nested below demote in turn.
+/// surface primitives nested below demote in turn — including the self-filled
+/// flat rows (`IMListRow`, `.imRow` `LabeledContent`, `.imBar`), which skip
+/// their own square fill there so the card's rounded corners stay visible
+/// even though the content isn't clipped.
 private struct CardModifier: ViewModifier {
     @Environment(\.imSurfaceStyle) private var inheritedStyle
     @Environment(\.imTokens) private var tokens

@@ -13,7 +13,9 @@ import SwiftUI
 /// - `.flat` — content sits on a full-bleed `IMTheme.Surface.primary` fill
 ///   without rounded corners or elevation, matching the row treatment
 ///   `IMListRow` uses. Use for prose / reading-style blocks where the card
-///   chrome would be visual noise.
+///   chrome would be visual noise. Like `IMListRow`, the block paints that
+///   fill only when standing on the page (`\.imSurfaceStyle == .elevated`);
+///   inside a `.imCard()` it paints none and rides on the card's surface.
 ///
 /// The header sits inset from the screen edge (matching `catalogGroup`'s
 /// horizontal-inset convention); for `.card` the card stretches full width
@@ -80,11 +82,12 @@ public struct IMSection<Content: View>: View {
                 .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         case .flat:
             // Full-bleed surface fill, no rounded corners, no elevation —
-            // same treatment IMListRow uses for in-flow reading blocks.
+            // same treatment IMListRow uses for in-flow reading blocks, and
+            // the same nesting contract: no fill inside a card.
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(tokens.spacing.lg)
-                .background(IMTheme.Surface.primary)
+                .imFlatRowSurface()
         }
     }
 }

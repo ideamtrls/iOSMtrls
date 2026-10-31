@@ -63,7 +63,7 @@ Building blocks (`Scaffold/`):
 - **`CodeBlock(code)`** — "Swift" caption, a Copy button (`.imGhost`, copies to `UIPasteboard`, success haptic, "Copied" for 1.5 s), and the code in `tokens.typography.code` (monospaced `.footnote`), selectable, in a horizontal `ScrollView` that bleeds to the edges of its card or flat region; always left-to-right.
 - **`ParameterTable`** — stacked rows on compact width (name, type, purpose, "Default …"), a four-column `Grid` (Name · Type · Default · Purpose) on regular width, in `.imCard(padding: .imBlock)`.
 - **`AccessibilityNotes`** — icon column + topic + note per row, in `.imCard(padding: .imBlock)`.
-- **`RelatedLinks`** — chevron `IMListRow`s (Showcase targets show `ShowcaseGlyph`), `IMDivider`s between, clipped to the card radius, `.imCard()`; taps call `openEntry`.
+- **`RelatedLinks`** — chevron `IMListRow`s (Showcase targets show `ShowcaseGlyph`), `IMDivider`s between, in a bare `.imCard()` (no clip — rows in a card paint no fill of their own, so the corners stay round); taps call `openEntry`.
 - Parameter purposes and accessibility notes render inline Markdown (`Text(markdown:)`), so `` `code` `` spans show monospaced.
 
 ### Stage layouts — `StageLayout`

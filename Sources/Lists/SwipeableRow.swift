@@ -176,6 +176,18 @@ public struct IMSwipeableRow<Content: View>: View {
             .background(alignment: .trailing) {
                 if hasRevealedTray || isOpen {
                     actionTray
+                        // Draw only the strip the shifted row has uncovered.
+                        // A row inside a card paints no fill of its own (the
+                        // `imSurfaceStyle` nesting contract), so an unmasked
+                        // tray would show through it at rest and mid-drag.
+                        // The mask width derives from the same offset as the
+                        // row, so both move in one transaction.
+                        .mask(alignment: .trailing) {
+                            Rectangle().frame(width: max(0, -displayedOffset))
+                        }
+                        // Taps reach the tray only while it is open, never
+                        // through a resting row.
+                        .allowsHitTesting(isOpen)
                         // Hide the tray from VoiceOver while closed so a
                         // resting row doesn't announce phantom
                         // "Delete"/"Archive" buttons.

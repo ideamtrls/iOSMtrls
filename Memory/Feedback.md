@@ -3,7 +3,7 @@ scope: Transient and status feedback — banners, toasts, the loading overlay, e
 globs:
   - Sources/Feedback/**
 keywords: [imBanner, IMBanner, imToast, IMToast, IMTransientItem, imAutoDismiss, anchor, scrim, imLoadingOverlay, IMEmptyState, IMEmptyStateAction, IMEmptyStateActionButton, ContentUnavailableView, imSpinner, imBar, imRow, IMSkeleton, imShimmer, shimmer, loading states, IMOverlayActivePreferenceKey, IMModalBackdrop]
-updated: 2026-10-30
+updated: 2026-10-31
 ---
 
 # Feedback
@@ -28,7 +28,7 @@ Themed wrapper over iOS 17+ `ContentUnavailableView` (keeps system a11y: large i
 
 ## ProgressView styles — `ProgressView.swift`
 - `.imSpinner` — centered `.circular` spinner + caption label below, wrapped in `.imCard()` for full-screen loading. `.imSpinner(compact: true)` drops the card so it composes inline inside an existing card.
-- `.imBar` — `IMBarProgressViewStyle`. Linear determinate bar, **6pt track** (deliberately thinner than any spacing token so it reads as an indicator). Renders `configuration.label` as title with `configuration.currentValueLabel` trailing, bar below = separator track + `Color.accentColor` fill via `GeometryReader * fractionCompleted`. NOTE: this is a **full-bleed `Surface.primary` row, NOT card-framed** (unlike `.imSpinner`, which wraps itself in a card).
+- `.imBar` — `IMBarProgressViewStyle`. Linear determinate bar, **6pt track** (deliberately thinner than any spacing token so it reads as an indicator). Renders `configuration.label` as title with `configuration.currentValueLabel` trailing, bar below = separator track + `Color.accentColor` fill via `GeometryReader * fractionCompleted`. NOTE: this is a **full-bleed `Surface.primary` row, NOT card-framed** (unlike `.imSpinner`, which wraps itself in a card). The fill follows the `imSurfaceStyle` nesting contract via the internal `imFlatRowSurface()` (`Layout.md`): painted on the page, skipped inside a `.imCard()` so the card's rounded corners show.
 
 ## Loading states — `.imShimmer()` + `IMSkeleton` (`Skeleton.swift`)
 **`.imShimmer()` is the public shimmer modifier**, and the **preferred loading pattern is to shimmer the *real* view redacted** — `realView.redacted(reason: .placeholder).imShimmer()` — so the placeholder reuses the finished layout instead of a hand-maintained skeleton twin (one source of truth). `imShimmer()` runs the sweep over *any* content, masked to what it draws.

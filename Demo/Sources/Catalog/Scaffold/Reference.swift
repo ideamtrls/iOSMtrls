@@ -225,7 +225,6 @@ struct RelatedLinks: View {
                 .buttonStyle(.plain)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
         .imCard()
     }
 }

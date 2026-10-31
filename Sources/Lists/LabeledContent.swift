@@ -3,6 +3,10 @@ import SwiftUI
 /// Full-bleed row for label/value pairs. Non-tappable cousin of `IMListRow` —
 /// idiomatic because `LabeledContent` is the SwiftUI stock primitive for
 /// label/value.
+///
+/// Like `IMListRow`, it paints its own `IMTheme.Surface.primary` fill only
+/// when standing on the page (`\.imSurfaceStyle == .elevated`); inside a
+/// `.imCard()` (`.flat`) it paints none, so the card's rounded corners show.
 public struct IMRowLabeledContentStyle: LabeledContentStyle {
     @Environment(\.imTokens) private var tokens
     /// Creates the row style. Prefer the `.imRow` static accessor at call sites.
@@ -21,12 +25,13 @@ public struct IMRowLabeledContentStyle: LabeledContentStyle {
         }
         .padding(tokens.listRowInsets)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(IMTheme.Surface.primary)
+        .imFlatRowSurface()
     }
 }
 
 extension LabeledContentStyle where Self == IMRowLabeledContentStyle {
-    /// Full-bleed label/value row on `IMTheme.Surface.primary`.
+    /// Full-bleed label/value row on `IMTheme.Surface.primary` — or on the
+    /// enclosing card's surface when placed inside a `.imCard()`.
     public static var imRow: IMRowLabeledContentStyle { .init() }
 }
 
