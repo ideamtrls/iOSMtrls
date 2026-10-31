@@ -151,6 +151,48 @@ struct RemoteImagePage: View {
                     .imCard(padding: .imBlock)
                     // end example
                 }
+                ExamplePair("Any width and height") {
+                    // example: Any width and height / Flat
+                    VStack(spacing: IMTheme.Spacing.sm) {
+                        IMRemoteImage(
+                            url: URL(string: "https://picsum.photos/seed/harbor/800/400"),
+                            cornerRadius: IMTheme.Radius.md
+                        )
+                        .frame(height: 160)
+                        HStack(spacing: IMTheme.Spacing.sm) {
+                            ForEach(["orchard", "harbor", "mountain"], id: \.self) { seed in
+                                IMRemoteImage(
+                                    url: URL(string: "https://picsum.photos/seed/\(seed)/300/400"),
+                                    cornerRadius: IMTheme.Radius.md
+                                )
+                                .aspectRatio(3 / 4, contentMode: .fit)
+                            }
+                        }
+                    }
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Any width and height / Card
+                    VStack(spacing: IMTheme.Spacing.sm) {
+                        IMRemoteImage(
+                            url: URL(string: "https://picsum.photos/seed/harbor/800/400"),
+                            cornerRadius: IMTheme.Radius.md
+                        )
+                        .frame(height: 160)
+                        HStack(spacing: IMTheme.Spacing.sm) {
+                            ForEach(["orchard", "harbor", "mountain"], id: \.self) { seed in
+                                IMRemoteImage(
+                                    url: URL(string: "https://picsum.photos/seed/\(seed)/300/400"),
+                                    cornerRadius: IMTheme.Radius.md
+                                )
+                                .aspectRatio(3 / 4, contentMode: .fit)
+                            }
+                        }
+                    }
+                    .imCard(padding: .imBlock)
+                    // end example
+                }
             }
 
             ExampleGroup("Content") {
@@ -208,8 +250,8 @@ struct RemoteImagePage: View {
             "Image source. `nil`, loading, and failure all show the fallback; a failed load retries when the view reappears."
         ),
         .init(
-            "size", type: "CGFloat",
-            "Edge length of the square frame, in points."
+            "size", type: "CGFloat?", default: "nil",
+            "Edge length of a square frame, in points. `nil` fills whatever frame the image is given — `.frame(height:)`, `.aspectRatio(_:contentMode:)`, a grid cell."
         ),
         .init(
             "cornerRadius", type: "CGFloat?", default: "nil",
@@ -217,7 +259,7 @@ struct RemoteImagePage: View {
         ),
         .init(
             "contentMode", type: "ContentMode", default: ".fill",
-            "`.fill` crops to the square; `.fit` letterboxes the whole image."
+            "`.fill` crops to the frame; `.fit` letterboxes the whole image."
         ),
         .init(
             "fallbackSystemImage", type: "String", default: "\"photo\"",
@@ -235,16 +277,17 @@ struct RemoteImagePage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("With `accessibilityLabel`, the frame is one image VoiceOver reads by that label, whether the photo or the fallback is showing. Without it, the image is decorative and hidden from VoiceOver."),
-        .dynamicType("The frame is a fixed point size and does not scale with text size."),
+        .dynamicType("The image takes the size it is given — `size:` or its frame — and does not scale with text size."),
         .reduceMotion("No motion. The image appears when it loads, and a cached image shows on the first frame."),
     ]
 }
 
 private let mountainURL = URL(string: "https://picsum.photos/seed/mountain/400")
 
-/// Source, size, corner radius, and content mode, live.
+/// Source, square or full-width, size, corner radius, and content mode, live.
 private struct RemoteImagePlayground: View {
     @State private var loadsImage = true
+    @State private var fillsWidth = false
     @State private var size = 140
     @State private var rounded = true
     @State private var fits = false
@@ -253,20 +296,23 @@ private struct RemoteImagePlayground: View {
         Playground {
             IMRemoteImage(
                 url: loadsImage ? mountainURL : nil,
-                size: CGFloat(size),
+                size: fillsWidth ? nil : CGFloat(size),
                 cornerRadius: rounded ? IMTheme.Radius.lg : nil,
                 contentMode: fits ? .fit : .fill
             )
+            .frame(height: fillsWidth ? CGFloat(size) : nil)
             .frame(maxWidth: .infinity, alignment: .leading)
             .imCard(padding: .imBlock)
         } controls: {
             Toggle("Load image", isOn: $loadsImage)
                 .toggleStyle(.imRow)
+            Toggle("Fill the width", isOn: $fillsWidth)
+                .toggleStyle(.imRow)
             Toggle("Large corner radius", isOn: $rounded)
                 .toggleStyle(.imRow)
             Toggle("Fit", isOn: $fits)
                 .toggleStyle(.imRow)
-            IMStepper("Size", value: $size, in: 60...200, step: 20)
+            IMStepper(fillsWidth ? "Height" : "Size", value: $size, in: 60...200, step: 20)
         } code: {
             codeText
         }
@@ -275,11 +321,12 @@ private struct RemoteImagePlayground: View {
     private var codeText: String {
         var args = [
             loadsImage ? "url: URL(string: \"https://picsum.photos/seed/mountain/400\")" : "url: nil",
-            "size: \(size)",
         ]
+        if !fillsWidth { args.append("size: \(size)") }
         if rounded { args.append("cornerRadius: IMTheme.Radius.lg") }
         if fits { args.append("contentMode: .fit") }
-        return "IMRemoteImage(\n" + args.map { "    " + $0 }.joined(separator: ",\n") + "\n)"
+        let call = "IMRemoteImage(\n" + args.map { "    " + $0 }.joined(separator: ",\n") + "\n)"
+        return fillsWidth ? call + "\n.frame(height: \(size))" : call
     }
 }
 

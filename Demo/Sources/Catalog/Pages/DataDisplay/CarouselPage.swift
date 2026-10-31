@@ -86,10 +86,9 @@ private struct StoryCard: View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
             IMRemoteImage(
                 url: URL(string: "https://picsum.photos/seed/\(story.seed)/600/400"),
-                size: 120,
                 cornerRadius: IMTheme.Radius.md
             )
-            .frame(maxWidth: .infinity)
+            .frame(height: 120)
             Text(story.kicker)
                 .font(.caption)
                 .foregroundStyle(IMTheme.Text.secondary)
