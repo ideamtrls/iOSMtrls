@@ -140,7 +140,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 ### Feedback
 
-- ``SwiftUICore/View/imBanner(item:)``
+- ``SwiftUICore/View/imBanner(item:onTap:)``
 - ``IMBanner``
 - ``SwiftUICore/View/imToast(item:anchor:)``
 - ``IMToast``

@@ -41,6 +41,12 @@ struct BannerPage: View {
                     OverlayDemoLauncher { TrialScreen() }
                 }
             }
+
+            ExampleGroup("Interaction") {
+                Example("Tap to act") {
+                    OverlayDemoLauncher { SuggestionScreen() }
+                }
+            }
         }
     }
 
@@ -48,6 +54,10 @@ struct BannerPage: View {
         .init(
             ".imBanner(item:)", type: "Binding<IMBanner.Item?>",
             "Presents a banner while the binding is non-nil and clears it on dismissal. Attach it to the scene-root view so the banner covers the full screen."
+        ),
+        .init(
+            "onTap", type: "((IMBanner.Item) -> Void)?", default: "nil",
+            "Runs when the banner is tapped, with the presented item, and then the banner dismisses. Swiping up and the timer never call it. Leave it nil for a banner that only informs."
         ),
         .init(
             "id", type: "UUID", default: "UUID()",
@@ -69,7 +79,7 @@ struct BannerPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The banner is a plain element: VoiceOver reads the glyph, the title, then the message. Tapping it, or swiping up, dismisses it. Keep the title self-explanatory, because the banner can leave before it is reached."),
+        .voiceOver("The banner is a plain element: VoiceOver reads the glyph, the title, then the message. Tapping it, or swiping up, dismisses it. With an `onTap` action the banner is announced as a button, and activating it runs the action before it dismisses. Keep the title self-explanatory, because the banner can leave before it is reached."),
         .dynamicType("Title and message scale with text size, and the card grows in height to fit; long messages wrap."),
         .reduceMotion("The slide-in from the top becomes a cross-dissolve, and the spring softens to a gentle ease."),
         .contrast("Each style pairs its tint with a different SF Symbol, so status never relies on color alone."),
@@ -191,6 +201,35 @@ private struct TrialScreen: View {
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .imBanner(item: $banner)
+    }
+}
+// end example
+
+// example: Tap to act
+private struct SuggestionScreen: View {
+    @State private var banner: IMBanner.Item?
+    @State private var name = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            IMFieldLabel("Project name")
+            IMTextField(text: $name, placeholder: "Untitled")
+            Button("Suggest a Name") {
+                banner = IMBanner.Item(
+                    title: "Try \"Harbor Lights\"",
+                    message: "Tap to use this name.",
+                    style: .info,
+                    duration: .seconds(8)
+                )
+            }
+            .buttonStyle(.imPrimary)
+            .padding(.top, IMTheme.Spacing.lg)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imBanner(item: $banner) { _ in
+            name = "Harbor Lights"
+        }
     }
 }
 // end example

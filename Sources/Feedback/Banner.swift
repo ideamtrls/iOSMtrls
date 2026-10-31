@@ -41,6 +41,7 @@ public enum IMBanner {
 
 private struct BannerModifier: ViewModifier {
     @Binding var item: IMBanner.Item?
+    let onTap: ((IMBanner.Item) -> Void)?
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -97,7 +98,11 @@ private struct BannerModifier: ViewModifier {
                                 threshold: tokens.motion.dismissThresholdCompact,
                                 onDismiss: { self.item = nil }
                             )
-                            .onTapGesture { self.item = nil }
+                            .onTapGesture {
+                                onTap?(item)
+                                self.item = nil
+                            }
+                            .accessibilityAddTraits(onTap == nil ? [] : .isButton)
                             // Slides in from the top under normal motion; straight
                             // cross-dissolve under Reduce Motion.
                             .transition(.imPresentationEdge(.top, reduceMotion: reduceMotion))
@@ -154,12 +159,20 @@ extension View {
     /// `.sheet(item:)`. Attach to your scene-root view so the banner overlays
     /// the full screen.
     ///
+    /// Pass `onTap` to make the banner actionable: a tap calls it with the
+    /// presented item, then dismisses. Swiping up and the auto-dismiss timer
+    /// never call it. With an `onTap`, VoiceOver announces the banner as a
+    /// button.
+    ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
     /// hub fades its button out of the banner's way — overlays take the
     /// user's attention and always render above a floating hub.
-    public func imBanner(item: Binding<IMBanner.Item?>) -> some View {
-        modifier(BannerModifier(item: item))
+    public func imBanner(
+        item: Binding<IMBanner.Item?>,
+        onTap: ((IMBanner.Item) -> Void)? = nil
+    ) -> some View {
+        modifier(BannerModifier(item: item, onTap: onTap))
     }
 }
 

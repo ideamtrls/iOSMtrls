@@ -106,7 +106,7 @@ a tile out, exactly as you would on a `Button`.
 
 The floating button stays above the scene's content and above pushed panels, because panels are
 navigation. It is never drawn on top of an overlay. ``SwiftUICore/View/imSheet(isPresented:height:content:)``,
-``SwiftUICore/View/imBanner(item:)``, ``SwiftUICore/View/imToast(item:anchor:)``,
+``SwiftUICore/View/imBanner(item:onTap:)``, ``SwiftUICore/View/imToast(item:anchor:)``,
 ``SwiftUICore/View/imAlert(item:)``, ``SwiftUICore/View/imActionsOverlay(isPresented:content:)``, and
 ``SwiftUICore/View/imLoadingOverlay(isPresented:message:)`` each report their presentation up the
 view tree through ``IMOverlayActivePreferenceKey``, and the hub fades its button out while any
