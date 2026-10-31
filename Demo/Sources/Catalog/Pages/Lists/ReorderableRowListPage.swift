@@ -1,0 +1,103 @@
+import SwiftUI
+import iOSMtrls
+
+struct ReorderableRowListPage: View {
+    static let entry = ComponentEntry(
+        id: "reorderableRowList",
+        category: .lists,
+        title: "Reorderable Row List",
+        summary: "Drag-to-reorder list of flat rows",
+        systemImage: "line.3.horizontal",
+        keywords: ["IMReorderableRowList", "reorder", "drag", "onMove", "editMode", "EditMode", "List", "rowInsets"],
+        related: ["listRow", "reorderableCardList", "swipeableRow", "nowPlayingScene"]
+    ) { ReorderableRowListPage() }
+
+    var body: some View {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            LongPressQueue()
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Long-press to reorder") {
+                    LongPressQueue()
+                }
+                Example("Edit button") {
+                    EditableQueue()
+                }
+            }
+        }
+    }
+
+    static let parameters: [ComponentParameter] = [
+        .init("items", type: "Binding<[Item]>", "The ordered items. A committed move writes the new order back."),
+        .init("id", type: "KeyPath<Item, ID>", "Stable identity per item. Omit it when `Item` is `Identifiable`."),
+        .init("editMode", type: "Binding<EditMode>?", default: "nil", "Drives edit state from your own Edit/Done button. Omitted, state stays internal and a long press reorders with no handles."),
+        .init("rowInsets", type: "EdgeInsets", default: "EdgeInsets()", "Insets around each row. Zero lets full-bleed rows touch the edges."),
+        .init("content", type: "(Item) -> some View", "Builds one row. Pair it with `IMListRow`, not `IMListCard`."),
+    ]
+
+    static let accessibility: [AccessibilityNote] = [
+        .voiceOver("Backed by SwiftUI's `List` with `.onMove`, so VoiceOver offers the system's move up and move down actions on each row. Rows read as their own content."),
+        .dynamicType("Rows scale as `IMListRow` does; the list scrolls inside whatever frame you give it."),
+        .reduceMotion("No custom motion. Lift and drop use the system's native reorder animation."),
+    ]
+}
+
+private struct Track: Identifiable {
+    let id: Int
+    let title: String
+    let show: String
+}
+
+private extension [Track] {
+    static let queue: [Track] = [
+        .init(id: 1, title: "Reasoning about reasoning", show: "Latent Notes"),
+        .init(id: 2, title: "Cache-warm policies", show: "Distributed Diaries"),
+        .init(id: 3, title: "What \"agentic\" really means", show: "Latent Notes"),
+        .init(id: 4, title: "Long context vs. retrieval", show: "Distributed Diaries"),
+        .init(id: 5, title: "Speculative decoding, plain", show: "The Inference Hour"),
+    ]
+}
+
+// example: Long-press to reorder
+private struct LongPressQueue: View {
+    @State private var queue: [Track] = .queue
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+            Text("Long-press a row, then drag it.")
+                .font(.caption)
+                .foregroundStyle(IMTheme.Text.secondary)
+            IMReorderableRowList($queue) { track in
+                IMListRow(title: track.title, subtitle: track.show)
+            }
+            .frame(height: 340)
+        }
+    }
+}
+// end example
+
+// example: Edit button
+private struct EditableQueue: View {
+    @State private var queue: [Track] = .queue
+    @State private var editMode: EditMode = .inactive
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+            HStack {
+                Text("Tap Edit, then drag the handles.")
+                    .font(.caption)
+                    .foregroundStyle(IMTheme.Text.secondary)
+                Spacer()
+                Button(editMode.isEditing ? "Done" : "Edit") {
+                    editMode = editMode.isEditing ? .inactive : .active
+                }
+                .buttonStyle(.imGhost)
+            }
+            IMReorderableRowList($queue, editMode: $editMode) { track in
+                IMListRow(title: track.title, subtitle: track.show)
+            }
+            .frame(height: 340)
+        }
+    }
+}
+// end example
