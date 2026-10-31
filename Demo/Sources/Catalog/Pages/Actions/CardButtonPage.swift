@@ -79,7 +79,7 @@ struct CardButtonPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads `accessibilityLabel` as a button and ignores the visible count, so fold the count in when it matters (“Like, 48”). The `active` state isn't announced; reflect it in the label (“Liked”)."),
-        .dynamicType("The icon and count use the caption style and scale with text size. At accessibility sizes, a long press shows the symbol and count (or `accessibilityLabel`, when icon-only) in the Large Content Viewer; a custom label shows its own content."),
+        .dynamicType("The icon and count use the caption style and scale with text size up to `.xxxLarge`, the largest non-accessibility size, then stop, always on one line at their ideal width, so a count never wraps or clips. At accessibility sizes, a long press shows the symbol and count (or `accessibilityLabel`, when icon-only) in the Large Content Viewer; a custom label shows its own content."),
         .touchTarget("The button draws only as large as its icon and count (an icon-only “•••” is about 13 × 3 pt) but takes taps across at least 44 × 44 pt centered on it, without changing layout."),
         .reduceMotion("Press feedback is a short opacity fade with no movement, so it's the same with Reduce Motion on."),
     ]

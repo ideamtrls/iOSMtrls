@@ -27,6 +27,11 @@ import SwiftUI
 /// count, icon+badge composite) while keeping the fixed treatment — caption
 /// font, muted/active foreground, press-dim — applied in the generic body.
 ///
+/// **Large text** — the label scales with text size up to `.xxxLarge`, the
+/// largest non-accessibility size, and stops there, always on one line at its
+/// ideal width, so a count never wraps or clips and a row of card buttons
+/// keeps fitting beside the card's content.
+///
 /// **Hit area** — the button draws only as large as its icon and count, but
 /// takes taps across at least 44 × 44 pt (the HIG minimum), centered on its
 /// content, without changing layout. **Large Content Viewer** — at
@@ -89,6 +94,12 @@ public struct IMCardButton<Label: View>: View {
             }
             .font(tokens.typography.caption)
             .foregroundStyle(active ? activeTint : IMTheme.Icon.muted)
+            // One line at its ideal width: a count never wraps a digit per
+            // line or truncates.
+            .fixedSize()
+            // A compact action stops growing at the largest non-accessibility
+            // size, so a row of them keeps fitting beside the card's content.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             // Takes taps across at least 44 × 44 pt around the drawn icon
             // and count (an icon-only "•••" draws about 13 × 3 pt).
             .imMinimumHitArea()

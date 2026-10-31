@@ -115,7 +115,7 @@ Apple's HIG minimum is a package rule. Where a control **draws** smaller than 44
 
 ## Large Content Viewer — controls that don't grow with text size
 
-A control whose content stays a fixed size at large text shows the **Large Content Viewer** on long press at accessibility sizes: `.accessibilityShowsLargeContentViewer { Label(accessibilityLabel, systemImage: systemImage) }` where the visible content is icon-only. Carried by `IMIconButton` and `IMToolbarButton` (fixed point-size glyphs) and `IMCardButton` (a compact caption-size action, `Actions.md`): its string convenience shows `Label(count ?? accessibilityLabel, systemImage:)`, a custom label the parameterless `.accessibilityShowsLargeContentViewer()`.
+A control whose content stays a fixed size at large text shows the **Large Content Viewer** on long press at accessibility sizes: `.accessibilityShowsLargeContentViewer { Label(accessibilityLabel, systemImage: systemImage) }` where the visible content is icon-only. Carried by `IMIconButton` and `IMToolbarButton` (fixed point-size glyphs) and `IMCardButton` (Dynamic Type capped at `.xxxLarge`, `Actions.md`): its string convenience shows `Label(count ?? accessibilityLabel, systemImage:)`, a custom label the parameterless `.accessibilityShowsLargeContentViewer()`.
 
 ## Mirroring stock SwiftUI names is OK
 
