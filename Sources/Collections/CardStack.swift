@@ -317,7 +317,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
 
 // MARK: - Previews
 
-private struct CardStackPreviewContent: View {
+struct CardStackPreviewContent: View {
     struct Episode: Identifiable {
         let id: Int
         let title: String

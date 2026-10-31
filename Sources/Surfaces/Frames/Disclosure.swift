@@ -98,7 +98,7 @@ private struct DisclosureBody: View {
 
 // MARK: - Previews
 
-private struct DisclosurePreviewContent: View {
+struct DisclosurePreviewContent: View {
     @Binding var isExpanded: Bool
 
     var body: some View {

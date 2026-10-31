@@ -69,7 +69,7 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
 
 // MARK: - Previews
 
-private struct ReorderableRowListPreviewContent: View {
+struct ReorderableRowListPreviewContent: View {
     struct Track: Identifiable {
         let id: Int
         let title: String

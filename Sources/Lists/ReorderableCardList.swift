@@ -198,7 +198,7 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
 
 // MARK: - Previews
 
-private struct ReorderableCardListPreviewContent: View {
+struct ReorderableCardListPreviewContent: View {
     struct Task: Identifiable {
         let id: Int
         let title: String

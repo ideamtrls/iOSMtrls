@@ -156,7 +156,7 @@ extension IMActionGridButton where Label == IMActionGridButtonStringLabel {
 
 // MARK: - Previews
 
-private struct ActionGridButtonPreviewContent: View {
+struct ActionGridButtonPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             HStack(spacing: IMTheme.Spacing.md) {

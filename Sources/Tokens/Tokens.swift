@@ -232,7 +232,7 @@ private struct IMTokensTransformModifier: ViewModifier {
 
 // MARK: - Previews
 
-private struct TokensOverridePreviewContent: View {
+struct TokensOverridePreviewContent: View {
     @Environment(\.imTokens) private var tokens
 
     var body: some View {

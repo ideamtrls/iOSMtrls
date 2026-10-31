@@ -245,7 +245,7 @@ extension IMToolbar where Leading == EmptyView, Trailing == EmptyView {
 
 // MARK: - Previews
 
-private struct ToolbarPreviewContent: View {
+struct ToolbarPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // Full toolbar: leading + title + trailing

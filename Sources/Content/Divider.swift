@@ -25,7 +25,7 @@ public struct IMDivider: View {
 
 // MARK: - Previews
 
-private struct DividerPreviewContent: View {
+struct DividerPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // Full-width hairline.

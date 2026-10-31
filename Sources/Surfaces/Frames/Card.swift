@@ -87,7 +87,7 @@ extension View {
 
 // MARK: - Previews
 
-private struct CardPreviewContent: View {
+struct CardPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // Elevated card — standard use

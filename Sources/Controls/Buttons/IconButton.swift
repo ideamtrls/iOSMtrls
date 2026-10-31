@@ -124,7 +124,7 @@ public enum IMIconButtonSize: Sendable {
 
 // MARK: - Previews
 
-private struct IconButtonPreviewContent: View {
+struct IconButtonPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // Size variants

@@ -54,7 +54,7 @@ public struct IMColorPicker: View {
 
 // MARK: - Previews
 
-private struct ColorPickerPreviewContent: View {
+struct ColorPickerPreviewContent: View {
     @Binding var accent: Color
     @Binding var fill: Color
 

@@ -353,7 +353,7 @@ extension IMTimeline where Marker == IMTimelineDot {
 
 // MARK: - Previews
 
-private struct TimelinePreviewContent: View {
+struct TimelinePreviewContent: View {
     // Named event type used by both preview sections.
     private struct Event: Identifiable {
         let id: Int

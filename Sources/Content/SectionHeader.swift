@@ -72,7 +72,7 @@ extension IMSectionHeader where Content == IMSectionHeaderStringLabel {
 
 // MARK: - Previews
 
-private struct SectionHeaderPreviewContent: View {
+struct SectionHeaderPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // String convenience — uppercased, tracked caption.

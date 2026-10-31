@@ -110,7 +110,7 @@ extension IMCardButton where Label == IMCardButtonStringLabel {
 
 // MARK: - Previews
 
-private struct CardButtonPreviewContent: View {
+struct CardButtonPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // Typical social-feed action row, hosted inside a card the way

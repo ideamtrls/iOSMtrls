@@ -113,7 +113,7 @@ public struct IMSearchField: View {
 
 // MARK: - Previews
 
-private struct SearchFieldPreviewContent: View {
+struct SearchFieldPreviewContent: View {
     @Binding var empty: String
     @Binding var filled: String
 

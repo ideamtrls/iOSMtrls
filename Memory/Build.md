@@ -3,8 +3,10 @@ scope: Building, running, documenting, and testing the iOSMtrls package and Demo
 globs:
   - Package.swift
   - Demo/project.yml
-keywords: [build, swift build, xcode, xcodegen, simulator, ios 26, tests, ci, swift 6.2, strict concurrency, demo, lint, motion-policy, no scripts]
-updated: 2026-07-06
+  - Tests/**
+  - .github/workflows/**
+keywords: [build, swift build, xcode, xcodegen, simulator, ios 26, tests, ci, swift 6.2, strict concurrency, demo, lint, motion-policy, no scripts, snapshot, swift-snapshot-testing, PreviewContent, record, reference images, github actions]
+updated: 2026-10-30
 ---
 
 # Build
@@ -20,7 +22,10 @@ How to build, run, document, and test the SPM package and its Demo catalog app.
 - swiftSettings: `.swiftLanguageMode(.v6)` and
   `.enableExperimentalFeature("StrictConcurrency")`. Treat the whole module as
   Swift 6 strict-concurrency: new code must be `Sendable`-clean / actor-correct.
-- No external dependencies.
+- The library target has no dependencies. The test target `iOSMtrlsTests`
+  (`Tests/iOSMtrlsTests`, same Swift 6 / strict-concurrency settings) depends
+  on `iOSMtrls` and Point-Free `swift-snapshot-testing` (`from: "1.19.0"`);
+  SwiftPM's target-based resolution means library consumers never fetch it.
 
 ## Building / running — `swift build` does NOT work on a macOS host
 
@@ -102,20 +107,84 @@ system-level context. Do not add a DocC catalog or similar documentation
 surface. `///` doc comments in source are the per-symbol documentation — keep
 them current.
 
-## Tests & CI — none yet
+## Tests & CI
 
-**There are zero tests.** No test target exists in `Package.swift` and no
-`Tests/` directory. Planned work, in rough priority order:
+**Run:** `xcodebuild -scheme iOSMtrls -destination 'platform=iOS Simulator,id=<iPhone 17 Pro, iOS 26.5>' -derivedDataPath <dd> test`
+(~75 s wall clock; ~60 s inside the tests). XCTest throughout; every test
+class is `@MainActor`. Tests run **hostless** — the `xctest` process has no
+`UIApplication`, `UIWindowScene`, or key window.
 
-- **Unit tests** for the logic-bearing pieces first: `IMCardStack` gesture math,
-  `IMChipGroup`'s `FlowLayout`, `IMCarousel` paging, the avatar hue hash, and
-  `IMTokens` resolution.
-- **Snapshot tests** via `swift-snapshot-testing` — each component in light/dark
-  and key states; the `#Preview` content structs are the ready-made subjects.
-- **CI** via GitHub Actions: build package + demo, run the motion-policy grep (above, inline in the workflow — no script files in this repo), and run tests on PRs.
+Layout of `Tests/iOSMtrlsTests/`:
 
-When adding the first test target, remember the iOS-only constraint above: tests
-must run on an iOS 26 simulator destination, not the macOS host.
+- `Support/SnapshotSupport.swift` — the rendering contract (below) and
+  `assertComponentSnapshots(_ variants:reduceMotion:of:)`, the one assertion
+  every snapshot test calls. `Support/Fixtures.swift` — shared scaffolding
+  (`PlaceholderScene`, `SampleItem`, `SampleCard`). `Support/LayoutProbe.swift`
+  — `GeometryRecorder` + `performLayout(of:width:)` (an `ImageRenderer` pass)
+  for asserting on geometry from private layout code.
+- `Snapshots/` — one file per area (`Foundations`, `Surfaces`, `Controls`,
+  `Lists`, `Content`, `Collections`) plus `AdaptiveLayoutSnapshotTests`.
+  References live in `Snapshots/__Snapshots__/<TestFile>/<test>.<variant>.png`
+  (excluded from the target in `Package.swift`).
+- `Unit/` — `imClampIndex`; `FlowLayout` (via `IMChipGroup` with fixed-size
+  labels); calendar month-cell math (via `IMCalendar`'s laid-out height per
+  week row); avatar initials + djb2 hue; `IMTokens` defaults, `.imTokens`
+  override/composition, derived insets, Reduce-Motion resolvers, `IMSemantic`,
+  `controlForeground` precedence, `IMOverlayActivePreferenceKey` OR-reduce;
+  `IMReorderableCardList.Coordinator` diffable id rebuild; harness self-checks.
+
+**Preview structs are the snapshot subjects.** Every `*PreviewContent` struct
+in `Sources/` is internal (never `private`) so tests render it through
+`@testable import iOSMtrls`, wrapped exactly as its `#Preview` wraps it;
+`@Previewable` state becomes `.constant(...)`. A new component's preview
+content gets a light + dark snapshot test.
+
+**Rendering contract** (`SnapshotSupport.swift`):
+
+- iPhone 17 Pro portrait geometry: 402 × 874 pt, @3x, safe area 62 / 34; traits
+  phone, compact/regular, content size `.large`, LTR. Variants: `light`,
+  `dark`, `axXL` (accessibility XL, light), `rtl` (light).
+- Environment pins: locale `en_US`, time zone `America/New_York` (also forced
+  process-wide via `TZ` + `NSTimeZone.resetSystemTimeZone()` so preview code
+  reading `Calendar.current` agrees), Gregorian calendar, animations disabled,
+  `_accessibilityReduceMotion` false (true only for the skeleton, which is the
+  only clock-free shimmer path).
+- `OfflineURLProtocol` fails every request instantly; remote-image fixtures
+  render their fallback. `Date()` in previews becomes `SnapshotClock.reference`
+  (18 June 2025); calendar fixtures show past months, so the wall-clock
+  "today" ring never renders (and is not covered).
+- `SettlingHostingController` pumps the run loop after appearing until two
+  consecutive 1x renders match, so `onGeometryChange` / preference / navigation
+  state lands before capture; a fixture that never settles in 30 passes fails.
+- Renders through swift-snapshot-testing's off-screen window with
+  `CALayer.render(in:)` (`drawHierarchyInKeyWindow` needs a host app). That
+  renderer does **not** rasterize `IMBackdropBlur` (modal backdrops show the
+  page unblurred under the scrim) or iOS 26 Liquid Glass control parts
+  (`Toggle` knobs, `Slider` thumbs, segmented selection). Everything iOSMtrls
+  draws itself — fills, shadows, hairlines, text, layout — is captured.
+
+**Comparison:** `precision 1.0`, `perceptualPrecision 0.995` (per-pixel
+ΔE ≤ 0.5, below the ~1.0 just-noticeable difference). Identical code renders
+byte-identical images on the pinned simulator, so references normally match on
+the exact-bytes fast path; the ΔE budget only absorbs cross-machine
+anti-aliasing noise. It catches a 1 pt padding shift, a missing 0.5 pt dark
+hairline, and a one-point alpha change in a `.medium` shadow layer (0.98 would
+miss the last).
+
+**Recording:** a missing reference is recorded and the test fails. To
+re-record on purpose, run the tests with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all`
+(or `failed`) and review every changed PNG. Never re-record to make a change
+that is supposed to be pixel-identical pass. References were recorded with
+Xcode 27.2 on the iPhone 17 Pro / iOS 26.5 simulator in the default `en_US`
+region; another device type or runtime renders differently.
+
+**CI:** `.github/workflows/ci.yml` (push + pull_request, `macos-26`, newest
+installed Xcode 26+): pins an iPhone 17 Pro / iOS 26.5 simulator (downloads the
+runtime if missing), builds the package, runs the tests with
+`TEST_RUNNER_SNAPSHOT_TESTING_RECORD=never` (uploads the `.xcresult` with
+snapshot diffs on failure), installs XcodeGen, generates and builds the Demo,
+and fails if the motion-policy grep prints anything. All steps are inline
+commands — no script files.
 
 ## See also
 - `Demo.md` — catalog app structure (Pages/registry) and adding components to it.

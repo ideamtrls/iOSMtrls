@@ -36,7 +36,7 @@ public struct IMFieldLabel: View {
 
 // MARK: - Previews
 
-private struct FieldLabelPreviewContent: View {
+struct FieldLabelPreviewContent: View {
     @State private var title = ""
     @State private var note = "A filled field keeps its label."
 

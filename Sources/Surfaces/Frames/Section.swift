@@ -86,7 +86,7 @@ public struct IMSection<Content: View>: View {
 
 // MARK: - Previews
 
-private struct SectionPreviewContent: View {
+struct SectionPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // Default card style

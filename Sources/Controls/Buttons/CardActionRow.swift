@@ -55,7 +55,7 @@ public struct IMCardActionRow<Content: View>: View {
 
 // MARK: - Previews
 
-private struct CardActionRowPreviewContent: View {
+struct CardActionRowPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // Counts left, icon-only actions right, hosted inside a card the

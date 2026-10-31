@@ -184,7 +184,7 @@ private struct IMSheetModifier<C: View>: ViewModifier {
 
 // MARK: - Previews
 
-private struct SheetPreviewContent: View {
+struct SheetPreviewContent: View {
     @State private var presented = true
 
     var body: some View {

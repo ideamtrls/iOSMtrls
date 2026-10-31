@@ -237,7 +237,7 @@ private struct IMAlertCard: View {
 
 // MARK: - Previews
 
-private struct AlertPreviewContent: View {
+struct AlertPreviewContent: View {
     @State private var alert: IMAlert.Item? = IMAlert.Item(
         title: "Delete this episode?",
         message: "This permanently removes it from your queue and downloads.",

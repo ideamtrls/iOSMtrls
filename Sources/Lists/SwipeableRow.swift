@@ -302,7 +302,7 @@ private struct SwipeGestureModifier<G: Gesture>: ViewModifier {
 
 // MARK: - Previews
 
-private struct SwipeableRowPreviewContent: View {
+struct SwipeableRowPreviewContent: View {
     private struct Item: Identifiable {
         let id: Int
         let title: String

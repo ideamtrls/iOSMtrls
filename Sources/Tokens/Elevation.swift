@@ -64,7 +64,7 @@ extension View {
 
 // MARK: - Previews
 
-private struct ElevationPreviewContent: View {
+struct ElevationPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)

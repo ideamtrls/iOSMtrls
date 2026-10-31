@@ -32,7 +32,7 @@ extension LabeledContentStyle where Self == IMRowLabeledContentStyle {
 
 // MARK: - Previews
 
-private struct LabeledContentPreviewContent: View {
+struct LabeledContentPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             VStack(spacing: 0) {

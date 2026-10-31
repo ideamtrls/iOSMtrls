@@ -233,7 +233,7 @@ private struct ShimmerModifier: ViewModifier {
 
 // MARK: - Previews
 
-private struct SkeletonPreviewContent: View {
+struct SkeletonPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // Fake feed row: avatar circle + two text lines.

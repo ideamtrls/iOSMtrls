@@ -165,7 +165,7 @@ extension View {
 
 // MARK: - Previews
 
-private struct BannerPreviewContent: View {
+struct BannerPreviewContent: View {
     @State private var item: IMBanner.Item? = IMBanner.Item(
         title: "Synced successfully",
         message: "Your library is up to date.",

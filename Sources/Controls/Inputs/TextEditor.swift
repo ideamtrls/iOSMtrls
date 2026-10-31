@@ -105,7 +105,7 @@ public struct IMTextEditor: View {
 
 // MARK: - Previews
 
-private struct TextEditorPreviewContent: View {
+struct TextEditorPreviewContent: View {
     @Binding var empty: String
     @Binding var filled: String
 

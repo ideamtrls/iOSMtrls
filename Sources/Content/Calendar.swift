@@ -171,7 +171,7 @@ public struct IMCalendar: View {
 
 // MARK: - Previews
 
-private struct CalendarPreviewContent: View {
+struct CalendarPreviewContent: View {
     @Binding var selection: Date
 
     // Sample dot counts keyed by day-of-month so a few days show dots.

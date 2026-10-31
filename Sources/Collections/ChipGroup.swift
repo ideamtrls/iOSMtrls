@@ -238,7 +238,7 @@ private struct FlowLayout: Layout {
 
 // MARK: - Previews
 
-private struct ChipGroupPreviewContent: View {
+struct ChipGroupPreviewContent: View {
     struct Genre: Identifiable {
         let id: Int
         let name: String

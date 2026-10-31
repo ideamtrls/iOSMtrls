@@ -70,7 +70,7 @@ public struct IMPageIndicator: View {
 
 // MARK: - Previews
 
-private struct PageIndicatorPreviewContent: View {
+struct PageIndicatorPreviewContent: View {
     @State private var page = 1
 
     var body: some View {

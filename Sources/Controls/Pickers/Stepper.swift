@@ -93,7 +93,7 @@ extension IMStepper where Label == Text {
 
 // MARK: - Previews
 
-private struct StepperPreviewContent: View {
+struct StepperPreviewContent: View {
     @Binding var guests: Int
     @Binding var copies: Int
 

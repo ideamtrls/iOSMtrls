@@ -47,7 +47,7 @@ extension IMPageHeader where Content == Text {
 
 // MARK: - Previews
 
-private struct PageHeaderPreviewContent: View {
+struct PageHeaderPreviewContent: View {
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
             // String convenience — the title, rendered as-is.

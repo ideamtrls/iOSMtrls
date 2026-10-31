@@ -135,7 +135,7 @@ struct IMGlyphPressStyle: ButtonStyle {
 
 // MARK: - Previews
 
-private struct ButtonsPreviewContent: View {
+struct ButtonsPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             Button("Primary") {}

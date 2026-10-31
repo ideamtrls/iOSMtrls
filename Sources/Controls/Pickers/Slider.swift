@@ -195,7 +195,7 @@ extension IMSlider where Leading == AnyView, Trailing == AnyView {
 
 // MARK: - Previews
 
-private struct SliderPreviewContent: View {
+struct SliderPreviewContent: View {
     @Binding var volume: Double
     @Binding var brightness: Double
 

@@ -249,7 +249,7 @@ private struct IMTabStrip<Selection: Hashable>: View {
 
 // MARK: - Previews
 
-private struct TabsPreviewContent: View {
+struct TabsPreviewContent: View {
     @State private var current = "posts"
 
     var body: some View {

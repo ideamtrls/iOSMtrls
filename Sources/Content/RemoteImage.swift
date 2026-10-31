@@ -98,7 +98,7 @@ public struct IMRemoteImageFallback: View {
 
 // MARK: - Previews
 
-private struct RemoteImagePreviewContent: View {
+struct RemoteImagePreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // nil URL — default "photo" glyph fallback.

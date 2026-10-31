@@ -47,7 +47,7 @@ public struct IMListCard<Content: View>: View {
 
 // MARK: - Previews
 
-private struct ListCardPreviewContent: View {
+struct ListCardPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
             IMListCard {

@@ -244,7 +244,7 @@ extension IMListRow where Leading == EmptyView, Trailing == EmptyView {
 
 // MARK: - Previews
 
-private struct ListRowPreviewContent: View {
+struct ListRowPreviewContent: View {
     var body: some View {
         VStack(spacing: 0) {
             IMListRow(title: "Title only")

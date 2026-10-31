@@ -72,7 +72,7 @@ private struct IMActionsOverlayModifier<C: View>: ViewModifier {
 
 // MARK: - Previews
 
-private struct ActionsOverlayPreviewContent: View {
+struct ActionsOverlayPreviewContent: View {
     @State private var presented = true
 
     var body: some View {

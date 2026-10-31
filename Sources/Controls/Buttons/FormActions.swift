@@ -81,7 +81,7 @@ public struct IMFormActions: View {
 
 // MARK: - Previews
 
-private struct FormActionsPreviewContent: View {
+struct FormActionsPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.xl) {
             // Create sheet — primary only, disabled while incomplete.

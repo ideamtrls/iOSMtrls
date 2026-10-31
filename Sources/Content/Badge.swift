@@ -120,7 +120,7 @@ extension View {
 
 // MARK: - Previews
 
-private struct BadgePreviewContent: View {
+struct BadgePreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             HStack(spacing: IMTheme.Spacing.xl) {

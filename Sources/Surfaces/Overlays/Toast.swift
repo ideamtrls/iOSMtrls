@@ -146,7 +146,7 @@ extension View {
 
 // MARK: - Previews
 
-private struct ToastPreviewContent: View {
+struct ToastPreviewContent: View {
     @State private var item: IMToast.Item? = IMToast.Item(
         text: "Copied to clipboard",
         systemImage: "doc.on.doc",

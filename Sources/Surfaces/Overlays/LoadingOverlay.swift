@@ -78,7 +78,7 @@ private struct IMLoadingOverlayModifier: ViewModifier {
 
 // MARK: - Previews
 
-private struct LoadingOverlayPreviewContent: View {
+struct LoadingOverlayPreviewContent: View {
     @State private var presented = true
 
     var body: some View {

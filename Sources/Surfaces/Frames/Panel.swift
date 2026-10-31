@@ -202,7 +202,7 @@ extension View {
 
 // MARK: - Previews
 
-private struct PanelPreviewContent: View {
+struct PanelPreviewContent: View {
     @State private var showingPanel = true
 
     var body: some View {

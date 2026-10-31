@@ -158,7 +158,7 @@ struct IMDarkScrim: View {
 
 // MARK: - Previews
 
-private struct BackdropBlurPreviewContent: View {
+struct BackdropBlurPreviewContent: View {
     var body: some View {
         ZStack {
             // Colorful gradient substrate so the tint-free Gaussian blur

@@ -95,7 +95,7 @@ public struct IMTextField: View {
 
 // MARK: - Previews
 
-private struct TextFieldPreviewContent: View {
+struct TextFieldPreviewContent: View {
     @Binding var empty: String
     @Binding var filled: String
 

@@ -158,7 +158,7 @@ private struct IMPausedScrimLayer: View {
 
 // MARK: - Previews
 
-private struct PausedBackdropPreviewContent: View {
+struct PausedBackdropPreviewContent: View {
     let scrim: IMPausedScrim
 
     /// Colorful substrate so the tint-free blur and the two scrim recipes are

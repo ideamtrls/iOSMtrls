@@ -148,7 +148,7 @@ extension IMTag where Label == IMTagStringLabel {
 
 // MARK: - Previews
 
-private struct TagPreviewContent: View {
+struct TagPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             IMTag("Neutral", tint: .neutral)

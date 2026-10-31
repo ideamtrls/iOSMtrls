@@ -117,7 +117,7 @@ extension IMEmptyState where Actions == AnyView {
 
 // MARK: - Previews
 
-private struct EmptyStatePreviewContent: View {
+struct EmptyStatePreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // With a primary action.

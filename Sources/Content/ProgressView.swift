@@ -102,7 +102,7 @@ extension ProgressViewStyle where Self == IMBarProgressViewStyle {
 
 // MARK: - Previews
 
-private struct ProgressViewPreviewContent: View {
+struct ProgressViewPreviewContent: View {
     @State private var progress = 0.6
 
     var body: some View {

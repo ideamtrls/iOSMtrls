@@ -36,7 +36,7 @@ extension ToggleStyle where Self == IMRowToggleStyle {
 
 // MARK: - Previews
 
-private struct TogglePreviewContent: View {
+struct TogglePreviewContent: View {
     @Binding var notifications: Bool
     @Binding var autoplay: Bool
 

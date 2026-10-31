@@ -115,7 +115,7 @@ extension IMMenuPicker where Label == Text {
 
 // MARK: - Previews
 
-private struct MenuPickerPreviewContent: View {
+struct MenuPickerPreviewContent: View {
     @Binding var sort: String
 
     var body: some View {

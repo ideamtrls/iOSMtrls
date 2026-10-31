@@ -50,7 +50,7 @@ extension DatePickerStyle where Self == IMRowDatePickerStyle {
 
 // MARK: - Previews
 
-private struct DatePickerPreviewContent: View {
+struct DatePickerPreviewContent: View {
     @Binding var due: Date
     @Binding var reminder: Date
 

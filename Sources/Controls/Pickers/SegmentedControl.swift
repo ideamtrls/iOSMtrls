@@ -54,7 +54,7 @@ extension IMSegmentedControl.Option: Sendable where Value: Sendable {}
 
 // MARK: - Previews
 
-private struct SegmentedControlPreviewContent: View {
+struct SegmentedControlPreviewContent: View {
     @Binding var range: String
 
     var body: some View {

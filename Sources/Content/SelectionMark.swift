@@ -59,7 +59,7 @@ private struct IMSelectionCheckModifier: ViewModifier {
 
 // MARK: - Previews
 
-private struct SelectionMarkPreviewContent: View {
+struct SelectionMarkPreviewContent: View {
     // Light, dark, and mid-tone "photo" tiles so the checkmark's legibility
     // shadow can be read over each. The last tile is unselected (no mark).
     private struct Tile: Identifiable {

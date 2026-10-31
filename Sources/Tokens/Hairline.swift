@@ -56,7 +56,7 @@ private struct ElevatedHairlineModifier<S: InsettableShape>: ViewModifier {
 
 // MARK: - Previews
 
-private struct HairlinePreviewContent: View {
+struct HairlinePreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             Circle()

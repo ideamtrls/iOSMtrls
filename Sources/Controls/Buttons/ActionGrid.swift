@@ -101,7 +101,7 @@ extension IMActionGridRow {
 
 // MARK: - Previews
 
-private struct ActionGridPreviewContent: View {
+struct ActionGridPreviewContent: View {
     var body: some View {
         ZStack {
             IMTheme.Surface.page.ignoresSafeArea()

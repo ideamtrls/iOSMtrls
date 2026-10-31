@@ -85,7 +85,7 @@ public struct IMSecureField: View {
 
 // MARK: - Previews
 
-private struct SecureFieldPreviewContent: View {
+struct SecureFieldPreviewContent: View {
     @Binding var empty: String
     @Binding var filled: String
 

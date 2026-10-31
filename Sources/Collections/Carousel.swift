@@ -143,7 +143,7 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
 
 // MARK: - Previews
 
-private struct CarouselPreviewContent: View {
+struct CarouselPreviewContent: View {
     struct Story: Identifiable {
         let id: Int
         let title: String

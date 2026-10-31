@@ -306,7 +306,7 @@ private struct IMFloatingActionsModifier<Menu: View>: ViewModifier {
 
 // MARK: - Previews
 
-private struct FloatingActionButtonPreviewContent: View {
+struct FloatingActionButtonPreviewContent: View {
     @Binding var offset: CGSize
 
     var body: some View {

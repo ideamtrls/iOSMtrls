@@ -138,7 +138,7 @@ public struct IMAvatar: View {
 
 // MARK: - Previews
 
-private struct AvatarPreviewContent: View {
+struct AvatarPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             // All three sizes largest → smallest, initials fallback.
