@@ -17,7 +17,7 @@ struct ColorPickerPage: View {
             PreviewColorPicker()
         } examples: {
             ExampleGroup("Flat") {
-                Example("Single row") {
+                Example("Single row", layout: .fullBleed) {
                     FlatColorPicker()
                 }
             }

@@ -13,7 +13,35 @@ struct ToastPage: View {
     ) { ToastPage() }
 
     var body: some View {
-        ToastPageContent()
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            OverlayDemoLauncher("Open Toast Demo") { ShareScreen() }
+        } playground: {
+            ToastPlayground()
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Text only") {
+                    OverlayDemoLauncher { TasksScreen() }
+                }
+                Example("With an icon") {
+                    OverlayDemoLauncher { ShareScreen() }
+                }
+                Example("Longer duration") {
+                    OverlayDemoLauncher { QueueScreen() }
+                }
+            }
+
+            ExampleGroup("Anchors") {
+                Example("Center") {
+                    OverlayDemoLauncher { DraftScreen() }
+                }
+                Example("Trailing corner") {
+                    OverlayDemoLauncher { FavoritesScreen() }
+                }
+                Example("Leading corner") {
+                    OverlayDemoLauncher { ReaderScreen() }
+                }
+            }
+        }
     }
 
     static let parameters: [ComponentParameter] = [
@@ -47,100 +75,113 @@ struct ToastPage: View {
     ]
 }
 
-/// Owns the toast state and attaches `.imToast` at the page's outermost view.
-/// The anchor is state too, so each example picks where its toast rides.
-private struct ToastPageContent: View {
+// MARK: - Examples
+
+// example: Text only
+private struct TasksScreen: View {
     @State private var toast: IMToast.Item?
-    @State private var anchor = IMToast.Anchor.center
 
     var body: some View {
-        ComponentPage(ToastPage.entry, parameters: ToastPage.parameters, accessibility: ToastPage.accessibility) {
-            Button("Copy Link") {
-                anchor = .center
-                toast = IMToast.Item(text: "Link copied", systemImage: "link")
-            }
-            .buttonStyle(.imPrimary)
-        } playground: {
-            ToastPlayground(toast: $toast, anchor: $anchor)
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Text only") {
-                    // example: Text only
-                    // On the screen's root view: .imToast(item: $toast)
-                    Button("Mark as Done") {
-                        anchor = .center
-                        toast = IMToast.Item(text: "Marked as done")
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("With an icon") {
-                    // example: With an icon
-                    // On the screen's root view: .imToast(item: $toast)
-                    Button("Copy Link") {
-                        anchor = .center
-                        toast = IMToast.Item(text: "Link copied", systemImage: "link")
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Longer duration") {
-                    // example: Longer duration
-                    // On the screen's root view: .imToast(item: $toast)
-                    Button("Add to Queue") {
-                        anchor = .center
-                        toast = IMToast.Item(
-                            text: "Added to queue",
-                            systemImage: "text.badge.plus",
-                            duration: .seconds(4)
-                        )
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-            }
-
-            ExampleGroup("Anchors") {
-                Example("Center") {
-                    // example: Center
-                    // On the screen's root view: .imToast(item: $toast, anchor: anchor)
-                    Button("Save Draft") {
-                        anchor = .center
-                        toast = IMToast.Item(text: "Draft saved", systemImage: "checkmark")
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Trailing corner") {
-                    // example: Trailing corner
-                    // On the screen's root view: .imToast(item: $toast, anchor: anchor)
-                    Button("Favorite") {
-                        anchor = .trailing
-                        toast = IMToast.Item(text: "Added to favorites", systemImage: "heart.fill")
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Leading corner") {
-                    // example: Leading corner
-                    // On the screen's root view: .imToast(item: $toast, anchor: anchor)
-                    Button("Bookmark") {
-                        anchor = .leading
-                        toast = IMToast.Item(text: "Bookmarked", systemImage: "bookmark.fill")
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-            }
+        Button("Mark as Done") {
+            toast = IMToast.Item(text: "Marked as done")
         }
-        .imToast(item: $toast, anchor: anchor)
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imToast(item: $toast)
     }
 }
+// end example
 
-/// Anchor, text, icon, and duration, live.
+// example: With an icon
+private struct ShareScreen: View {
+    @State private var toast: IMToast.Item?
+
+    var body: some View {
+        Button("Copy Link") {
+            toast = IMToast.Item(text: "Link copied", systemImage: "link")
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imToast(item: $toast)
+    }
+}
+// end example
+
+// example: Longer duration
+private struct QueueScreen: View {
+    @State private var toast: IMToast.Item?
+
+    var body: some View {
+        Button("Add to Queue") {
+            toast = IMToast.Item(
+                text: "Added to queue",
+                systemImage: "text.badge.plus",
+                duration: .seconds(4)
+            )
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imToast(item: $toast)
+    }
+}
+// end example
+
+// example: Center
+private struct DraftScreen: View {
+    @State private var toast: IMToast.Item?
+
+    var body: some View {
+        Button("Save Draft") {
+            toast = IMToast.Item(text: "Draft saved", systemImage: "checkmark")
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imToast(item: $toast, anchor: .center)
+    }
+}
+// end example
+
+// example: Trailing corner
+private struct FavoritesScreen: View {
+    @State private var toast: IMToast.Item?
+
+    var body: some View {
+        Button("Favorite") {
+            toast = IMToast.Item(text: "Added to favorites", systemImage: "heart.fill")
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imToast(item: $toast, anchor: .trailing)
+    }
+}
+// end example
+
+// example: Leading corner
+private struct ReaderScreen: View {
+    @State private var toast: IMToast.Item?
+
+    var body: some View {
+        Button("Bookmark") {
+            toast = IMToast.Item(text: "Bookmarked", systemImage: "bookmark.fill")
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imToast(item: $toast, anchor: .leading)
+    }
+}
+// end example
+
+// MARK: - Playground
+
+/// Anchor, text, icon, and duration, live. The launched screen and the
+/// generated code are built from the same values.
 private struct ToastPlayground: View {
-    @Binding var toast: IMToast.Item?
-    @Binding var anchor: IMToast.Anchor
     @State private var choice = Choice.center
     @State private var text = "Link copied"
     @State private var hasIcon = true
@@ -148,15 +189,14 @@ private struct ToastPlayground: View {
 
     var body: some View {
         Playground {
-            Button("Show Toast") {
-                anchor = choice.value
-                toast = IMToast.Item(
+            OverlayDemoLauncher {
+                PlaygroundScreen(
                     text: text,
                     systemImage: hasIcon ? "link" : nil,
-                    duration: .seconds(seconds)
+                    duration: .seconds(seconds),
+                    anchor: choice.value
                 )
             }
-            .buttonStyle(.imPrimary)
         } controls: {
             PlaygroundRow("Anchor") {
                 IMSegmentedControl(
@@ -173,26 +213,55 @@ private struct ToastPlayground: View {
                 .toggleStyle(.imRow)
             IMStepper("Duration (seconds)", value: $seconds, in: 1...10)
         } code: {
-            "toast = IMToast.Item("
-            "    text: \(text.swiftLiteral)\(trailingComma(hasIcon || seconds != 2))"
+            "struct ConfirmationScreen: View {"
+            "    @State private var toast: IMToast.Item?"
+            ""
+            "    var body: some View {"
+            "        Button(\"Show Toast\") {"
+            "            toast = IMToast.Item("
+            "                text: \(text.swiftLiteral)\(trailingComma(hasIcon || seconds != 2))"
             if hasIcon {
-                "    systemImage: \"link\"\(trailingComma(seconds != 2))"
+                "                systemImage: \"link\"\(trailingComma(seconds != 2))"
             }
             if seconds != 2 {
-                "    duration: .seconds(\(seconds))"
+                "                duration: .seconds(\(seconds))"
             }
-            ")"
-            ""
-            "// On the screen's root view:"
+            "            )"
+            "        }"
+            "        .buttonStyle(.imPrimary)"
+            "        .padding(IMTheme.Spacing.lg)"
+            "        .frame(maxWidth: .infinity, maxHeight: .infinity)"
             if choice == .center {
-                ".imToast(item: $toast)"
+                "        .imToast(item: $toast)"
             } else {
-                ".imToast(item: $toast, anchor: .\(choice.accessor))"
+                "        .imToast(item: $toast, anchor: .\(choice.accessor))"
             }
+            "    }"
+            "}"
         }
     }
 
     private func trailingComma(_ more: Bool) -> String { more ? "," : "" }
+
+    /// The generated code's screen, live.
+    private struct PlaygroundScreen: View {
+        let text: String
+        let systemImage: String?
+        let duration: Duration
+        let anchor: IMToast.Anchor
+
+        @State private var toast: IMToast.Item?
+
+        var body: some View {
+            Button("Show Toast") {
+                toast = IMToast.Item(text: text, systemImage: systemImage, duration: duration)
+            }
+            .buttonStyle(.imPrimary)
+            .padding(IMTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .imToast(item: $toast, anchor: anchor)
+        }
+    }
 
     enum Choice: CaseIterable {
         case leading, center, trailing

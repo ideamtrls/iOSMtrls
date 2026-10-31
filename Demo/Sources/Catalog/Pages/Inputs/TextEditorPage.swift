@@ -22,9 +22,8 @@ struct TextEditorPage: View {
                 Example("Card") {
                     CardEditor()
                 }
-                Example("Flat") {
+                Example("Flat", layout: .fullBleed) {
                     FlatEditor()
-                        .padding(.horizontal, -IMTheme.Spacing.lg)
                 }
             }
 

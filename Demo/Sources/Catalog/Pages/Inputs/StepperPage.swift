@@ -19,10 +19,10 @@ struct StepperPage: View {
             StepperPlayground()
         } examples: {
             ExampleGroup("Flat") {
-                Example("Titled") {
+                Example("Titled", layout: .fullBleed) {
                     FlatStepper()
                 }
-                Example("Custom step") {
+                Example("Custom step", layout: .fullBleed) {
                     StepByFive()
                 }
             }

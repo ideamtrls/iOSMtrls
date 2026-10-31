@@ -19,16 +19,21 @@ import iOSMtrls
 ///     if isDisabled { "    .disabled(true)" }
 /// }
 /// ```
+///
+/// `layout` sets how the stage lays out the preview (`StageLayout`).
 struct Playground<Preview: View, Controls: View>: View {
+    let layout: StageLayout
     let preview: Preview
     let controls: Controls
     let code: String
 
     init(
+        layout: StageLayout = .padded,
         @ViewBuilder preview: () -> Preview,
         @ViewBuilder controls: () -> Controls,
         @CodeBuilder code: () -> [String]
     ) {
+        self.layout = layout
         self.preview = preview()
         self.controls = controls()
         self.code = code().joined(separator: "\n")
@@ -36,7 +41,7 @@ struct Playground<Preview: View, Controls: View>: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            Stage { preview }
+            Stage(layout) { preview }
 
             Group(subviews: controls) { rows in
                 VStack(spacing: 0) {

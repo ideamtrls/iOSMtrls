@@ -13,7 +13,7 @@ struct ActionGridPage: View {
     ) { ActionGridPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fill) {
             GridFrame {
                 IMActionGrid {
                     IMActionGridRow(
@@ -28,8 +28,10 @@ struct ActionGridPage: View {
                 }
             }
         } examples: {
+            // The grid carries its own side and bottom insets, so its
+            // examples run full-bleed, the way it spans a screen.
             ExampleGroup("Variants") {
-                Example("Row of two") {
+                Example("Row of two", layout: .fullBleed) {
                     // example: Row of two
                     IMActionGrid {
                         IMActionGridRow(
@@ -39,7 +41,7 @@ struct ActionGridPage: View {
                     }
                     // end example
                 }
-                Example("Row of three") {
+                Example("Row of three", layout: .fullBleed) {
                     // example: Row of three
                     IMActionGrid {
                         IMActionGridRow(
@@ -50,7 +52,7 @@ struct ActionGridPage: View {
                     }
                     // end example
                 }
-                Example("Row of four") {
+                Example("Row of four", layout: .fullBleed) {
                     // example: Row of four
                     IMActionGrid {
                         IMActionGridRow(
@@ -65,7 +67,7 @@ struct ActionGridPage: View {
             }
 
             ExampleGroup("Layouts") {
-                Example("Stacked rows") {
+                Example("Stacked rows", layout: .fullBleed) {
                     // example: Stacked rows
                     IMActionGrid {
                         IMActionGridRow(
@@ -83,7 +85,9 @@ struct ActionGridPage: View {
             }
 
             ExampleGroup("Composition") {
-                Example("In an actions overlay") { OverlayMenu() }
+                Example("In an actions overlay") {
+                    OverlayDemoLauncher { NotesScreen() }
+                }
             }
         }
     }
@@ -108,8 +112,9 @@ private func openFeed() {}
 private func openAlerts() {}
 private func signOut() {}
 
-/// The grid is anchored to the bottom of whatever it fills, so the catalog
-/// gives it a fixed-height area to sit in.
+/// The grid is anchored to the bottom of whatever it fills, so the preview
+/// gives it a fixed-height area to sit in, on a `.fill` stage whose frame is
+/// that area's edge.
 private struct GridFrame<Content: View>: View {
     let content: Content
 
@@ -122,26 +127,20 @@ private struct GridFrame<Content: View>: View {
             .frame(maxWidth: .infinity)
             .frame(height: 280)
             .background(IMTheme.Surface.page)
-            .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
     }
 }
 
 // example: In an actions overlay
-private struct OverlayMenu: View {
+private struct NotesScreen: View {
     @State private var showsMenu = false
 
     var body: some View {
-        VStack {
-            Button("Show Menu") {
-                showsMenu = true
-            }
-            .buttonStyle(.imSecondary)
-            Spacer()
+        Button("Show Menu") {
+            showsMenu = true
         }
+        .buttonStyle(.imPrimary)
         .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity)
-        .frame(height: 320)
-        .background(IMTheme.Surface.page)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .imActionsOverlay(isPresented: $showsMenu) {
             IMActionGrid {
                 IMActionGridRow(
@@ -156,7 +155,6 @@ private struct OverlayMenu: View {
                 )
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
     }
 }
 // end example

@@ -19,7 +19,7 @@ struct DatePickerPage: View {
             DatePickerPlayground()
         } examples: {
             ExampleGroup("Flat") {
-                Example("Date and time") {
+                Example("Date and time", layout: .fullBleed) {
                     FlatDatePicker()
                 }
             }

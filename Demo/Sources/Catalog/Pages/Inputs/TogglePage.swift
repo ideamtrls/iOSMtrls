@@ -17,7 +17,7 @@ struct TogglePage: View {
             PreviewToggle()
         } examples: {
             ExampleGroup("Flat") {
-                Example("Single row") {
+                Example("Single row", layout: .fullBleed) {
                     FlatToggle()
                 }
             }

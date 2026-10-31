@@ -20,9 +20,8 @@ struct SearchFieldPage: View {
                 Example("Card") {
                     CardField()
                 }
-                Example("Flat") {
+                Example("Flat", layout: .fullBleed) {
                     FlatField()
-                        .padding(.horizontal, -IMTheme.Spacing.lg)
                 }
             }
 

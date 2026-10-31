@@ -5,15 +5,23 @@ import Foundation
 ///
 /// - `-catalogEntry <id>` — open that entry on launch (a Showcase id opens
 ///   its scene).
-/// - `-catalogScrollTo <id>` — scroll the opened page to a section
-///   (`preview`, `playground`, `parameters`, `accessibility`, `related`),
-///   an example group's title, or an example's title.
+/// - `-catalogScrollTo <target>` — scroll the opened page to a section
+///   (`preview`, `playground`, `examples`, `parameters`, `accessibility`,
+///   `related`), an example group's title, or an example's title.
+/// - `-catalogPresent <target>` — present the demo in that example (or in
+///   the `preview` / `playground` section) once the page appears: an
+///   `OverlayDemoLauncher` opens its screen, a `catalogAutoPresent` view
+///   shows its overlay.
 /// - `-catalogShowsCode YES` — start every example's Code disclosure open.
 ///
-/// Release builds ignore all three.
+/// Targets match case-insensitively. Release builds ignore all of them.
+@MainActor
 enum LaunchOptions {
     static var entry: String? { string("catalogEntry") }
-    static var scrollTarget: String? { string("catalogScrollTo") }
+
+    /// The `-catalogScrollTo` target, normalized to the lowercased ids that
+    /// `PageSection`, the examples slot, and `Example` carry.
+    static var scrollTarget: String? { string("catalogScrollTo")?.lowercased() }
 
     static var showsCode: Bool {
         #if DEBUG
@@ -22,6 +30,22 @@ enum LaunchOptions {
         false
         #endif
     }
+
+    /// Whether the demo whose target is `target` (an example title, or a
+    /// section id like `preview`) should present itself on launch. True at
+    /// most once per launch, so the first match wins and a demo doesn't
+    /// re-present when its page reappears.
+    static func claimPresentation(for target: String) -> Bool {
+        guard
+            !didPresent,
+            let wanted = string("catalogPresent"),
+            wanted.caseInsensitiveCompare(target) == .orderedSame
+        else { return false }
+        didPresent = true
+        return true
+    }
+
+    private static var didPresent = false
 
     private static func string(_ key: String) -> String? {
         #if DEBUG

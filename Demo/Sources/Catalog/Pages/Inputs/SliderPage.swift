@@ -19,13 +19,13 @@ struct SliderPage: View {
             SliderPlayground()
         } examples: {
             ExampleGroup("Flat") {
-                Example("Labeled") {
+                Example("Labeled", layout: .fullBleed) {
                     FlatLabeledSlider()
                 }
-                Example("Icon ends") {
+                Example("Icon ends", layout: .fullBleed) {
                     FlatIconSlider()
                 }
-                Example("Text ends") {
+                Example("Text ends", layout: .fullBleed) {
                     FlatTextSlider()
                 }
             }

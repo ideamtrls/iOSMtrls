@@ -15,12 +15,17 @@ import iOSMtrls
 /// Every slot builder runs once, in `init`. The page holds no state; examples
 /// and the playground own theirs.
 ///
-/// Overlay-presenting components (banner, toast, sheet, …) attach their
-/// presenter inside the example view that triggers them.
+/// Screen-level overlays (banner, toast, sheet, …) demo through
+/// `OverlayDemoLauncher`: the example's code region is a small screen whose
+/// root carries the real modifier, presented full-screen.
+///
+/// `previewLayout` sets how the Preview stage lays out its content
+/// (`StageLayout`); most pages keep the padded default.
 struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: View {
     let entry: ComponentEntry
     let parameters: [ComponentParameter]
     let accessibility: [AccessibilityNote]
+    let previewLayout: StageLayout
     let preview: Preview
     let playground: PlaygroundContent?
     let examples: Examples
@@ -30,6 +35,7 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
         _ entry: ComponentEntry,
         parameters: [ComponentParameter],
         accessibility: [AccessibilityNote],
+        previewLayout: StageLayout = .padded,
         @ViewBuilder preview: () -> Preview,
         @ViewBuilder playground: () -> PlaygroundContent,
         @ViewBuilder examples: () -> Examples
@@ -38,6 +44,7 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
             entry,
             parameters: parameters,
             accessibility: accessibility,
+            previewLayout: previewLayout,
             preview: preview(),
             playground: playground(),
             examples: examples()
@@ -48,6 +55,7 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
         _ entry: ComponentEntry,
         parameters: [ComponentParameter],
         accessibility: [AccessibilityNote],
+        previewLayout: StageLayout,
         preview: Preview,
         playground: PlaygroundContent?,
         examples: Examples
@@ -55,6 +63,7 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
         self.entry = entry
         self.parameters = parameters
         self.accessibility = accessibility
+        self.previewLayout = previewLayout
         self.preview = preview
         self.playground = playground
         self.examples = examples
@@ -68,14 +77,19 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
                     header
 
                     PageSection("Preview") {
-                        Stage { preview }
+                        Stage(previewLayout) { preview }
                     }
 
                     if let playground {
                         PageSection("Playground") { playground }
                     }
 
-                    examples
+                    // One block so `-catalogScrollTo examples` has a target;
+                    // the groups keep the page's section rhythm.
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.xxl) {
+                        examples
+                    }
+                    .id("examples")
 
                     if !parameters.isEmpty {
                         PageSection("Parameters") {
@@ -135,6 +149,7 @@ extension ComponentPage where PlaygroundContent == Never {
         _ entry: ComponentEntry,
         parameters: [ComponentParameter],
         accessibility: [AccessibilityNote],
+        previewLayout: StageLayout = .padded,
         @ViewBuilder preview: () -> Preview,
         @ViewBuilder examples: () -> Examples
     ) {
@@ -142,6 +157,7 @@ extension ComponentPage where PlaygroundContent == Never {
             entry,
             parameters: parameters,
             accessibility: accessibility,
+            previewLayout: previewLayout,
             preview: preview(),
             playground: nil,
             examples: examples()

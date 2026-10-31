@@ -170,10 +170,29 @@ Custom views that should follow overrides read `@Environment(\.imTokens)` instea
 
 ## Catalog app
 
-`Demo/` holds a catalog app that gives every component its own page of variants and states,
-with a toolbar toggle that flips the page between light and dark mode. The catalog opens with
-five realistic scenes built entirely from the library, each presented full screen: a social
-feed, a sign-in flow, a photo gallery, a calendar planner, and a music player.
+`Demo/` holds a catalog app for browsing and trying every component. A split-view browser lists
+the components by category in a searchable sidebar (search matches names, summaries, and API
+names such as `imPrimary`); on iPhone it collapses to a navigation stack.
+
+Each component has a documentation page:
+
+- **Preview**: the default setup, live.
+- **Playground** (for components with options): controls for those options, with the Swift
+  code for the current configuration regenerated as you change them.
+- **Examples**: variants, sizes, states, and compositions, each with a copyable code block. The
+  code shown is read from the page's own source file at runtime, so it is exactly the code
+  that runs. Screen-level overlays (banners, toasts, sheets, alerts) open in a full-screen demo
+  whose root carries the real modifier.
+- **Parameters**: every initializer argument and modifier, with its type, default, and purpose.
+- **Accessibility**: what VoiceOver reads, how the component handles Dynamic Type, and what it
+  does with Reduce Motion on.
+- **Related**: links to sibling components and the scenes that use them.
+
+An inspection menu on every page switches the whole app's appearance (light or dark), text size
+(including the accessibility sizes), and layout direction (right-to-left), so any page can be
+checked under each setting. The sidebar's **Showcase** section presents five realistic scenes
+built entirely from the library, each full screen: a social feed, a sign-in flow, a photo
+gallery, a calendar planner, and a music player.
 
 The Xcode project is generated from `Demo/project.yml` with
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) and is not checked in:

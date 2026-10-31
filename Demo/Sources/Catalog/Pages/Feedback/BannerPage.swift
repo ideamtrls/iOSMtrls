@@ -13,7 +13,35 @@ struct BannerPage: View {
     ) { BannerPage() }
 
     var body: some View {
-        BannerPageContent()
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            OverlayDemoLauncher("Open Banner Demo") { ProfileScreen() }
+        } playground: {
+            BannerPlayground()
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Info") {
+                    OverlayDemoLauncher { UpdatesScreen() }
+                }
+                Example("Success") {
+                    OverlayDemoLauncher { ProfileScreen() }
+                }
+                Example("Warning") {
+                    OverlayDemoLauncher { StorageScreen() }
+                }
+                Example("Destructive") {
+                    OverlayDemoLauncher { UploadScreen() }
+                }
+            }
+
+            ExampleGroup("Content") {
+                Example("Title only") {
+                    OverlayDemoLauncher { InboxScreen() }
+                }
+                Example("Longer duration") {
+                    OverlayDemoLauncher { TrialScreen() }
+                }
+            }
+        }
     }
 
     static let parameters: [ComponentParameter] = [
@@ -48,111 +76,130 @@ struct BannerPage: View {
     ]
 }
 
-/// Owns the banner state and attaches `.imBanner` at the page's outermost view,
-/// so the banner covers the whole screen rather than one example.
-private struct BannerPageContent: View {
+// MARK: - Examples
+
+// example: Info
+private struct UpdatesScreen: View {
     @State private var banner: IMBanner.Item?
 
     var body: some View {
-        ComponentPage(BannerPage.entry, parameters: BannerPage.parameters, accessibility: BannerPage.accessibility) {
-            Button("Show Banner") {
-                banner = IMBanner.Item(
-                    title: "Sync Complete",
-                    message: "All your changes are up to date."
-                )
-            }
-            .buttonStyle(.imPrimary)
-        } playground: {
-            BannerPlayground(banner: $banner)
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Info") {
-                    // example: Info
-                    // On the screen's root view: .imBanner(item: $banner)
-                    Button("Check for Updates") {
-                        banner = IMBanner.Item(
-                            title: "Update Available",
-                            message: "Version 2.4 adds offline maps.",
-                            style: .info
-                        )
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Success") {
-                    // example: Success
-                    // On the screen's root view: .imBanner(item: $banner)
-                    Button("Save Changes") {
-                        banner = IMBanner.Item(
-                            title: "Changes Saved",
-                            message: "Your profile is up to date.",
-                            style: .success
-                        )
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Warning") {
-                    // example: Warning
-                    // On the screen's root view: .imBanner(item: $banner)
-                    Button("Check Storage") {
-                        banner = IMBanner.Item(
-                            title: "Storage Almost Full",
-                            message: "Only 1.2 GB remains on this device.",
-                            style: .warning
-                        )
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Destructive") {
-                    // example: Destructive
-                    // On the screen's root view: .imBanner(item: $banner)
-                    Button("Upload Photo") {
-                        banner = IMBanner.Item(
-                            title: "Upload Failed",
-                            message: "Check your connection and try again.",
-                            style: .destructive
-                        )
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-            }
-
-            ExampleGroup("Content") {
-                Example("Title only") {
-                    // example: Title only
-                    // On the screen's root view: .imBanner(item: $banner)
-                    Button("Mark as Read") {
-                        banner = IMBanner.Item(title: "Marked as read", style: .success)
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Longer duration") {
-                    // example: Longer duration
-                    // On the screen's root view: .imBanner(item: $banner)
-                    Button("Show Reminder") {
-                        banner = IMBanner.Item(
-                            title: "Trial Ends Soon",
-                            message: "Subscribe before Friday to keep your projects.",
-                            style: .warning,
-                            duration: .seconds(8)
-                        )
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-            }
+        Button("Check for Updates") {
+            banner = IMBanner.Item(
+                title: "Update Available",
+                message: "Version 2.4 adds offline maps.",
+                style: .info
+            )
         }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .imBanner(item: $banner)
     }
 }
+// end example
 
-/// Style, title, message, and duration, live.
+// example: Success
+private struct ProfileScreen: View {
+    @State private var banner: IMBanner.Item?
+
+    var body: some View {
+        Button("Save Changes") {
+            banner = IMBanner.Item(
+                title: "Changes Saved",
+                message: "Your profile is up to date.",
+                style: .success
+            )
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imBanner(item: $banner)
+    }
+}
+// end example
+
+// example: Warning
+private struct StorageScreen: View {
+    @State private var banner: IMBanner.Item?
+
+    var body: some View {
+        Button("Check Storage") {
+            banner = IMBanner.Item(
+                title: "Storage Almost Full",
+                message: "Only 1.2 GB remains on this device.",
+                style: .warning
+            )
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imBanner(item: $banner)
+    }
+}
+// end example
+
+// example: Destructive
+private struct UploadScreen: View {
+    @State private var banner: IMBanner.Item?
+
+    var body: some View {
+        Button("Upload Photo") {
+            banner = IMBanner.Item(
+                title: "Upload Failed",
+                message: "Check your connection and try again.",
+                style: .destructive
+            )
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imBanner(item: $banner)
+    }
+}
+// end example
+
+// example: Title only
+private struct InboxScreen: View {
+    @State private var banner: IMBanner.Item?
+
+    var body: some View {
+        Button("Mark as Read") {
+            banner = IMBanner.Item(title: "Marked as read", style: .success)
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imBanner(item: $banner)
+    }
+}
+// end example
+
+// example: Longer duration
+private struct TrialScreen: View {
+    @State private var banner: IMBanner.Item?
+
+    var body: some View {
+        Button("Show Reminder") {
+            banner = IMBanner.Item(
+                title: "Trial Ends Soon",
+                message: "Subscribe before Friday to keep your projects.",
+                style: .warning,
+                duration: .seconds(8)
+            )
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imBanner(item: $banner)
+    }
+}
+// end example
+
+// MARK: - Playground
+
+/// Style, title, message, and duration, live. The launched screen and the
+/// generated code are built from the same values.
 private struct BannerPlayground: View {
-    @Binding var banner: IMBanner.Item?
     @State private var style = Style.info
     @State private var title = "Sync Complete"
     @State private var hasMessage = true
@@ -160,15 +207,14 @@ private struct BannerPlayground: View {
 
     var body: some View {
         Playground {
-            Button("Show Banner") {
-                banner = IMBanner.Item(
+            OverlayDemoLauncher {
+                PlaygroundScreen(
                     title: title,
                     message: hasMessage ? Self.message : nil,
                     style: style.value,
                     duration: .seconds(seconds)
                 )
             }
-            .buttonStyle(.imPrimary)
         } controls: {
             IMMenuPicker("Style", selection: $style, options: Style.allCases, display: \.title)
             VStack(alignment: .leading, spacing: 0) {
@@ -180,27 +226,56 @@ private struct BannerPlayground: View {
                 .toggleStyle(.imRow)
             IMStepper("Duration (seconds)", value: $seconds, in: 1...10)
         } code: {
-            "banner = IMBanner.Item("
-            "    title: \(title.swiftLiteral)\(trailingComma(hasMessage || style != .info || seconds != 4))"
+            "struct StatusScreen: View {"
+            "    @State private var banner: IMBanner.Item?"
+            ""
+            "    var body: some View {"
+            "        Button(\"Show Banner\") {"
+            "            banner = IMBanner.Item("
+            "                title: \(title.swiftLiteral)\(trailingComma(hasMessage || style != .info || seconds != 4))"
             if hasMessage {
-                "    message: \(Self.message.swiftLiteral)\(trailingComma(style != .info || seconds != 4))"
+                "                message: \(Self.message.swiftLiteral)\(trailingComma(style != .info || seconds != 4))"
             }
             if style != .info {
-                "    style: .\(style.accessor)\(trailingComma(seconds != 4))"
+                "                style: .\(style.accessor)\(trailingComma(seconds != 4))"
             }
             if seconds != 4 {
-                "    duration: .seconds(\(seconds))"
+                "                duration: .seconds(\(seconds))"
             }
-            ")"
-            ""
-            "// On the screen's root view:"
-            ".imBanner(item: $banner)"
+            "            )"
+            "        }"
+            "        .buttonStyle(.imPrimary)"
+            "        .padding(IMTheme.Spacing.lg)"
+            "        .frame(maxWidth: .infinity, maxHeight: .infinity)"
+            "        .imBanner(item: $banner)"
+            "    }"
+            "}"
         }
     }
 
     private static let message = "All your changes are up to date."
 
     private func trailingComma(_ more: Bool) -> String { more ? "," : "" }
+
+    /// The generated code's screen, live.
+    private struct PlaygroundScreen: View {
+        let title: String
+        let message: String?
+        let style: IMBanner.Style
+        let duration: Duration
+
+        @State private var banner: IMBanner.Item?
+
+        var body: some View {
+            Button("Show Banner") {
+                banner = IMBanner.Item(title: title, message: message, style: style, duration: duration)
+            }
+            .buttonStyle(.imPrimary)
+            .padding(IMTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .imBanner(item: $banner)
+        }
+    }
 
     enum Style: CaseIterable {
         case info, success, warning, destructive

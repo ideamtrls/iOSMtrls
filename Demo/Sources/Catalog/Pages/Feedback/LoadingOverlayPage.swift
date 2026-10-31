@@ -13,7 +13,21 @@ struct LoadingOverlayPage: View {
     ) { LoadingOverlayPage() }
 
     var body: some View {
-        LoadingOverlayPageContent()
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+            OverlayDemoLauncher("Open Loading Demo") { EditProfileScreen() }
+        } examples: {
+            ExampleGroup("Variants") {
+                Example("Default message") {
+                    OverlayDemoLauncher { FeedScreen() }
+                }
+                Example("Custom message") {
+                    OverlayDemoLauncher { EditProfileScreen() }
+                }
+                Example("Upload") {
+                    OverlayDemoLauncher { PhotoScreen() }
+                }
+            }
+        }
     }
 
     static let parameters: [ComponentParameter] = [
@@ -34,62 +48,69 @@ struct LoadingOverlayPage: View {
     ]
 }
 
-/// Owns the loading state and attaches `.imLoadingOverlay` at the page's
-/// outermost view, so the blur covers the whole screen. A `.task` stands in
-/// for real work and ends the overlay after two seconds.
-private struct LoadingOverlayPageContent: View {
+// Stand-ins for your own async work.
+private func refreshFeed() async { try? await Task.sleep(for: .seconds(2)) }
+private func saveChanges() async { try? await Task.sleep(for: .seconds(2)) }
+private func uploadPhoto() async { try? await Task.sleep(for: .seconds(2)) }
+
+// MARK: - Examples
+
+// example: Default message
+private struct FeedScreen: View {
     @State private var isLoading = false
-    @State private var message: String?
 
     var body: some View {
-        ComponentPage(LoadingOverlayPage.entry, parameters: LoadingOverlayPage.parameters, accessibility: LoadingOverlayPage.accessibility) {
-            Button("Show Overlay") {
-                message = nil
+        Button("Refresh") {
+            Task {
                 isLoading = true
-            }
-            .buttonStyle(.imPrimary)
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Default message") {
-                    // example: Default message
-                    // On the screen's root view:
-                    // .imLoadingOverlay(isPresented: $isLoading, message: message)
-                    Button("Refresh") {
-                        message = nil
-                        isLoading = true
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Custom message") {
-                    // example: Custom message
-                    // On the screen's root view:
-                    // .imLoadingOverlay(isPresented: $isLoading, message: message)
-                    Button("Save Changes") {
-                        message = "Saving…"
-                        isLoading = true
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
-                Example("Upload") {
-                    // example: Upload
-                    // On the screen's root view:
-                    // .imLoadingOverlay(isPresented: $isLoading, message: message)
-                    Button("Upload Photo") {
-                        message = "Uploading photo…"
-                        isLoading = true
-                    }
-                    .buttonStyle(.imSecondary)
-                    // end example
-                }
+                await refreshFeed()
+                isLoading = false
             }
         }
-        .imLoadingOverlay(isPresented: $isLoading, message: message)
-        .task(id: isLoading) {
-            guard isLoading else { return }
-            try? await Task.sleep(for: .seconds(2))
-            isLoading = false
-        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imLoadingOverlay(isPresented: $isLoading)
     }
 }
+// end example
+
+// example: Custom message
+private struct EditProfileScreen: View {
+    @State private var isSaving = false
+
+    var body: some View {
+        Button("Save Changes") {
+            Task {
+                isSaving = true
+                await saveChanges()
+                isSaving = false
+            }
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imLoadingOverlay(isPresented: $isSaving, message: "Saving…")
+    }
+}
+// end example
+
+// example: Upload
+private struct PhotoScreen: View {
+    @State private var isUploading = false
+
+    var body: some View {
+        Button("Upload Photo") {
+            Task {
+                isUploading = true
+                await uploadPhoto()
+                isUploading = false
+            }
+        }
+        .buttonStyle(.imPrimary)
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imLoadingOverlay(isPresented: $isUploading, message: "Uploading photo…")
+    }
+}
+// end example

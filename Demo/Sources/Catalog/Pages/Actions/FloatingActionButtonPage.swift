@@ -16,30 +16,30 @@ struct FloatingActionButtonPage: View {
     ) { FloatingActionButtonPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fill) {
             HubStage(alignment: .center, bottomInset: 0, isDisabled: false)
         } playground: {
             FloatingActionButtonPlayground()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Hub with an actions menu") {
-                    // The hub fills the scene it's attached to, so the catalog
-                    // frames it as a small scene.
+                // The hub fills the scene it's attached to, so each example
+                // gives it a small scene that fills the example's frame.
+                Example("Hub with an actions menu", layout: .fill) {
                     SceneFrame { NotesScreen() }
                 }
-                Example("Resting on the leading edge") {
+                Example("Resting on the leading edge", layout: .fill) {
                     SceneFrame { LeadingFABScreen() }
                 }
             }
 
             ExampleGroup("Layouts") {
-                Example("Lifted above a toolbar") {
+                Example("Lifted above a toolbar", layout: .fill) {
                     SceneFrame { ToolbarScreen() }
                 }
             }
 
             ExampleGroup("States") {
-                Example("Disabled while loading") {
+                Example("Disabled while loading", layout: .fill) {
                     SceneFrame { LoadingScreen() }
                 }
             }
@@ -73,7 +73,9 @@ private func archive() {}
 // MARK: - Catalog framing
 
 /// Gives a hub a small scene to attach to, since `.imFloatingActions` fills
-/// whatever it wraps.
+/// whatever it wraps: a fixed-height area on the page substrate. Hosted on a
+/// `.fill` stage, which frames and clips it, so the stage's edge is the
+/// scene's edge.
 private struct SceneFrame<Content: View>: View {
     let content: Content
 
@@ -86,8 +88,6 @@ private struct SceneFrame<Content: View>: View {
             .frame(maxWidth: .infinity)
             .frame(height: 380)
             .background(IMTheme.Surface.page)
-            .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-            .imHairline(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous), color: IMTheme.separator)
     }
 }
 
@@ -137,6 +137,8 @@ private struct HubStage: View {
             }
             .disabled(isDisabled)
         }
+        // `-catalogPresent preview` (or `playground`) opens the menu.
+        .catalogAutoPresent($showsMenu)
     }
 }
 
@@ -293,7 +295,7 @@ private struct FloatingActionButtonPlayground: View {
     @State private var isDisabled = false
 
     var body: some View {
-        Playground {
+        Playground(layout: .fill) {
             HubStage(
                 alignment: alignment.value,
                 bottomInset: liftsAboveToolbar ? 72 : 0,
