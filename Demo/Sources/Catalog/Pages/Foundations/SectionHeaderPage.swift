@@ -6,9 +6,9 @@ struct SectionHeaderPage: View {
         id: "sectionHeader",
         category: .foundations,
         title: "Section Header",
-        summary: "Uppercase caption label for a group",
+        summary: "Sentence-case label for a group",
         systemImage: "textformat.abc",
-        keywords: ["IMSectionHeader", "IMSectionHeaderStringLabel", "label", "group title", "caption", "imElevation"],
+        keywords: ["IMSectionHeader", "IMSectionHeaderStringLabel", "label", "group title", "callout", "typography", "imElevation"],
         related: ["pageHeader", "section", "typography", "listCard"]
     ) { SectionHeaderPage() }
 
@@ -27,7 +27,7 @@ struct SectionHeaderPage: View {
                 Example("Custom content") {
                     // example: Custom content
                     IMSectionHeader {
-                        Label("FAVORITES", systemImage: "star.fill")
+                        Label("Favorites", systemImage: "star.fill")
                     }
                     // end example
                 }
@@ -35,10 +35,9 @@ struct SectionHeaderPage: View {
                     // example: With a trailing count
                     IMSectionHeader {
                         HStack {
-                            Text("PLAYLISTS")
+                            Text("Playlists")
                             Spacer()
                             Text("12")
-                                .foregroundStyle(IMTheme.Text.secondary)
                         }
                     }
                     // end example
@@ -61,14 +60,15 @@ struct SectionHeaderPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
-        .init("title", type: "String", "Unlabeled string initializer. Renders uppercased with slight letter-spacing."),
-        .init("content", type: "@ViewBuilder () -> Content", "Custom label content. Uppercasing is yours to apply; the header supplies the caption-semibold font, color, shadow, and alignment."),
+        .init("title", type: "String", "Unlabeled string initializer. Renders as written; use sentence case."),
+        .init("content", type: "@ViewBuilder () -> Content", "Custom label content. The header supplies the font, the secondary color, the shadow, and alignment."),
+        .init("typography.sectionHeader", type: "Font", default: ".callout.weight(.semibold)", "The `IMTokens` type role the header reads. Re-font every section header and field label in a subtree with `.imTokens { $0.typography.sectionHeader = … }`."),
     ]
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads its text with the header trait, so the group appears in VoiceOver's headings rotor. `IMFieldLabel`, which renders a section header above an input, removes the trait: a field label isn't a heading."),
-        .dynamicType("Uses the caption text style, so it scales with text size and wraps."),
-        .contrast("Caption text in `IMTheme.Text.primary`. The soft text shadow aids legibility over blur but doesn't add contrast."),
+        .dynamicType("Uses the callout text style (16 pt at the default size), so it scales with text size and wraps."),
+        .contrast("Semibold callout in `IMTheme.Text.secondary`, the system secondary label color. The soft text shadow aids legibility over blur but doesn't add contrast."),
         .reduceMotion("No motion."),
     ]
 }
@@ -83,10 +83,9 @@ private struct SectionHeaderPlayground: View {
             if showsCount {
                 IMSectionHeader {
                     HStack {
-                        Text(title.uppercased())
+                        Text(title)
                         Spacer()
                         Text("12")
-                            .foregroundStyle(IMTheme.Text.secondary)
                     }
                 }
             } else {
@@ -104,10 +103,9 @@ private struct SectionHeaderPlayground: View {
             if showsCount {
                 "IMSectionHeader {"
                 "    HStack {"
-                "        Text(\(title.uppercased().swiftLiteral))"
+                "        Text(\(title.swiftLiteral))"
                 "        Spacer()"
                 "        Text(\"12\")"
-                "            .foregroundStyle(IMTheme.Text.secondary)"
                 "    }"
                 "}"
             } else {

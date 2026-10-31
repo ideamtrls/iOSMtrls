@@ -8,15 +8,31 @@ import SwiftUI
 
 extension View {
     /// The shared header treatment behind `IMPageHeader` and `IMSectionHeader`:
-    /// `IMTheme.Text.primary` foreground, the two-layer `.imElevation(.text)`
-    /// legibility shadow so the header survives over an `IMBackdropBlur`, and a
-    /// leading-aligned full-width frame — plus the `.isHeader` accessibility
-    /// trait, so both headers land in VoiceOver's headings rotor. The two
-    /// headers differ only in `font`, so defining the rest here keeps them from
-    /// drifting if the legibility recipe is ever retuned.
-    func imHeaderTreatment(font: Font) -> some View {
-        self.font(font)
-            .foregroundStyle(IMTheme.Text.primary)
+    /// the header's type role read from the live `IMTokens.Typography` set (so
+    /// `.imTokens` overrides reach it), its locked foreground color, the
+    /// two-layer `.imElevation(.text)` legibility shadow so the header survives
+    /// over an `IMBackdropBlur`, and a leading-aligned full-width frame — plus
+    /// the `.isHeader` accessibility trait, so both headers land in VoiceOver's
+    /// headings rotor. The two headers differ only in `role` and `foreground`,
+    /// so defining the rest here keeps them from drifting if the legibility
+    /// recipe is ever retuned.
+    func imHeaderTreatment(
+        _ role: KeyPath<IMTokens.Typography, Font>,
+        foreground: Color
+    ) -> some View {
+        modifier(IMHeaderTreatment(role: role, foreground: foreground))
+    }
+}
+
+private struct IMHeaderTreatment: ViewModifier {
+    let role: KeyPath<IMTokens.Typography, Font>
+    let foreground: Color
+    @Environment(\.imTokens) private var tokens
+
+    func body(content: Content) -> some View {
+        content
+            .font(tokens.typography[keyPath: role])
+            .foregroundStyle(foreground)
             .imElevation(.text)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)

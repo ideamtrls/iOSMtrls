@@ -111,13 +111,14 @@ public struct IMActionGridButton<Label: View>: View {
 public struct IMActionGridButtonStringLabel: View {
     let systemImage: String
     let title: String
+    @Environment(\.imTokens) private var tokens
 
     public var body: some View {
         VStack(spacing: actionGridIconLabelSpacing) {
             Image(systemName: systemImage)
                 .font(.system(size: actionGridIconSize, weight: .medium))
             Text(title)
-                .font(.caption)
+                .font(tokens.typography.caption)
                 .lineLimit(1)
         }
     }

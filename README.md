@@ -92,12 +92,12 @@ scene-root view, not to a sub-component.
 | Category | Component | Purpose |
 | --- | --- | --- |
 | Foundations | `IMTheme` | Locked signature tokens: surface and page colors, shadows, hairlines, text and icon colors. |
-| | `IMTokens`, `.imTokens(_:)` | Overridable style tokens (spacing, radii, semantic tints, input metrics, motion), carried by the environment. |
+| | `IMTokens`, `.imTokens(_:)` | Overridable style tokens (spacing, radii, semantic tints, input metrics, type roles, motion), carried by the environment. |
 | | `IMElevation`, `.imElevation(_:)` | The two-layer drop-shadow levels: `none`, `low`, `medium`, and `text`. |
 | | `.imHairline(_:color:width:)` | The 0.5 pt outline stroke shared by every surface. |
 | | `IMSurfaceStyle`, `.imSurfaceStyle(_:)` | Elevated or flat surface treatment, so nested surfaces never stack shadows. |
 | | `IMSemantic` | The shared info, success, warning, and destructive axis. |
-| | `IMPageHeader`, `IMSectionHeader` | Screen titles and section captions that stay legible over blur. |
+| | `IMPageHeader`, `IMSectionHeader` | Screen titles and sentence-case section headers that stay legible over blur. |
 | | `imInstantSwitch(_:)`, `.imCrossfade(value:)` | The two app-facing motion primitives: an instant root swap and a Reduce Motion-aware crossfade. |
 | Actions | `.imPrimary`, `.imSecondary`, `.imGhost` | Button styles: filled surface buttons and a label-only ghost. |
 | | `IMIconButton` | Bare SF Symbol button with a full-size tap target and an optional badge. |

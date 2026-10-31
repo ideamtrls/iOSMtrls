@@ -8,7 +8,7 @@ struct TypographyPage: View {
         title: "Typography",
         summary: "The system type ramp, title to caption",
         systemImage: "textformat.size",
-        keywords: ["font", "Dynamic Type", "title", "headline", "body", "caption", "type ramp", "text style", "weight"],
+        keywords: ["font", "Dynamic Type", "title", "headline", "body", "callout", "caption", "type ramp", "text style", "weight", "IMTokens.Typography", "type roles"],
         related: ["pageHeader", "sectionHeader", "color", "theming"]
     ) { TypographyPage() }
 
@@ -20,6 +20,7 @@ struct TypographyPage: View {
                 FoundationsTypeRow(name: "title3", font: .title3, uiStyle: .title3)
                 FoundationsTypeRow(name: "headline", font: .headline, uiStyle: .headline)
                 FoundationsTypeRow(name: "body", font: .body, uiStyle: .body)
+                FoundationsTypeRow(name: "callout", font: .callout, uiStyle: .callout)
                 FoundationsTypeRow(name: "subheadline", font: .subheadline, uiStyle: .subheadline)
                 FoundationsTypeRow(name: "footnote", font: .footnote, uiStyle: .footnote)
                 FoundationsTypeRow(name: "caption", font: .caption, uiStyle: .caption1)
@@ -89,10 +90,11 @@ struct TypographyPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
-        .init(".font(_:)", type: "Font?", "A SwiftUI text style, such as `.title`, `.headline`, `.body`, or `.caption`. iOSMtrls defines no fonts of its own; it uses the system ramp."),
-        .init("Font.weight(_:)", type: "Font.Weight", default: "style default", "Adjusts emphasis. `IMPageHeader` uses `.title.weight(.bold)`; `IMSectionHeader` uses `.caption.weight(.semibold)`."),
+        .init(".font(_:)", type: "Font?", "A SwiftUI text style, such as `.title`, `.headline`, `.body`, or `.caption`. iOSMtrls uses the system ramp; its components take their styles from the `IMTokens.Typography` roles."),
+        .init("Font.weight(_:)", type: "Font.Weight", default: "style default", "Adjusts emphasis. `IMPageHeader` uses `.title.weight(.bold)`; `IMSectionHeader` uses `.callout.weight(.semibold)`."),
         .init("Font.monospaced()", type: "Font", "Fixed-width digits and glyphs for identifiers and code."),
-        .init("IMTheme.Text.primary / .secondary", type: "Color", "Foreground for text: primary for content, secondary for supporting copy."),
+        .init("IMTheme.Text.primary / .secondary", type: "Color", "Foreground for text: primary for content, secondary for supporting copy and section headers."),
+        .init("tokens.typography", type: "IMTokens.Typography", default: "IMTheme.Typography", "The six type roles the components read: `pageTitle`, `sectionHeader`, `rowTitle`, `body`, `caption`, and `code`. Override one for a subtree with `.imTokens { $0.typography.rowTitle = … }`."),
     ]
 
     static let accessibility: [AccessibilityNote] = [

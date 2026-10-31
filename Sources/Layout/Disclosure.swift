@@ -55,7 +55,7 @@ private struct DisclosureBody: View {
             } label: {
                 HStack(spacing: tokens.spacing.md) {
                     configuration.label
-                        .font(.headline)
+                        .font(tokens.typography.rowTitle)
                         .foregroundStyle(IMTheme.Text.primary)
                         .frame(maxWidth: .infinity, alignment: .leading)
 

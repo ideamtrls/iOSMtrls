@@ -41,6 +41,40 @@ public enum IMTheme {
         public static let secondary = Color.secondary
     }
 
+    // MARK: - Typography
+
+    /// Type roles shared across the system. Each is a system text style, so
+    /// every role scales with Dynamic Type. These are the defaults that seed
+    /// the overridable `IMTokens.Typography` set; components read the live
+    /// set from the environment, so re-tune a role with `.imTokens { … }`
+    /// rather than reading these statics in a component.
+    public enum Typography {
+        /// Screen title — `IMPageHeader`. Bold `.title`.
+        public static let pageTitle: Font = .title.weight(.bold)
+
+        /// Group label — `IMSectionHeader`, and through it `IMFieldLabel`.
+        /// Semibold `.callout` (16 pt at the default text size), drawn in
+        /// `IMTheme.Text.secondary`.
+        public static let sectionHeader: Font = .callout.weight(.semibold)
+
+        /// Headline title of a row-shaped item — `IMListRow`, the labeled-
+        /// content and picker rows, the slider and progress-bar labels, the
+        /// card disclosure header, timeline entries, and banners.
+        public static let rowTitle: Font = .headline
+
+        /// Running text and control labels — the `LabeledContent` row value
+        /// and the filled and ghost button labels (each at its own weight).
+        public static let body: Font = .body
+
+        /// Supporting text — list-row and timeline subtitles, banner
+        /// messages, card-button, action-grid, tag, and chip labels (tags and
+        /// chips at semibold), spinner labels, slider text decorations.
+        public static let caption: Font = .caption
+
+        /// Code and identifiers. Monospaced `.footnote`.
+        public static let code: Font = .system(.footnote, design: .monospaced)
+    }
+
     // MARK: - Icon
 
     public enum Icon {

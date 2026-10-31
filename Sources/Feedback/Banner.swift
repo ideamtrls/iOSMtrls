@@ -128,11 +128,11 @@ private struct BannerView: View {
 
             VStack(alignment: .leading, spacing: textSpacing) {
                 Text(item.title)
-                    .font(.headline)
+                    .font(tokens.typography.rowTitle)
                     .foregroundStyle(IMTheme.Text.primary)
                 if let message = item.message {
                     Text(message)
-                        .font(.caption)
+                        .font(tokens.typography.caption)
                         .foregroundStyle(IMTheme.Text.secondary)
                 }
             }

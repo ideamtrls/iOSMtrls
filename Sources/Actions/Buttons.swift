@@ -14,7 +14,7 @@ private struct IMFilledButtonBody: View {
 
     var body: some View {
         configuration.label
-            .font(.body.weight(weight))
+            .font(tokens.typography.body.weight(weight))
             .foregroundStyle(IMTheme.controlForeground(
                 enabled: isEnabled,
                 role: configuration.role,
@@ -81,7 +81,7 @@ public struct IMGhostButtonStyle: ButtonStyle {
 
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.medium))
+            .font(tokens.typography.body.weight(.medium))
             .foregroundStyle(IMTheme.controlForeground(
                 enabled: isEnabled,
                 role: configuration.role,

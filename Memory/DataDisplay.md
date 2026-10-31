@@ -7,7 +7,7 @@ globs:
   - Sources/Internal/IndexClamp.swift
   - Sources/Internal/HorizontalPanGesture.swift
 keywords: [IMAvatar, IMTag, IMTagTint, IMSemantic, IMBadge, imHeaderTreatment, IMRemoteImage, IMRemoteImageFallback, accessibilityLabel, decorative image, IMAsyncImageContent, IMImagePipeline, image cache, ContentHelpers, IMTimeline, IMTimelineRow, IMTimelinePosition, IMTimelineDot, djb2, IMCardStack, IMCardStackSwipeDirection, IMCarousel, Identifiable overload, swipe, fling, pager, IndexClamp, HorizontalPanGesture, onSwipe, currentIndex, sideInset, shared contract]
-updated: 2026-10-30
+updated: 2026-10-31
 ---
 
 # DataDisplay
@@ -44,7 +44,7 @@ Square rounded async image, "one API instead of an AsyncImage switch per call si
 
 ## IMTimeline — `Timeline.swift`
 Vertical activity rail: markers (dots by default, any view via a slot — avatars, icons) connected by a continuous line, content beside each marker. Visual-only, draws NO surface fill — wrap in a bare `.imCard(padding: .imBlock)` for the card treatment.
-- **`IMTimelineRow<Marker, Content>`** — one entry. Designated `init(position:marker:content:)` runs its non-escaping `@ViewBuilder`s once and stores the built `marker`/`content` views (not closures), so unchanged rows compare equal; default-dot convenience `init(position:tint:content:)` (`where Marker == IMTimelineDot`); string convenience `init(title:subtitle:position:tint:)` (adds `Content == IMTimelineRowStringLabel`, headline/caption with the same 2pt title/subtitle spacing as `IMListRow`).
+- **`IMTimelineRow<Marker, Content>`** — one entry. Designated `init(position:marker:content:)` runs its non-escaping `@ViewBuilder`s once and stores the built `marker`/`content` views (not closures), so unchanged rows compare equal; default-dot convenience `init(position:tint:content:)` (`where Marker == IMTimelineDot`); string convenience `init(title:subtitle:position:tint:)` (adds `Content == IMTimelineRowStringLabel`, `typography.rowTitle`/`typography.caption` with the same 2pt title/subtitle spacing as `IMListRow`).
 - **Layout recipe (load-bearing):** `HStack(alignment: .top)` of rail column + content, with `.fixedSize(horizontal: false, vertical: true)` on the row so the rail's flexible bottom connector (`.frame(maxHeight: .infinity)`) fills the content's height instead of growing unbounded (the classic divider-matching-HStack trick). Rail column = `VStack`: a top segment whose height ADAPTS to the marker's measured height (`onGeometryChange` → `@State markerHeight`, defaulting to the dot size) so the marker center lands on the first text line (`timelineFirstLineCenter` = 11, half a headline line), clamped at 0 so markers taller than the line (avatars) sit flush with the row top instead of sagging below the text; then the marker; then a flexible segment below that stretches through the content's bottom padding so the line bridges into the next row. Hidden connector segments render `Color.clear` (not removed) so geometry is identical across positions. Content takes `.padding(.bottom, spacing.lg)` only when `hasLineBelow`.
 - **`IMTimelinePosition`** (`Sendable, Hashable`): `.first/.middle/.last/.only` controls which connector segments draw (above/below).
 - **`IMTimelineDot`** — 10pt circle, default `IMTheme.selectionRing` (quiet gray); pass `tokens.semantic.*` for status rows. `accessibilityHidden` (decorative).

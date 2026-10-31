@@ -1,9 +1,9 @@
 ---
-scope: Design tokens (IMTheme statics + overridable IMTokens), the inverted-layering signature aesthetic, and the IMPageHeader/IMSectionHeader typographic headers
+scope: Design tokens (IMTheme statics + overridable IMTokens, including the typography roles), the inverted-layering signature aesthetic, and the IMPageHeader/IMSectionHeader typographic headers
 globs:
   - Sources/Foundations/**
-keywords: [IMSectionHeader, IMPageHeader, imHeaderTreatment, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
-updated: 2026-10-30
+keywords: [IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+updated: 2026-10-31
 ---
 
 # Foundations
@@ -16,7 +16,7 @@ Tokens split into two tiers with different override rules:
 
 1. **Signature tokens — locked `IMTheme` statics** (`Theme.swift`). The aesthetic point of the library; NOT themable. Includes: `Surface` (inverted white/black), `Shadow` (two-layer recipe), `selectionRing`, `separator`, `hairlineWidth`, `Text`/`Icon` colors, the press recipe (`press`, `Press`, `neutralFill`), and the modal-`Overlay` treatment. `IMTheme` is a plain `enum` namespace (Apple's `UIFont.TextStyle` / `UIColor.systemBackground` pattern) — every member is a `static let`/`static var`.
 
-2. **Style tokens — overridable `IMTokens` struct** (`Tokens.swift`), flowing through the SwiftUI environment. `IMTokens` and every nested group are `Sendable, Equatable` (`Semantic`, `Spacing`, `Radius`, `Input` are also `Hashable`; `Motion` and `IMTokens` itself stop at `Equatable` because SwiftUI's `Animation` is only `Equatable`), so SwiftUI can tell an unchanged token set from a changed one when an `.imTokens { }` transform re-runs and skip invalidating every token reader below it. Includes: `semantic` tints, `spacing` scale, `radius`, `input` metrics, `motion`. A consumer re-tunes them per app or per subtree; every primitive keeps the signature look because the signature tokens stay locked.
+2. **Style tokens — overridable `IMTokens` struct** (`Tokens.swift`), flowing through the SwiftUI environment. `IMTokens` and every nested group are `Sendable, Equatable` (`Semantic`, `Spacing`, `Radius`, `Input`, `Typography` are also `Hashable`; `Motion` and `IMTokens` itself stop at `Equatable` because SwiftUI's `Animation` is only `Equatable`), so SwiftUI can tell an unchanged token set from a changed one when an `.imTokens { }` transform re-runs and skip invalidating every token reader below it. Includes: `semantic` tints, `spacing` scale, `radius`, `input` metrics, `typography` roles, `motion`. A consumer re-tunes them per app or per subtree; every primitive keeps the signature look because the signature tokens stay locked.
 
 `IMTokens.standard` (the environment default) has every member equal to its matching `IMTheme` static — apps that never touch `IMTokens` render the exact stock appearance, and the `IMTheme` statics are valid constants for direct use. Each `IMTokens` sub-struct's `init` defaults each field to the corresponding `IMTheme.*` static (e.g. `info: Color = IMTheme.Semantic.info`), which is what keeps `.standard` in lockstep with the statics.
 
@@ -106,10 +106,11 @@ Sub-enums for roles with multiple variants; flat statics for one-offs.
 - `Press` { surfaceOpacity 0.85, ghostOpacity 0.6, glyphOpacity 0.5 } — per-affordance label dim while pressed (filled dims least, bare glyphs most).
 - `Overlay` { blurRadius 20, scrimOpacity 0.4 } — shared modal backdrop recipe.
 - `Input` { inset 14, radius 14 } — off-grid by design (between md 12 and lg 16), pill-ish input silhouette.
+- `Typography` { `pageTitle` `.title.weight(.bold)`, `sectionHeader` `.callout.weight(.semibold)` (16 pt at the default size), `rowTitle` `.headline`, `body` `.body`, `caption` `.caption`, `code` `.system(.footnote, design: .monospaced)` } — every role a system text style, so all scale with Dynamic Type (see "Typography roles" below).
 - `Motion` { `snapSpring` (resp 0.32, damp 0.86), `presentSpring` (0.35, 0.85), `modalSpring` (0.42, 0.86), `overlayFade` (easeInOut 0.18), `pressFade` (easeOut 0.12), `selectionFade` (easeInOut 0.15), `dismissThreshold` 60, `dismissThresholdCompact` 30 }.
 - Flat one-offs: `selectionRing`, `separator`, `destructive`/`success`/`warning` (also exposed inside `Semantic`), `press`, `neutralFill` (= `Color.primary.opacity(0.08)`, same recipe as `press` but a resting fill, not a transient hit overlay), `hairlineWidth` (0.5), `selectionRingWidth` (= `hairlineWidth * 3` = 1.5), `rowMinHeight` (64). Plus the static func `controlForeground(enabled:role:semantic:)` (internal — the shared glyph-color cascade, above).
 
-Note: `Semantic`, `Spacing`, `Radius`, `Input`, `Motion` are mirrored as overridable structs inside `IMTokens`. The flat color one-offs (`Surface`, `Shadow`, `selectionRing`, `separator`, `Text`, `Icon`, press recipe, `Overlay`, `hairlineWidth`, `rowMinHeight`) are NOT in `IMTokens` — they're signature-locked.
+Note: `Semantic`, `Spacing`, `Radius`, `Input`, `Typography`, `Motion` are mirrored as overridable structs inside `IMTokens`. The flat color one-offs (`Surface`, `Shadow`, `selectionRing`, `separator`, `Text`, `Icon`, press recipe, `Overlay`, `hairlineWidth`, `rowMinHeight`) are NOT in `IMTokens` — they're signature-locked.
 
 ## `IMSemantic` — the canonical status axis (`Semantic.swift`)
 
@@ -140,6 +141,21 @@ The `Motion` *token* group above (springs, `dismissThreshold`) is what package c
 
 So a component passes its own full-motion spring and the resolver applies the system policy; the RM decision is not re-written per site. (`imInstantSwitch` and overlays that are already `overlayFade` + `.opacity` — actions/loading — read correctly under RM without a resolver.)
 
+## Typography roles — `IMTokens.Typography`
+
+Six `Font` roles (`Sendable, Hashable`), each defaulting to its `IMTheme.Typography` static. Fonts are style tokens; **text colors are not** — they stay the locked `IMTheme.Text` colors, so an override re-fonts a site and leaves its color alone. Every library text site that renders one of these roles reads it from `@Environment(\.imTokens)` (string-label views like `IMListRowStringLabel`, `IMTimelineRowStringLabel`, `IMSliderDecorationView`, `IMActionGridButtonStringLabel` carry their own `tokens` read), so `.imTokens { $0.typography.<role> = … }` reaches each one:
+
+| Role | Read by |
+|---|---|
+| `pageTitle` | `IMPageHeader` (via `imHeaderTreatment`) |
+| `sectionHeader` | `IMSectionHeader` (via `imHeaderTreatment`), so also `IMFieldLabel`, `IMSection`'s header, and the catalog's page/group/sidebar headers |
+| `rowTitle` | `IMListRowStringLabel` title + `IMListRow`'s hidden two-line height placeholder (so the row height tracks the role), `IMRowLabeledContentStyle` label, `imPickerRowLabel()` (stepper, toggle, color/menu/date pickers), `IMSlider` label, `IMCardDisclosureGroupStyle` header, `IMTimelineRowStringLabel` title, banner title, `IMBarProgressViewStyle` label |
+| `body` | `IMRowLabeledContentStyle` value; filled (`.imPrimary` semibold / `.imSecondary` regular) and `.imGhost` (medium) labels as `body.weight(…)` |
+| `caption` | list-row + timeline subtitles (and the row placeholder's second line), banner message, `IMCardButton` label, `IMActionGridButtonStringLabel` title, `IMTagStringLabel` glyph + text and `IMChipGroup` chip label (`caption.weight(.semibold)`), `IMSpinnerProgressViewStyle` label, `IMSliderDecorationView` text (`caption.monospacedDigit()`) |
+| `code` | no library site; the catalog's `CodeBlock` reads it |
+
+Sites that add emphasis apply it on top of the role (`caption.weight(.semibold)`), so an override keeps the emphasis. Deliberately **not** routed: text inputs (the UIKit-bridged fields take `UIFont.preferredFont(forTextStyle: .body)`, and `IMTextEditor`'s SwiftUI `.body` matches them); bar and dialog titles (`IMToolbar` title, the panel title bar, `IMAlert` title — not rows, stay `.headline`); `.subheadline`/`.footnote`/`.caption2`/`.title3` sites (no role); standalone glyph sizing (chevrons, swipe-action and selection-mark symbols, `.system(size:)` icons).
+
 ## Rule: bespoke per-component constants are deliberately NOT tokens
 
 Tuned per-interaction values — `IMCardStack` fling geometry, `IMSkeleton`'s shimmer, FAB lift choreography — live as named `private` constants in their component files, never as tokens. The reason: a theme override (via `.imTokens`) must not be able to distort a carefully tuned interaction. When adding a value, ask whether a consumer should ever re-theme it; if not, keep it a private component constant, not a token.
@@ -148,11 +164,11 @@ Tuned per-interaction values — `IMCardStack` fling geometry, `IMSkeleton`'s sh
 
 ### IMSectionHeader — `SectionHeader.swift`
 The "labels vanish over `IMBackdropBlur`" fix. Generic over `Content`; string init renders `IMSectionHeaderStringLabel`.
-- Legibility + layout come from the shared internal `imHeaderTreatment(font:)` (in `Sources/Internal/ContentHelpers.swift`, see `DataDisplay.md`), the one recipe `IMPageHeader` and `IMSectionHeader` both apply to their slot: `.font(font)` + `IMTheme.Text.primary` + `.imElevation(.text)` + leading `frame(maxWidth: .infinity)` + `.accessibilityAddTraits(.isHeader)` (both headers join VoiceOver's headings rotor; `IMFieldLabel` removes the trait from its section header — see `Inputs.md`). The `.imElevation(.text)` is a **two-layer (near+far) drop shadow** tuned tight/dark for glyph edges (see `Tokens/Elevation.swift`, the `.text` case). `IMSectionHeader` passes `.caption.weight(.semibold)`.
-- String label is `.uppercased()` with `0.5` tracking, then `.textCase(nil)` to **override Form's default uppercasing** so the already-cased text wins (without it Form would re-case). Font caption-semibold, `Text.primary`, leading-aligned — applied by the generic body, not the label.
+- Legibility + layout come from the shared internal `imHeaderTreatment(_ role: KeyPath<IMTokens.Typography, Font>, foreground:)` (in `Sources/Internal/ContentHelpers.swift`, a private `IMHeaderTreatment` modifier that reads `@Environment(\.imTokens)`), the one recipe `IMPageHeader` and `IMSectionHeader` both apply to their slot: `.font(tokens.typography[keyPath: role])` + the header's `foreground` + `.imElevation(.text)` + leading `frame(maxWidth: .infinity)` + `.accessibilityAddTraits(.isHeader)` (both headers join VoiceOver's headings rotor; `IMFieldLabel` removes the trait from its section header — see `Inputs.md`). The `.imElevation(.text)` is a **two-layer (near+far) drop shadow** tuned tight/dark for glyph edges (see `Foundations/Elevation.swift`, the `.text` case). `IMSectionHeader` passes `\.sectionHeader` with `IMTheme.Text.secondary`.
+- The look: **sentence case, semibold `.callout` (16 pt at the default text size, scales with Dynamic Type), muted `IMTheme.Text.secondary`** — applied by the generic body, so custom content gets it too. The string label renders the title as written (no uppercasing, no tracking) and keeps `.textCase(nil)` so a `Form`/`List` section header doesn't re-case it.
 
 ### IMPageHeader — `PageHeader.swift`
-Large screen-title header, the page-title counterpart to `IMSectionHeader`. Generic over `Content`; the `where Content == Text` string init (`IMPageHeader("Library")`) renders the title **as-is — no uppercasing** (page titles are headings, not labels). Body applies the same shared `imHeaderTreatment(font:)` recipe as `IMSectionHeader` — here with `.title.weight(.bold)` — so it gets `IMTheme.Text.primary`, leading alignment, the `.isHeader` trait, and the same `.imElevation(.text)` two-layer legibility shadow, surviving over a `IMBackdropBlur`. The demo's page title helper (`catalogCategoryHeader`) dogfoods it (catalog placement in `Demo.md`).
+Large screen-title header, the page-title counterpart to `IMSectionHeader`. Generic over `Content`; the `where Content == Text` string init (`IMPageHeader("Library")`) renders the title **as-is — no uppercasing** (page titles are headings, not labels). Body applies the same shared `imHeaderTreatment` recipe as `IMSectionHeader` — here with `\.pageTitle` (`.title.weight(.bold)`) and `IMTheme.Text.primary` — so it gets leading alignment, the `.isHeader` trait, and the same `.imElevation(.text)` two-layer legibility shadow, surviving over a `IMBackdropBlur`. The demo's page title helper (`catalogCategoryHeader`) dogfoods it (catalog placement in `Demo.md`).
 
 ## See also
 - `Conventions.md` — `IM`/`im` prefixing, visual-only primitives, style-protocol idioms, the enforcement doctrine and the motion policy that governs `Motion.swift`.

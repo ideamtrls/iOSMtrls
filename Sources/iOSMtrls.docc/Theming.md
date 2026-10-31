@@ -1,7 +1,7 @@
 # Theming
 
-Re-tune spacing, radii, tints, input metrics, and motion through the environment. The signature
-look stays fixed.
+Re-tune spacing, radii, tints, input metrics, type roles, and motion through the environment. The
+signature look stays fixed.
 
 ## Overview
 
@@ -10,7 +10,7 @@ iOSMtrls splits its design tokens into two tiers.
 | Tier | Type | Contents | Overridable |
 | --- | --- | --- | --- |
 | Signature | ``IMTheme`` | Surface and page colors, the two-layer shadow recipe, hairline width, selection ring, text and icon colors, press feedback, modal blur | No |
-| Style | ``IMTokens`` | Semantic tints, spacing scale, corner radii, input metrics, motion curves and gesture thresholds | Yes, per app or per subtree |
+| Style | ``IMTokens`` | Semantic tints, spacing scale, corner radii, input metrics, type roles, motion curves and gesture thresholds | Yes, per app or per subtree |
 
 The signature tier is the reason the library exists, so it is locked. Swapping the inverted
 white/black surfaces or the shadow recipe would produce a different design system, not a themed
@@ -31,7 +31,7 @@ one. Everything else rides the SwiftUI environment, and every component reads it
   ``SwiftUICore/View/imHairline(_:color:width:)``.
 
 `IMTheme` also carries static copies of the style tokens (``IMTheme/Spacing``,
-``IMTheme/Radius``, ``IMTheme/Semantic``, ``IMTheme/Motion``). They are the defaults that
+``IMTheme/Radius``, ``IMTheme/Semantic``, ``IMTheme/Typography``, ``IMTheme/Motion``). They are the defaults that
 ``IMTokens/standard`` is built from. They do not reflect overrides.
 
 ### Override style tokens
@@ -80,7 +80,7 @@ struct StatTile: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: tokens.spacing.xs) {
-            Text(title).font(.caption).foregroundStyle(IMTheme.Text.secondary)
+            Text(title).font(tokens.typography.caption).foregroundStyle(IMTheme.Text.secondary)
             Text(value).font(.title2.weight(.semibold))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -101,6 +101,35 @@ struct StatTile: View {
 ``IMBanner`` take. It resolves against ``IMTokens/semantic``, which also colors
 `role: .destructive` button labels and destructive alert actions. Overriding
 `semantic.destructive` re-tints every destructive label, banner, and tag in the subtree at once.
+
+### Type roles
+
+``IMTokens/Typography`` names the six type roles the components share. Each default is a system
+text style, so every role scales with Dynamic Type.
+
+| Role | Default | Read by |
+| --- | --- | --- |
+| `pageTitle` | `.title`, bold | ``IMPageHeader`` |
+| `sectionHeader` | `.callout`, semibold (16 pt at the default size) | ``IMSectionHeader``, and through it ``IMFieldLabel`` |
+| `rowTitle` | `.headline` | ``IMListRow`` titles, `.imRow` labeled content, picker and toggle row labels, ``IMSlider`` labels, the `.imBar` progress label, the `.imCard` disclosure header, ``IMTimelineRow`` titles, ``IMBanner`` titles |
+| `body` | `.body` | `.imRow` labeled-content values, `.imPrimary`, `.imSecondary`, and `.imGhost` button labels (each at its own weight) |
+| `caption` | `.caption` | List-row and timeline subtitles, banner messages, ``IMCardButton``, ``IMActionGridButton``, ``IMTag`` and ``IMChipGroup`` labels (semibold), the `.imSpinner` label, ``IMSlider`` text decorations |
+| `code` | `.footnote`, monospaced | Code and identifiers in your own views |
+
+A section header is sentence case, drawn in ``IMTheme/Text/secondary``. Text colors are signature
+tokens, so an override changes the font and leaves the color alone. Where a component adds
+emphasis (a semibold tag, a medium ghost label), it applies the weight on top of the role, so an
+override keeps that emphasis.
+
+```swift
+// A tighter section header for one dense settings screen.
+SettingsScreen()
+    .imTokens { $0.typography.sectionHeader = .subheadline.weight(.semibold) }
+```
+
+Text inputs keep the system body style. The UIKit-backed fields take a `UIFont`, so they can't
+read a SwiftUI `Font`, and ``IMTextEditor`` matches them. Bar and dialog titles (``IMToolbar``,
+the panel title bar, ``IMAlert``) are not rows, so they keep `.headline`.
 
 ### Motion tokens
 

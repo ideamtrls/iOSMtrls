@@ -34,7 +34,7 @@ public struct IMSpinnerProgressViewStyle: ProgressViewStyle {
             ProgressView()
                 .progressViewStyle(.circular)
             configuration.label
-                .font(.caption)
+                .font(tokens.typography.caption)
                 .foregroundStyle(IMTheme.Text.secondary)
         }
     }
@@ -58,7 +58,7 @@ public struct IMBarProgressViewStyle: ProgressViewStyle {
         VStack(alignment: .leading, spacing: tokens.spacing.sm) {
             HStack {
                 configuration.label
-                    .font(.headline)
+                    .font(tokens.typography.rowTitle)
                     .foregroundStyle(IMTheme.Text.primary)
                 Spacer()
                 configuration.currentValueLabel

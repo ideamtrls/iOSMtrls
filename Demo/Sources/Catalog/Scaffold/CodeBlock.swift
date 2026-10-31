@@ -11,6 +11,7 @@ struct CodeBlock: View {
     /// Bumped per copy: drives the haptic and the brief "Copied" label.
     @State private var copies = 0
     @State private var showsCopied = false
+    @Environment(\.imTokens) private var tokens
 
     init(_ code: String) {
         self.code = code
@@ -42,7 +43,7 @@ struct CodeBlock: View {
 
             ScrollView(.horizontal) {
                 Text(code)
-                    .font(.system(.footnote, design: .monospaced))
+                    .font(tokens.typography.code)
                     .foregroundStyle(IMTheme.Text.primary)
                     .fixedSize(horizontal: true, vertical: true)
                     .textSelection(.enabled)

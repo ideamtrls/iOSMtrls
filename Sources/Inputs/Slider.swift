@@ -60,7 +60,7 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
             // lives in the VStack rather than the row's leading slot.
             if let label {
                 Text(label)
-                    .font(.headline)
+                    .font(tokens.typography.rowTitle)
                     .foregroundStyle(IMTheme.Text.primary)
             }
             HStack(spacing: tokens.spacing.sm) {
@@ -162,6 +162,7 @@ public enum IMSliderDecoration: Sendable, Hashable {
 /// to `IMSlider(value:in:label:leading:trailing:)` instead of building one.
 public struct IMSliderDecorationView: View {
     let decoration: IMSliderDecoration?
+    @Environment(\.imTokens) private var tokens
 
     public var body: some View {
         if let decoration {
@@ -171,7 +172,7 @@ public struct IMSliderDecorationView: View {
                     .foregroundStyle(IMTheme.Icon.muted)
             case .text(let string):
                 Text(string)
-                    .font(.caption.monospacedDigit())
+                    .font(tokens.typography.caption.monospacedDigit())
                     .foregroundStyle(IMTheme.Text.secondary)
             }
         }

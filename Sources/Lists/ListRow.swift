@@ -72,8 +72,8 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
             // centers vertically when shorter, matching the no-subtitle spec.
             ZStack(alignment: .leading) {
                 VStack(alignment: .leading, spacing: listRowTitleSubtitleSpacing) {
-                    Text(" ").font(.headline)
-                    Text(" ").font(.caption)
+                    Text(" ").font(tokens.typography.rowTitle)
+                    Text(" ").font(tokens.typography.caption)
                 }
                 .hidden()
                 content
@@ -113,6 +113,7 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
 public struct IMListRowStringLabel: View {
     let title: String
     let subtitle: String?
+    @Environment(\.imTokens) private var tokens
 
     /// Creates the standard title/subtitle label. Not for direct construction
     /// — reach for `IMListRow(title:subtitle:…)`, which builds it for you.
@@ -124,12 +125,12 @@ public struct IMListRowStringLabel: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: listRowTitleSubtitleSpacing) {
             Text(title)
-                .font(.headline)
+                .font(tokens.typography.rowTitle)
                 .foregroundStyle(IMTheme.Text.primary)
                 .lineLimit(1)
             if let subtitle, !subtitle.isEmpty {
                 Text(subtitle)
-                    .font(.caption)
+                    .font(tokens.typography.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
                     .lineLimit(1)
             }

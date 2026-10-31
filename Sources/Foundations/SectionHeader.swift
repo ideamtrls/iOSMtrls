@@ -1,70 +1,71 @@
 import SwiftUI
 
-/// Section header that remains legible over a `IMBackdropBlur` via a two-layer
-/// text-legibility shadow. Generic over any `Content` view so callers can
-/// supply custom label content while the font weight, foreground color,
-/// elevation shadow, and leading alignment remain on-system.
+/// Sentence-case group label: semibold `.callout` (16 pt at the default text
+/// size) in the muted `IMTheme.Text.secondary`, with a two-layer
+/// text-legibility shadow so it stays readable over an `IMBackdropBlur`.
+/// Generic over any `Content` view so callers can supply custom label content
+/// while the font, foreground color, elevation shadow, and leading alignment
+/// remain on-system.
+///
+/// The font is the `typography.sectionHeader` role, read from the
+/// environment, so `.imTokens { $0.typography.sectionHeader = … }` re-fonts
+/// every section header (and `IMFieldLabel`) in the subtree. The color is the
+/// locked signature text color.
+///
+/// Use the string convenience init for the standard label:
+/// ```swift
+/// IMSectionHeader("Recents")
+/// ```
 ///
 /// Use the `@ViewBuilder content` init for custom label content:
 /// ```swift
 /// IMSectionHeader { MyCustomBadgedLabel() }
 /// ```
-///
-/// Use the string convenience init for the standard uppercased caption label:
-/// ```swift
-/// IMSectionHeader("Recents")
-/// ```
 public struct IMSectionHeader<Content: View>: View {
     /// Caller-supplied label content rendered inside the header treatment.
     @ViewBuilder public let content: Content
 
-    /// Creates a section header with fully custom content. The caption-semibold
-    /// font, `IMTheme.Text.primary` foreground, and `.imElevation(.text)`
-    /// shadow are applied by the generic body; the content supplies only what
-    /// sits inside that treatment.
+    /// Creates a section header with fully custom content. The
+    /// `typography.sectionHeader` font, `IMTheme.Text.secondary` foreground,
+    /// and `.imElevation(.text)` shadow are applied by the generic body; the
+    /// content supplies only what sits inside that treatment.
     public init(@ViewBuilder content: () -> Content) {
         self.content = content()
     }
 
     public var body: some View {
-        content.imHeaderTreatment(font: .caption.weight(.semibold))
+        content.imHeaderTreatment(\.sectionHeader, foreground: IMTheme.Text.secondary)
     }
 }
 
 // MARK: - String convenience
 
-/// Concrete label used by the string convenience init. Renders the title
-/// uppercased with slight tracking so the all-caps caption reads as a label
-/// rather than shouting.
+/// Concrete label used by the string convenience init. Renders the title as
+/// written — sentence case, no letterspacing.
 public struct IMSectionHeaderStringLabel: View {
-    /// Raw title; uppercased at render time.
+    /// The title, rendered as written.
     let title: String
 
-    /// Slight letterspacing so the uppercased caption reads as a label
-    /// rather than shouting.
-    private static let titleTracking: CGFloat = 0.5
-
-    /// Creates the standard uppercased caption label from a raw title. Not for
-    /// direct construction — reach for `IMSectionHeader(_:)`, which builds it.
+    /// Creates the standard label from a title. Not for direct construction —
+    /// reach for `IMSectionHeader(_:)`, which builds it.
     nonisolated init(_ title: String) {
         self.title = title
     }
 
     public var body: some View {
-        Text(title.uppercased())
-            .tracking(Self.titleTracking)
-            // Override Form's default uppercased styling so our cased text wins.
+        Text(title)
+            // A `Form` or `List` section header uppercases its text by
+            // default; keep the title as written.
             .textCase(nil)
     }
 }
 
 extension IMSectionHeader where Content == IMSectionHeaderStringLabel {
-    /// Creates a section header with the standard uppercased caption label
-    /// from a string title — `IMSectionHeader("Title")`.
+    /// Creates a section header from a string title — `IMSectionHeader("Title")`.
+    /// Write the title in sentence case; it renders as written.
     ///
-    /// The uppercase transform and tracking are applied here (Text-specific
-    /// modifiers). The shared generic body contributes font, foreground, shadow,
-    /// and leading alignment.
+    /// The shared generic body contributes font, foreground, shadow, and
+    /// leading alignment.
     nonisolated public init(_ title: String) {
         self.content = IMSectionHeaderStringLabel(title)
     }
@@ -75,7 +76,7 @@ extension IMSectionHeader where Content == IMSectionHeaderStringLabel {
 struct SectionHeaderPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
-            // String convenience — uppercased, tracked caption.
+            // String convenience — the title, as written.
             IMSectionHeader("Recents")
 
             // Custom content — caller supplies the label, the header
@@ -83,7 +84,7 @@ struct SectionHeaderPreviewContent: View {
             IMSectionHeader {
                 HStack(spacing: IMTheme.Spacing.xs) {
                     Image(systemName: "star.fill")
-                    Text("FAVORITES")
+                    Text("Favorites")
                     Spacer()
                     Text("12")
                         .foregroundStyle(IMTheme.Text.secondary)

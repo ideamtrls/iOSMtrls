@@ -11,12 +11,12 @@ public struct IMRowLabeledContentStyle: LabeledContentStyle {
     public func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: tokens.spacing.md) {
             configuration.label
-                .font(.headline)
+                .font(tokens.typography.rowTitle)
                 .foregroundStyle(IMTheme.Text.primary)
                 .frame(maxWidth: .infinity, alignment: .leading)
 
             configuration.content
-                .font(.body)
+                .font(tokens.typography.body)
                 .foregroundStyle(IMTheme.Text.secondary)
         }
         .padding(tokens.listRowInsets)

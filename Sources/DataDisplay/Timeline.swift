@@ -79,6 +79,7 @@ public struct IMTimelineDot: View {
 public struct IMTimelineRowStringLabel: View {
     let title: String
     let subtitle: String?
+    @Environment(\.imTokens) private var tokens
 
     /// Creates the standard title/subtitle label. Not for direct construction
     /// — reach for `IMTimelineRow(title:subtitle:position:tint:)`, which builds
@@ -91,11 +92,11 @@ public struct IMTimelineRowStringLabel: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: timelineTitleSubtitleSpacing) {
             Text(title)
-                .font(.headline)
+                .font(tokens.typography.rowTitle)
                 .foregroundStyle(IMTheme.Text.primary)
             if let subtitle, !subtitle.isEmpty {
                 Text(subtitle)
-                    .font(.caption)
+                    .font(tokens.typography.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
             }
         }

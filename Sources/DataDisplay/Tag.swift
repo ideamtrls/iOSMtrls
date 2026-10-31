@@ -128,10 +128,10 @@ public struct IMTagStringLabel: View {
         HStack(spacing: tokens.spacing.xs) {
             if let systemImage {
                 Image(systemName: systemImage)
-                    .font(.caption.weight(.semibold))
+                    .font(tokens.typography.caption.weight(.semibold))
             }
             Text(text)
-                .font(.caption.weight(.semibold))
+                .font(tokens.typography.caption.weight(.semibold))
         }
     }
 }

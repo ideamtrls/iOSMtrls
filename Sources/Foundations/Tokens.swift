@@ -9,7 +9,7 @@ import SwiftUI
 ///   width, selection ring, and text/icon colors. These are the aesthetic
 ///   point of the library and are not themable.
 /// - **Style tokens** live here: semantic tints, the spacing scale, corner
-///   radii, input metrics, and motion. They flow through the SwiftUI
+///   radii, input metrics, type roles, and motion. They flow through the SwiftUI
 ///   environment, so a consumer can re-tune them per app or per subtree with
 ///   `.imTokens(_:)` while every primitive keeps the signature look.
 ///
@@ -107,6 +107,41 @@ public struct IMTokens: Sendable, Equatable {
         }
     }
 
+    /// Type roles shared across the system. Same roles as
+    /// `IMTheme.Typography` — see there for which components read each one.
+    /// Every default is a system text style, so a role keeps scaling with
+    /// Dynamic Type unless an override opts out. Text colors are not part of
+    /// this set: they stay the locked `IMTheme.Text` colors.
+    ///
+    /// ```swift
+    /// SettingsScreen()
+    ///     .imTokens { $0.typography.sectionHeader = .subheadline.weight(.semibold) }
+    /// ```
+    public struct Typography: Sendable, Hashable {
+        public var pageTitle: Font
+        public var sectionHeader: Font
+        public var rowTitle: Font
+        public var body: Font
+        public var caption: Font
+        public var code: Font
+
+        public init(
+            pageTitle: Font = IMTheme.Typography.pageTitle,
+            sectionHeader: Font = IMTheme.Typography.sectionHeader,
+            rowTitle: Font = IMTheme.Typography.rowTitle,
+            body: Font = IMTheme.Typography.body,
+            caption: Font = IMTheme.Typography.caption,
+            code: Font = IMTheme.Typography.code
+        ) {
+            self.pageTitle = pageTitle
+            self.sectionHeader = sectionHeader
+            self.rowTitle = rowTitle
+            self.body = body
+            self.caption = caption
+            self.code = code
+        }
+    }
+
     /// Animation curves and gesture thresholds shared across the system.
     /// Same roles as `IMTheme.Motion` — see there for when each applies.
     /// `Equatable` but not `Hashable`, because SwiftUI's `Animation` is only
@@ -146,6 +181,7 @@ public struct IMTokens: Sendable, Equatable {
     public var spacing: Spacing
     public var radius: Radius
     public var input: Input
+    public var typography: Typography
     public var motion: Motion
 
     public init(
@@ -153,12 +189,14 @@ public struct IMTokens: Sendable, Equatable {
         spacing: Spacing = .init(),
         radius: Radius = .init(),
         input: Input = .init(),
+        typography: Typography = .init(),
         motion: Motion = .init()
     ) {
         self.semantic = semantic
         self.spacing = spacing
         self.radius = radius
         self.input = input
+        self.typography = typography
         self.motion = motion
     }
 

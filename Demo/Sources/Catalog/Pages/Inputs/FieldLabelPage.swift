@@ -8,7 +8,7 @@ struct FieldLabelPage: View {
         title: "Field Label",
         summary: "Standing label above an unlabeled input",
         systemImage: "tag",
-        keywords: ["IMFieldLabel", "label", "form", "caption", "heading", "input inset"],
+        keywords: ["IMFieldLabel", "label", "form", "callout", "heading", "input inset"],
         related: ["textField", "textEditor", "segmentedControl", "sectionHeader"]
     ) { FieldLabelPage() }
 
@@ -39,17 +39,17 @@ struct FieldLabelPage: View {
     static let parameters: [ComponentParameter] = [
         .init(
             "text", type: "String",
-            "The label's title, shown uppercased in section-header type. Pass it unnamed: `IMFieldLabel(\"Title\")`."
+            "The label's title, shown as written in section-header type. Pass it unnamed: `IMFieldLabel(\"Title\")`."
         ),
         .init(
             ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "The label's leading padding is `tokens.input.inset`, so it stays aligned with the first character of an input if you re-tune the inset."
+            "The label's leading padding is `tokens.input.inset`, so it stays aligned with the first character of an input if you re-tune the inset. Its font is `tokens.typography.sectionHeader`."
         ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the title as plain text, without the heading trait. It isn't linked to the input below it, so keep the two adjacent for VoiceOver's reading order."),
-        .dynamicType("Uses the section-header caption type and scales with text size; long titles wrap."),
+        .dynamicType("Uses the section-header callout type and scales with text size; long titles wrap."),
         .reduceMotion("No motion."),
     ]
 }

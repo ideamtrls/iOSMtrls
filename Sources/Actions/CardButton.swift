@@ -58,7 +58,7 @@ public struct IMCardButton<Label: View>: View {
             HStack(spacing: tokens.spacing.xs) {
                 label
             }
-            .font(.caption)
+            .font(tokens.typography.caption)
             .foregroundStyle(active ? activeTint : IMTheme.Icon.muted)
             .contentShape(Rectangle())
         }

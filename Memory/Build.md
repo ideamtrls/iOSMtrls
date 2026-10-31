@@ -8,7 +8,7 @@ globs:
   - Sources/iOSMtrls.docc/**
   - README.md
 keywords: [build, swift build, xcode, xcodegen, simulator, ios 26, tests, ci, swift 6.2, strict concurrency, demo, lint, motion-policy, no scripts, snapshot, swift-snapshot-testing, PreviewContent, record, reference images, github actions, docc, docbuild, documentation, readme, symbol links]
-updated: 2026-10-30
+updated: 2026-10-31
 ---
 
 # Build
@@ -156,7 +156,9 @@ Layout of `Tests/iOSMtrlsTests/`:
 - `Unit/` — `imClampIndex`; `FlowLayout` (via `IMChipGroup` with fixed-size
   labels); calendar month-cell math (via `IMCalendar`'s laid-out height per
   week row); avatar initials + djb2 hue; `IMTokens` defaults, `.imTokens`
-  override/composition, derived insets, Reduce-Motion resolvers, `IMSemantic`,
+  override/composition, derived insets, typography roles (`IMTheme.Typography`
+  defaults, and an override reaching `IMSectionHeader`/`IMFieldLabel`/
+  `IMPageHeader`/`IMListRow`/`IMTag` layout), Reduce-Motion resolvers, `IMSemantic`,
   `controlForeground` precedence, `IMOverlayActivePreferenceKey` OR-reduce;
   `IMReorderableCardList.Coordinator` diffable id rebuild; `IMTabsBuilder`
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);

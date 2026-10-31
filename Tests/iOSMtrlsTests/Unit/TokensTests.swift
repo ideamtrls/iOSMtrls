@@ -32,6 +32,15 @@ final class TokensTests: XCTestCase {
         XCTAssertEqual(seen.semantic.success, IMTheme.Semantic.success)
         XCTAssertEqual(seen.spacing.lg, IMTheme.Spacing.lg)
         XCTAssertEqual(seen.motion.snapSpring, IMTheme.Motion.snapSpring)
+        XCTAssertEqual(seen.typography, IMTokens.Typography())
+    }
+
+    func testTypographyOverrideReachesDescendants() {
+        let seen = tokens(seenBy: { reader in
+            reader.imTokens { $0.typography.sectionHeader = .largeTitle }
+        })
+        XCTAssertEqual(seen.typography.sectionHeader, .largeTitle)
+        XCTAssertEqual(seen.typography.rowTitle, IMTheme.Typography.rowTitle)
     }
 
     func testNestedTransformsCompose() {
@@ -187,6 +196,13 @@ final class TokensTests: XCTestCase {
 
         XCTAssertEqual(tokens.input.inset, IMTheme.Input.inset, file: file, line: line)
         XCTAssertEqual(tokens.input.radius, IMTheme.Input.radius, file: file, line: line)
+
+        XCTAssertEqual(tokens.typography.pageTitle, IMTheme.Typography.pageTitle, file: file, line: line)
+        XCTAssertEqual(tokens.typography.sectionHeader, IMTheme.Typography.sectionHeader, file: file, line: line)
+        XCTAssertEqual(tokens.typography.rowTitle, IMTheme.Typography.rowTitle, file: file, line: line)
+        XCTAssertEqual(tokens.typography.body, IMTheme.Typography.body, file: file, line: line)
+        XCTAssertEqual(tokens.typography.caption, IMTheme.Typography.caption, file: file, line: line)
+        XCTAssertEqual(tokens.typography.code, IMTheme.Typography.code, file: file, line: line)
 
         XCTAssertEqual(tokens.motion.snapSpring, IMTheme.Motion.snapSpring, file: file, line: line)
         XCTAssertEqual(tokens.motion.presentSpring, IMTheme.Motion.presentSpring, file: file, line: line)

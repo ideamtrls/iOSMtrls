@@ -21,25 +21,24 @@ public struct IMPageHeader<Content: View>: View {
     /// Caller-supplied label content rendered inside the header treatment.
     @ViewBuilder public let content: Content
 
-    /// Creates a page header with fully custom content. The title font,
-    /// `IMTheme.Text.primary` foreground, and `.imElevation(.text)` legibility
-    /// shadow are applied by the generic body; the content supplies only what
-    /// sits inside that treatment.
+    /// Creates a page header with fully custom content. The
+    /// `typography.pageTitle` font, `IMTheme.Text.primary` foreground, and
+    /// `.imElevation(.text)` legibility shadow are applied by the generic
+    /// body; the content supplies only what sits inside that treatment.
     public init(@ViewBuilder content: () -> Content) {
         self.content = content()
     }
 
     public var body: some View {
-        content.imHeaderTreatment(font: .title.weight(.bold))
+        content.imHeaderTreatment(\.pageTitle, foreground: IMTheme.Text.primary)
     }
 }
 
 // MARK: - String convenience
 
 extension IMPageHeader where Content == Text {
-    /// Creates a page header from a raw title string — the common case. Unlike
-    /// `IMSectionHeader`, the title renders as-is (no uppercasing): a page title
-    /// reads as a heading, not a label.
+    /// Creates a page header from a raw title string — the common case. The
+    /// title renders as written.
     nonisolated public init(_ title: String) {
         self.content = Text(title)
     }
