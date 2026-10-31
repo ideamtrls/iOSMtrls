@@ -5,7 +5,9 @@ globs:
   - Demo/project.yml
   - Tests/**
   - .github/workflows/**
-keywords: [build, swift build, xcode, xcodegen, simulator, ios 26, tests, ci, swift 6.2, strict concurrency, demo, lint, motion-policy, no scripts, snapshot, swift-snapshot-testing, PreviewContent, record, reference images, github actions]
+  - Sources/iOSMtrls.docc/**
+  - README.md
+keywords: [build, swift build, xcode, xcodegen, simulator, ios 26, tests, ci, swift 6.2, strict concurrency, demo, lint, motion-policy, no scripts, snapshot, swift-snapshot-testing, PreviewContent, record, reference images, github actions, docc, docbuild, documentation, readme, symbol links]
 updated: 2026-10-30
 ---
 
@@ -99,13 +101,35 @@ grep -rnE 'withAnimation|\.animation\(|\.transition\(|withTransaction\(' Demo/So
 
 No output = the demo is clean. The second grep filters the one sanctioned pattern, the `TimelineView(.animation…)` schedule (a clock source, not the animation modifier). The only motion an app is allowed is native containers and the two `Sources/Foundations/Motion.swift` primitives (`imInstantSwitch`, `.imCrossfade`), none of which match the banned patterns.
 
-## Documentation — agent-only, no human docs
+## Documentation — DocC catalog, README, `///` comments
 
-**No human-facing docs (DocC, guides, articles) belong in this repo.** Only AI
-agents consume this library; `Memory/` is the single source of truth for
-system-level context. Do not add a DocC catalog or similar documentation
-surface. `///` doc comments in source are the per-symbol documentation — keep
-them current.
+The package ships human-facing docs alongside `Memory/` (which stays the
+agent-facing source of system-level context):
+
+- **DocC catalog** at `Sources/iOSMtrls.docc/` (inside the target's `path`, so
+  SwiftPM picks it up with no manifest change). `iOSMtrls.md` is the landing
+  page: the signature-look overview plus a `## Topics` index that curates every
+  public symbol into Essentials (the articles) and the ten source categories
+  (Foundations … Data Display). Articles: `GettingStarted.md`, `Theming.md`,
+  `FloatingActions.md`, `Motion.md`. A new public symbol gets a line in its
+  category's Topics group.
+- **`README.md`** — the human-facing front page: overview, requirements,
+  installation, quick start, a component table by category, theming, the
+  catalog app, testing, documentation.
+- **`///` doc comments are the per-symbol docs** — keep them current; DocC
+  renders them as each symbol's page.
+
+Build: `xcodebuild docbuild -scheme iOSMtrls -destination 'generic/platform=iOS Simulator' -derivedDataPath <dd>`
+(output `iOSMtrls.doccarchive` under `<dd>/Build/Products/Debug-iphonesimulator/`).
+The build is warning-free; keep it that way. Link-syntax facts for the iOS 26
+SDK: `View`, `EdgeInsets`, and `EnvironmentValues` extensions live under
+**`SwiftUICore`** (`SwiftUICore/View/imCard(padding:radius:elevation:)`),
+while style-protocol statics stay under `SwiftUI`
+(`SwiftUI/ButtonStyle/imPrimary`). The two `imTokens(_:)` overloads
+need disambiguation: `-(IMTokens)` for the token-set form and the hash
+`-3f3pw` for the transform-closure form. Code samples in the README and
+articles compile against the current API — check them by compiling a
+throwaway copy inside the target before changing them.
 
 ## Tests & CI
 

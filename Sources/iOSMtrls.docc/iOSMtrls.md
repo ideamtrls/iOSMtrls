@@ -1,0 +1,190 @@
+# ``iOSMtrls``
+
+A SwiftUI design system for iOS 26: floating-surface components and the tokens behind them.
+
+## Overview
+
+iOSMtrls inverts the usual Apple layering. Floating surfaces such as cards, buttons, chips,
+and sheets are pure white in light mode and pure black in dark mode. They sit on a page tuned to
+be a step away from them: `secondarySystemBackground` in light mode and a custom near-black in
+dark mode. A surface lifts with a two-layer drop shadow (a tight near cast plus a soft far one)
+instead of a lighter fill, and a 0.5 pt hairline in the selection-ring gray outlines it wherever
+a shadow alone can't separate it from the page. The library's signature navigation pattern is
+the floating action button. Attached once at the scene root with
+``SwiftUICore/View/imFloatingActions(isPresented:offset:alignment:bottomInset:accessibilityLabel:menu:)``,
+it opens a blurred, bottom-anchored ``IMActionGrid`` of tiles holding the scene's actions in
+place of a tab bar or a crowded toolbar, and it fades out whenever another overlay takes the
+screen.
+
+Every public symbol carries the `IM` / `im` prefix. Stock-control stand-ins reuse the SwiftUI
+concept name behind the prefix, such as ``IMTextField`` and ``IMSlider``. Where SwiftUI has a
+publicly conformable style protocol, iOSMtrls ships a style instead of a wrapper view, so you
+write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
+
+## Topics
+
+### Essentials
+
+- <doc:GettingStarted>
+- <doc:Theming>
+- <doc:FloatingActions>
+- <doc:Motion>
+
+### Foundations
+
+- ``IMTheme``
+- ``IMTokens``
+- ``SwiftUICore/View/imTokens(_:)-(IMTokens)``
+- ``SwiftUICore/View/imTokens(_:)-3f3pw``
+- ``SwiftUICore/EnvironmentValues/imTokens``
+- ``IMSemantic``
+- ``IMElevation``
+- ``SwiftUICore/View/imElevation(_:)``
+- ``SwiftUICore/View/imHairline(_:color:width:)``
+- ``IMSurfaceStyle``
+- ``SwiftUICore/View/imSurfaceStyle(_:)``
+- ``SwiftUICore/EnvironmentValues/imSurfaceStyle``
+- ``SwiftUICore/EdgeInsets/imRow``
+- ``SwiftUICore/EdgeInsets/imBlock``
+- ``SwiftUICore/EdgeInsets/imListRow``
+- ``SwiftUICore/EdgeInsets/imTitleBar``
+- ``IMPageHeader``
+- ``IMSectionHeader``
+- ``IMSectionHeaderStringLabel``
+- ``imInstantSwitch(_:)``
+- ``SwiftUICore/View/imCrossfade(value:)``
+
+### Actions
+
+- ``SwiftUI/ButtonStyle/imPrimary``
+- ``SwiftUI/ButtonStyle/imSecondary``
+- ``SwiftUI/ButtonStyle/imGhost``
+- ``IMPrimaryButtonStyle``
+- ``IMSecondaryButtonStyle``
+- ``IMGhostButtonStyle``
+- ``IMIconButton``
+- ``IMIconButtonSize``
+- ``IMCardButton``
+- ``IMCardButtonStringLabel``
+- ``IMCardActionRow``
+- ``IMFloatingActionButton``
+- ``SwiftUICore/View/imFloatingActions(isPresented:offset:alignment:bottomInset:accessibilityLabel:menu:)``
+- ``IMActionGrid``
+- ``IMActionGridRow``
+- ``IMActionGridButton``
+- ``IMActionGridButtonStringLabel``
+- ``IMFormActions``
+
+### Inputs
+
+- ``IMTextField``
+- ``IMSecureField``
+- ``IMSearchField``
+- ``IMTextEditor``
+- ``IMFieldLabel``
+- ``IMSlider``
+- ``IMSliderDecoration``
+- ``IMSliderDecorationView``
+- ``IMStepper``
+- ``IMColorPicker``
+- ``SwiftUI/ToggleStyle/imRow``
+- ``IMRowToggleStyle``
+- ``SwiftUI/DatePickerStyle/imRow``
+- ``IMRowDatePickerStyle``
+
+### Selection
+
+- ``IMSegmentedControl``
+- ``IMMenuPicker``
+- ``IMChipGroup``
+- ``IMCalendar``
+- ``IMSelectionMark``
+- ``SwiftUICore/View/imSelectionCheck(_:)``
+
+### Navigation
+
+- ``SwiftUICore/View/imPanel(item:title:content:)``
+- ``SwiftUICore/View/imPanel(item:title:trailing:content:)``
+- ``SwiftUICore/View/imPanel(isPresented:title:content:)``
+- ``SwiftUICore/View/imPanel(isPresented:title:trailing:content:)``
+- ``SwiftUICore/View/imPanelChrome(title:)``
+- ``SwiftUICore/View/imPanelChrome(title:trailing:)``
+- ``IMToolbar``
+- ``IMToolbarButton``
+- ``IMToolbarButtonSize``
+- ``IMTabs``
+- ``IMTab``
+- ``IMTabsBuilder``
+- ``IMPageIndicator``
+
+### Layout
+
+- ``SwiftUICore/View/imCard(padding:radius:elevation:)``
+- ``IMSection``
+- ``SwiftUI/DisclosureGroupStyle/imCard``
+- ``IMCardDisclosureGroupStyle``
+- ``IMDivider``
+
+### Lists
+
+- ``IMListRow``
+- ``IMListRowStringLabel``
+- ``IMListCard``
+- ``IMReorderableRowList``
+- ``IMReorderableCardList``
+- ``IMSwipeableRow``
+- ``IMSwipeAction``
+- ``SwiftUI/LabeledContentStyle/imRow``
+- ``IMRowLabeledContentStyle``
+
+### Feedback
+
+- ``SwiftUICore/View/imBanner(item:)``
+- ``IMBanner``
+- ``SwiftUICore/View/imToast(item:anchor:)``
+- ``IMToast``
+- ``SwiftUICore/View/imLoadingOverlay(isPresented:message:)``
+- ``IMEmptyState``
+- ``IMEmptyStateAction``
+- ``IMEmptyStateActionButton``
+- ``IMSkeleton``
+- ``SwiftUICore/View/imShimmer()``
+- ``SwiftUI/ProgressViewStyle/imSpinner``
+- ``SwiftUI/ProgressViewStyle/imSpinner(compact:)``
+- ``SwiftUI/ProgressViewStyle/imBar``
+- ``IMSpinnerProgressViewStyle``
+- ``IMBarProgressViewStyle``
+
+### Overlays
+
+- ``SwiftUICore/View/imSheet(isPresented:height:content:)``
+- ``SwiftUICore/View/imSheet(item:height:content:)``
+- ``IMSheetHeight``
+- ``SwiftUICore/View/imAlert(item:)``
+- ``IMAlert``
+- ``SwiftUICore/View/imActionsOverlay(isPresented:content:)``
+- ``IMBackdropBlur``
+- ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:)``
+- ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:crossfading:)``
+- ``IMPausedScrim``
+- ``IMOverlayActivePreferenceKey``
+
+### Data Display
+
+- ``IMAvatar``
+- ``IMBadge``
+- ``SwiftUICore/View/imBadge(tint:)``
+- ``SwiftUICore/View/imBadge(count:tint:)``
+- ``IMTag``
+- ``IMTagTint``
+- ``IMTagStringLabel``
+- ``IMRemoteImage``
+- ``IMRemoteImageFallback``
+- ``IMTimeline``
+- ``IMTimelineRow``
+- ``IMTimelineDot``
+- ``IMTimelineRowStringLabel``
+- ``IMTimelinePosition``
+- ``IMCardStack``
+- ``IMCardStackSwipeDirection``
+- ``IMCarousel``

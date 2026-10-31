@@ -1,19 +1,5 @@
 import SwiftUI
 
-/// Compact rounded pill for status, filters, or categories. Generic over any
-/// `Label` view so callers can supply fully custom content while the capsule
-/// shape, tint fill, and foreground color remain on-system.
-///
-/// Use the `@ViewBuilder label` init for custom content:
-/// ```swift
-/// IMTag(tint: .success) { MyCustomView() }
-/// ```
-///
-/// Use the string convenience init for the standard icon + text layout:
-/// ```swift
-/// IMTag("Active", systemImage: "checkmark", tint: .success)
-/// ```
-///
 /// Semantic tint axis for `IMTag`. Top-level (rather than nested in `IMTag`)
 /// because the tag is generic and Swift can't reference a nested type of a
 /// generic without spelling the type arguments — `IMTagTint` keeps
@@ -59,6 +45,20 @@ public enum IMTagTint: Sendable, Hashable {
     }
 }
 
+/// Compact rounded pill for status, filters, or categories. Generic over any
+/// `Label` view so callers can supply fully custom content while the capsule
+/// shape, tint fill, and foreground color remain on-system.
+///
+/// Use the `@ViewBuilder label` init for custom content:
+/// ```swift
+/// IMTag(tint: .success) { MyCustomView() }
+/// ```
+///
+/// Use the string convenience init for the standard icon + text layout:
+/// ```swift
+/// IMTag("Active", systemImage: "checkmark", tint: .success)
+/// ```
+///
 /// Shadows no SwiftUI type — `IMTag` is not in the SwiftUI namespace.
 public struct IMTag<Label: View>: View {
     /// Nested spelling of `IMTagTint` for contexts where `IMTag`'s generic
