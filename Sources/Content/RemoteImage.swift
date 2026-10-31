@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// Async-loaded square image with a rounded shape and a fallback view for the
-/// loading/error states. Goes through `URLCache.shared` via `AsyncImage`.
+/// loading/error states. Loads through the internal image pipeline — a
+/// decoded-image memory cache over `URLSession.shared`, so `URLCache` still
+/// applies — and renders a cached image on its first frame.
 ///
 /// `contentMode` defaults to `.fill` so square thumbnails and covers crop to
 /// the frame without letterboxing. Pass `.fit` explicitly when letterbox
