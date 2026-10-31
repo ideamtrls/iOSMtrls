@@ -17,7 +17,7 @@ struct ReorderableCardListPage: View {
             TaskBoard()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Task cards") {
+                Example("Long-press a card to reorder") {
                     TaskBoard()
                 }
                 Example("Title-only cards") {
@@ -58,7 +58,7 @@ private extension [TaskItem] {
     ]
 }
 
-// example: Task cards
+// example: Long-press a card to reorder
 private struct TaskBoard: View {
     @State private var tasks: [TaskItem] = .board
 
