@@ -32,8 +32,6 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
     private let content: (Item) -> Content
 
     @Environment(\.imTokens) private var tokens
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var dragOffset: CGFloat = 0
 
     /// `sideInset` and `spacing` default to the inherited tokens
     /// (`spacing.lg` / `spacing.md`) when passed as `nil`.
@@ -66,20 +64,10 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
                     content(item).frame(width: itemWidth)
                 }
             }
-            .offset(x: sideInset - CGFloat(clampedIndex) * stride + dragOffset)
-            .gesture(dragGesture(stride: stride))
-            // Single animation authority for index-driven page shifts — drives
-            // both the drag-commit snap AND external/programmatic `currentIndex`
-            // changes (a "next" button, an `IMPageIndicator` tap) with one
-            // package-owned curve. Softened to `overlayFade` under Reduce Motion.
-            // The drag onEnded no longer re-animates this change itself, so the
-            // two curves that used to fight are gone.
-            .animation(tokens.motion.resolved(tokens.motion.modalSpring, reduceMotion: reduceMotion), value: currentIndex)
-            // Clear any offset left over from an interrupted drag when the index
-            // moves programmatically, so the new page lands centered.
-            .onChange(of: currentIndex) { _, _ in
-                if dragOffset != 0 { dragOffset = 0 }
-            }
+            // Offset, drag and the index-keyed animation live in `PageDrag` so
+            // a drag frame re-runs only that modifier — the page row (every
+            // `content(item)`) isn't rebuilt per frame.
+            .modifier(PageDrag(currentIndex: $currentIndex, count: items.count, sideInset: sideInset, stride: stride))
             // VoiceOver can't drag the pager, so expose it as an adjustable
             // element: swipe up/down flips the page by writing `currentIndex`,
             // the exact path an external "next"/"back" button uses — so the
@@ -103,41 +91,82 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
         imClampIndex(currentIndex, count: items.count)
     }
 
-    private func dragGesture(stride: CGFloat) -> some Gesture {
-        DragGesture()
-            .onChanged { value in
-                dragOffset = value.translation.width
-            }
-            .onEnded { value in
-                guard stride > 0, !items.isEmpty else {
-                    // Degenerate geometry: no page to snap to, just settle home.
-                    withAnimation(tokens.motion.resolved(Self.degenerateReturnSpring, reduceMotion: reduceMotion)) {
+    // MARK: - Drag
+
+    /// Owns the pager's drag. Its `@State dragOffset` re-runs only this
+    /// `body(content:)` — the opaque page row passed in as `content` is left
+    /// alone. Chain order is load-bearing: offset → gesture → the one
+    /// index-keyed animation authority → the stale-offset clear.
+    private struct PageDrag: ViewModifier {
+        @Binding var currentIndex: Int
+        let count: Int
+        let sideInset: CGFloat
+        let stride: CGFloat
+
+        @Environment(\.imTokens) private var tokens
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+        @State private var dragOffset: CGFloat = 0
+
+        // `Self.Content`: the carousel's generic `Content` shadows
+        // `ViewModifier.Content` inside this nested type.
+        func body(content: Self.Content) -> some View {
+            content
+                .offset(x: sideInset - CGFloat(clampedIndex) * stride + dragOffset)
+                .gesture(dragGesture)
+                // Single animation authority for index-driven page shifts — drives
+                // both the drag-commit snap AND external/programmatic `currentIndex`
+                // changes (a "next" button, an `IMPageIndicator` tap) with one
+                // package-owned curve. Softened to `overlayFade` under Reduce Motion.
+                // The drag onEnded never animates this change itself, so there's
+                // no second curve to fight it.
+                .animation(tokens.motion.resolved(tokens.motion.modalSpring, reduceMotion: reduceMotion), value: currentIndex)
+                // Clear any offset left over from an interrupted drag when the index
+                // moves programmatically, so the new page lands centered.
+                .onChange(of: currentIndex) { _, _ in
+                    if dragOffset != 0 { dragOffset = 0 }
+                }
+        }
+
+        private var clampedIndex: Int {
+            imClampIndex(currentIndex, count: count)
+        }
+
+        private var dragGesture: some Gesture {
+            DragGesture()
+                .onChanged { value in
+                    dragOffset = value.translation.width
+                }
+                .onEnded { value in
+                    guard stride > 0, count > 0 else {
+                        // Degenerate geometry: no page to snap to, just settle home.
+                        withAnimation(tokens.motion.resolved(IMCarousel.degenerateReturnSpring, reduceMotion: reduceMotion)) {
+                            dragOffset = 0
+                        }
+                        return
+                    }
+
+                    // Negative drag (leftward) advances; positive (rightward) goes back.
+                    // Use the predicted end translation so a quick flick commits even
+                    // when the finger hasn't crossed the geometric threshold.
+                    let predicted = value.predictedEndTranslation.width
+                    let pageShift = Int((-predicted / stride).rounded())
+                    let target = imClampIndex(clampedIndex + pageShift, count: count)
+
+                    if target == clampedIndex {
+                        // No page change (rejected drag) — the index-keyed authority
+                        // won't fire, so spring the drag offset home explicitly.
+                        withAnimation(tokens.motion.resolved(IMCarousel.degenerateReturnSpring, reduceMotion: reduceMotion)) {
+                            dragOffset = 0
+                        }
+                    } else {
+                        // Page change — plain assignments; the single index-keyed
+                        // `.animation(value: currentIndex)` authority animates the
+                        // index shift and the offset reset together as one motion.
+                        currentIndex = target
                         dragOffset = 0
                     }
-                    return
                 }
-
-                // Negative drag (leftward) advances; positive (rightward) goes back.
-                // Use the predicted end translation so a quick flick commits even
-                // when the finger hasn't crossed the geometric threshold.
-                let predicted = value.predictedEndTranslation.width
-                let pageShift = Int((-predicted / stride).rounded())
-                let target = imClampIndex(clampedIndex + pageShift, count: items.count)
-
-                if target == clampedIndex {
-                    // No page change (rejected drag) — the index-keyed authority
-                    // won't fire, so spring the drag offset home explicitly.
-                    withAnimation(tokens.motion.resolved(Self.degenerateReturnSpring, reduceMotion: reduceMotion)) {
-                        dragOffset = 0
-                    }
-                } else {
-                    // Page change — plain assignments; the single index-keyed
-                    // `.animation(value: currentIndex)` authority animates the
-                    // index shift and the offset reset together as one motion.
-                    currentIndex = target
-                    dragOffset = 0
-                }
-            }
+        }
     }
 }
 

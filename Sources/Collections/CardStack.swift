@@ -96,15 +96,10 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var dragOffset: CGSize = .zero
-    // Tagged with the id of the card the user picked up. When the swiped
-    // item leaves `items`, dragOffset stops applying to anything (no card
-    // matches the tag anymore), so the new top card renders at rest without
-    // a fragile reset-in-lockstep dance.
-    @State private var draggingID: ID? = nil
-    // Under Reduce Motion the top card is dismissed by fading in place rather
-    // than flinging across the screen; this tags the card being faded out.
-    @State private var fadingOutID: ID? = nil
+    // Id of the current top card, mirrored from `items` so a fling's
+    // completion (which captured an older copy of this view) can read the
+    // live top. Never read in `body`, so writing it re-renders nothing.
+    @State private var liveTopID: ID? = nil
 
     /// `visibleDepth` is how many cards render at once (top plus peeks
     /// behind it) and is clamped to at least 1; items beyond it simply
@@ -124,19 +119,16 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     }
 
     public var body: some View {
+        // Drag state lives in each card's `CardDrag`, so this body (and the
+        // window arrays it builds) runs on `items`/size changes only — never
+        // per drag frame.
         GeometryReader { proxy in
             let width = proxy.size.width
             let height = proxy.size.height
 
             ZStack {
                 ForEach(visibleEntries, id: \.id) { entry in
-                    cardView(
-                        for: entry.item,
-                        id: entry.id,
-                        depth: entry.depth,
-                        width: width,
-                        height: height
-                    )
+                    cardView(for: entry, width: width, height: height)
                 }
             }
             .frame(width: width, height: height)
@@ -154,6 +146,9 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
                 tokens.motion.resolved(Self.stackSettleSpring, reduceMotion: reduceMotion),
                 value: visibleWindowIDs
             )
+        }
+        .onChange(of: items.first.map { $0[keyPath: idKeyPath] }, initial: true) { _, topID in
+            liveTopID = topID
         }
     }
 
@@ -180,138 +175,160 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         }
     }
 
-    @ViewBuilder
-    private func cardView(for item: Item, id cardID: ID, depth: Int, width: CGFloat, height: CGFloat) -> some View {
-        let isTop = (depth == 0)
-        let scale = pow(Self.depthScaleFactor, Double(depth))
-        let yOffset = CGFloat(depth) * Self.depthYOffset
-        // Under Reduce Motion a committed card fades in place — drop its opacity
-        // to zero instead of translating it off-screen.
-        let opacity = (fadingOutID == cardID) ? 0 : pow(Self.depthOpacityFactor, Double(depth))
-        let isDragTarget = (draggingID == cardID)
-        let translation = isDragTarget ? dragOffset : .zero
-        let angle = isDragTarget ? rotation(for: dragOffset.width, width: width) : .zero
-
-        let base = content(item)
+    // One unconditional chain for every depth, so a promoted card keeps its
+    // identity (caller state, `.task`, loaded images) and rides the settle
+    // spring to the top instead of being torn down and rebuilt. `CardDrag`
+    // arms the gesture and swipe actions on the top card only.
+    private func cardView(for entry: Entry, width: CGFloat, height: CGFloat) -> some View {
+        let isTop = (entry.depth == 0)
+        return content(entry.item)
             .frame(width: width, height: height)
-            .scaleEffect(scale)
-            .rotationEffect(angle)
-            .offset(x: translation.width, y: yOffset + translation.height)
-            .opacity(opacity)
-            .zIndex(Double(-depth))
+            .scaleEffect(pow(Self.depthScaleFactor, Double(entry.depth)))
+            .modifier(CardDrag(
+                isTop: isTop,
+                width: width,
+                restingYOffset: CGFloat(entry.depth) * Self.depthYOffset,
+                restingOpacity: pow(Self.depthOpacityFactor, Double(entry.depth)),
+                onSwipe: { direction in report(direction: direction, item: entry.item, id: entry.id) }
+            ))
+            .zIndex(Double(-entry.depth))
             .allowsHitTesting(isTop)
-
-        if isTop {
-            // VoiceOver can't perform the drag, so name the two directions as
-            // custom actions that route into the same `flingOff` path a gesture
-            // would take. There's no gesture velocity to read, so predictedY is
-            // 0 and the card flings/fades from its measured `width` exactly like
-            // a released swipe.
-            base
-                .gesture(dragGesture(width: width, topID: cardID))
-                .accessibilityAction(named: "Swipe Right") {
-                    flingOff(direction: .right, width: width, predictedY: 0, topID: cardID)
-                }
-                .accessibilityAction(named: "Swipe Left") {
-                    flingOff(direction: .left, width: width, predictedY: 0, topID: cardID)
-                }
-        } else {
-            base
-        }
     }
 
-    /// Tilt the top card toward the drag direction — see `maxTiltDegrees`
-    /// and `tiltFullAtWidthFraction` for the clamp rationale.
-    private func rotation(for dx: CGFloat, width: CGFloat) -> Angle {
-        guard width > 0 else { return .zero }
-        let normalized = max(-1, min(1, dx / (width * Self.tiltFullAtWidthFraction)))
-        return .degrees(normalized * Self.maxTiltDegrees)
+    /// Reports a swipe to the caller once its exit animation completes. Shared
+    /// by the drag fling, the Reduce Motion fade and the VoiceOver actions so
+    /// all three advance the stack identically.
+    ///
+    /// `cardID` is the card that was flung. `liveTopID` is `@State`, so this
+    /// reads the top as of completion — if `items` changed mid-fling and that
+    /// card is no longer the top, the report is dropped and the caller is never
+    /// handed a stale card as the "swiped" item.
+    private func report(direction: SwipeDirection, item: Item, id cardID: ID) {
+        guard liveTopID == cardID else { return }
+        onSwipe(item, direction)
     }
 
     // MARK: - Gesture
 
-    private func dragGesture(width: CGFloat, topID: ID) -> some Gesture {
-        DragGesture()
-            .onChanged { value in
-                // Direct manipulation — tracks 1:1 in every case (exempt from
-                // Reduce Motion); only the release choreography softens under RM.
-                if draggingID == nil { draggingID = topID }
-                dragOffset = value.translation
-            }
-            .onEnded { value in
-                let dx = value.translation.width
-                let predictedDX = value.predictedEndTranslation.width
-                let beyondDistance = abs(dx) > width * Self.commitDistanceFraction
-                let beyondVelocity = abs(predictedDX) > width * Self.commitVelocityFraction
+    /// Owns one card's drag: offset, tilt, the Reduce Motion fade-out, the
+    /// gesture and the VoiceOver swipe actions. Its `@State` re-runs only this
+    /// `body(content:)`, so a drag frame re-renders the dragged card alone —
+    /// the caller's `content(item)` and the peeks behind it are left alone.
+    /// The state belongs to the card's identity: once the swiped item leaves
+    /// `items` it goes with it, and a promoted card arrives at rest.
+    private struct CardDrag: ViewModifier {
+        let isTop: Bool
+        let width: CGFloat
+        let restingYOffset: CGFloat
+        let restingOpacity: Double
+        let onSwipe: (SwipeDirection) -> Void
 
-                if beyondDistance || beyondVelocity {
-                    let direction: SwipeDirection = dx >= 0 ? .right : .left
-                    flingOff(
-                        direction: direction,
-                        width: width,
-                        predictedY: value.predictedEndTranslation.height,
-                        topID: topID
-                    )
-                } else {
-                    // Rejected drag: elastic snap home; gentle ease under RM.
-                    withAnimation(tokens.motion.resolved(Self.snapBackSpring, reduceMotion: reduceMotion)) {
-                        dragOffset = .zero
+        @Environment(\.imTokens) private var tokens
+        @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+        @State private var dragOffset: CGSize = .zero
+        // Under Reduce Motion a committed card is dismissed by fading in
+        // place rather than flinging across the screen.
+        @State private var isFadingOut = false
+
+        // `Self.Content`: the stack's generic `Content` shadows
+        // `ViewModifier.Content` inside this nested type.
+        func body(content: Self.Content) -> some View {
+            content
+                .rotationEffect(rotation(for: dragOffset.width))
+                .offset(x: dragOffset.width, y: restingYOffset + dragOffset.height)
+                .opacity(isFadingOut ? 0 : restingOpacity)
+                // Peeks keep the gesture in the chain, masked off.
+                .gesture(dragGesture, including: isTop ? .all : .subviews)
+                // VoiceOver can't perform the drag, so name the two directions as
+                // custom actions that route into the same `flingOff` path a gesture
+                // would take. There's no gesture velocity to read, so predictedY is
+                // 0 and the card flings/fades from its measured `width` exactly like
+                // a released swipe.
+                .accessibilityActions {
+                    if isTop {
+                        Button("Swipe Right") { flingOff(direction: .right, predictedY: 0) }
+                        Button("Swipe Left") { flingOff(direction: .left, predictedY: 0) }
                     }
-                    draggingID = nil
                 }
-            }
-    }
+        }
 
-    private func flingOff(direction: SwipeDirection, width: CGFloat, predictedY: CGFloat, topID: ID) {
-        if reduceMotion {
-            // Reduce Motion: no cross-screen fling — fade the card out in place,
-            // then advance the stack the moment the fade finishes. Drag tracking
-            // already landed 1:1; from here it's a straight opacity dissolve, no
-            // large translation. The completion fires at the fade's own end
-            // (~180ms), not a hand-tuned delay, so the stack advances as soon as
-            // the card is gone.
-            withAnimation(tokens.motion.overlayFade) {
-                fadingOutID = topID
+        /// Tilt the card toward the drag direction — see `maxTiltDegrees`
+        /// and `tiltFullAtWidthFraction` for the clamp rationale.
+        private func rotation(for dx: CGFloat) -> Angle {
+            guard width > 0 else { return .zero }
+            let normalized = max(-1, min(1, dx / (width * IMCardStack.tiltFullAtWidthFraction)))
+            return .degrees(normalized * IMCardStack.maxTiltDegrees)
+        }
+
+        private var dragGesture: some Gesture {
+            DragGesture()
+                .onChanged { value in
+                    // Direct manipulation — tracks 1:1 in every case (exempt from
+                    // Reduce Motion); only the release choreography softens under RM.
+                    dragOffset = value.translation
+                }
+                .onEnded { value in
+                    let dx = value.translation.width
+                    let predictedDX = value.predictedEndTranslation.width
+                    let beyondDistance = abs(dx) > width * IMCardStack.commitDistanceFraction
+                    let beyondVelocity = abs(predictedDX) > width * IMCardStack.commitVelocityFraction
+
+                    if beyondDistance || beyondVelocity {
+                        let direction: SwipeDirection = dx >= 0 ? .right : .left
+                        flingOff(direction: direction, predictedY: value.predictedEndTranslation.height)
+                    } else {
+                        // Rejected drag: elastic snap home; gentle ease under RM.
+                        withAnimation(tokens.motion.resolved(IMCardStack.snapBackSpring, reduceMotion: reduceMotion)) {
+                            dragOffset = .zero
+                        }
+                    }
+                }
+        }
+
+        private func flingOff(direction: SwipeDirection, predictedY: CGFloat) {
+            if reduceMotion {
+                // Reduce Motion: no cross-screen fling — fade the card out in place,
+                // then advance the stack the moment the fade finishes. Drag tracking
+                // already landed 1:1; from here it's a straight opacity dissolve, no
+                // large translation. The completion fires at the fade's own end
+                // (~180ms), not a hand-tuned delay, so the stack advances as soon as
+                // the card is gone.
+                withAnimation(tokens.motion.overlayFade) {
+                    isFadingOut = true
+                } completion: {
+                    finish(direction)
+                }
+                return
+            }
+
+            let exitDistance = width * IMCardStack.flingDistanceFraction
+            let target = CGSize(
+                width: direction == .right ? exitDistance : -exitDistance,
+                height: dragOffset.height + predictedY * IMCardStack.flingVerticalCarry
+            )
+            // `withAnimation(_:completion:)` fires the report exactly when the
+            // fling ease finishes — the swipe is handed to the caller (and `items`
+            // mutates) the instant the card is fully off-screen, with no separate
+            // settle delay to keep in lockstep with the animation's duration.
+            withAnimation(IMCardStack.flingAnimation) {
+                dragOffset = target
             } completion: {
-                report(direction: direction, topID: topID)
+                finish(direction)
             }
-            return
         }
 
-        let exitDistance = width * Self.flingDistanceFraction
-        let target = CGSize(
-            width: direction == .right ? exitDistance : -exitDistance,
-            height: dragOffset.height + predictedY * Self.flingVerticalCarry
-        )
-        // `withAnimation(_:completion:)` fires `report` exactly when the fling
-        // ease finishes — the swipe is handed to the caller (and `items`
-        // mutates) the instant the card is fully off-screen, with no separate
-        // settle delay to keep in lockstep with the animation's duration.
-        withAnimation(Self.flingAnimation) {
-            dragOffset = target
-        } completion: {
-            report(direction: direction, topID: topID)
+        /// Hands the swipe up, then clears this card's drag/fade state. When
+        /// the caller removes the item (the usual case) the reset lands on a
+        /// card that's already gone and changes no visible output; when the
+        /// report was dropped or the item stays, the card returns to rest.
+        private func finish(_ direction: SwipeDirection) {
+            defer {
+                dragOffset = .zero
+                isFadingOut = false
+            }
+            onSwipe(direction)
         }
-    }
-
-    /// Reports the swipe to the caller once its exit animation completes, then
-    /// clears the drag/fade state for the next card. Shared by the normal fling
-    /// and the Reduce Motion fade so both advance the stack identically.
-    ///
-    /// `topID` is the card that was flung. If `items` was mutated externally
-    /// mid-fling so that card is no longer the current top, the report is
-    /// dropped — the caller is never handed a stale top as the "swiped" item.
-    private func report(direction: SwipeDirection, topID: ID) {
-        defer {
-            // The swiped item is (or already was) gone from `items`; the
-            // drag/fade tags still name it but now apply to nothing. Reset for
-            // the next card — this changes no visible output.
-            draggingID = nil
-            fadingOutID = nil
-            dragOffset = .zero
-        }
-        guard let top = items.first, top[keyPath: idKeyPath] == topID else { return }
-        onSwipe(top, direction)
     }
 }
 
