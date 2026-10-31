@@ -142,7 +142,7 @@ private struct IMSheetModifier<C: View>: ViewModifier {
             style: .continuous
         )
 
-        return VStack(spacing: tokens.spacing.md) {
+        let card = VStack(spacing: tokens.spacing.md) {
             Capsule()
                 .fill(IMTheme.Icon.muted)
                 .frame(width: dragHandleWidth, height: dragHandleHeight)
@@ -156,32 +156,56 @@ private struct IMSheetModifier<C: View>: ViewModifier {
         // through behind the keyboard's rounded corners.
         .padding(.bottom, max(tokens.spacing.xxl, bottomInset))
         // `.full` fills the height (the trailing `.padding(.top, topInset)` keeps
-        // the grabber below the status bar); `.content` sizes to its content but
-        // is capped at `contentMaxHeight` (the safe-area height) so it can never
-        // exceed the screen. Content is top-aligned and the card is clipped to
-        // its shape, so anything taller is cut off at the bottom rather than
-        // spilling over — host content that can overflow in its own ScrollView
-        // to scroll it, with the grabber strip above as a drag-to-dismiss handle.
+        // the grabber below the status bar); `.content` is capped at
+        // `contentMaxHeight` (the safe-area height) so it can never exceed the
+        // screen. Content is top-aligned and the card is clipped to its shape,
+        // so anything taller is cut off at the bottom rather than spilling over
+        // — host content that can overflow in its own ScrollView to scroll it,
+        // with the grabber strip above as a drag-to-dismiss handle.
         .frame(
             maxWidth: .infinity,
             maxHeight: height == .full ? .infinity : contentMaxHeight,
             alignment: .top
         )
-        .clipShape(shape)
-        // The opaque fill casts the shadow, not the clipped content above it,
-        // so scrolling or pressing inside the sheet never re-renders the
-        // shadow's blur passes. Same silhouette, so the same shadow.
-        .background {
-            shape
-                .fill(IMTheme.Surface.primary)
-                .imElevation(.medium)
-        }
-        // Hairline outline in the selection-ring gray, so the sheet reads as
-        // cleanly separated from the content visible beneath it.
-        .imHairline(shape)
-        .padding(.top, height == .full ? topInset : 0)
+
+        // A flexible `maxHeight` frame grows to its cap whenever the proposal
+        // allows, so `.content` proposes the card its ideal height instead —
+        // the frame above clamps that to the cap, giving `min(ideal, cap)`.
+        return IMSheetHeightLayout(height: height) { card }
+            .clipShape(shape)
+            // The opaque fill casts the shadow, not the clipped content above it,
+            // so scrolling or pressing inside the sheet never re-renders the
+            // shadow's blur passes. Same silhouette, so the same shadow.
+            .background {
+                shape
+                    .fill(IMTheme.Surface.primary)
+                    .imElevation(.medium)
+            }
+            // Hairline outline in the selection-ring gray, so the sheet reads as
+            // cleanly separated from the content visible beneath it.
+            .imHairline(shape)
+            .padding(.top, height == .full ? topInset : 0)
     }
 
+}
+
+/// Sizes the sheet card for its `IMSheetHeight`: `.full` passes the proposal
+/// through untouched; `.content` proposes the card's ideal height (at the
+/// proposed width) so it hugs its content rather than filling to its cap.
+private struct IMSheetHeightLayout: Layout {
+    let height: IMSheetHeight
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        guard let card = subviews.first else { return .zero }
+        switch height {
+        case .full: return card.sizeThatFits(proposal)
+        case .content: return card.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil))
+        }
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(bounds.size))
+    }
 }
 
 // MARK: - Previews
