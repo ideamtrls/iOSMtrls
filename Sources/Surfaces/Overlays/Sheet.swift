@@ -62,8 +62,6 @@ private struct IMSheetModifier<C: View>: ViewModifier {
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var dragOffset: CGFloat = 0
-
     // Drag-handle capsule metrics — sized to read as the system sheet
     // grabber so the affordance is instantly familiar.
     private let dragHandleWidth: CGFloat = 36
@@ -112,11 +110,9 @@ private struct IMSheetModifier<C: View>: ViewModifier {
                                 // a content-sized sheet within the screen.
                                 contentMaxHeight: proxy.size.height
                             )
-                            .offset(y: max(dragOffset, 0))
                             .imDragDismiss(
                                 direction: .down,
                                 threshold: tokens.motion.dismissThreshold,
-                                dragOffset: $dragOffset,
                                 onDismiss: { isPresented = false }
                             )
                             // Slides up from the bottom under normal motion;

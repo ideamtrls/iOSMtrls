@@ -87,7 +87,9 @@ private final class PureBlurView: UIVisualEffectView {
     override func didMoveToWindow() {
         super.didMoveToWindow()
         // Re-apply after the view enters a window — UIKit can re-create the
-        // backdrop subview on attach, which resets our filter swap.
+        // backdrop subview on attach, which resets our filter swap. Removal
+        // (`window == nil`) has nothing to re-apply.
+        guard window != nil else { return }
         applyPureBlur()
     }
 

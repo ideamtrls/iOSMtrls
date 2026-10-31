@@ -41,8 +41,6 @@ private struct BannerModifier: ViewModifier {
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var dragOffset: CGFloat = 0
-
     /// Height of the surface-tinted scrim behind the banner — tall enough to
     /// cover the banner plus its slide-in travel before fading out.
     private let scrimHeight: CGFloat = 220
@@ -91,11 +89,9 @@ private struct BannerModifier: ViewModifier {
                         BannerView(item: item)
                             .padding(.top, tokens.spacing.sm)
                             .padding(.horizontal, tokens.spacing.lg)
-                            .offset(y: dragOffset)
                             .imDragDismiss(
                                 direction: .up,
                                 threshold: tokens.motion.dismissThresholdCompact,
-                                dragOffset: $dragOffset,
                                 onDismiss: { self.item = nil }
                             )
                             .onTapGesture { self.item = nil }

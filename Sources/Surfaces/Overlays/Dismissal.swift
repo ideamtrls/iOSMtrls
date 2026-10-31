@@ -33,82 +33,94 @@ extension View {
 
     /// Single-axis drag-to-dismiss gesture used by transient overlays
     /// (`IMBanner`, `IMToast`, `IMSheet`). Tracks drags in `direction` only —
-    /// writes the signed translation into `dragOffset` while the user drags,
+    /// offsets the receiver by the signed translation while the user drags,
     /// invokes `onDismiss` if they pass `threshold`, otherwise springs the
     /// offset back to rest via the inherited `snapSpring` motion token.
     ///
-    /// Caller owns the `@State var dragOffset: CGFloat`. Apply
-    /// `.offset(y: dragOffset)` to the surface so the drag movement is visible.
+    /// The modifier owns the drag offset and applies it to the receiver, so a
+    /// drag frame re-runs only this modifier — never the presenter or the
+    /// caller's content. Apply it to the presented surface (inside the
+    /// `if`), so the offset is discarded with the surface and every fresh
+    /// presentation starts at rest.
     func imDragDismiss(
         direction: IMDragDismissDirection,
         threshold: CGFloat,
-        dragOffset: Binding<CGFloat>,
         onDismiss: @escaping () -> Void
     ) -> some View {
         modifier(
             IMDragDismissModifier(
                 direction: direction,
                 threshold: threshold,
-                dragOffset: dragOffset,
                 onDismiss: onDismiss
             )
         )
     }
 }
 
-/// Modifier form of `imDragDismiss` — exists so the return-to-rest spring can
-/// read the inherited `\.imTokens` motion set.
+/// Modifier form of `imDragDismiss` — owns the drag offset (so drag frames
+/// stay scoped to this modifier's body) and reads the inherited `\.imTokens`
+/// motion set for the return-to-rest spring.
 private struct IMDragDismissModifier: ViewModifier {
     /// Axis along which the drag is recognized.
     let direction: IMDragDismissDirection
     /// Translation in the dismiss direction that triggers `onDismiss`.
     let threshold: CGFloat
-    /// Caller-owned state that this modifier writes to during dragging.
-    /// Apply `.offset(y: dragOffset)` to the surface so movement is visible.
-    @Binding var dragOffset: CGFloat
-    /// Called once when the drag crosses `threshold`. When the drag commits a
-    /// dismissal the modifier zeroes `dragOffset` *without animation* — so only
-    /// the surface's removal transition plays. A rejected drag springs the
-    /// offset home (softened to a gentle ease under Reduce Motion).
+    /// Called once when the drag crosses `threshold`. A committed dismissal
+    /// leaves the offset where the finger released it — so only the
+    /// surface's removal transition plays, from the dragged position. A
+    /// rejected drag springs the offset home (softened to a gentle ease under
+    /// Reduce Motion).
     let onDismiss: () -> Void
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    /// Live drag offset, clamped to the dismiss direction. Lives with the
+    /// presented surface, so a surface cleared mid-drag (auto-dismiss,
+    /// external dismissal — `onEnded` never runs) takes it along and the next
+    /// presentation starts at 0.
+    @State private var dragOffset: CGFloat = 0
+
     func body(content: Content) -> some View {
-        content.gesture(
-            DragGesture()
-                .onChanged { value in
-                    // Direct manipulation — the surface tracks the finger 1:1.
-                    // Exempt from Reduce Motion (Apple treats live drag tracking
-                    // as manipulation, not motion); only the release settles.
-                    let h = value.translation.height
-                    switch direction {
-                    case .up:   if h < 0 { dragOffset = h }
-                    case .down: if h > 0 { dragOffset = h }
-                    }
-                }
-                .onEnded { value in
-                    let crossed: Bool = switch direction {
-                    case .up:   value.translation.height < -threshold
-                    case .down: value.translation.height > threshold
-                    }
-                    if crossed {
-                        // Committed dismissal: hand off entirely to the removal
-                        // transition. Resetting the offset here WITHOUT animation
-                        // is the fix for the drag-dismiss conflict — an animated
-                        // snap-back would fight the removal transition (two
-                        // curves, opposite directions, on the same view).
-                        onDismiss()
-                        dragOffset = 0
-                    } else {
-                        // Rejected drag: spring the surface back to rest. Softened
-                        // to the gentle `overlayFade` ease under Reduce Motion.
-                        withAnimation(tokens.motion.resolved(tokens.motion.snapSpring, reduceMotion: reduceMotion)) {
-                            dragOffset = 0
+        content
+            // Offset before the gesture so the translation is measured in the
+            // un-offset frame — the surface tracks the finger without feedback.
+            .offset(y: dragOffset)
+            .gesture(
+                DragGesture()
+                    .onChanged { value in
+                        // Direct manipulation — the surface tracks the finger 1:1.
+                        // Exempt from Reduce Motion (Apple treats live drag tracking
+                        // as manipulation, not motion); only the release settles.
+                        // Clamped at rest, so a drag that crosses back past its
+                        // start pins there and resumes tracking on the way out.
+                        let h = value.translation.height
+                        switch direction {
+                        case .up:   dragOffset = min(0, h)
+                        case .down: dragOffset = max(0, h)
                         }
                     }
-                }
-        )
+                    .onEnded { value in
+                        let crossed: Bool = switch direction {
+                        case .up:   value.translation.height < -threshold
+                        case .down: value.translation.height > threshold
+                        }
+                        if crossed {
+                            // Committed dismissal: hand off entirely to the removal
+                            // transition. The offset is NOT reset — `onDismiss`
+                            // removes this subtree, so the removal starts from the
+                            // dragged position and the state goes with it. Any
+                            // reset here would be a snap-back fighting the removal
+                            // transition (two curves, opposite directions).
+                            onDismiss()
+                        } else {
+                            // Rejected drag: spring the surface back to rest. Softened
+                            // to the gentle `overlayFade` ease under Reduce Motion.
+                            withAnimation(tokens.motion.resolved(tokens.motion.snapSpring, reduceMotion: reduceMotion)) {
+                                dragOffset = 0
+                            }
+                        }
+                    }
+            )
     }
 }
 

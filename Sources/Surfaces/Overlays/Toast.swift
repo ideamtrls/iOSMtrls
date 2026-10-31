@@ -57,8 +57,6 @@ private struct ToastModifier: ViewModifier {
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var dragOffset: CGFloat = 0
-
     func body(content: Content) -> some View {
         content
             // Report presentation UP the tree so an enclosing
@@ -75,11 +73,9 @@ private struct ToastModifier: ViewModifier {
                         ToastView(item: item)
                             .padding(.bottom, tokens.spacing.xl)
                             .padding(.horizontal, tokens.spacing.lg)
-                            .offset(y: dragOffset)
                             .imDragDismiss(
                                 direction: .down,
                                 threshold: tokens.motion.dismissThresholdCompact,
-                                dragOffset: $dragOffset,
                                 onDismiss: { self.item = nil }
                             )
                             .onTapGesture { self.item = nil }
