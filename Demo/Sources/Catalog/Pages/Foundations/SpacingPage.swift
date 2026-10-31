@@ -13,7 +13,7 @@ struct SpacingPage: View {
     ) { SpacingPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             HStack(alignment: .bottom, spacing: IMTheme.Spacing.md) {
                 FoundationsSpacingChip(name: "xxl", value: IMTheme.Spacing.xxl)
                 FoundationsSpacingChip(name: "xl", value: IMTheme.Spacing.xl)
@@ -22,6 +22,7 @@ struct SpacingPage: View {
                 FoundationsSpacingChip(name: "sm", value: IMTheme.Spacing.sm)
                 FoundationsSpacingChip(name: "xs", value: IMTheme.Spacing.xs)
             }
+            .foundationsStrip()
         } examples: {
             ExampleGroup("Stacks") {
                 Example("Between sections") {
@@ -34,11 +35,13 @@ struct SpacingPage: View {
                 }
                 Example("Between rows") {
                     // example: Between rows
-                    VStack(spacing: IMTheme.Spacing.md) {
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                         Text("Wi-Fi")
                         Text("Bluetooth")
                         Text("Cellular")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
                 Example("Between a glyph and its label") {
@@ -47,6 +50,8 @@ struct SpacingPage: View {
                         Image(systemName: "mappin.circle.fill")
                         Text("Lisbon")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
@@ -63,11 +68,13 @@ struct SpacingPage: View {
                         )
                     // end example
                 }
-                Example("Page margin") {
+                Example("Page margin", layout: .fullBleed) {
                     // example: Page margin
                     Text("Margin at lg")
-                        .frame(maxWidth: .infinity)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, IMTheme.Spacing.lg)
+                        .padding(.vertical, IMTheme.Spacing.lg)
+                        .background(IMTheme.Surface.primary)
                     // end example
                 }
             }
@@ -115,6 +122,8 @@ private struct SpacedStack: View {
 private struct WiderSpacing: View {
     var body: some View {
         SpacedStack()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imCard(padding: .imBlock)
             .imTokens { $0.spacing.lg = 28 }
     }
 }

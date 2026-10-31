@@ -15,18 +15,37 @@ struct PageIndicatorPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             IMPageIndicator(count: 5, currentIndex: 2)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, IMTheme.Spacing.lg)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            IMPageIndicator(count: 5, currentIndex: 2)
+                .frame(maxWidth: .infinity)
+                .imCard(padding: .imBlock)
         } playground: {
             PageIndicatorPlayground()
         } examples: {
+            ExampleGroup("Surfaces") {
+                ExamplePair {
+                    FlatIndicator()
+                } card: {
+                    CardIndicator()
+                }
+            }
+
             ExampleGroup("Variants") {
                 Example("Three pages") {
                     // example: Three pages
                     IMPageIndicator(count: 3, currentIndex: 0)
+                    .frame(maxWidth: .infinity)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
                 Example("Many pages") {
                     // example: Many pages
                     IMPageIndicator(count: 9, currentIndex: 4)
+                    .frame(maxWidth: .infinity)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
@@ -57,6 +76,27 @@ struct PageIndicatorPage: View {
     ]
 }
 
+// example: Flat
+private struct FlatIndicator: View {
+    var body: some View {
+        IMPageIndicator(count: 5, currentIndex: 2)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, IMTheme.Spacing.lg)
+            .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Card
+private struct CardIndicator: View {
+    var body: some View {
+        IMPageIndicator(count: 5, currentIndex: 2)
+            .frame(maxWidth: .infinity)
+            .imCard(padding: .imBlock)
+    }
+}
+// end example
+
 // example: Under a pager
 private struct OnboardingPager: View {
     @State private var page = 0
@@ -77,6 +117,8 @@ private struct OnboardingPager: View {
 
             IMPageIndicator(count: titles.count, currentIndex: page)
         }
+        .frame(maxWidth: .infinity)
+        .imCard(padding: .imBlock)
     }
 }
 // end example
@@ -89,6 +131,8 @@ private struct PageIndicatorPlayground: View {
     var body: some View {
         Playground {
             IMPageIndicator(count: count, currentIndex: currentIndex)
+                .frame(maxWidth: .infinity)
+                .imCard(padding: .imBlock)
         } controls: {
             IMStepper("Pages", value: $count, in: 1...12)
             IMStepper("Current page", value: $currentIndex, in: 0...(count - 1))

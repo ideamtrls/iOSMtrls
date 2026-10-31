@@ -13,49 +13,54 @@ struct ToolbarPage: View {
     ) { ToolbarPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             IMToolbar(title: "Inbox") {
                 IMToolbarButton(systemImage: "line.3.horizontal", accessibilityLabel: "Menu", action: openMenu)
             } trailing: {
                 IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose", action: compose)
             }
+            .background(IMTheme.Surface.primary)
         } playground: {
             ToolbarPlayground()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Title with both edges") {
+                Example("Title with both edges", layout: .fullBleed) {
                     // example: Title with both edges
                     IMToolbar(title: "Inbox") {
                         IMToolbarButton(systemImage: "line.3.horizontal", accessibilityLabel: "Menu", action: openMenu)
                     } trailing: {
                         IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose", action: compose)
                     }
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
-                Example("Title only") {
+                Example("Title only", layout: .fullBleed) {
                     // example: Title only
                     IMToolbar(title: "Settings")
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
-                Example("Leading and title") {
+                Example("Leading and title", layout: .fullBleed) {
                     // example: Leading and title
                     IMToolbar(title: "Photos", leading: {
                         IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
                     })
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
-                Example("Trailing, no title") {
+                Example("Trailing, no title", layout: .fullBleed) {
                     // example: Trailing, no title
                     IMToolbar {
                         IMToolbarButton(systemImage: "magnifyingglass", accessibilityLabel: "Search", action: search)
                         IMToolbarButton(systemImage: "ellipsis", accessibilityLabel: "More", action: openMenu)
                     }
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
             }
 
             ExampleGroup("Content") {
-                Example("Custom center") {
+                Example("Custom center", layout: .fullBleed) {
                     // example: Custom center
                     IMToolbar {
                         IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
@@ -70,9 +75,10 @@ struct ToolbarPage: View {
                                 .foregroundStyle(IMTheme.Text.secondary)
                         }
                     }
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
-                Example("Plain buttons as actions") {
+                Example("Plain buttons as actions", layout: .fullBleed) {
                     // example: Plain buttons as actions
                     IMToolbar(title: "Edit Profile") {
                         Button("Cancel", action: goBack)
@@ -80,6 +86,7 @@ struct ToolbarPage: View {
                         Button("Save", action: compose)
                             .fontWeight(.semibold)
                     }
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
             }
@@ -130,8 +137,10 @@ private struct ToolbarPlayground: View {
     @State private var hasTrailing = true
 
     var body: some View {
-        Playground {
+        Playground(layout: .fullBleed) {
             toolbar
+                .frame(minHeight: 56)
+                .background(IMTheme.Surface.primary)
         } controls: {
             Toggle("Title", isOn: $hasTitle)
                 .toggleStyle(.imRow)

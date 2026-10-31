@@ -74,6 +74,8 @@ struct ElevationPage: View {
                         .font(.title3.weight(.bold))
                         .foregroundStyle(IMTheme.Text.primary)
                         .imElevation(.text)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }

@@ -14,29 +14,28 @@ struct SectionPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            IMSection("Account", footer: "Changes take effect at next sign-in.") {
+            IMSection("Account", footer: "Changes take effect at next sign-in.", style: .flat) {
+                AccountFields()
+            }
+            .padding(.vertical, IMTheme.Spacing.md)
+            .background(IMTheme.Surface.primary)
+        } card: {
+            IMSection("Account", footer: "Changes take effect at next sign-in.", inset: false) {
                 AccountFields()
             }
         } playground: {
             SectionPlayground()
         } examples: {
-            ExampleGroup("Variants") {
-                Example("Card") {
-                    // example: Card
-                    IMSection("Notifications") {
-                        Toggle("Email digest", isOn: .constant(true))
-                            .toggleStyle(.imRow)
-                    }
-                    // end example
+            ExampleGroup("Surfaces") {
+                ExamplePair("Notifications") {
+                    FlatNotifications()
+                } card: {
+                    CardNotifications()
                 }
-                Example("Flat") {
-                    // example: Flat
-                    IMSection("About", style: .flat) {
-                        Text("Atlas keeps every project, task, and deadline in one place so nothing slips between meetings.")
-                            .font(.body)
-                            .foregroundStyle(IMTheme.Text.primary)
-                    }
-                    // end example
+                ExamplePair("About") {
+                    FlatAbout()
+                } card: {
+                    CardAbout()
                 }
             }
 
@@ -113,6 +112,56 @@ struct SectionPage: View {
     ]
 }
 
+// example: Notifications / Flat
+private struct FlatNotifications: View {
+    var body: some View {
+        IMSection("Notifications", style: .flat) {
+            Toggle("Email digest", isOn: .constant(true))
+                .toggleStyle(.imRow)
+        }
+        .padding(.vertical, IMTheme.Spacing.md)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Notifications / Card
+private struct CardNotifications: View {
+    var body: some View {
+        IMSection("Notifications", inset: false) {
+            Toggle("Email digest", isOn: .constant(true))
+                .toggleStyle(.imRow)
+        }
+    }
+}
+// end example
+
+// example: About / Flat
+private struct FlatAbout: View {
+    var body: some View {
+        IMSection("About", style: .flat) {
+            Text("Atlas keeps every project, task, and deadline in one place so nothing slips between meetings.")
+                .font(.body)
+                .foregroundStyle(IMTheme.Text.primary)
+        }
+        .padding(.vertical, IMTheme.Spacing.md)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: About / Card
+private struct CardAbout: View {
+    var body: some View {
+        IMSection("About", inset: false) {
+            Text("Atlas keeps every project, task, and deadline in one place so nothing slips between meetings.")
+                .font(.body)
+                .foregroundStyle(IMTheme.Text.primary)
+        }
+    }
+}
+// end example
+
 private struct AccountFields: View {
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
@@ -133,7 +182,7 @@ private struct SectionPlayground: View {
     @State private var isInset = true
 
     var body: some View {
-        Playground {
+        Playground(layout: .fullBleed) {
             IMSection(
                 "Account",
                 footer: hasFooter ? "Changes take effect at next sign-in." : nil,
@@ -142,6 +191,8 @@ private struct SectionPlayground: View {
             ) {
                 AccountFields()
             }
+            .padding(.vertical, style == .flat ? IMTheme.Spacing.md : 0)
+            .background(style == .flat ? IMTheme.Surface.primary : .clear)
         } controls: {
             PlaygroundRow("Style") {
                 IMSegmentedControl(

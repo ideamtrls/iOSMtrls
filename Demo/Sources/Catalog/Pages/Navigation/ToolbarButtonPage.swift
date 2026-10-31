@@ -56,13 +56,14 @@ struct ToolbarButtonPage: View {
             }
 
             ExampleGroup("Composition") {
-                Example("In a toolbar") {
+                Example("In a toolbar", layout: .fullBleed) {
                     // example: In a toolbar
                     IMToolbar(title: "Photos") {
                         IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
                     } trailing: {
                         IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: compose)
                     }
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
                 Example("Media transport") {

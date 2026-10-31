@@ -14,38 +14,25 @@ struct DividerPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            VStack(spacing: IMTheme.Spacing.md) {
-                Text("Inbox")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                IMDivider()
-                Text("Archive")
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            .foregroundStyle(IMTheme.Text.primary)
+            PreviewDividers()
+                .padding(IMTheme.Spacing.lg)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewDividers()
+                .imCard(padding: .imBlock)
         } playground: {
             DividerPlayground()
         } examples: {
-            ExampleGroup("Variants") {
-                Example("Full width") {
-                    // example: Full width
-                    VStack(spacing: IMTheme.Spacing.md) {
-                        Text("Profile")
-                        IMDivider()
-                        Text("Security")
-                    }
-                    // end example
+            ExampleGroup("Surfaces") {
+                ExamplePair("Full width") {
+                    FlatTextDividers()
+                } card: {
+                    CardTextDividers()
                 }
-                Example("Aligned with list rows") {
-                    // example: Aligned with list rows
-                    VStack(spacing: 0) {
-                        Toggle("Wi-Fi", isOn: .constant(true))
-                            .toggleStyle(.imRow)
-                        IMDivider(inset: IMTheme.Input.inset)
-                        Toggle("Bluetooth", isOn: .constant(false))
-                            .toggleStyle(.imRow)
-                    }
-                    .imCard()
-                    // end example
+                ExamplePair("Aligned with list rows") {
+                    FlatRowDividers()
+                } card: {
+                    CardRowDividers()
                 }
             }
 
@@ -82,20 +69,90 @@ struct DividerPage: View {
     ]
 }
 
+private struct PreviewDividers: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            Text("Inbox")
+            IMDivider()
+            Text("Archive")
+        }
+        .foregroundStyle(IMTheme.Text.primary)
+    }
+}
+
+// example: Full width / Flat
+private struct FlatTextDividers: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            Text("Profile")
+            IMDivider()
+            Text("Security")
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Full width / Card
+private struct CardTextDividers: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            Text("Profile")
+            IMDivider()
+            Text("Security")
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard(padding: .imBlock)
+    }
+}
+// end example
+
+// example: Aligned with list rows / Flat
+private struct FlatRowDividers: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            Toggle("Wi-Fi", isOn: .constant(true))
+                .toggleStyle(.imRow)
+            IMDivider(inset: IMTheme.Input.inset)
+            Toggle("Bluetooth", isOn: .constant(false))
+                .toggleStyle(.imRow)
+        }
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Aligned with list rows / Card
+private struct CardRowDividers: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            Toggle("Wi-Fi", isOn: .constant(true))
+                .toggleStyle(.imRow)
+            IMDivider(inset: IMTheme.Input.inset)
+            Toggle("Bluetooth", isOn: .constant(false))
+                .toggleStyle(.imRow)
+        }
+        .imCard()
+    }
+}
+// end example
+
 /// The leading inset, live.
 private struct DividerPlayground: View {
     @State private var inset = Inset.none
 
     var body: some View {
         Playground {
-            VStack(spacing: IMTheme.Spacing.md) {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                 Text("Inbox")
-                    .frame(maxWidth: .infinity, alignment: .leading)
                 IMDivider(inset: inset.value)
                 Text("Archive")
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
             .foregroundStyle(IMTheme.Text.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imCard(padding: .imBlock)
         } controls: {
             PlaygroundRow("Inset") {
                 IMSegmentedControl(

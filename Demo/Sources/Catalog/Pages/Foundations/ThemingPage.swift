@@ -15,17 +15,15 @@ struct ThemingPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             HStack(alignment: .top, spacing: IMTheme.Spacing.lg) {
-                column("Standard") {
-                    TokenSpecimen()
-                }
-                column("Overridden") {
-                    TokenSpecimen()
+                TokenSpecimen(title: "Standard")
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                TokenSpecimen(title: "Overridden")
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
                         .imTokens {
                             $0.semantic.info = .teal
                             $0.radius.lg = 4
                             $0.spacing.sm = 16
                         }
-                }
             }
         } playground: {
             ThemingPlayground()
@@ -34,6 +32,8 @@ struct ThemingPage: View {
                 Example("One token") {
                     // example: One token
                     IMTag("Beta", systemImage: "sparkles", tint: .info)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                         .imTokens { $0.semantic.info = .teal }
                     // end example
                 }
@@ -99,16 +99,6 @@ struct ThemingPage: View {
         }
     }
 
-    private func column<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(IMTheme.Text.secondary)
-            content()
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-    }
-
     static let parameters: [ComponentParameter] = [
         .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Installs a whole token set for the view and its descendants."),
         .init(".imTokens(_:)", type: "(inout IMTokens) -> Void", "Tweaks individual fields of the inherited set, so nested overrides compose: `.imTokens { $0.spacing.lg = 20 }`."),
@@ -136,8 +126,15 @@ struct ThemingPage: View {
 /// Built-in components that read tokens: a card (radius), a tag (info tint),
 /// and a chip group (spacing).
 private struct TokenSpecimen: View {
+    var title: String?
+
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            if let title {
+                Text(title)
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
             IMTag("Info", systemImage: "info.circle.fill", tint: .info)
             IMChipGroup(["Swift", "UI", "Kit"], id: \.self, label: \.self, selection: .constant(["Swift"]))
         }
@@ -156,12 +153,12 @@ private struct BrandedScene: View {
     }()
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
             IMTag("Beta", systemImage: "sparkles", tint: .info)
             Text("Brand card")
-                .frame(maxWidth: .infinity)
-                .imCard(padding: .imBlock)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard(padding: .imBlock)
         .imTokens(Self.brand)
     }
 }

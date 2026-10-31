@@ -13,7 +13,7 @@ struct TypographyPage: View {
     ) { TypographyPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 FoundationsTypeRow(name: "title", font: .title, uiStyle: .title1)
                 FoundationsTypeRow(name: "title2", font: .title2, uiStyle: .title2)
@@ -26,6 +26,7 @@ struct TypographyPage: View {
                 FoundationsTypeRow(name: "caption", font: .caption, uiStyle: .caption1)
                 FoundationsTypeRow(name: "caption2", font: .caption2, uiStyle: .caption2)
             }
+            .foundationsStrip()
         } examples: {
             ExampleGroup("Hierarchy") {
                 Example("Article heading") {
@@ -43,6 +44,8 @@ struct TypographyPage: View {
                             .padding(.top, IMTheme.Spacing.sm)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
                 Example("Row title and caption") {
@@ -56,6 +59,8 @@ struct TypographyPage: View {
                             .foregroundStyle(IMTheme.Text.secondary)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
@@ -73,6 +78,8 @@ struct TypographyPage: View {
                     }
                     .foregroundStyle(IMTheme.Text.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
@@ -83,6 +90,8 @@ struct TypographyPage: View {
                     Text("IMTheme.Spacing.lg")
                         .font(.subheadline.monospaced())
                         .foregroundStyle(IMTheme.Text.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }

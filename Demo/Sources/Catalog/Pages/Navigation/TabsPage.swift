@@ -14,12 +14,23 @@ struct TabsPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            ProfileTabs()
+            PreviewTabs()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewTabs()
+                .imCard()
         } playground: {
             TabsPlayground()
         } examples: {
+            ExampleGroup("Surfaces") {
+                ExamplePair {
+                    FlatTabs()
+                } card: {
+                    CardTabs()
+                }
+            }
+
             ExampleGroup("Variants") {
-                Example("Text labels") { ProfileTabs() }
                 Example("Custom labels") { IconTabs() }
             }
 
@@ -65,8 +76,7 @@ struct TabsPage: View {
     ]
 }
 
-// example: Text labels
-private struct ProfileTabs: View {
+private struct PreviewTabs: View {
     @State private var selection = "overview"
 
     var body: some View {
@@ -85,6 +95,55 @@ private struct ProfileTabs: View {
             }
         }
         .frame(height: 140)
+    }
+}
+
+// example: Flat
+private struct FlatTabs: View {
+    @State private var selection = "overview"
+
+    var body: some View {
+        IMTabs(selection: $selection) {
+            IMTab(id: "overview", label: "Overview") {
+                Text("12 tasks open, 3 due this week.")
+                    .padding(IMTheme.Spacing.lg)
+            }
+            IMTab(id: "activity", label: "Activity") {
+                Text("Ada Lovelace closed 4 tasks today.")
+                    .padding(IMTheme.Spacing.lg)
+            }
+            IMTab(id: "files", label: "Files") {
+                Text("8 files, 24 MB.")
+                    .padding(IMTheme.Spacing.lg)
+            }
+        }
+        .frame(height: 140)
+        .background(IMTheme.Surface.primary)
+    }
+}
+// end example
+
+// example: Card
+private struct CardTabs: View {
+    @State private var selection = "overview"
+
+    var body: some View {
+        IMTabs(selection: $selection) {
+            IMTab(id: "overview", label: "Overview") {
+                Text("12 tasks open, 3 due this week.")
+                    .padding(IMTheme.Spacing.lg)
+            }
+            IMTab(id: "activity", label: "Activity") {
+                Text("Ada Lovelace closed 4 tasks today.")
+                    .padding(IMTheme.Spacing.lg)
+            }
+            IMTab(id: "files", label: "Files") {
+                Text("8 files, 24 MB.")
+                    .padding(IMTheme.Spacing.lg)
+            }
+        }
+        .frame(height: 140)
+        .imCard()
     }
 }
 // end example
@@ -111,6 +170,7 @@ private struct IconTabs: View {
             }
         }
         .frame(height: 120)
+        .imCard()
     }
 }
 // end example
@@ -143,6 +203,7 @@ private struct ConditionalTabs: View {
                 }
             }
             .frame(height: 120)
+            .imCard()
         }
         // Removing the selected tab: fall back to one that still exists.
         .onChange(of: showsDrafts) {
@@ -173,6 +234,7 @@ private struct TabsPlayground: View {
                 }
             }
             .frame(height: 110)
+            .imCard()
         } controls: {
             PlaygroundRow("Tabs") {
                 IMSegmentedControl(

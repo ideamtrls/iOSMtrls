@@ -13,25 +13,32 @@ struct SectionHeaderPage: View {
     ) { SectionHeaderPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             IMSectionHeader("Recents")
+                .foundationsStrip()
         } playground: {
             SectionHeaderPlayground()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Title string") {
+                Example("Title string", layout: .fullBleed) {
                     // example: Title string
                     IMSectionHeader("Recents")
+                    .padding(IMTheme.Spacing.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
-                Example("Custom content") {
+                Example("Custom content", layout: .fullBleed) {
                     // example: Custom content
                     IMSectionHeader {
                         Label("Favorites", systemImage: "star.fill")
                     }
+                    .padding(IMTheme.Spacing.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
-                Example("With a trailing count") {
+                Example("With a trailing count", layout: .fullBleed) {
                     // example: With a trailing count
                     IMSectionHeader {
                         HStack {
@@ -40,19 +47,24 @@ struct SectionHeaderPage: View {
                             Text("12")
                         }
                     }
+                    .padding(IMTheme.Spacing.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("Above a card") {
-                    // example: Above a card
+                Example("Above a row", layout: .fullBleed) {
+                    // example: Above a row
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                         IMSectionHeader("Notifications")
                         Toggle("Allow Alerts", isOn: .constant(true))
                             .toggleStyle(.imRow)
-                            .imCard()
                     }
+                    .padding(.vertical, IMTheme.Spacing.lg)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(IMTheme.Surface.primary)
                     // end example
                 }
             }
@@ -79,18 +91,21 @@ private struct SectionHeaderPlayground: View {
     @State private var showsCount = false
 
     var body: some View {
-        Playground {
-            if showsCount {
-                IMSectionHeader {
-                    HStack {
-                        Text(title)
-                        Spacer()
-                        Text("12")
+        Playground(layout: .fullBleed) {
+            Group {
+                if showsCount {
+                    IMSectionHeader {
+                        HStack {
+                            Text(title)
+                            Spacer()
+                            Text("12")
+                        }
                     }
+                } else {
+                    IMSectionHeader(title)
                 }
-            } else {
-                IMSectionHeader(title)
             }
+            .foundationsStrip()
         } controls: {
             VStack(alignment: .leading, spacing: 0) {
                 IMFieldLabel("Title")

@@ -50,6 +50,16 @@ struct FoundationsSwatch: View {
     }
 }
 
+extension View {
+    /// A flat region for a specimen: edge-to-edge on `Surface.primary` (place it
+    /// at `.fullBleed`), padded by the page gutter, leading aligned.
+    func foundationsStrip() -> some View {
+        padding(IMTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(IMTheme.Surface.primary)
+    }
+}
+
 /// A bar as wide as the spacing value, labelled with its name and points.
 struct FoundationsSpacingChip: View {
     let name: String
@@ -70,22 +80,21 @@ struct FoundationsSpacingChip: View {
     }
 }
 
-/// A square on a surface, corner-rounded to the radius, labelled.
+/// A square surface, corner-rounded to the radius, labelled inside.
 struct FoundationsRadiusChip: View {
     let name: String
     let value: CGFloat
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.sm) {
-            RoundedRectangle(cornerRadius: value, style: .continuous)
-                .fill(IMTheme.Surface.primary)
-                .frame(width: 72, height: 72)
-                .imElevation(.low)
-            Text(name).font(.caption2.monospaced())
+        VStack(spacing: 2) {
+            Text(name).font(.caption.monospaced())
                 .foregroundStyle(IMTheme.Text.primary)
             Text("\(Int(value)) pt").font(.caption2)
                 .foregroundStyle(IMTheme.Text.secondary)
         }
+        .frame(width: 76, height: 76)
+        .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: value, style: .continuous))
+        .imElevation(.low)
         .accessibilityElement(children: .combine)
     }
 }
@@ -96,15 +105,11 @@ struct FoundationsElevationChip: View {
     let level: IMElevation
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
-                .fill(IMTheme.Surface.primary)
-                .frame(width: 84, height: 60)
-                .imElevation(level)
-            Text(name).font(.caption2.monospaced())
-                .foregroundStyle(IMTheme.Text.primary)
-        }
-        .accessibilityElement(children: .combine)
+        Text(name).font(.caption.monospaced())
+            .foregroundStyle(IMTheme.Text.primary)
+            .frame(width: 96, height: 64)
+            .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous))
+            .imElevation(level)
     }
 }
 

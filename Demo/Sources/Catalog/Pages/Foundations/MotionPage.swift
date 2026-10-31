@@ -13,8 +13,9 @@ struct MotionPage: View {
     ) { MotionPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             MotionTokenTable()
+                .foundationsStrip()
         } examples: {
             ExampleGroup("Springs") {
                 Example("snapSpring: tabs underline") {
@@ -142,6 +143,7 @@ private struct SnapSpringDemo: View {
                 }
             }
             .frame(height: 100)
+            .imCard()
 
             Button("Replay") {
                 selection = selection == "posts" ? "replies" : "posts"
@@ -191,6 +193,8 @@ private struct ModalSpringDemo: View {
             .frame(height: 120)
 
             IMPageIndicator(count: stories.count, currentIndex: index)
+                .frame(maxWidth: .infinity)
+                .imCard(padding: .imBlock)
 
             Button("Replay") {
                 index = (index + 1) % stories.count
@@ -240,6 +244,7 @@ private struct CrossfadeDemo: View {
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: 56)
             .imCrossfade(value: isSignedIn)
+            .imCard()
 
             Button("Replay") {
                 isSignedIn.toggle()
@@ -265,6 +270,7 @@ private struct InstantSwitchDemo: View {
             }
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: 56)
+            .imCard()
 
             Button("Switch Root") {
                 imInstantSwitch { showsSettings.toggle() }
