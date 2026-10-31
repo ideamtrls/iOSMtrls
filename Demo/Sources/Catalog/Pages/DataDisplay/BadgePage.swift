@@ -14,72 +14,137 @@ struct BadgePage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            HStack(spacing: IMTheme.Spacing.xl) {
-                bell.imBadge()
-                bell.imBadge(count: 5)
-                bell.imBadge(count: 128)
-            }
+            PreviewBadges()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.imBlock)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewBadges()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
         } playground: {
             BadgePlayground()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Dot") {
-                    // example: Dot
+                ExamplePair("Dot") {
+                    // example: Dot / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Dot / Card
+                    Image(systemName: "envelope")
+                        .font(.title)
+                        .imBadge()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Count") {
-                    // example: Count
+                ExamplePair("Count") {
+                    // example: Count / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 7)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Count / Card
+                    Image(systemName: "envelope")
+                        .font(.title)
+                        .imBadge(count: 7)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Custom tint") {
-                    // example: Custom tint
+                ExamplePair("Custom tint") {
+                    // example: Custom tint / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 7, tint: IMTheme.Semantic.info)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Custom tint / Card
+                    Image(systemName: "envelope")
+                        .font(.title)
+                        .imBadge(count: 7, tint: IMTheme.Semantic.info)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("States") {
-                Example("Zero is hidden") {
-                    // example: Zero is hidden
+                ExamplePair("Zero is hidden") {
+                    // example: Zero is hidden / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 0)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Zero is hidden / Card
+                    Image(systemName: "envelope")
+                        .font(.title)
+                        .imBadge(count: 0)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Over 99") {
-                    // example: Over 99
+                ExamplePair("Over 99") {
+                    // example: Over 99 / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 250)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Over 99 / Card
+                    Image(systemName: "envelope")
+                        .font(.title)
+                        .imBadge(count: 250)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("On an avatar") {
-                    // example: On an avatar
+                ExamplePair("On an avatar") {
+                    // example: On an avatar / Flat
                     IMAvatar(url: nil, name: "Grace Hopper", size: .lg)
                         .imBadge()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: On an avatar / Card
+                    IMAvatar(url: nil, name: "Grace Hopper", size: .lg)
+                        .imBadge()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Bound to a live count") {
-                    UnreadCounter()
+                ExamplePair("Bound to a live count") {
+                    FlatUnreadCounter()
+                } card: {
+                    CardUnreadCounter()
                 }
             }
         }
-    }
-
-    private var bell: some View {
-        Image(systemName: "bell")
-            .font(.title)
     }
 
     static let parameters: [ComponentParameter] = [
@@ -105,8 +170,8 @@ struct BadgePage: View {
     ]
 }
 
-// example: Bound to a live count
-private struct UnreadCounter: View {
+// example: Bound to a live count / Flat
+private struct FlatUnreadCounter: View {
     @State private var unread = 3
 
     var body: some View {
@@ -119,9 +184,47 @@ private struct UnreadCounter: View {
             Button("New Message") { unread += 1 }
                 .buttonStyle(.imSecondary)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.imBlock)
+        .background(IMTheme.Surface.primary)
     }
 }
 // end example
+
+// example: Bound to a live count / Card
+private struct CardUnreadCounter: View {
+    @State private var unread = 3
+
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.xl) {
+            Image(systemName: "tray")
+                .font(.title)
+                .imBadge(count: unread)
+            Button("Mark All Read") { unread = 0 }
+                .buttonStyle(.imSecondary)
+            Button("New Message") { unread += 1 }
+                .buttonStyle(.imSecondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCard(padding: .imBlock)
+    }
+}
+// end example
+
+private struct PreviewBadges: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.xl) {
+            bell.imBadge()
+            bell.imBadge(count: 5)
+            bell.imBadge(count: 128)
+        }
+    }
+
+    private var bell: some View {
+        Image(systemName: "bell")
+            .font(.title)
+    }
+}
 
 /// Dot or count, the count itself, and tint, live.
 private struct BadgePlayground: View {
@@ -132,6 +235,8 @@ private struct BadgePlayground: View {
     var body: some View {
         Playground {
             host
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
         } controls: {
             PlaygroundRow("Kind") {
                 IMSegmentedControl(

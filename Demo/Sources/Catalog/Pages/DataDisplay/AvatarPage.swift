@@ -14,78 +14,165 @@ struct AvatarPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            HStack(spacing: IMTheme.Spacing.md) {
-                IMAvatar(url: photoURL(seed: "ada"), name: "Ada Lovelace", size: .lg)
-                IMAvatar(url: nil, name: "Grace Hopper", size: .lg)
-                IMAvatar(url: nil, name: "Alan Turing", size: .lg)
-            }
+            PreviewAvatars()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.imBlock)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewAvatars()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
         } playground: {
             AvatarPlayground()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Photo") {
-                    // example: Photo
+                ExamplePair("Photo") {
+                    // example: Photo / Flat
                     IMAvatar(
                         url: URL(string: "https://picsum.photos/seed/ada/200"),
                         name: "Ada Lovelace"
                     )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Photo / Card
+                    IMAvatar(
+                        url: URL(string: "https://picsum.photos/seed/ada/200"),
+                        name: "Ada Lovelace"
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Initials from a name") {
-                    // example: Initials from a name
+                ExamplePair("Initials from a name") {
+                    // example: Initials from a name / Flat
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMAvatar(url: nil, name: "Katherine Johnson")
                         IMAvatar(url: nil, name: "Linus")
                         IMAvatar(url: nil, name: "Margaret Heafield Hamilton")
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Initials from a name / Card
+                    HStack(spacing: IMTheme.Spacing.md) {
+                        IMAvatar(url: nil, name: "Katherine Johnson")
+                        IMAvatar(url: nil, name: "Linus")
+                        IMAvatar(url: nil, name: "Margaret Heafield Hamilton")
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("No name") {
-                    // example: No name
+                ExamplePair("No name") {
+                    // example: No name / Flat
                     IMAvatar(url: nil)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: No name / Card
+                    IMAvatar(url: nil)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("Sizes") {
-                Example("Large, medium, small") {
-                    // example: Large, medium, small
+                ExamplePair("Large, medium, small") {
+                    // example: Large, medium, small / Flat
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMAvatar(url: nil, name: "Ada Lovelace", size: .lg)
                         IMAvatar(url: nil, name: "Ada Lovelace", size: .md)
                         IMAvatar(url: nil, name: "Ada Lovelace", size: .sm)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Large, medium, small / Card
+                    HStack(spacing: IMTheme.Spacing.md) {
+                        IMAvatar(url: nil, name: "Ada Lovelace", size: .lg)
+                        IMAvatar(url: nil, name: "Ada Lovelace", size: .md)
+                        IMAvatar(url: nil, name: "Ada Lovelace", size: .sm)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("Shapes") {
-                Example("Rounded squares") {
-                    // example: Rounded squares
+                ExamplePair("Rounded squares") {
+                    // example: Rounded squares / Flat
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMAvatar(url: nil, name: "Grace Hopper", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.lg))
                         IMAvatar(url: nil, name: "Grace Hopper", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.md))
                         IMAvatar(url: nil, name: "Grace Hopper", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.sm))
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Rounded squares / Card
+                    HStack(spacing: IMTheme.Spacing.md) {
+                        IMAvatar(url: nil, name: "Grace Hopper", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.lg))
+                        IMAvatar(url: nil, name: "Grace Hopper", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.md))
+                        IMAvatar(url: nil, name: "Grace Hopper", size: .lg, shape: .square(cornerRadius: IMTheme.Radius.sm))
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("With an unread badge") {
-                    // example: With an unread badge
+                ExamplePair("With an unread badge") {
+                    // example: With an unread badge / Flat
                     IMAvatar(url: nil, name: "Alan Turing", size: .lg)
                         .imBadge(count: 3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: With an unread badge / Card
+                    IMAvatar(url: nil, name: "Alan Turing", size: .lg)
+                        .imBadge(count: 3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Matching placeholder") {
-                    // example: Matching placeholder
+                ExamplePair("Matching placeholder") {
+                    // example: Matching placeholder / Flat
                     Circle()
                         .fill(IMTheme.neutralFill)
                         .frame(
                             width: IMAvatar.Size.lg.diameter,
                             height: IMAvatar.Size.lg.diameter
                         )
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Matching placeholder / Card
+                    Circle()
+                        .fill(IMTheme.neutralFill)
+                        .frame(
+                            width: IMAvatar.Size.lg.diameter,
+                            height: IMAvatar.Size.lg.diameter
+                        )
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
             }
@@ -123,6 +210,16 @@ private func photoURL(seed: String) -> URL? {
     URL(string: "https://picsum.photos/seed/\(seed)/200")
 }
 
+private struct PreviewAvatars: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.md) {
+            IMAvatar(url: photoURL(seed: "ada"), name: "Ada Lovelace", size: .lg)
+            IMAvatar(url: nil, name: "Grace Hopper", size: .lg)
+            IMAvatar(url: nil, name: "Alan Turing", size: .lg)
+        }
+    }
+}
+
 /// Photo or initials, size, shape, and name, live.
 private struct AvatarPlayground: View {
     @State private var source = Source.initials
@@ -138,6 +235,8 @@ private struct AvatarPlayground: View {
                 size: size.value,
                 shape: shape.value
             )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imCard(padding: .imBlock)
         } controls: {
             PlaygroundRow("Source") {
                 IMSegmentedControl(

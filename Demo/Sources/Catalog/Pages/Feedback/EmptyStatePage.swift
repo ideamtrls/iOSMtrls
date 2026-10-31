@@ -14,42 +14,80 @@ struct EmptyStatePage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            IMEmptyState(
-                "No Messages",
-                systemImage: "tray",
-                description: "New messages will appear here.",
-                action: .init(title: "Compose", systemImage: "square.and.pencil", action: compose)
-            )
+            PreviewEmptyState()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.imBlock)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewEmptyState()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
         } playground: {
             EmptyStatePlayground()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Title only") {
-                    // example: Title only
+                ExamplePair("Title only") {
+                    // example: Title only / Flat
                     IMEmptyState("No Favorites", systemImage: "heart")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Title only / Card
+                    IMEmptyState("No Favorites", systemImage: "heart")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("With a description") {
-                    // example: With a description
+                ExamplePair("With a description") {
+                    // example: With a description / Flat
                     IMEmptyState(
                         "No Results",
                         systemImage: "magnifyingglass",
                         description: "Try a different search term."
                     )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: With a description / Card
+                    IMEmptyState(
+                        "No Results",
+                        systemImage: "magnifyingglass",
+                        description: "Try a different search term."
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("With an action") {
-                    // example: With an action
+                ExamplePair("With an action") {
+                    // example: With an action / Flat
                     IMEmptyState(
                         "No Albums",
                         systemImage: "photo.on.rectangle",
                         description: "Create an album to organize your photos.",
                         action: .init(title: "New Album", systemImage: "plus", action: createAlbum)
                     )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: With an action / Card
+                    IMEmptyState(
+                        "No Albums",
+                        systemImage: "photo.on.rectangle",
+                        description: "Create an album to organize your photos.",
+                        action: .init(title: "New Album", systemImage: "plus", action: createAlbum)
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("With several actions") {
-                    // example: With several actions
+                ExamplePair("With several actions") {
+                    // example: With several actions / Flat
                     IMEmptyState(
                         "No Contacts",
                         systemImage: "person.2",
@@ -60,13 +98,33 @@ struct EmptyStatePage: View {
                         Button("Import from Mail", action: importContacts)
                             .buttonStyle(.imGhost)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: With several actions / Card
+                    IMEmptyState(
+                        "No Contacts",
+                        systemImage: "person.2",
+                        description: "Add people to start a conversation."
+                    ) {
+                        Button("Add Contact", action: addContact)
+                            .buttonStyle(.imPrimary)
+                        Button("Import from Mail", action: importContacts)
+                            .buttonStyle(.imGhost)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("Replacing a list") {
-                    ReminderList()
+                ExamplePair("Replacing a list") {
+                    FlatReminderList()
+                } card: {
+                    CardReminderList()
                 }
             }
         }
@@ -105,12 +163,12 @@ private func createAlbum() {}
 private func addContact() {}
 private func importContacts() {}
 
-// example: Replacing a list
-private struct ReminderList: View {
+// example: Replacing a list / Flat
+private struct FlatReminderList: View {
     @State private var reminders: [String] = []
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
+        VStack(spacing: 0) {
             if reminders.isEmpty {
                 IMEmptyState(
                     "All Done",
@@ -121,19 +179,58 @@ private struct ReminderList: View {
                     }
                 )
             } else {
-                VStack(spacing: 0) {
-                    ForEach(reminders, id: \.self) { reminder in
-                        IMListRow(title: reminder)
-                    }
+                ForEach(reminders, id: \.self) { reminder in
+                    IMListRow(title: reminder)
                 }
-                .imCard()
                 Button("Clear All") { reminders = [] }
                     .buttonStyle(.imGhost)
             }
         }
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
     }
 }
 // end example
+
+// example: Replacing a list / Card
+private struct CardReminderList: View {
+    @State private var reminders: [String] = []
+
+    var body: some View {
+        VStack(spacing: 0) {
+            if reminders.isEmpty {
+                IMEmptyState(
+                    "All Done",
+                    systemImage: "checkmark.circle",
+                    description: "You have no reminders left.",
+                    action: .init(title: "Add Reminder") {
+                        reminders = ["Water the plants", "Call the dentist"]
+                    }
+                )
+            } else {
+                ForEach(reminders, id: \.self) { reminder in
+                    IMListRow(title: reminder)
+                }
+                Button("Clear All") { reminders = [] }
+                    .buttonStyle(.imGhost)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .imCard()
+    }
+}
+// end example
+
+private struct PreviewEmptyState: View {
+    var body: some View {
+        IMEmptyState(
+            "No Messages",
+            systemImage: "tray",
+            description: "New messages will appear here.",
+            action: .init(title: "Compose", systemImage: "square.and.pencil", action: compose)
+        )
+    }
+}
 
 /// Icon, copy, and action, live.
 private struct EmptyStatePlayground: View {
@@ -144,20 +241,9 @@ private struct EmptyStatePlayground: View {
 
     var body: some View {
         Playground {
-            if hasAction {
-                IMEmptyState(
-                    title,
-                    systemImage: icon.symbol,
-                    description: hasDescription ? Self.description : nil,
-                    action: .init(title: "Compose", action: compose)
-                )
-            } else {
-                IMEmptyState(
-                    title,
-                    systemImage: icon.symbol,
-                    description: hasDescription ? Self.description : nil
-                )
-            }
+            preview
+                .frame(maxWidth: .infinity)
+                .imCard(padding: .imBlock)
         } controls: {
             IMMenuPicker("Icon", selection: $icon, options: Icon.allCases, display: \.title)
             VStack(alignment: .leading, spacing: 0) {
@@ -180,6 +266,23 @@ private struct EmptyStatePlayground: View {
                 "    action: .init(title: \"Compose\", action: compose)"
             }
             ")"
+        }
+    }
+
+    @ViewBuilder private var preview: some View {
+        if hasAction {
+            IMEmptyState(
+                title,
+                systemImage: icon.symbol,
+                description: hasDescription ? Self.description : nil,
+                action: .init(title: "Compose", action: compose)
+            )
+        } else {
+            IMEmptyState(
+                title,
+                systemImage: icon.symbol,
+                description: hasDescription ? Self.description : nil
+            )
         }
     }
 

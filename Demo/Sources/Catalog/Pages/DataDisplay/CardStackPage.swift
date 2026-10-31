@@ -98,17 +98,19 @@ private struct ReviewDeck: View {
                 RecipeCard(recipe: recipe)
             })
             .frame(height: 300)
-            .padding(.horizontal, IMTheme.Spacing.lg)
 
-            if deck.isEmpty {
-                Button("Reset Deck") { deck = recipes }
-                    .buttonStyle(.imSecondary)
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-            } else {
-                Text("Drag a card sideways and release to send it away.")
-                    .font(.caption)
-                    .foregroundStyle(IMTheme.Text.secondary)
+            Group {
+                if deck.isEmpty {
+                    Button("Reset Deck") { deck = recipes }
+                        .buttonStyle(.imSecondary)
+                } else {
+                    Text("Drag a card sideways and release to send it away.")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
             }
+            .frame(maxWidth: .infinity)
+            .imCard(padding: .imBlock)
         }
     }
 }
@@ -128,16 +130,20 @@ private struct ReadoutDeck: View {
             })
             .frame(height: 280)
 
-            Text(lastSwipe)
-                .font(.subheadline)
-                .foregroundStyle(IMTheme.Text.secondary)
+            VStack(spacing: IMTheme.Spacing.md) {
+                Text(lastSwipe)
+                    .font(.subheadline)
+                    .foregroundStyle(IMTheme.Text.secondary)
 
-            Button("Reset") {
-                deck = recipes
-                lastSwipe = "Nothing yet"
+                Button("Reset") {
+                    deck = recipes
+                    lastSwipe = "Nothing yet"
+                }
+                .buttonStyle(.imSecondary)
+                .disabled(deck.count == recipes.count)
             }
-            .buttonStyle(.imSecondary)
-            .disabled(deck.count == recipes.count)
+            .frame(maxWidth: .infinity)
+            .imCard(padding: .imBlock)
         }
     }
 }

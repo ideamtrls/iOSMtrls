@@ -14,59 +14,117 @@ struct SkeletonPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            ContactRow(contact: .sample)
-                .redacted(reason: .placeholder)
-                .imShimmer()
-                .padding(IMTheme.Spacing.lg)
-                .imCard()
+            PreviewSkeleton()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.imBlock)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewSkeleton()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
         } examples: {
             ExampleGroup("Variants") {
-                Example("Redacted real view") {
-                    // example: Redacted real view
+                ExamplePair("Redacted real view") {
+                    // example: Redacted real view / Flat
                     ContactRow(contact: .sample)
                         .redacted(reason: .placeholder)
                         .imShimmer()
-                        .padding(IMTheme.Spacing.lg)
-                        .imCard()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Redacted real view / Card
+                    ContactRow(contact: .sample)
+                        .redacted(reason: .placeholder)
+                        .imShimmer()
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Rectangle") {
-                    // example: Rectangle
+                ExamplePair("Rectangle") {
+                    // example: Rectangle / Flat
                     VStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.rect(height: 160, cornerRadius: IMTheme.Radius.md)
                         IMSkeleton.rect(width: 180)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Rectangle / Card
+                    VStack(spacing: IMTheme.Spacing.md) {
+                        IMSkeleton.rect(height: 160, cornerRadius: IMTheme.Radius.md)
+                        IMSkeleton.rect(width: 180)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Circle") {
-                    // example: Circle
+                ExamplePair("Circle") {
+                    // example: Circle / Flat
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.circle(diameter: 64)
                         IMSkeleton.circle(diameter: 44)
                         IMSkeleton.circle(diameter: 32)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Circle / Card
+                    HStack(spacing: IMTheme.Spacing.md) {
+                        IMSkeleton.circle(diameter: 64)
+                        IMSkeleton.circle(diameter: 44)
+                        IMSkeleton.circle(diameter: 32)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Text block") {
-                    // example: Text block
+                ExamplePair("Text block") {
+                    // example: Text block / Flat
                     IMSkeleton.text(lines: 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Text block / Card
+                    IMSkeleton.text(lines: 4)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("Primitives in a card") {
-                    // example: Primitives in a card
+                ExamplePair("Primitives in a row") {
+                    // example: Primitives in a row / Flat
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.circle(diameter: 44)
                         IMSkeleton.text(lines: 2)
                     }
-                    .padding(IMTheme.Spacing.lg)
-                    .imCard()
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Primitives in a row / Card
+                    HStack(spacing: IMTheme.Spacing.md) {
+                        IMSkeleton.circle(diameter: 44)
+                        IMSkeleton.text(lines: 2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Loading, then loaded") {
-                    ContactLoader()
+                ExamplePair("Loading, then loaded") {
+                    FlatContactLoader()
+                } card: {
+                    CardContactLoader()
                 }
             }
         }
@@ -152,8 +210,8 @@ private struct ContactRow: View {
     }
 }
 
-// example: Loading, then loaded
-private struct ContactLoader: View {
+// example: Loading, then loaded / Flat
+private struct FlatContactLoader: View {
     @State private var contact: Contact?
 
     var body: some View {
@@ -167,8 +225,8 @@ private struct ContactLoader: View {
                         .imShimmer()
                 }
             }
-            .padding(IMTheme.Spacing.lg)
-            .imCard()
+            .padding(.imBlock)
+            .background(IMTheme.Surface.primary)
 
             Button(contact == nil ? "Load Contact" : "Reset") {
                 contact = contact == nil ? .sample : nil
@@ -178,3 +236,37 @@ private struct ContactLoader: View {
     }
 }
 // end example
+
+// example: Loading, then loaded / Card
+private struct CardContactLoader: View {
+    @State private var contact: Contact?
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            Group {
+                if let contact {
+                    ContactRow(contact: contact)
+                } else {
+                    ContactRow(contact: .sample)
+                        .redacted(reason: .placeholder)
+                        .imShimmer()
+                }
+            }
+            .imCard(padding: .imBlock)
+
+            Button(contact == nil ? "Load Contact" : "Reset") {
+                contact = contact == nil ? .sample : nil
+            }
+            .buttonStyle(.imSecondary)
+        }
+    }
+}
+// end example
+
+private struct PreviewSkeleton: View {
+    var body: some View {
+        ContactRow(contact: .sample)
+            .redacted(reason: .placeholder)
+            .imShimmer()
+    }
+}

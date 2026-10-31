@@ -14,17 +14,20 @@ struct TagPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            HStack(spacing: IMTheme.Spacing.sm) {
-                IMTag("Draft")
-                IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
-                IMTag("Blocked", systemImage: "xmark.octagon.fill", tint: .destructive)
-            }
+            PreviewTags()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.imBlock)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewTags()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
         } playground: {
             TagPlayground()
         } examples: {
             ExampleGroup("Variants") {
-                Example("Tints") {
-                    // example: Tints
+                ExamplePair("Tints") {
+                    // example: Tints / Flat
                     HStack(spacing: IMTheme.Spacing.sm) {
                         IMTag("Draft")
                         IMTag("In Review", tint: .info)
@@ -32,11 +35,26 @@ struct TagPage: View {
                         IMTag("Delayed", tint: .warning)
                         IMTag("Failed", tint: .destructive)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Tints / Card
+                    HStack(spacing: IMTheme.Spacing.sm) {
+                        IMTag("Draft")
+                        IMTag("In Review", tint: .info)
+                        IMTag("Live", tint: .success)
+                        IMTag("Delayed", tint: .warning)
+                        IMTag("Failed", tint: .destructive)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("With an icon") {
-                    // example: With an icon
-                    VStack(spacing: IMTheme.Spacing.sm) {
+                ExamplePair("With an icon") {
+                    // example: With an icon / Flat
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                         HStack(spacing: IMTheme.Spacing.sm) {
                             IMTag("Draft", systemImage: "pencil")
                             IMTag("In Review", systemImage: "eye", tint: .info)
@@ -47,29 +65,70 @@ struct TagPage: View {
                             IMTag("Failed", systemImage: "xmark", tint: .destructive)
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: With an icon / Card
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                        HStack(spacing: IMTheme.Spacing.sm) {
+                            IMTag("Draft", systemImage: "pencil")
+                            IMTag("In Review", systemImage: "eye", tint: .info)
+                            IMTag("Live", systemImage: "checkmark", tint: .success)
+                        }
+                        HStack(spacing: IMTheme.Spacing.sm) {
+                            IMTag("Delayed", systemImage: "clock", tint: .warning)
+                            IMTag("Failed", systemImage: "xmark", tint: .destructive)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Custom label") {
-                    // example: Custom label
+                ExamplePair("Custom label") {
+                    // example: Custom label / Flat
                     IMTag(tint: .info) {
                         Text("v2.4.1")
                             .monospaced()
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Custom label / Card
+                    IMTag(tint: .info) {
+                        Text("v2.4.1")
+                            .monospaced()
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("Beside a title") {
-                    // example: Beside a title
+                ExamplePair("Beside a title") {
+                    // example: Beside a title / Flat
                     HStack {
                         Text("Spring Launch")
                             .font(.headline)
                         Spacer()
                         IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
                     }
-                    .padding(IMTheme.Spacing.lg)
-                    .imCard()
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Beside a title / Card
+                    HStack {
+                        Text("Spring Launch")
+                            .font(.headline)
+                        Spacer()
+                        IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
+                    }
+                    .imCard(padding: .imBlock)
                     // end example
                 }
             }
@@ -107,6 +166,16 @@ struct TagPage: View {
     ]
 }
 
+private struct PreviewTags: View {
+    var body: some View {
+        HStack(spacing: IMTheme.Spacing.sm) {
+            IMTag("Draft")
+            IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
+            IMTag("Blocked", systemImage: "xmark.octagon.fill", tint: .destructive)
+        }
+    }
+}
+
 /// Tint, icon, and label, live.
 private struct TagPlayground: View {
     @State private var tint = Tint.success
@@ -116,6 +185,8 @@ private struct TagPlayground: View {
     var body: some View {
         Playground {
             IMTag(text, systemImage: showsIcon ? "checkmark.circle.fill" : nil, tint: tint.value)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
         } controls: {
             IMMenuPicker("Tint", selection: $tint, options: Tint.allCases, display: \.title)
             Toggle("Icon", isOn: $showsIcon)

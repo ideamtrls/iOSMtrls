@@ -114,6 +114,8 @@ private struct PagedStories: View {
             .frame(height: 240)
 
             IMPageIndicator(count: stories.count, currentIndex: page)
+                .frame(maxWidth: .infinity)
+                .imCard(padding: .imBlock)
         }
     }
 }
@@ -148,12 +150,16 @@ private struct SteppedCarousel: View {
             }
             .frame(height: 240)
 
-            IMPageIndicator(count: stories.count, currentIndex: page)
+            VStack(spacing: IMTheme.Spacing.md) {
+                IMPageIndicator(count: stories.count, currentIndex: page)
 
-            Button(page == stories.count - 1 ? "Back to Start" : "Next Story") {
-                page = (page + 1) % stories.count
+                Button(page == stories.count - 1 ? "Back to Start" : "Next Story") {
+                    page = (page + 1) % stories.count
+                }
+                .buttonStyle(.imSecondary)
             }
-            .buttonStyle(.imSecondary)
+            .frame(maxWidth: .infinity)
+            .imCard(padding: .imBlock)
         }
     }
 }

@@ -14,17 +14,11 @@ struct ProgressPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            VStack(spacing: IMTheme.Spacing.lg) {
-                ProgressView { Text("Loading") }
-                    .progressViewStyle(.imSpinner)
-                ProgressView(value: 0.6) {
-                    Text("Uploading")
-                } currentValueLabel: {
-                    Text("60%")
-                }
-                .progressViewStyle(.imBar)
-                .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous))
-            }
+            PreviewProgress()
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewProgress()
+                .imCard()
         } playground: {
             ProgressPlayground()
         } examples: {
@@ -35,8 +29,8 @@ struct ProgressPage: View {
                         .progressViewStyle(.imSpinner)
                     // end example
                 }
-                Example("Compact spinner") {
-                    // example: Compact spinner
+                ExamplePair("Compact spinner") {
+                    // example: Compact spinner / Flat
                     VStack(spacing: IMTheme.Spacing.md) {
                         Text("Inbox")
                             .font(.headline)
@@ -45,12 +39,24 @@ struct ProgressPage: View {
                             .progressViewStyle(.imSpinner(compact: true))
                     }
                     .frame(maxWidth: .infinity)
-                    .padding(IMTheme.Spacing.lg)
-                    .imCard()
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Compact spinner / Card
+                    VStack(spacing: IMTheme.Spacing.md) {
+                        Text("Inbox")
+                            .font(.headline)
+                            .foregroundStyle(IMTheme.Text.primary)
+                        ProgressView { Text("Checking for new mail") }
+                            .progressViewStyle(.imSpinner(compact: true))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Bar") {
-                    // example: Bar
+                ExamplePair("Bar") {
+                    // example: Bar / Flat
                     ProgressView(value: 0.6) {
                         Text("Uploading photos")
                     } currentValueLabel: {
@@ -58,12 +64,22 @@ struct ProgressPage: View {
                     }
                     .progressViewStyle(.imBar)
                     // end example
+                } card: {
+                    // example: Bar / Card
+                    ProgressView(value: 0.6) {
+                        Text("Uploading photos")
+                    } currentValueLabel: {
+                        Text("6 of 10")
+                    }
+                    .progressViewStyle(.imBar)
+                        .imCard()
+                    // end example
                 }
             }
 
             ExampleGroup("States") {
-                Example("Empty bar") {
-                    // example: Empty bar
+                ExamplePair("Empty bar") {
+                    // example: Empty bar / Flat
                     ProgressView(value: 0.0) {
                         Text("Starting download")
                     } currentValueLabel: {
@@ -71,9 +87,19 @@ struct ProgressPage: View {
                     }
                     .progressViewStyle(.imBar)
                     // end example
+                } card: {
+                    // example: Empty bar / Card
+                    ProgressView(value: 0.0) {
+                        Text("Starting download")
+                    } currentValueLabel: {
+                        Text("0%")
+                    }
+                    .progressViewStyle(.imBar)
+                        .imCard()
+                    // end example
                 }
-                Example("Complete bar") {
-                    // example: Complete bar
+                ExamplePair("Complete bar") {
+                    // example: Complete bar / Flat
                     ProgressView(value: 1.0) {
                         Text("Backup complete")
                     } currentValueLabel: {
@@ -81,12 +107,22 @@ struct ProgressPage: View {
                     }
                     .progressViewStyle(.imBar)
                     // end example
+                } card: {
+                    // example: Complete bar / Card
+                    ProgressView(value: 1.0) {
+                        Text("Backup complete")
+                    } currentValueLabel: {
+                        Text("100%")
+                    }
+                    .progressViewStyle(.imBar)
+                        .imCard()
+                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("Bars in a card") {
-                    // example: Bars in a card
+                ExamplePair("Stacked bars") {
+                    // example: Stacked bars / Flat
                     VStack(spacing: 0) {
                         ProgressView(value: 0.82) {
                             Text("Photos")
@@ -101,7 +137,24 @@ struct ProgressPage: View {
                         }
                     }
                     .progressViewStyle(.imBar)
-                    .imCard()
+                    // end example
+                } card: {
+                    // example: Stacked bars / Card
+                    VStack(spacing: 0) {
+                        ProgressView(value: 0.82) {
+                            Text("Photos")
+                        } currentValueLabel: {
+                            Text("82%")
+                        }
+                        IMDivider()
+                        ProgressView(value: 0.35) {
+                            Text("Videos")
+                        } currentValueLabel: {
+                            Text("35%")
+                        }
+                    }
+                    .progressViewStyle(.imBar)
+                        .imCard()
                     // end example
                 }
             }
@@ -142,6 +195,23 @@ struct ProgressPage: View {
     ]
 }
 
+private struct PreviewProgress: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            ProgressView { Text("Checking for new mail") }
+                .progressViewStyle(.imSpinner(compact: true))
+                .frame(maxWidth: .infinity)
+                .padding(.imBlock)
+            ProgressView(value: 0.6) {
+                Text("Uploading")
+            } currentValueLabel: {
+                Text("60%")
+            }
+            .progressViewStyle(.imBar)
+        }
+    }
+}
+
 /// Style, label, and bar value, live.
 private struct ProgressPlayground: View {
     @State private var style = Style.spinner
@@ -157,6 +227,8 @@ private struct ProgressPlayground: View {
             case .compact:
                 ProgressView { Text(label) }
                     .progressViewStyle(.imSpinner(compact: true))
+                    .frame(maxWidth: .infinity)
+                    .imCard(padding: .imBlock)
             case .bar:
                 ProgressView(value: value) {
                     Text(label)
@@ -164,6 +236,7 @@ private struct ProgressPlayground: View {
                     Text(percent)
                 }
                 .progressViewStyle(.imBar)
+                .imCard()
             }
         } controls: {
             PlaygroundRow("Style") {

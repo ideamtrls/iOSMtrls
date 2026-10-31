@@ -14,55 +14,105 @@ struct TimelinePage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            IMTimeline(orderSteps) { step in
-                TimelineStepLabel(step: step)
-            }
-            .imCard(padding: .imBlock)
+            PreviewTimeline()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.imBlock)
+                .background(IMTheme.Surface.primary)
+        } card: {
+            PreviewTimeline()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
         } examples: {
             ExampleGroup("Variants") {
-                Example("Default dots") {
-                    // example: Default dots
+                ExamplePair("Default dots") {
+                    // example: Default dots / Flat
                     IMTimeline(orderSteps) { step in
                         TimelineStepLabel(step: step)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Default dots / Card
+                    IMTimeline(orderSteps) { step in
+                        TimelineStepLabel(step: step)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Status tints") {
-                    // example: Status tints
+                ExamplePair("Status tints") {
+                    // example: Status tints / Flat
                     IMTimeline(orderSteps, marker: { step in
                         IMTimelineDot(tint: step.tint)
                     }, content: { step in
                         TimelineStepLabel(step: step)
                     })
-                    .imCard(padding: .imBlock)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Status tints / Card
+                    IMTimeline(orderSteps, marker: { step in
+                        IMTimelineDot(tint: step.tint)
+                    }, content: { step in
+                        TimelineStepLabel(step: step)
+                    })
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Avatar markers") {
-                    // example: Avatar markers
+                ExamplePair("Avatar markers") {
+                    // example: Avatar markers / Flat
                     IMTimeline(teamActivity, marker: { event in
                         IMAvatar(url: nil, name: event.person, size: .sm)
                     }, content: { event in
                         TimelineEventLabel(event: event)
                     })
-                    .imCard(padding: .imBlock)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.imBlock)
+                        .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Avatar markers / Card
+                    IMTimeline(teamActivity, marker: { event in
+                        IMAvatar(url: nil, name: event.person, size: .sm)
+                    }, content: { event in
+                        TimelineEventLabel(event: event)
+                    })
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .imCard(padding: .imBlock)
                     // end example
                 }
             }
 
             ExampleGroup("Composition") {
-                Example("Single rows") {
-                    // example: Single rows
+                ExamplePair("Single rows") {
+                    // example: Single rows / Flat
                     VStack(spacing: 0) {
                         IMTimelineRow(title: "Order placed", subtitle: "9:41 AM", position: .first)
                         IMTimelineRow(title: "Shipped", subtitle: "2:15 PM", position: .middle, tint: IMTheme.Semantic.info)
                         IMTimelineRow(title: "Delivered", subtitle: "5:30 PM", position: .last, tint: IMTheme.Semantic.success)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Single rows / Card
+                    VStack(spacing: 0) {
+                        IMTimelineRow(title: "Order placed", subtitle: "9:41 AM", position: .first)
+                        IMTimelineRow(title: "Shipped", subtitle: "2:15 PM", position: .middle, tint: IMTheme.Semantic.info)
+                        IMTimelineRow(title: "Delivered", subtitle: "5:30 PM", position: .last, tint: IMTheme.Semantic.success)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
                     // end example
                 }
-                Example("Custom row content") {
-                    // example: Custom row content
+                ExamplePair("Custom row content") {
+                    // example: Custom row content / Flat
                     VStack(spacing: 0) {
                         IMTimelineRow(position: .first, tint: IMTheme.Semantic.success) {
                             HStack {
@@ -77,6 +127,27 @@ struct TimelinePage: View {
                                 .font(.headline)
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Custom row content / Card
+                    VStack(spacing: 0) {
+                        IMTimelineRow(position: .first, tint: IMTheme.Semantic.success) {
+                            HStack {
+                                Text("Build passed")
+                                    .font(.headline)
+                                Spacer()
+                                IMTag("main", tint: .info)
+                            }
+                        }
+                        IMTimelineRow(position: .last) {
+                            Text("Deploy queued")
+                                .font(.headline)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
                     // end example
                 }
@@ -173,6 +244,14 @@ private struct TimelineEventLabel: View {
             Text("\(event.action) · \(event.time)")
                 .font(.caption)
                 .foregroundStyle(IMTheme.Text.secondary)
+        }
+    }
+}
+
+private struct PreviewTimeline: View {
+    var body: some View {
+        IMTimeline(orderSteps) { step in
+            TimelineStepLabel(step: step)
         }
     }
 }
