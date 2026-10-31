@@ -6,7 +6,7 @@ import SwiftUI
 enum ShowcasePages {
     @MainActor static let entries: [ComponentEntry] = [
         ComponentEntry(
-            id: "social",
+            id: "socialScene",
             category: .showcase,
             title: "Social",
             summary: "A feed of cards with action rows",
@@ -14,7 +14,7 @@ enum ShowcasePages {
             keywords: ["feed", "avatar", "card button", "floating action button", "scene"]
         ) { SocialScene() },
         ComponentEntry(
-            id: "nowPlaying",
+            id: "nowPlayingScene",
             category: .showcase,
             title: "Now Playing",
             summary: "Player and library with a real queue",
@@ -22,7 +22,7 @@ enum ShowcasePages {
             keywords: ["music", "player", "slider", "carousel", "queue", "scene"]
         ) { NowPlayingScene() },
         ComponentEntry(
-            id: "gallery",
+            id: "galleryScene",
             category: .showcase,
             title: "Gallery",
             summary: "Browse, favorite, and organize photos",
@@ -30,7 +30,7 @@ enum ShowcasePages {
             keywords: ["photos", "albums", "backdrop blur", "toolbar", "sheet", "scene"]
         ) { GalleryScene() },
         ComponentEntry(
-            id: "calendar",
+            id: "calendarScene",
             category: .showcase,
             title: "Calendar",
             summary: "A month calendar with a day's events",
@@ -38,7 +38,7 @@ enum ShowcasePages {
             keywords: ["events", "month", "panel", "toast", "empty state", "scene"]
         ) { CalendarScene() },
         ComponentEntry(
-            id: "auth",
+            id: "authScene",
             category: .showcase,
             title: "Auth",
             summary: "Sign-in, two-factor, and welcome flow",

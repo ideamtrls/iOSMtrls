@@ -9,7 +9,8 @@ import SwiftUI
 /// `"buttonStyles"`), which lets a page name a related entry before that
 /// entry's page exists.
 struct ComponentEntry: Identifiable, Hashable {
-    /// Stable id: lowerCamelCase of `title`. Used by `related` links.
+    /// Stable id: lowerCamelCase of `title` (Showcase scenes add a `Scene`
+    /// suffix so they never collide with a component). Used by `related` links.
     let id: String
     /// The category whose `<Category>Pages.entries` lists this entry.
     let category: CatalogCategory
