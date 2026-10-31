@@ -42,7 +42,16 @@ private struct CardModifier: ViewModifier {
         return Group {
             switch inheritedStyle {
             case .elevated:
-                applyPadding(demoted)
+                applyPadding(
+                    // Tell descendants this card's corner radius, and name
+                    // its bounds below, so a child that paints to the edge
+                    // (the swipe-row action tray) can round exactly the
+                    // corners it shares with the card. Deliberately not
+                    // `.containerShape(_:)`: on iOS 26 that also rounds every
+                    // plain `.background(_:)` touching the card's edges.
+                    demoted.environment(\.imCardCornerRadius, radius)
+                )
+                    .coordinateSpace(.imCard)
                     // The elevated treatment: the surface fill casting the
                     // two-layer shadow, plus a dark-mode-only `selectionRing`
                     // hairline (a shadow alone can't separate a pure-black card
@@ -69,6 +78,19 @@ private struct CardModifier: ViewModifier {
             view
         }
     }
+}
+
+extension EnvironmentValues {
+    /// Corner radius of the enclosing elevated `.imCard()`, whose bounds are
+    /// the `.imCard` coordinate space; `nil` outside any card. A nested
+    /// (flat) card leaves it alone — its content still sits on the outer
+    /// card's surface.
+    @Entry var imCardCornerRadius: CGFloat? = nil
+}
+
+extension NamedCoordinateSpace {
+    /// The bounds of the nearest elevated `.imCard()`.
+    static var imCard: NamedCoordinateSpace { .named("iOSMtrls.imCard") }
 }
 
 extension View {

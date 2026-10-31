@@ -108,6 +108,9 @@ public struct IMSwipeableRow<Content: View>: View {
 
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Radius of the enclosing `.imCard()`, `nil` outside one.
+    @Environment(\.imCardCornerRadius) private var cardCornerRadius
+    @Environment(\.layoutDirection) private var layoutDirection
 
     /// Live drag delta while a finger is down; folded into `displayedOffset`
     /// on top of the committed rest position. Tracks 1:1 (Reduce Motion exempt,
@@ -119,6 +122,9 @@ public struct IMSwipeableRow<Content: View>: View {
     /// swiped never builds its tray, and one that has been keeps it mounted
     /// so the close animation never races an unmount.
     @State private var hasRevealedTray = false
+    /// The tray's clip corners, measured against the enclosing card — see
+    /// `swipeTrayCorners(of:cardRadius:layoutDirection:)`.
+    @State private var trayCorners = RectangleCornerRadii()
 
     /// Whether the tray is snapped open. Reads/writes the caller's `isOpen`
     /// binding when one was supplied, otherwise the internal `@State` — so a
@@ -176,6 +182,16 @@ public struct IMSwipeableRow<Content: View>: View {
             .background(alignment: .trailing) {
                 if hasRevealedTray || isOpen {
                     actionTray
+                        // Follow the enclosing card's corners: a tray at the
+                        // top or bottom of a card rounds its outer corners to
+                        // match, every other corner stays square, and outside
+                        // a card the tray is a plain rectangle.
+                        .clipShape(UnevenRoundedRectangle(cornerRadii: trayCorners, style: .continuous))
+                        .onGeometryChange(for: RectangleCornerRadii.self) { [cardCornerRadius, layoutDirection] proxy in
+                            swipeTrayCorners(of: proxy, cardRadius: cardCornerRadius, layoutDirection: layoutDirection)
+                        } action: { corners in
+                            trayCorners = corners
+                        }
                         // Draw only the strip the shifted row has uncovered.
                         // A row inside a card paints no fill of its own (the
                         // `imSurfaceStyle` nesting contract), so an unmasked
@@ -314,6 +330,41 @@ public struct IMSwipeableRow<Content: View>: View {
         close()
         action.action()
     }
+}
+
+// MARK: - Card corners
+
+/// Clip radii that make the tray concentric with the enclosing card: each
+/// corner gets the card's radius less that corner's inset from the card's
+/// matching corner, so a corner sitting on a card corner matches it and
+/// one set into the card (a middle row, the tray's leading edge) is
+/// square. Square all round outside a card.
+///
+/// The measured frames are physical (left/right) while the clip shape's
+/// corners are leading/trailing, so right-to-left swaps the sides.
+private func swipeTrayCorners(
+    of proxy: GeometryProxy,
+    cardRadius: CGFloat?,
+    layoutDirection: LayoutDirection
+) -> RectangleCornerRadii {
+    guard let cardRadius, let card = proxy.bounds(of: .imCard) else {
+        return RectangleCornerRadii()
+    }
+    let tray = CGRect(origin: .zero, size: proxy.size)
+    func radius(inset dx: CGFloat, _ dy: CGFloat) -> CGFloat {
+        max(0, cardRadius - max(dx, dy))
+    }
+    let left = tray.minX - card.minX
+    let right = card.maxX - tray.maxX
+    let top = tray.minY - card.minY
+    let bottom = card.maxY - tray.maxY
+    let (leading, trailing) = layoutDirection == .rightToLeft ? (right, left) : (left, right)
+    return RectangleCornerRadii(
+        topLeading: radius(inset: leading, top),
+        bottomLeading: radius(inset: leading, bottom),
+        bottomTrailing: radius(inset: trailing, bottom),
+        topTrailing: radius(inset: trailing, top)
+    )
 }
 
 /// Attaches the swipe drag gesture only when there are actions to reveal, so an

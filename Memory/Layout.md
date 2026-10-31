@@ -2,7 +2,7 @@
 scope: Static layout frames — Card, Section, Disclosure, and Divider; the always-present chrome a screen is composed from
 globs:
   - Sources/Layout/**
-keywords: [imCard, imRowPadding, row recipe, row rhythm, rowVerticalPadding, RowPaddingModifier, RowPaddingTests, imElevatedSurface, IMSection, IMCardDisclosureGroupStyle, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, hairline]
+keywords: [imCard, imRowPadding, imCardCornerRadius, NamedCoordinateSpace.imCard, containerShape, row recipe, row rhythm, rowVerticalPadding, RowPaddingModifier, RowPaddingTests, imElevatedSurface, IMSection, IMCardDisclosureGroupStyle, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, hairline]
 updated: 2026-10-31
 ---
 
@@ -17,6 +17,7 @@ Static frames a screen lives *inside* — "I sit here." Always-present chrome co
 Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 - `.elevated` (default at a screen root): draws fill + dark-mode hairline + shadow + applies `padding`.
 - `.flat` (set when nested inside another card): draws **nothing** — no fill, no hairline, no shadow — and **skips `padding`** entirely. Content rides directly on the parent surface; the parent's interior padding is the only inset.
+- **An elevated card tells its content its shape.** It sets the internal `EnvironmentValues.imCardCornerRadius` (`@Entry`, `nil` outside any card) on its content and names its padded bounds with the internal `NamedCoordinateSpace.imCard` (`"iOSMtrls.imCard"`, a computed static — `NamedCoordinateSpace` isn't `Sendable`). A child that paints to the card's edge reads both to round exactly the corners it shares with the card — today the `IMSwipeableRow` action tray (`Lists.md`). A `.flat` nested card sets neither, so its content measures against the outer card it actually sits on. Deliberately not `.containerShape(_:)`: on iOS 26 a container shape also turns every plain `.background(_:)` touching the card's edges into a rounded fill, which would reshape callers' content.
 - The card always sets `.flat` on *its own content slot* (`content.environment(\.imSurfaceStyle, .flat)`), so any nested card primitive demotes in turn. This is what prevents double-padding and stacked shadows when surfaces sit inside surfaces. Widgets (pickers, sliders, toggles, text inputs) do NOT read `\.imSurfaceStyle` — they are flat by nature and never paint a fill.
 - **Self-filled flat rows honor the same contract.** `IMListRow`, the `.imRow` `LabeledContent` style, the `.imBar` `ProgressView` style, and `IMSection`'s `.flat` block paint their full-bleed `Surface.primary` fill only under `.elevated` (standing on the page) and skip it under `.flat` (inside a card) — since the card never clips its content, a square row fill would otherwise cover its rounded corners (`IMListRow(title:).imCard()` keeps round corners). One internal helper owns it: `imFlatRowSurface()` (`Sources/Foundations/SurfaceStyle.swift`) — the conditional fill (`Color.clear` when flat, so identity is stable) plus a full-rect `contentShape`, so the whole row stays hit-testable for caller taps and `.plain` button labels in both modes. Selection rings and separators are unaffected.
 
