@@ -4,5 +4,11 @@ import SwiftUI
 /// add a page file here and list its `entry` below (Memory/Demo.md →
 /// "Adding a component page").
 enum OverlaysPages {
-    @MainActor static let entries: [ComponentEntry] = []
+    @MainActor static let entries: [ComponentEntry] = [
+        SheetPage.entry,
+        AlertPage.entry,
+        ActionsOverlayPage.entry,
+        BackdropBlurPage.entry,
+        PausedBackdropPage.entry,
+    ]
 }
