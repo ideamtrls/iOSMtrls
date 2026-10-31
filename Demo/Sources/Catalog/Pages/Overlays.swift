@@ -118,8 +118,8 @@ struct IMActionsOverlayPage: View {
         ComponentPage(entry: Self.entry) {
             catalogGroup(title: "Default") {
                 IMFloatingActionButton(
-                    alignment: .center,
                     offset: $fabOffset,
+                    alignment: .center,
                     accessibilityLabel: "Show Actions View"
                 ) {
                     presented = true

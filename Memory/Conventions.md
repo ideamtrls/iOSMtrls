@@ -45,7 +45,6 @@ public init(
     systemImage: String,                          // content first (rule 1)
     size: IMIconButtonSize = .medium,             // config (rule 2)
     active: Bool = true,
-    disabled: Bool = false,
     badge: IMBadge.Content? = nil,
     badgeTint: Color = IMTheme.Text.primary,
     accessibilityLabel: String,                   // last non-closure (rule 3)

@@ -16,6 +16,10 @@ import SwiftUI
 /// `IMActionGridButton`, whose `active` defaults to `false` and *highlights*
 /// when true — those toggle *on*, this one toggles *off*.)
 ///
+/// **Disabled state** — honors `.disabled(_:)` like any `Button`: a disabled
+/// environment greys the glyph to `IMTheme.Icon.disabled` (over the muted
+/// inactive look) and stops taps.
+///
 /// **Badges** — badges anchor to the glyph corner (not the outer tap target)
 /// so they don't float in dead space. `badgeTint` defaults to
 /// `IMTheme.Text.primary`; pass `IMTheme.destructive` explicitly for
@@ -34,10 +38,11 @@ public struct IMIconButton: View {
     public let accessibilityLabel: String
     public var size: IMIconButtonSize
     public var active: Bool
-    public var disabled: Bool
     public var badge: IMBadge.Content?
     public var badgeTint: Color
     public let action: () -> Void
+
+    @Environment(\.isEnabled) private var isEnabled
 
     /// `badgeTint` defaults to `IMTheme.Text.primary` rather than IMBadge's
     /// own `.destructive` default. Icon-button badges are usually state
@@ -47,7 +52,6 @@ public struct IMIconButton: View {
         systemImage: String,
         size: IMIconButtonSize = .medium,
         active: Bool = true,
-        disabled: Bool = false,
         badge: IMBadge.Content? = nil,
         badgeTint: Color = IMTheme.Text.primary,
         accessibilityLabel: String,
@@ -56,7 +60,6 @@ public struct IMIconButton: View {
         self.systemImage = systemImage
         self.size = size
         self.active = active
-        self.disabled = disabled
         self.badge = badge
         self.badgeTint = badgeTint
         self.accessibilityLabel = accessibilityLabel
@@ -82,12 +85,11 @@ public struct IMIconButton: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(IMGlyphPressStyle())
-        .disabled(disabled)
         .accessibilityLabel(accessibilityLabel)
     }
 
     private var foregroundColor: Color {
-        if disabled { return IMTheme.Icon.disabled }
+        if !isEnabled { return IMTheme.Icon.disabled }
         if !active { return IMTheme.Icon.muted }
         return IMTheme.Text.primary
     }
@@ -138,7 +140,8 @@ struct IconButtonPreviewContent: View {
             HStack(spacing: IMTheme.Spacing.lg) {
                 IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle on") {}
                 IMIconButton(systemImage: "shuffle", active: false, accessibilityLabel: "Shuffle off") {}
-                IMIconButton(systemImage: "shuffle", disabled: true, accessibilityLabel: "Shuffle unavailable") {}
+                IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle unavailable") {}
+                    .disabled(true)
             }
 
             // Badges: state marker (default tint) and notification count

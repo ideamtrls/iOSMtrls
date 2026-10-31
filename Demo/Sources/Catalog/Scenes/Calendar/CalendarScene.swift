@@ -117,11 +117,12 @@ public struct CalendarScene: View {
             },
             // Snaps the displayed month and the selected day back to today;
             // greys out only while both already are.
-            IMActionGridButton(systemImage: "circle.inset.filled", title: "Today", disabled: isViewingToday) {
+            IMActionGridButton(systemImage: "circle.inset.filled", title: "Today") {
                 displayedMonth = CalendarDates.startOfMonth(Date())
                 shownDate = CalendarDates.startOfToday
                 showingActionMenu = false
             }
+            .disabled(isViewingToday)
         )
     }
 

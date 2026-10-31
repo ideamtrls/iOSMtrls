@@ -139,7 +139,8 @@ struct IMIconButtonPage: View {
                     HStack(spacing: IMTheme.Spacing.lg) {
                         IMIconButton(systemImage: "shuffle", accessibilityLabel: "Active") {}
                         IMIconButton(systemImage: "shuffle", active: false, accessibilityLabel: "Inactive") {}
-                        IMIconButton(systemImage: "shuffle", disabled: true, accessibilityLabel: "Disabled") {}
+                        IMIconButton(systemImage: "shuffle", accessibilityLabel: "Disabled") {}
+                            .disabled(true)
                     }
                 }
                 .padding(IMTheme.Spacing.lg)
@@ -206,7 +207,8 @@ struct IMActionGridButtonPage: View {
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMActionGridButton(systemImage: "square.and.arrow.down", title: "Save") {}
                         IMActionGridButton(systemImage: "plus.square.on.square", title: "Duplicate") {}
-                        IMActionGridButton(systemImage: "lock.fill", title: "Locked", disabled: true) {}
+                        IMActionGridButton(systemImage: "lock.fill", title: "Locked") {}
+                            .disabled(true)
                         IMActionGridButton(systemImage: "ellipsis", title: "More") {}
                     }
                 }
@@ -300,9 +302,14 @@ struct IMFormActionsPage: View {
         ComponentPage(entry: Self.entry) {
             catalogGroup(title: "Save only") {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                    IMFormActions(primaryTitle: "Save") {}
-                    IMFormActions(primaryTitle: "Save", primaryDisabled: true) {}
-                    Text("Second row: primaryDisabled")
+                    IMFormActions {
+                        Button("Save") {}
+                    }
+                    IMFormActions {
+                        Button("Save") {}
+                            .disabled(true)
+                    }
+                    Text("Second row: Save .disabled(true)")
                         .font(.caption.monospaced())
                         .foregroundStyle(IMTheme.Text.secondary)
                 }
@@ -311,12 +318,11 @@ struct IMFormActionsPage: View {
             }
 
             catalogGroup(title: "Delete & Save") {
-                IMFormActions(
-                    destructiveTitle: "Delete",
-                    primaryTitle: "Save",
-                    onDestructive: {},
-                    onPrimary: {}
-                )
+                IMFormActions {
+                    Button("Save") {}
+                } destructive: {
+                    Button("Delete", role: .destructive) {}
+                }
                 .imCard(padding: .imBlock)
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }

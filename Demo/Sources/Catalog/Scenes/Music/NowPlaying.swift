@@ -100,12 +100,12 @@ public struct NowPlayingScene: View {
         // does the hub's own menu.
         .imFloatingActions(
             isPresented: $showMenu,
-            disabled: catalog == nil,
             offset: $fabOffset,
             accessibilityLabel: "Music menu"
         ) {
             fabMenu
         }
+        .disabled(catalog == nil)
         // A user drag on the scrubber and the sync loop both write `currentTime`;
         // only a jump larger than the tick's own cadence is treated as a seek.
         .onChange(of: currentTime) { _, newValue in
@@ -350,11 +350,11 @@ public struct NowPlayingScene: View {
             Spacer()
             IMIconButton(
                 systemImage: "backward.fill",
-                disabled: trackIndex == 0,
                 accessibilityLabel: "Previous"
             ) {
                 goTo(trackIndex - 1)
             }
+            .disabled(trackIndex == 0)
             Spacer()
 
             IMToolbarButton(
@@ -368,7 +368,6 @@ public struct NowPlayingScene: View {
             Spacer()
             IMIconButton(
                 systemImage: "forward.fill",
-                disabled: trackIndex >= playOrder.count - 1 && repeatMode != .all,
                 accessibilityLabel: "Next"
             ) {
                 if trackIndex < playOrder.count - 1 {
@@ -377,6 +376,7 @@ public struct NowPlayingScene: View {
                     goTo(0)
                 }
             }
+            .disabled(trackIndex >= playOrder.count - 1 && repeatMode != .all)
             Spacer()
             IMIconButton(
                 systemImage: "repeat",
@@ -423,19 +423,18 @@ public struct NowPlayingScene: View {
                 },
                 IMActionGridButton(
                     systemImage: "music.mic",
-                    title: "Artist",
-                    disabled: currentTrack == nil
+                    title: "Artist"
                 ) {
                     showMenu = false
                     imInstantSwitch {
                         currentView = .library
                         path = [.artist]
                     }
-                },
+                }
+                .disabled(currentTrack == nil),
                 IMActionGridButton(
                     systemImage: "rectangle.stack",
-                    title: "Album",
-                    disabled: currentTrack == nil
+                    title: "Album"
                 ) {
                     showMenu = false
                     imInstantSwitch {
@@ -443,6 +442,7 @@ public struct NowPlayingScene: View {
                         if let currentAlbum { path = [.album(currentAlbum.id)] }
                     }
                 }
+                .disabled(currentTrack == nil)
             )
             IMActionGridRow(
                 IMActionGridButton(systemImage: "play.circle", title: "Player") {

@@ -70,8 +70,8 @@ public struct GalleryScene: View {
         // the batch toolbar so the menu's Delete tile stays reachable.
         .imFloatingActions(
             isPresented: $showingMenu,
-            bottomInset: isSelecting ? galleryFabClearance : 0,
-            offset: $fabOffset
+            offset: $fabOffset,
+            bottomInset: isSelecting ? galleryFabClearance : 0
         ) {
             fabMenu
         }
@@ -221,14 +221,16 @@ public struct GalleryScene: View {
                 )
             } else if path.isEmpty {
                 IMActionGridRow(
-                    IMActionGridButton(systemImage: "checkmark.circle", title: "Select", disabled: isSelecting) {
+                    IMActionGridButton(systemImage: "checkmark.circle", title: "Select") {
                         showingMenu = false
                         isSelecting = true
-                    },
-                    IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, disabled: isSelectionEmpty) {
+                    }
+                    .disabled(isSelecting),
+                    IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) {
                         showingMenu = false
                         confirmDeleteSelection()
                     }
+                    .disabled(isSelectionEmpty)
                 )
             }
             IMActionGridRow(

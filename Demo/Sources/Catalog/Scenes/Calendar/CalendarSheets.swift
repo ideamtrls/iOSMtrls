@@ -70,15 +70,17 @@ struct EventSheetView: View {
     @ViewBuilder
     private var formActions: some View {
         if isNew {
-            IMFormActions(primaryTitle: "Save", primaryDisabled: !canSave) { onSave(draft) }
+            IMFormActions {
+                Button("Save") { onSave(draft) }
+                    .disabled(!canSave)
+            }
         } else {
-            IMFormActions(
-                destructiveTitle: "Delete",
-                primaryTitle: "Save",
-                primaryDisabled: !canSave,
-                onDestructive: { onDelete(draft) },
-                onPrimary: { onSave(draft) }
-            )
+            IMFormActions {
+                Button("Save") { onSave(draft) }
+                    .disabled(!canSave)
+            } destructive: {
+                Button("Delete", role: .destructive) { onDelete(draft) }
+            }
         }
     }
 }

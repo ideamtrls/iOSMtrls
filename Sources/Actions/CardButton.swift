@@ -31,7 +31,7 @@ public struct IMCardButton<Label: View>: View {
     public var activeTint: Color
     public let accessibilityLabel: String
     public let action: () -> Void
-    @ViewBuilder public var label: () -> Label
+    public let label: Label
 
     @Environment(\.imTokens) private var tokens
 
@@ -44,19 +44,19 @@ public struct IMCardButton<Label: View>: View {
         activeTint: Color = IMTheme.Semantic.info,
         accessibilityLabel: String,
         action: @escaping () -> Void,
-        @ViewBuilder label: @escaping () -> Label
+        @ViewBuilder label: () -> Label
     ) {
         self.active = active
         self.activeTint = activeTint
         self.accessibilityLabel = accessibilityLabel
         self.action = action
-        self.label = label
+        self.label = label()
     }
 
     public var body: some View {
         Button(action: action) {
             HStack(spacing: tokens.spacing.xs) {
-                label()
+                label
             }
             .font(.caption)
             .foregroundStyle(active ? activeTint : IMTheme.Icon.muted)

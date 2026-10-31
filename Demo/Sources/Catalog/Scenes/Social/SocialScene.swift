@@ -221,11 +221,11 @@ public struct SocialScene: View {
                 },
                 IMActionGridButton(
                     systemImage: "speaker.slash.fill",
-                    title: "Mute",
-                    disabled: author.isSelf
+                    title: "Mute"
                 ) {
                     model.muteAuthor(of: post.id)
-                },
+                }
+                .disabled(author.isSelf),
                 IMActionGridButton(systemImage: "trash.fill", title: "Delete", role: .destructive) {
                     model.confirmDelete(post.id)
                 }

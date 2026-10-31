@@ -19,14 +19,15 @@ private let actionGridLabelInset: CGFloat = 6
 
 // MARK: - IMActionGridButton
 
-/// A single button in an action grid. Big tap target, surface-card background,
-/// `disabled` greys it out and ignores taps.
+/// A single button in an action grid. Big tap target, surface-card background.
+/// Honors `.disabled(_:)` like any `Button`: a disabled environment greys the
+/// label to `IMTheme.Icon.disabled` and ignores taps.
 ///
 /// The generic `Label` slot lets callers supply a custom interior while
 /// keeping every other visual treatment — tile height, icon sizing
 /// constants, card + hairline chrome, disabled dim — applied in the generic
 /// body. Use the convenience
-/// `init(systemImage:title:role:active:disabled:elevation:accessibilityLabel:action:)`
+/// `init(systemImage:title:role:active:elevation:accessibilityLabel:action:)`
 /// for the standard icon-over-text layout. Pass `elevation: .none` for
 /// shadowless grids where per-tile shadows would stack into visual noise.
 ///
@@ -39,12 +40,12 @@ private let actionGridLabelInset: CGFloat = 6
 public struct IMActionGridButton<Label: View>: View {
     public var role: ButtonRole?
     public var active: Bool
-    public var disabled: Bool
     public var elevation: IMElevation
     public let accessibilityLabel: String
     public let action: () -> Void
-    @ViewBuilder public var label: () -> Label
+    public let label: Label
 
+    @Environment(\.isEnabled) private var isEnabled
     @Environment(\.imTokens) private var tokens
 
     /// Creates an action-grid tile with a custom label. The builder replaces
@@ -54,24 +55,22 @@ public struct IMActionGridButton<Label: View>: View {
     public init(
         role: ButtonRole? = nil,
         active: Bool = false,
-        disabled: Bool = false,
         elevation: IMElevation = .low,
         accessibilityLabel: String,
         action: @escaping () -> Void,
-        @ViewBuilder label: @escaping () -> Label
+        @ViewBuilder label: () -> Label
     ) {
         self.role = role
         self.active = active
-        self.disabled = disabled
         self.elevation = elevation
         self.accessibilityLabel = accessibilityLabel
         self.action = action
-        self.label = label
+        self.label = label()
     }
 
     public var body: some View {
         Button(role: role, action: action) {
-            label()
+            label
                 .frame(maxWidth: .infinity)
                 .frame(height: actionGridTileHeight)
                 .padding(.horizontal, actionGridLabelInset)
@@ -93,7 +92,6 @@ public struct IMActionGridButton<Label: View>: View {
                 .foregroundStyle(labelForeground)
         }
         .buttonStyle(.plain)
-        .disabled(disabled)
         .accessibilityLabel(accessibilityLabel)
     }
 
@@ -101,8 +99,8 @@ public struct IMActionGridButton<Label: View>: View {
     /// everything else follows the shared control cascade — disabled greys to
     /// `Icon.disabled`, a `.destructive` role reddens, otherwise primary text.
     private var labelForeground: Color {
-        if active && !disabled { return Color.accentColor }
-        return IMTheme.controlForeground(enabled: !disabled, role: role, semantic: tokens.semantic)
+        if active && isEnabled { return Color.accentColor }
+        return IMTheme.controlForeground(enabled: isEnabled, role: role, semantic: tokens.semantic)
     }
 }
 
@@ -137,7 +135,6 @@ extension IMActionGridButton where Label == IMActionGridButtonStringLabel {
         title: String,
         role: ButtonRole? = nil,
         active: Bool = false,
-        disabled: Bool = false,
         elevation: IMElevation = .low,
         accessibilityLabel: String? = nil,
         action: @escaping () -> Void
@@ -145,7 +142,6 @@ extension IMActionGridButton where Label == IMActionGridButtonStringLabel {
         self.init(
             role: role,
             active: active,
-            disabled: disabled,
             elevation: elevation,
             accessibilityLabel: accessibilityLabel ?? title,
             action: action,
@@ -166,7 +162,8 @@ struct ActionGridButtonPreviewContent: View {
             }
             HStack(spacing: IMTheme.Spacing.md) {
                 IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) {}
-                IMActionGridButton(systemImage: "archivebox", title: "Archive", disabled: true) {}
+                IMActionGridButton(systemImage: "archivebox", title: "Archive") {}
+                    .disabled(true)
             }
             // Active (selected) filter tiles — accent ring + accent label.
             HStack(spacing: IMTheme.Spacing.md) {

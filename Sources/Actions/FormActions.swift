@@ -1,81 +1,72 @@
 import SwiftUI
 
 /// The paired action row that closes a form sheet: a primary commit button
-/// (`.imPrimary`, disable-aware while the form is incomplete) and — for
-/// edit-mode sheets — a destructive secondary beside it (`.imSecondary` with a
-/// `.destructive` role tinting its label). Both fill the surface body of a
-/// filled button style, so a single `HStack` splits them into equal widths.
+/// styled `.imPrimary` and — for edit-mode sheets — a destructive secondary
+/// beside it, styled `.imSecondary`. Both fill the surface body of a filled
+/// button style, so a single `HStack` splits them into equal widths, with the
+/// destructive button leading and the primary trailing.
 ///
-/// New/create sheets use the primary-only initializer; edit sheets add the
-/// destructive title and handler:
+/// You supply ordinary `Button`s and the row owns their arrangement and
+/// styling. Each button keeps its own state, so disable one exactly as you
+/// would any button: `.disabled(!canSave)` on Save leaves Delete live, while
+/// `.disabled(_:)` on the whole row disables both. Give the destructive button
+/// `role: .destructive` — the role tints its label.
 ///
 /// ```swift
 /// // Create — Save only, disabled while the title is blank:
-/// IMFormActions(primaryTitle: "Save", primaryDisabled: !canSave) { save() }
+/// IMFormActions {
+///     Button("Save") { save() }
+///         .disabled(!canSave)
+/// }
 ///
 /// // Edit — Delete + Save as equal-width buttons:
-/// IMFormActions(
-///     destructiveTitle: "Delete",
-///     primaryTitle: "Save",
-///     primaryDisabled: !canSave,
-///     onDestructive: { delete() },
-///     onPrimary: { save() }
-/// )
+/// IMFormActions {
+///     Button("Save") { save() }
+///         .disabled(!canSave)
+/// } destructive: {
+///     Button("Delete", role: .destructive) { delete() }
+/// }
 /// ```
 ///
 /// The row carries a small (`spacing.sm`) top inset so it sits off the fields
 /// above it — drop it straight into a form `VStack` as the last element.
-public struct IMFormActions: View {
-    private let destructiveTitle: String?
-    private let primaryTitle: String
-    private let primaryDisabled: Bool
-    private let onDestructive: (() -> Void)?
-    private let onPrimary: () -> Void
+public struct IMFormActions<Primary: View, Destructive: View>: View {
+    private let primary: Primary
+    private let destructive: Destructive?
 
     @Environment(\.imTokens) private var tokens
 
-    /// A primary-only action row — the new/create-sheet case, with no
-    /// destructive button.
-    public init(
-        primaryTitle: String,
-        primaryDisabled: Bool = false,
-        onPrimary: @escaping () -> Void
-    ) {
-        self.destructiveTitle = nil
-        self.primaryTitle = primaryTitle
-        self.primaryDisabled = primaryDisabled
-        self.onDestructive = nil
-        self.onPrimary = onPrimary
-    }
-
     /// A destructive-plus-primary action row — the edit-sheet case. The
-    /// destructive button renders on the leading side with a `.destructive`
-    /// role; the primary trails it. Both are equal width.
+    /// `destructive` button (a `Button(role: .destructive)`) renders on the
+    /// leading side; the `primary` commit button trails it. Both are equal
+    /// width.
     public init(
-        destructiveTitle: String,
-        primaryTitle: String,
-        primaryDisabled: Bool = false,
-        onDestructive: @escaping () -> Void,
-        onPrimary: @escaping () -> Void
+        @ViewBuilder primary: () -> Primary,
+        @ViewBuilder destructive: () -> Destructive
     ) {
-        self.destructiveTitle = destructiveTitle
-        self.primaryTitle = primaryTitle
-        self.primaryDisabled = primaryDisabled
-        self.onDestructive = onDestructive
-        self.onPrimary = onPrimary
+        self.primary = primary()
+        self.destructive = destructive()
     }
 
     public var body: some View {
         HStack(spacing: tokens.spacing.md) {
-            if let destructiveTitle, let onDestructive {
-                Button(destructiveTitle, role: .destructive, action: onDestructive)
+            if let destructive {
+                destructive
                     .buttonStyle(.imSecondary)
             }
-            Button(primaryTitle, action: onPrimary)
+            primary
                 .buttonStyle(.imPrimary)
-                .disabled(primaryDisabled)
         }
         .padding(.top, tokens.spacing.sm)
+    }
+}
+
+extension IMFormActions where Destructive == EmptyView {
+    /// A primary-only action row — the new/create-sheet case, with no
+    /// destructive button. The single `primary` commit button spans the row.
+    public init(@ViewBuilder primary: () -> Primary) {
+        self.primary = primary()
+        self.destructive = nil
     }
 }
 
@@ -85,15 +76,17 @@ struct FormActionsPreviewContent: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.xl) {
             // Create sheet — primary only, disabled while incomplete.
-            IMFormActions(primaryTitle: "Save", primaryDisabled: true) {}
+            IMFormActions {
+                Button("Save") {}
+                    .disabled(true)
+            }
 
             // Edit sheet — destructive Delete beside an enabled Save.
-            IMFormActions(
-                destructiveTitle: "Delete",
-                primaryTitle: "Save",
-                onDestructive: {},
-                onPrimary: {}
-            )
+            IMFormActions {
+                Button("Save") {}
+            } destructive: {
+                Button("Delete", role: .destructive) {}
+            }
         }
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity)

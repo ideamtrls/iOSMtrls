@@ -30,6 +30,9 @@ import UIKit
 /// the scene's content and pushed panels and fades it out of the way while
 /// any overlay — sheet, banner, toast, alert, actions menu, loading overlay —
 /// is up. Placing the raw button by hand forfeits that guarantee.
+///
+/// Honors `.disabled(_:)` like any control: a disabled environment stops the
+/// button taking taps and drags (its look is unchanged).
 public struct IMFloatingActionButton: View {
     /// FAB icon is fixed at `plus` system-wide. The button represents "the
     /// primary affordance for adding something" — different icons would
@@ -101,8 +104,8 @@ public struct IMFloatingActionButton: View {
     /// `@State`); `alignment` picks which edge the FAB rests against before
     /// any drag offset applies.
     public init(
-        alignment: HorizontalAlignment = .center,
         offset: Binding<CGSize>,
+        alignment: HorizontalAlignment = .center,
         accessibilityLabel: String,
         action: @escaping () -> Void
     ) {
@@ -243,22 +246,25 @@ extension View {
     /// `offset` is the caller-owned drag position (see
     /// `IMFloatingActionButton`); `bottomInset` lifts the resting button —
     /// e.g. above a batch-selection toolbar.
+    ///
+    /// The button honors `.disabled(_:)` from the hub's environment. Disable it
+    /// — e.g. while the scene's content loads — by applying `.disabled(_:)`
+    /// *after* this modifier, which disables the wrapped scene along with it; a
+    /// `.disabled(_:)` inside the wrapped subtree doesn't reach the button.
     public func imFloatingActions<Menu: View>(
         isPresented: Binding<Bool>,
+        offset: Binding<CGSize>,
         alignment: HorizontalAlignment = .center,
         bottomInset: CGFloat = 0,
-        disabled: Bool = false,
-        offset: Binding<CGSize>,
         accessibilityLabel: String = "Show actions",
         @ViewBuilder menu: @escaping () -> Menu
     ) -> some View {
         modifier(
             IMFloatingActionsModifier(
                 isPresented: isPresented,
+                offset: offset,
                 alignment: alignment,
                 bottomInset: bottomInset,
-                disabled: disabled,
-                offset: offset,
                 accessibilityLabel: accessibilityLabel,
                 menu: menu
             )
@@ -268,10 +274,9 @@ extension View {
 
 private struct IMFloatingActionsModifier<Menu: View>: ViewModifier {
     @Binding var isPresented: Bool
+    @Binding var offset: CGSize
     let alignment: HorizontalAlignment
     let bottomInset: CGFloat
-    let disabled: Bool
-    @Binding var offset: CGSize
     let accessibilityLabel: String
     let menu: () -> Menu
 
@@ -280,18 +285,16 @@ private struct IMFloatingActionsModifier<Menu: View>: ViewModifier {
 
     init(
         isPresented: Binding<Bool>,
+        offset: Binding<CGSize>,
         alignment: HorizontalAlignment,
         bottomInset: CGFloat,
-        disabled: Bool,
-        offset: Binding<CGSize>,
         accessibilityLabel: String,
         @ViewBuilder menu: @escaping () -> Menu
     ) {
         self._isPresented = isPresented
+        self._offset = offset
         self.alignment = alignment
         self.bottomInset = bottomInset
-        self.disabled = disabled
-        self._offset = offset
         self.accessibilityLabel = accessibilityLabel
         self.menu = menu
     }
@@ -313,13 +316,12 @@ private struct IMFloatingActionsModifier<Menu: View>: ViewModifier {
         ZStack {
             if !hidden {
                 IMFloatingActionButton(
-                    alignment: alignment,
                     offset: $offset,
+                    alignment: alignment,
                     accessibilityLabel: accessibilityLabel
                 ) {
                     isPresented = true
                 }
-                .disabled(disabled)
                 .padding(.bottom, bottomInset)
                 .transition(.opacity)
             }
