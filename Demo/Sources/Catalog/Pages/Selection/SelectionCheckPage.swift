@@ -70,7 +70,7 @@ struct SelectionCheckPage: View {
         ),
         .init(
             "IMSelectionMark()", type: "View",
-            "The bare mark: a white `checkmark.circle.fill` with the text-legibility shadow (`.imElevation(.text)`). Takes no parameters."
+            "The bare mark: a black disc with a white tick and a thin white ring (`checkmark.circle.fill` at the body font), with the text-legibility shadow (`.imElevation(.text)`). Takes no parameters."
         ),
         .init(
             ".imTokens(_:)", type: "IMTokens", default: ".standard",
@@ -81,7 +81,7 @@ struct SelectionCheckPage: View {
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("The mark carries the label “Selected”, so a selected tile's mark reads as that; it adds no button trait, so make the tile itself a `Button` and keep its label meaningful."),
         .dynamicType("The checkmark uses the body font, so it scales with text size while the tile keeps its own size."),
-        .contrast("A tight two-layer shadow keeps the white glyph legible over both very light and very dark images."),
+        .contrast("The black disc carries the white tick over light photos, and the white ring separates the disc from dark ones, so the mark reads on any image. It's the same in light and dark mode, because it sits on the photo, not the page; a tight two-layer shadow lifts it off busy images."),
         .reduceMotion("No motion: the mark appears and disappears instantly."),
     ]
 }

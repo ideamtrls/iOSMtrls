@@ -1,27 +1,40 @@
 import SwiftUI
 
 /// The selection checkmark that sits in the top-trailing corner of a
-/// selectable photo or album tile: a white `checkmark.circle.fill` with a
-/// glyph-legibility shadow so it stays readable over any image.
+/// selectable photo or album tile: a black disc with a white tick, traced by
+/// a thin white ring at the disc's edge. It is the same in light and dark
+/// mode, because it sits on a photo, not on the page — the black disc carries
+/// the tick over a light photo, the white ring separates the disc from a dark
+/// one.
 ///
-/// Legibility here is the same problem `IMSectionHeader` solves — a light glyph
-/// floating over a busy, unpredictable substrate — so the mark reuses the same
-/// answer: `.imElevation(.text)`, the two-layer near+far shadow tuned tight and
-/// dark for glyph edges. That is a signature token, so it replaces the demo's
-/// untokenized `.shadow(radius: 2)`. (An `IMBadge`-style `Surface.primary` ring
-/// is *not* used: that ring exists to separate a colored badge from a colored
-/// host, and a white ring adds nothing around a white glyph.)
+/// The mark is the `checkmark.circle.fill` symbol at the body font (so it
+/// scales with text size) drawn as a palette — white tick, black disc — with
+/// an `IMTheme.selectionRingWidth` white ring stroked inside the disc's edge,
+/// so the mark keeps the symbol's size. It keeps the glyph-legibility shadow
+/// `IMSectionHeader` uses for glyphs over a busy substrate, `.imElevation(.text)`
+/// — the two-layer near+far shadow tuned tight and dark for glyph edges.
 ///
 /// Most callers should reach for the `.imSelectionCheck(_:)` modifier, which
 /// positions the mark and shows it only while selected.
 public struct IMSelectionMark: View {
+    /// The symbol's disc is as wide as the body font's point size (17 pt at
+    /// the default text size), so scaling 17 pt with `.body` tracks it at
+    /// every text size and the ring traces the disc's edge.
+    @ScaledMetric(relativeTo: .body) private var discDiameter: CGFloat = 17
+
     /// Creates a selection checkmark.
     nonisolated public init() {}
 
     public var body: some View {
         Image(systemName: "checkmark.circle.fill")
             .font(.body)
-            .foregroundStyle(.white)
+            .symbolRenderingMode(.palette)
+            .foregroundStyle(.white, .black)
+            .overlay {
+                Circle()
+                    .strokeBorder(.white, lineWidth: IMTheme.selectionRingWidth)
+                    .frame(width: discDiameter, height: discDiameter)
+            }
             .imElevation(.text)
             .accessibilityLabel("Selected")
     }
@@ -60,8 +73,8 @@ private struct IMSelectionCheckModifier: ViewModifier {
 // MARK: - Previews
 
 struct SelectionMarkPreviewContent: View {
-    // Light, dark, and mid-tone "photo" tiles so the checkmark's legibility
-    // shadow can be read over each. The last tile is unselected (no mark).
+    // Light, dark, and mid-tone "photo" tiles so the mark can be read over
+    // each. The last tile is unselected (no mark).
     private struct Tile: Identifiable {
         let id: Int
         let color: Color
