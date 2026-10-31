@@ -24,6 +24,11 @@ import SwiftUI
 /// center content use the designated `init(leading:trailing:center:)`, which
 /// spells out every slot. The optical-centering ZStack keeps the center view
 /// independent of the leading/trailing cluster widths.
+///
+/// A single unlabeled trailing closure is the **trailing** cluster — the
+/// accessory edge, as with `LabeledContent` — so `IMToolbar(title: "Inbox")
+/// { … }` and `IMToolbar { … }` put their buttons on the right. Spell out
+/// `leading:` for a leading-only toolbar.
 public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
     /// Leading-edge cluster, built once at init.
     public let leading: Leading
@@ -219,8 +224,14 @@ extension IMToolbar where Leading == EmptyView {
     }
 }
 
+// The leading-only forms are disfavored so a lone unlabeled trailing closure
+// resolves to the trailing-only forms above (the accessory edge) instead of
+// being ambiguous. Spelled with `leading:`, they are the only match and still
+// resolve normally.
 extension IMToolbar where Trailing == EmptyView {
-    /// No trailing slot — the leading cluster plus title.
+    /// No trailing slot — the leading cluster plus title. Spell out the
+    /// `leading:` label: an unlabeled trailing closure is the trailing cluster.
+    @_disfavoredOverload
     public init(
         title: String,
         @ViewBuilder leading: () -> Leading
@@ -228,7 +239,9 @@ extension IMToolbar where Trailing == EmptyView {
         self.init(title: title, leading: leading, trailing: { EmptyView() })
     }
 
-    /// No trailing slot and no title — the leading cluster only.
+    /// No trailing slot and no title — the leading cluster only. Spell out the
+    /// `leading:` label: an unlabeled trailing closure is the trailing cluster.
+    @_disfavoredOverload
     public init(
         @ViewBuilder leading: () -> Leading
     ) where Center == EmptyView {

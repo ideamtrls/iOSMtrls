@@ -67,7 +67,7 @@ struct PageHeaderPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads its text. It doesn't add the header trait, so add `.accessibilityAddTraits(.isHeader)` when the title should appear in the VoiceOver headings rotor."),
+        .voiceOver("Reads its text with the header trait, so the title appears in VoiceOver's headings rotor."),
         .dynamicType("Uses the title text style, so it scales with text size and wraps to multiple lines."),
         .contrast("The soft text shadow keeps the title legible over blurred or busy backdrops; it doesn't replace sufficient contrast."),
         .reduceMotion("No motion."),

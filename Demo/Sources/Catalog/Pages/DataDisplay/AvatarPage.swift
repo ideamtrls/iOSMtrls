@@ -99,7 +99,7 @@ struct AvatarPage: View {
         ),
         .init(
             "name", type: "String?", default: "nil",
-            "The person's full name. The fallback shows the first letter of up to two words and hashes the whole string into a stable fill color. `nil` shows a person glyph."
+            "The person's full name. The fallback shows the first letter of up to two words and hashes the whole string into a stable fill color; it's also the avatar's accessibility label. `nil` shows a person glyph."
         ),
         .init(
             "size", type: "IMAvatar.Size", default: ".md",
@@ -112,7 +112,7 @@ struct AvatarPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The avatar adds no label of its own. VoiceOver reads the initials as text, and nothing for a photo or the person glyph. Put the name in an adjacent `Text`, or add `.accessibilityLabel` where the avatar stands alone."),
+        .voiceOver("With a `name`, the avatar is one image labeled with that name, whether the photo or the initials are showing. With no name it adds no label of its own; give it one with `.accessibilityLabel`, or hide it with `.accessibilityHidden(true)` when an adjacent `Text` already names the person."),
         .dynamicType("The diameter and initials are fixed point sizes and do not scale with text size."),
         .contrast("Initials are white on a mid-pastel fill, and a hairline outline separates the avatar from its surface."),
         .reduceMotion("No motion."),

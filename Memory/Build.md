@@ -158,7 +158,11 @@ Layout of `Tests/iOSMtrlsTests/`:
   week row); avatar initials + djb2 hue; `IMTokens` defaults, `.imTokens`
   override/composition, derived insets, Reduce-Motion resolvers, `IMSemantic`,
   `controlForeground` precedence, `IMOverlayActivePreferenceKey` OR-reduce;
-  `IMReorderableCardList.Coordinator` diffable id rebuild; harness self-checks.
+  `IMReorderableCardList.Coordinator` diffable id rebuild; `IMTabsBuilder`
+  statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
+  compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
+  pinned by resolved generic type (`TrailingClosureSlotTests`); harness
+  self-checks.
 
 **Preview structs are the snapshot subjects.** Every `*PreviewContent` struct
 in `Sources/` is internal (never `private`) so tests render it through

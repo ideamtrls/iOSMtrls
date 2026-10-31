@@ -12,7 +12,7 @@ import UIKit
 public struct IMSecureField: View {
     @Binding public var text: String
     public let placeholder: String
-    public let autofocus: Bool
+    public let autofocus: IMTextFieldAutofocus
     public let showRevealButton: Bool
     public let onSubmit: () -> Void
 
@@ -21,13 +21,15 @@ public struct IMSecureField: View {
 
     @Environment(\.imTokens) private var tokens
 
-    /// Creates a secure field. `showRevealButton` swaps the trailing
-    /// affordance: `true` shows the eye toggle, `false` falls back to the ×
-    /// clear button when text exists.
+    /// Creates a secure field. `autofocus` decides whether the field takes
+    /// focus on appear and where the caret lands (the same
+    /// `IMTextFieldAutofocus` as `IMTextField`). `showRevealButton` swaps the
+    /// trailing affordance: `true` shows the eye toggle, `false` falls back to
+    /// the × clear button when text exists.
     public init(
         text: Binding<String>,
         placeholder: String = "Password",
-        autofocus: Bool = false,
+        autofocus: IMTextFieldAutofocus = .off,
         showRevealButton: Bool = true,
         onSubmit: @escaping () -> Void = {}
     ) {
@@ -61,7 +63,6 @@ public struct IMSecureField: View {
                     resignOnReturn: true
                 ),
                 autofocus: autofocus,
-                caretAtStart: false,
                 focusToken: focusToken,
                 onSubmit: onSubmit
             )

@@ -85,6 +85,15 @@ struct RemoteImagePage: View {
                     )
                     // end example
                 }
+                Example("Accessibility label") {
+                    // example: Accessibility label
+                    IMRemoteImage(
+                        url: URL(string: "https://picsum.photos/seed/mountain/400"),
+                        size: 120,
+                        accessibilityLabel: "Snow-capped mountain at sunrise"
+                    )
+                    // end example
+                }
             }
         }
     }
@@ -111,13 +120,17 @@ struct RemoteImagePage: View {
             "Symbol for the default fallback glyph, centered on a faint wash."
         ),
         .init(
+            "accessibilityLabel", type: "String?", default: "nil",
+            "What VoiceOver reads for the picture, loaded or not. `nil` treats the image as decorative and hides it from VoiceOver."
+        ),
+        .init(
             "fallback", type: "() -> some View",
             "Trailing builder form: any fallback view, built once. Replaces `fallbackSystemImage`."
         ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The image and the default fallback carry no label, so VoiceOver may skip them or read an unhelpful name. Add `.accessibilityLabel` describing the picture, or `.accessibilityHidden(true)` when it's decorative."),
+        .voiceOver("With `accessibilityLabel`, the frame is one image VoiceOver reads by that label, whether the photo or the fallback is showing. Without it, the image is decorative and hidden from VoiceOver."),
         .dynamicType("The frame is a fixed point size and does not scale with text size."),
         .reduceMotion("No motion. The image appears when it loads, and a cached image shows on the first frame."),
     ]

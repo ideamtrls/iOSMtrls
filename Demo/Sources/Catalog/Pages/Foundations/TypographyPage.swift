@@ -96,7 +96,7 @@ struct TypographyPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Text reads as written. A heading needs `.accessibilityAddTraits(.isHeader)` to appear in the rotor; `IMPageHeader` and `IMSectionHeader` don't add it."),
+        .voiceOver("Text reads as written. A heading needs `.accessibilityAddTraits(.isHeader)` to appear in the rotor; `IMPageHeader` and `IMSectionHeader` add it for you."),
         .dynamicType("Every text style scales with the user's text size, up to the accessibility sizes. The point sizes above are read live, so they change with the setting. Avoid fixed `.system(size:)` fonts."),
         .reduceMotion("No motion."),
     ]

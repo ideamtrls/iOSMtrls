@@ -70,7 +70,7 @@ struct MotionPage: View {
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Motion isn't announced. Overlays that appear (toast, banner, alert) are the ones to confirm VoiceOver users can reach."),
         .dynamicType("Not affected."),
-        .reduceMotion("With Reduce Motion on, `resolved` swaps a spring for the gentle `overlayFade`, so sheets, banners, toasts, and carousels still settle but without bounce or travel. `resolvedOrNil` drops the animation: the tabs underline and `.imCrossfade` snap. Press, selection, and overlay fades are already short eases and don't change. Live drag tracking follows the finger as usual."),
+        .reduceMotion("With Reduce Motion on, `resolved` swaps a spring for the gentle `overlayFade`, so sheets, banners, toasts, carousels, and the search field's Cancel still settle but without bounce or travel; the chip selection fade routes through it too. `resolvedOrNil` drops the animation: the tabs underline and `.imCrossfade` snap. Press and overlay fades are already short eases and don't change. Live drag tracking follows the finger as usual."),
     ]
 }
 

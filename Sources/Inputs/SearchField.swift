@@ -15,7 +15,7 @@ import UIKit
 public struct IMSearchField: View {
     @Binding public var text: String
     public let placeholder: String
-    public let autofocus: Bool
+    public let autofocus: IMTextFieldAutofocus
     public let onSubmit: () -> Void
     public let onCancel: () -> Void
 
@@ -23,14 +23,17 @@ public struct IMSearchField: View {
     @State private var focusToken: Int = 0
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Creates a search field. `onSubmit` fires on the search return key;
-    /// `onCancel` fires when the Cancel button is tapped (after the field
-    /// clears its own text).
+    /// Creates a search field. `autofocus` decides whether the field takes
+    /// focus on appear and where the caret lands (the same
+    /// `IMTextFieldAutofocus` as `IMTextField`); `onSubmit` fires on the
+    /// search return key; `onCancel` fires when the Cancel button is tapped
+    /// (after the field clears its own text).
     public init(
         text: Binding<String>,
         placeholder: String = "Search",
-        autofocus: Bool = false,
+        autofocus: IMTextFieldAutofocus = .off,
         onSubmit: @escaping () -> Void = {},
         onCancel: @escaping () -> Void = {}
     ) {
@@ -65,10 +68,14 @@ public struct IMSearchField: View {
                         .font(.subheadline)
                         .foregroundStyle(IMTheme.Text.primary)
                 }
-                .transition(.move(edge: .trailing).combined(with: .opacity))
+                // Slides in from the trailing edge; a plain fade under
+                // Reduce Motion.
+                .transition(.imPresentationEdge(.trailing, reduceMotion: reduceMotion))
             }
         }
-        .animation(tokens.motion.snapSpring, value: isFocused)
+        // Snap spring through the Reduce-Motion resolver — softened to the
+        // gentle `overlayFade` under RM.
+        .animation(tokens.motion.resolved(tokens.motion.snapSpring, reduceMotion: reduceMotion), value: isFocused)
         // Shared input row chrome (horizontal inset + row height). The focus
         // tap stays scoped to `fieldRow` above so tapping near Cancel doesn't
         // re-focus the field.
@@ -95,7 +102,6 @@ public struct IMSearchField: View {
                     resignOnReturn: true
                 ),
                 autofocus: autofocus,
-                caretAtStart: false,
                 focusToken: focusToken,
                 onFocusChange: { isFocused = $0 },
                 onSubmit: onSubmit

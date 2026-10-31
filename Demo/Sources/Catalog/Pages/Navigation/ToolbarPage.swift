@@ -46,10 +46,10 @@ struct ToolbarPage: View {
                 }
                 Example("Trailing, no title") {
                     // example: Trailing, no title
-                    IMToolbar(trailing: {
+                    IMToolbar {
                         IMToolbarButton(systemImage: "magnifyingglass", accessibilityLabel: "Search", action: search)
                         IMToolbarButton(systemImage: "ellipsis", accessibilityLabel: "More", action: openMenu)
-                    })
+                    }
                     // end example
                 }
             }
@@ -93,11 +93,11 @@ struct ToolbarPage: View {
         ),
         .init(
             "leading", type: "some View", default: "EmptyView",
-            "Leading-edge cluster, built once at init. Leave the argument out for no leading slot."
+            "Leading-edge cluster, built once at init. Leave the argument out for no leading slot. A leading-only toolbar spells out `leading:`."
         ),
         .init(
             "trailing", type: "some View", default: "EmptyView",
-            "Trailing-edge cluster, built once at init. Leave the argument out for no trailing slot."
+            "Trailing-edge cluster, built once at init. Leave the argument out for no trailing slot. A lone unlabeled trailing closure fills this slot, like `LabeledContent`'s accessory: `IMToolbar(title: \"Inbox\") { … }`."
         ),
         .init(
             "center", type: "some View",
@@ -151,9 +151,9 @@ private struct ToolbarPlayground: View {
                 "    IMToolbarButton(systemImage: \"line.3.horizontal\", accessibilityLabel: \"Menu\") { … }"
                 "})"
             } else if hasTitle && hasTrailing {
-                "IMToolbar(title: \"Inbox\", trailing: {"
+                "IMToolbar(title: \"Inbox\") {"
                 "    IMToolbarButton(systemImage: \"square.and.pencil\", accessibilityLabel: \"Compose\") { … }"
-                "})"
+                "}"
             } else if hasTitle {
                 "IMToolbar(title: \"Inbox\")"
             } else if hasLeading && hasTrailing {
@@ -167,9 +167,9 @@ private struct ToolbarPlayground: View {
                 "    IMToolbarButton(systemImage: \"line.3.horizontal\", accessibilityLabel: \"Menu\") { … }"
                 "})"
             } else if hasTrailing {
-                "IMToolbar(trailing: {"
+                "IMToolbar {"
                 "    IMToolbarButton(systemImage: \"square.and.pencil\", accessibilityLabel: \"Compose\") { … }"
-                "})"
+                "}"
             } else {
                 "// A toolbar with no title and no buttons is empty."
             }

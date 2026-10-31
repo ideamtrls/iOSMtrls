@@ -53,9 +53,9 @@ struct ListRowPage: View {
                 }
                 Example("Trailing tag") {
                     // example: Trailing tag
-                    IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true, trailing: {
+                    IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true) {
                         IMTag("82% full", tint: .warning)
-                    })
+                    }
                     // end example
                 }
             }
@@ -106,8 +106,8 @@ struct ListRowPage: View {
         .init("subtitle", type: "String?", default: "nil", "String-convenience form: caption line under the title. Empty or `nil` hides it."),
         .init("isSelected", type: "Bool", default: "false", "Draws a thicker `IMTheme.selectionRing` border inside the row's bounds."),
         .init("showsChevron", type: "Bool", default: "false", "Adds a trailing `chevron.right` after the trailing slot, the drill-down cue."),
-        .init("leading", type: "() -> some View", default: "EmptyView", "Slot ahead of the text: an icon, avatar, or artwork. Omit it for no leading content."),
-        .init("trailing", type: "() -> some View", default: "EmptyView", "Slot after the text: a tag or value label. Sits before the chevron."),
+        .init("leading", type: "() -> some View", default: "EmptyView", "Slot ahead of the text: an icon, avatar, or artwork. Omit it for no leading content; a leading-only row spells out `leading:`."),
+        .init("trailing", type: "() -> some View", default: "EmptyView", "Slot after the text: a tag or value label. Sits before the chevron. A lone unlabeled trailing closure fills this slot, like `LabeledContent`'s accessory: `IMListRow(title: \"Storage\") { … }`."),
         .init("content", type: "() -> some View", "Custom text-area content, in place of `title:`/`subtitle:`. Still pinned to a two-line height."),
         .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row's insets (`listRowInsets`) and inner spacing for everything below it."),
     ]
@@ -158,12 +158,17 @@ private struct ListRowPlayground: View {
             if hasLeading && hasTrailing {
                 "    leading: { Image(systemName: \"bell.fill\") },"
                 "    trailing: { IMTag(\"On\", tint: .success) }"
+                ")"
             } else if hasLeading {
                 "    leading: { Image(systemName: \"bell.fill\") }"
+                ")"
             } else if hasTrailing {
-                "    trailing: { IMTag(\"On\", tint: .success) }"
+                ") {"
+                "    IMTag(\"On\", tint: .success)"
+                "}"
+            } else {
+                ")"
             }
-            ")"
         }
     }
 
@@ -182,9 +187,9 @@ private struct ListRowPlayground: View {
                 leadingIcon
             })
         case (false, true):
-            IMListRow(title: title, subtitle: subtitle, isSelected: isSelected, showsChevron: showsChevron, trailing: {
+            IMListRow(title: title, subtitle: subtitle, isSelected: isSelected, showsChevron: showsChevron) {
                 IMTag("On", tint: .success)
-            })
+            }
         case (false, false):
             IMListRow(title: title, subtitle: subtitle, isSelected: isSelected, showsChevron: showsChevron)
         }

@@ -92,8 +92,7 @@ public struct IMTextField: View {
                     // resignOnReturn defaults to false: Return submits but keeps
                     // the keyboard up so multi-field forms can advance.
                 ),
-                autofocus: autofocus != .off,
-                caretAtStart: autofocus == .caretAtStart,
+                autofocus: autofocus,
                 focusToken: focusToken,
                 onSubmit: onSubmit
             )
@@ -109,22 +108,27 @@ public struct IMTextField: View {
 
 // MARK: - Autofocus
 
+/// Whether a single-line text input — `IMTextField`, `IMSecureField`, or
+/// `IMSearchField` — takes focus as it appears, and where the caret lands in
+/// pre-filled text when it does. One value rather than two `Bool`s, so "caret
+/// at start without focus" — which has no effect — can't be written. All three
+/// fields take this one type and hand it to the shared UIKit bridge.
+public enum IMTextFieldAutofocus: Sendable, Hashable {
+    /// Sits quietly until the user taps it. The default, so several fields
+    /// can share a screen without fighting over the keyboard.
+    case off
+    /// Focuses on appear with the caret at the end of any pre-filled text.
+    case caretAtEnd
+    /// Focuses on appear with the caret at the start of pre-filled text —
+    /// the URL-editor-sheet pattern, where the start of the value is what
+    /// the user came to read or edit.
+    case caretAtStart
+}
+
 extension IMTextField {
-    /// Whether an `IMTextField` takes focus as it appears, and where the caret
-    /// lands in pre-filled text when it does. One value rather than two
-    /// `Bool`s, so "caret at start without focus" — which has no effect —
-    /// can't be written.
-    public enum Autofocus: Sendable, Hashable {
-        /// Sits quietly until the user taps it. The default, so several fields
-        /// can share a screen without fighting over the keyboard.
-        case off
-        /// Focuses on appear with the caret at the end of any pre-filled text.
-        case caretAtEnd
-        /// Focuses on appear with the caret at the start of pre-filled text —
-        /// the URL-editor-sheet pattern, where the start of the value is what
-        /// the user came to read or edit.
-        case caretAtStart
-    }
+    /// The field's autofocus behavior — `IMTextFieldAutofocus`, shared with
+    /// `IMSecureField` and `IMSearchField`.
+    public typealias Autofocus = IMTextFieldAutofocus
 }
 
 // MARK: - Previews

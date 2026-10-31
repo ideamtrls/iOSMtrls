@@ -46,7 +46,10 @@ struct SearchFieldPage: View {
     static let parameters: [ComponentParameter] = [
         .init("text", type: "Binding<String>", "The query being edited. Cancel also clears it."),
         .init("placeholder", type: "String", default: "\"Search\"", "Hint shown while the field is empty."),
-        .init("autofocus", type: "Bool", default: "false", "`true` focuses the field and raises the keyboard as it appears."),
+        .init(
+            "autofocus", type: "IMTextFieldAutofocus", default: ".off",
+            "`.off` waits for a tap. `.caretAtEnd` focuses on appear. `.caretAtStart` focuses with the caret before any pre-filled query. The same type `IMTextField` takes."
+        ),
         .init("onSubmit", type: "() -> Void", default: "{}", "Runs when the search key is tapped. The keyboard closes."),
         .init(
             "onCancel", type: "() -> Void", default: "{}",
@@ -58,7 +61,7 @@ struct SearchFieldPage: View {
         .voiceOver("Reads the placeholder or the current query as a text field with a Search return key. Cancel is a button that exists only while the field has focus; the clear button is spoken as “Clear”. The magnifier is decoration, not read separately."),
         .dynamicType("The query uses the body style and Cancel uses the subheadline style; both scale with text size. The row keeps a 64 pt minimum height."),
         .touchTarget("Tapping anywhere on the field row focuses it. Cancel is a text button sized to its label."),
-        .reduceMotion("Cancel slides in and out with the theme's snap spring (`IMTokens.Motion.snapSpring`) whether or not Reduce Motion is on."),
+        .reduceMotion("Cancel slides in and out with the theme's snap spring (`IMTokens.Motion.snapSpring`). Under Reduce Motion it fades in and out instead, with the gentle `overlayFade` (`resolved`)."),
     ]
 }
 

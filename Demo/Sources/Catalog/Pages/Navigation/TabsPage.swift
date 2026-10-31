@@ -8,7 +8,7 @@ struct TabsPage: View {
         title: "Tabs",
         summary: "In-page tab strip with cross-fading content",
         systemImage: "rectangle.split.3x1",
-        keywords: ["IMTabs", "IMTab", "IMTabsBuilder", "segmented", "underline", "switcher", "pages"],
+        keywords: ["IMTabs", "IMTab", "IMTabsBuilder", "segmented", "underline", "switcher", "pages", "conditional", "for"],
         related: ["segmentedControl", "pageIndicator", "section", "carousel"]
     ) { TabsPage() }
 
@@ -22,6 +22,10 @@ struct TabsPage: View {
                 Example("Text labels") { ProfileTabs() }
                 Example("Custom labels") { IconTabs() }
             }
+
+            ExampleGroup("Content") {
+                Example("Conditional tabs") { ConditionalTabs() }
+            }
         }
     }
 
@@ -32,7 +36,7 @@ struct TabsPage: View {
         ),
         .init(
             "tabs", type: "@IMTabsBuilder [IMTab<Selection>]",
-            "The tabs, in order, declared like SwiftUI views in a result builder."
+            "The tabs, in order, declared like SwiftUI views in a result builder. `if`, `if`/`else`, `switch`, and `for` work inside it, so a tab set can be conditional or built from data."
         ),
         .init("IMTab(id:)", type: "Selection", "The value matched against `selection`."),
         .init(
@@ -54,7 +58,7 @@ struct TabsPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The strip is built from buttons. VoiceOver reads each label as a button and doesn't announce which tab is selected, so give labels distinct names."),
+        .voiceOver("The strip is built from buttons. VoiceOver reads each label as a button, and the active tab also carries the selected trait, so it's announced as selected."),
         .dynamicType("Labels scale with text size inside equal-width cells, so long labels wrap. Give the content a flexible height."),
         .reduceMotion("The underline repositions instantly and the content still cross-fades. No sliding."),
         .touchTarget("Each cell spans an equal share of the strip's width with `spacing.md` of vertical padding."),
@@ -111,30 +115,71 @@ private struct IconTabs: View {
 }
 // end example
 
-/// Label style, live.
+// example: Conditional tabs
+private struct ConditionalTabs: View {
+    @State private var selection = "posts"
+    @State private var showsDrafts = true
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            Toggle("Show drafts", isOn: $showsDrafts)
+                .toggleStyle(.imRow)
+                .imCard()
+
+            IMTabs(selection: $selection) {
+                IMTab(id: "posts", label: "Posts") {
+                    Text("18 published posts.")
+                        .padding(IMTheme.Spacing.lg)
+                }
+                IMTab(id: "replies", label: "Replies") {
+                    Text("42 replies.")
+                        .padding(IMTheme.Spacing.lg)
+                }
+                if showsDrafts {
+                    IMTab(id: "drafts", label: "Drafts") {
+                        Text("3 drafts waiting.")
+                            .padding(IMTheme.Spacing.lg)
+                    }
+                }
+            }
+            .frame(height: 120)
+        }
+        // Removing the selected tab: fall back to one that still exists.
+        .onChange(of: showsDrafts) {
+            if !showsDrafts && selection == "drafts" {
+                selection = "posts"
+            }
+        }
+    }
+}
+// end example
+
+/// Tab count and label style, live.
 private struct TabsPlayground: View {
     @State private var labels = Labels.text
+    @State private var tabCount = 3
     @State private var selection = "overview"
 
     var body: some View {
         Playground {
-            switch labels {
-            case .text:
-                IMTabs(selection: $selection) {
-                    IMTab(id: "overview", label: "Overview") { pane("Overview") }
-                    IMTab(id: "activity", label: "Activity") { pane("Activity") }
-                    IMTab(id: "files", label: "Files") { pane("Files") }
+            IMTabs(selection: $selection) {
+                for tab in visibleTabs {
+                    switch labels {
+                    case .text:
+                        IMTab(id: tab.id, label: tab.title) { pane(tab.title) }
+                    case .icons:
+                        IMTab(id: tab.id) { pane(tab.title) } label: { icon(tab.title, tab.symbol) }
+                    }
                 }
-                .frame(height: 110)
-            case .icons:
-                IMTabs(selection: $selection) {
-                    IMTab(id: "overview") { pane("Overview") } label: { icon("Overview", "house") }
-                    IMTab(id: "activity") { pane("Activity") } label: { icon("Activity", "bolt") }
-                    IMTab(id: "files") { pane("Files") } label: { icon("Files", "folder") }
-                }
-                .frame(height: 110)
             }
+            .frame(height: 110)
         } controls: {
+            PlaygroundRow("Tabs") {
+                IMSegmentedControl(
+                    selection: $tabCount,
+                    options: [2, 3, 4].map { .init(label: "\($0)", value: $0) }
+                )
+            }
             PlaygroundRow("Labels") {
                 IMSegmentedControl(
                     selection: $labels,
@@ -143,25 +188,36 @@ private struct TabsPlayground: View {
             }
         } code: {
             "IMTabs(selection: $selection) {"
-            switch labels {
-            case .text:
-                "    IMTab(id: \"overview\", label: \"Overview\") { … }"
-                "    IMTab(id: \"activity\", label: \"Activity\") { … }"
-                "    IMTab(id: \"files\", label: \"Files\") { … }"
-            case .icons:
-                "    IMTab(id: \"overview\") { … } label: {"
-                "        Label(\"Overview\", systemImage: \"house\")"
-                "    }"
-                "    IMTab(id: \"activity\") { … } label: {"
-                "        Label(\"Activity\", systemImage: \"bolt\")"
-                "    }"
-                "    IMTab(id: \"files\") { … } label: {"
-                "        Label(\"Files\", systemImage: \"folder\")"
-                "    }"
+            for tab in visibleTabs {
+                switch labels {
+                case .text:
+                    "    IMTab(id: \(tab.id.swiftLiteral), label: \(tab.title.swiftLiteral)) { … }"
+                case .icons:
+                    "    IMTab(id: \(tab.id.swiftLiteral)) { … } label: {"
+                    "        Label(\(tab.title.swiftLiteral), systemImage: \(tab.symbol.swiftLiteral))"
+                    "    }"
+                }
             }
             "}"
         }
+        // Dropping the selected tab: fall back to the first one.
+        .onChange(of: tabCount) {
+            if !visibleTabs.contains(where: { $0.id == selection }) {
+                selection = Self.allTabs[0].id
+            }
+        }
     }
+
+    private var visibleTabs: ArraySlice<PlaygroundTab> {
+        Self.allTabs.prefix(tabCount)
+    }
+
+    private static let allTabs = [
+        PlaygroundTab(id: "overview", title: "Overview", symbol: "house"),
+        PlaygroundTab(id: "activity", title: "Activity", symbol: "bolt"),
+        PlaygroundTab(id: "files", title: "Files", symbol: "folder"),
+        PlaygroundTab(id: "members", title: "Members", symbol: "person.2"),
+    ]
 
     private func pane(_ title: String) -> some View {
         Text(title)
@@ -171,6 +227,12 @@ private struct TabsPlayground: View {
     private func icon(_ title: String, _ symbol: String) -> some View {
         Label(title, systemImage: symbol)
             .font(.subheadline.weight(.semibold))
+    }
+
+    struct PlaygroundTab {
+        let id: String
+        let title: String
+        let symbol: String
     }
 
     enum Labels: CaseIterable {

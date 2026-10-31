@@ -64,8 +64,8 @@ struct TextFieldPage: View {
         ),
         .init("returnKey", type: "UIReturnKeyType", default: ".default", "The return key's label, such as `.next`, `.go`, or `.done`."),
         .init(
-            "autofocus", type: "IMTextField.Autofocus", default: ".off",
-            "`.off` waits for a tap. `.caretAtEnd` focuses on appear. `.caretAtStart` focuses with the caret before any pre-filled text."
+            "autofocus", type: "IMTextFieldAutofocus", default: ".off",
+            "`.off` waits for a tap. `.caretAtEnd` focuses on appear. `.caretAtStart` focuses with the caret before any pre-filled text. Shared with `IMSecureField` and `IMSearchField`; `IMTextField.Autofocus` is the same type."
         ),
         .init(
             "onSubmit", type: "() -> Void", default: "{}",

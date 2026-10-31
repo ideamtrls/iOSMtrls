@@ -33,14 +33,17 @@ enum IMTextFieldBridge {
         tf.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     }
 
-    /// Focuses the field on first appearance and optionally pins the caret at
-    /// position 0. The async hop is needed because selecting before becoming
-    /// first responder is silently ignored — UIKit needs a runloop tick to
-    /// finish installing the field in its window.
-    static func scheduleAutofocus(_ tf: UITextField, caretAtStart: Bool = false) {
+    /// Applies an `IMTextFieldAutofocus` on first appearance: `.off` does
+    /// nothing; otherwise the field becomes first responder, and
+    /// `.caretAtStart` then pins the caret at position 0. The async hop is
+    /// needed because selecting before becoming first responder is silently
+    /// ignored — UIKit needs a runloop tick to finish installing the field in
+    /// its window.
+    static func scheduleAutofocus(_ tf: UITextField, _ autofocus: IMTextFieldAutofocus) {
+        guard autofocus != .off else { return }
         Task { @MainActor in
             tf.becomeFirstResponder()
-            if caretAtStart {
+            if autofocus == .caretAtStart {
                 let start = tf.beginningOfDocument
                 tf.selectedTextRange = tf.textRange(from: start, to: start)
             }
@@ -141,18 +144,18 @@ struct IMUITextFieldConfig {
 /// pins the caret at position 0 on first appearance and answers outer-row
 /// tap-to-focus — neither exposed on SwiftUI's native primitive. The three
 /// public views keep their own distinct SwiftUI chrome (eye toggle, Cancel
-/// button, magnifier) and differ only in the `config` they pass, whether they
-/// supply `onFocusChange`, and `caretAtStart`. Shared plumbing (`configure`,
+/// button, magnifier) and differ only in the `config` they pass and whether
+/// they supply `onFocusChange`; all three forward their public
+/// `IMTextFieldAutofocus` straight through. Shared plumbing (`configure`,
 /// `scheduleAutofocus`, `applyFocusToken`, `sizeThatFits`) lives in
 /// `IMTextFieldBridge`.
 struct IMUITextFieldRepresentable: UIViewRepresentable {
     @Binding var text: String
     let placeholder: String
     let config: IMUITextFieldConfig
-    let autofocus: Bool
-    /// Pins the caret at position 0 after autofocus (single-line pre-filled
-    /// edit). Only takes effect when `autofocus` is true — see `scheduleAutofocus`.
-    let caretAtStart: Bool
+    /// Whether the field focuses on appear and where the caret lands — applied
+    /// once, in `makeUIView`, via `IMTextFieldBridge.scheduleAutofocus`.
+    let autofocus: IMTextFieldAutofocus
     let focusToken: Int
     /// Search supplies this to mirror begin/end editing into its `isFocused`
     /// state (drives the Cancel button); `nil` for the other two inputs.
@@ -172,9 +175,7 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
             action: #selector(Coordinator.editingChanged(_:)),
             for: .editingChanged
         )
-        if autofocus {
-            IMTextFieldBridge.scheduleAutofocus(tf, caretAtStart: caretAtStart)
-        }
+        IMTextFieldBridge.scheduleAutofocus(tf, autofocus)
         return tf
     }
 

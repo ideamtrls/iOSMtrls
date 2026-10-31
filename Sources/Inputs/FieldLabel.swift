@@ -29,6 +29,9 @@ public struct IMFieldLabel: View {
 
     public var body: some View {
         IMSectionHeader(text)
+            // A field label names one input; it isn't a heading, so it stays
+            // out of VoiceOver's headings rotor.
+            .accessibilityRemoveTraits(.isHeader)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, tokens.input.inset)
     }

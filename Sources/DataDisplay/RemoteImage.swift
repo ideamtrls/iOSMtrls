@@ -8,6 +8,10 @@ import SwiftUI
 /// `contentMode` defaults to `.fill` so square thumbnails and covers crop to
 /// the frame without letterboxing. Pass `.fit` explicitly when letterbox
 /// behavior is genuinely needed.
+///
+/// Pass `accessibilityLabel` to describe the picture: VoiceOver then reads the
+/// whole frame — loaded image or fallback — as one labeled image. Left `nil`,
+/// the image is treated as decorative and hidden from VoiceOver.
 public struct IMRemoteImage<Fallback: View>: View {
     /// Image source; `nil` renders the fallback immediately.
     public let url: URL?
@@ -18,6 +22,9 @@ public struct IMRemoteImage<Fallback: View>: View {
     public let cornerRadius: CGFloat?
     /// How the loaded image fills the square frame. Defaults to `.fill`.
     public let contentMode: ContentMode
+    /// What VoiceOver reads for the image. `nil` marks it decorative, hidden
+    /// from VoiceOver.
+    public let accessibilityLabel: String?
     /// View rendered while loading, on failure, or when `url` is `nil`.
     public let fallback: Fallback
 
@@ -25,17 +32,21 @@ public struct IMRemoteImage<Fallback: View>: View {
 
     /// Creates a remote image with a fully custom fallback view. The
     /// `fallback` builder runs once, here, and the built view is stored.
+    /// `accessibilityLabel` describes the picture; `nil` hides it from
+    /// VoiceOver as decorative.
     public init(
         url: URL?,
         size: CGFloat,
         cornerRadius: CGFloat? = nil,
         contentMode: ContentMode = .fill,
+        accessibilityLabel: String? = nil,
         @ViewBuilder fallback: () -> Fallback
     ) {
         self.url = url
         self.size = size
         self.cornerRadius = cornerRadius
         self.contentMode = contentMode
+        self.accessibilityLabel = accessibilityLabel
         self.fallback = fallback()
     }
 
@@ -48,6 +59,12 @@ public struct IMRemoteImage<Fallback: View>: View {
         }
         .frame(width: size, height: size)
         .clipShape(RoundedRectangle(cornerRadius: cornerRadius ?? tokens.radius.sm, style: .continuous))
+        // One image element whatever is showing: labeled when the caller
+        // describes it, otherwise decorative and hidden.
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityLabel ?? "")
+        .accessibilityAddTraits(.isImage)
+        .accessibilityHidden(accessibilityLabel == nil)
     }
 }
 
@@ -55,18 +72,22 @@ extension IMRemoteImage where Fallback == IMRemoteImageFallback {
     /// Default fallback: a muted SF Symbol glyph centered in the frame.
     /// `cornerRadius: nil` defaults to the inherited small-radius token.
     /// `contentMode` defaults to `.fill`; pass `.fit` for letterbox behavior.
+    /// `accessibilityLabel` describes the picture; `nil` hides it from
+    /// VoiceOver as decorative.
     public init(
         url: URL?,
         size: CGFloat,
         cornerRadius: CGFloat? = nil,
         contentMode: ContentMode = .fill,
-        fallbackSystemImage: String = "photo"
+        fallbackSystemImage: String = "photo",
+        accessibilityLabel: String? = nil
     ) {
         self.init(
             url: url,
             size: size,
             cornerRadius: cornerRadius,
             contentMode: contentMode,
+            accessibilityLabel: accessibilityLabel,
             fallback: { IMRemoteImageFallback(systemImage: fallbackSystemImage, size: size) }
         )
     }

@@ -161,6 +161,7 @@ private struct ChipLabelView<Label: View>: View {
     let action: () -> Void
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
@@ -179,7 +180,12 @@ private struct ChipLabelView<Label: View>: View {
                 )
         }
         .buttonStyle(.plain)
-        .animation(tokens.motion.selectionFade, value: isSelected)
+        // A toggle button: VoiceOver announces the chip as a button and, while
+        // it's in the selection, as selected — the fill alone isn't spoken.
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+        // Fill crossfade, routed through the Reduce-Motion resolver: under RM
+        // it softens to the package's `overlayFade` ease.
+        .animation(tokens.motion.resolved(tokens.motion.selectionFade, reduceMotion: reduceMotion), value: isSelected)
     }
 }
 

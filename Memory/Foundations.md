@@ -2,7 +2,7 @@
 scope: Design tokens (IMTheme statics + overridable IMTokens), the inverted-layering signature aesthetic, and the IMPageHeader/IMSectionHeader typographic headers
 globs:
   - Sources/Foundations/**
-keywords: [IMSectionHeader, IMPageHeader, imHeaderTreatment, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+keywords: [IMSectionHeader, IMPageHeader, imHeaderTreatment, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
 updated: 2026-10-30
 ---
 
@@ -135,7 +135,7 @@ The `Motion` *token* group above (springs, `dismissThreshold`) is what package c
 
 `Motion.swift` also defines the **one place the Reduce-Motion collapse lives**, as two public methods on `IMTokens.Motion` that every animating primitive routes its spring through instead of each site re-deciding the fallback:
 
-- **`resolved(_ full: Animation, reduceMotion: Bool) -> Animation`** — returns `full` when RM is off, and softens to the gentle `overlayFade` when RM is on. For sites that should still animate under RM, just gentler (Sheet/Alert/Banner/Toast present-settle springs, the drag-reject snap-back, Disclosure toggle, Carousel/CardStack/PageIndicator settle).
+- **`resolved(_ full: Animation, reduceMotion: Bool) -> Animation`** — returns `full` when RM is off, and softens to the gentle `overlayFade` when RM is on. For sites that should still animate under RM, just gentler (Sheet/Alert/Banner/Toast present-settle springs, the drag-reject snap-back, Disclosure toggle, Carousel/CardStack/PageIndicator settle, the Tabs content crossfade, the `IMSearchField` Cancel spring, the `IMChipGroup` `selectionFade`).
 - **`resolvedOrNil(_ full: Animation, reduceMotion: Bool) -> Animation?`** — returns `full` when RM is off, `nil` when RM is on, for sites that should animate to *nothing* under RM (the Tabs underline slide, the FAB layer fade, `imCrossfade`, the paused-backdrop substrate crossfade).
 
 So a component passes its own full-motion spring and the resolver applies the system policy; the RM decision is not re-written per site. (`imInstantSwitch` and overlays that are already `overlayFade` + `.opacity` — actions/loading — read correctly under RM without a resolver.)
@@ -148,11 +148,11 @@ Tuned per-interaction values — `IMCardStack` fling geometry, `IMSkeleton`'s sh
 
 ### IMSectionHeader — `SectionHeader.swift`
 The "labels vanish over `IMBackdropBlur`" fix. Generic over `Content`; string init renders `IMSectionHeaderStringLabel`.
-- Legibility + layout come from the shared internal `imHeaderTreatment(font:)` (in `Sources/Internal/ContentHelpers.swift`, see `DataDisplay.md`), the one recipe `IMPageHeader` and `IMSectionHeader` both apply to their slot: `.font(font)` + `IMTheme.Text.primary` + `.imElevation(.text)` + leading `frame(maxWidth: .infinity)`. The `.imElevation(.text)` is a **two-layer (near+far) drop shadow** tuned tight/dark for glyph edges (see `Tokens/Elevation.swift`, the `.text` case). `IMSectionHeader` passes `.caption.weight(.semibold)`.
+- Legibility + layout come from the shared internal `imHeaderTreatment(font:)` (in `Sources/Internal/ContentHelpers.swift`, see `DataDisplay.md`), the one recipe `IMPageHeader` and `IMSectionHeader` both apply to their slot: `.font(font)` + `IMTheme.Text.primary` + `.imElevation(.text)` + leading `frame(maxWidth: .infinity)` + `.accessibilityAddTraits(.isHeader)` (both headers join VoiceOver's headings rotor; `IMFieldLabel` removes the trait from its section header — see `Inputs.md`). The `.imElevation(.text)` is a **two-layer (near+far) drop shadow** tuned tight/dark for glyph edges (see `Tokens/Elevation.swift`, the `.text` case). `IMSectionHeader` passes `.caption.weight(.semibold)`.
 - String label is `.uppercased()` with `0.5` tracking, then `.textCase(nil)` to **override Form's default uppercasing** so the already-cased text wins (without it Form would re-case). Font caption-semibold, `Text.primary`, leading-aligned — applied by the generic body, not the label.
 
 ### IMPageHeader — `PageHeader.swift`
-Large screen-title header, the page-title counterpart to `IMSectionHeader`. Generic over `Content`; the `where Content == Text` string init (`IMPageHeader("Library")`) renders the title **as-is — no uppercasing** (page titles are headings, not labels). Body applies the same shared `imHeaderTreatment(font:)` recipe as `IMSectionHeader` — here with `.title.weight(.bold)` — so it gets `IMTheme.Text.primary`, leading alignment, and the same `.imElevation(.text)` two-layer legibility shadow, surviving over a `IMBackdropBlur`. The demo's page title helper (`catalogCategoryHeader`) dogfoods it (catalog placement in `Demo.md`).
+Large screen-title header, the page-title counterpart to `IMSectionHeader`. Generic over `Content`; the `where Content == Text` string init (`IMPageHeader("Library")`) renders the title **as-is — no uppercasing** (page titles are headings, not labels). Body applies the same shared `imHeaderTreatment(font:)` recipe as `IMSectionHeader` — here with `.title.weight(.bold)` — so it gets `IMTheme.Text.primary`, leading alignment, the `.isHeader` trait, and the same `.imElevation(.text)` two-layer legibility shadow, surviving over a `IMBackdropBlur`. The demo's page title helper (`catalogCategoryHeader`) dogfoods it (catalog placement in `Demo.md`).
 
 ## See also
 - `Conventions.md` — `IM`/`im` prefixing, visual-only primitives, style-protocol idioms, the enforcement doctrine and the motion policy that governs `Motion.swift`.

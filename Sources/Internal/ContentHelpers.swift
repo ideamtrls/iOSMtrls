@@ -10,14 +10,16 @@ extension View {
     /// The shared header treatment behind `IMPageHeader` and `IMSectionHeader`:
     /// `IMTheme.Text.primary` foreground, the two-layer `.imElevation(.text)`
     /// legibility shadow so the header survives over an `IMBackdropBlur`, and a
-    /// leading-aligned full-width frame. The two headers differ only in `font`,
-    /// so defining the rest here keeps them from drifting if the legibility
-    /// recipe is ever retuned.
+    /// leading-aligned full-width frame — plus the `.isHeader` accessibility
+    /// trait, so both headers land in VoiceOver's headings rotor. The two
+    /// headers differ only in `font`, so defining the rest here keeps them from
+    /// drifting if the legibility recipe is ever retuned.
     func imHeaderTreatment(font: Font) -> some View {
         self.font(font)
             .foregroundStyle(IMTheme.Text.primary)
             .imElevation(.text)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

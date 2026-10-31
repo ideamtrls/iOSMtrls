@@ -9,12 +9,16 @@ import SwiftUI
 /// with the active tab carrying an underline accent. Tap any tab to switch;
 /// content cross-fades with a spring keyed on the selection.
 ///
-/// Tabs are declared via a result builder so the call site reads like SwiftUI:
+/// Tabs are declared via a result builder so the call site reads like SwiftUI,
+/// including `if`/`else` and `for` for conditional or data-driven tab sets:
 ///
 /// ```
 /// IMTabs(selection: $current) {
 ///     IMTab(id: "posts",   label: "Posts")   { PostsView() }
 ///     IMTab(id: "replies", label: "Replies") { RepliesView() }
+///     if showsDrafts {
+///         IMTab(id: "drafts", label: "Drafts") { DraftsView() }
+///     }
 /// }
 /// ```
 public struct IMTabs<Selection: Hashable>: View {
@@ -145,13 +149,20 @@ public struct IMTab<Selection: Hashable>: Identifiable {
 }
 
 /// Result builder behind `IMTabs`'s trailing closure. Collects `IMTab`
-/// declarations into the array the strip renders, with `for`/`if`/`else`
-/// support so tab sets can be conditional.
+/// declarations into the array the strip renders. Every component is an
+/// array — each `IMTab` expression lifts to a one-element array and blocks
+/// concatenate their parts — so `if`, `if`/`else`, `switch`, `for`, and
+/// `if #available` all compose inside `IMTabs { }`.
 @resultBuilder
 public enum IMTabsBuilder<Selection: Hashable> {
-    /// Plain sequence of tab declarations.
-    public static func buildBlock(_ tabs: IMTab<Selection>...) -> [IMTab<Selection>] {
-        tabs
+    /// A single tab declaration, lifted into the builder's array component.
+    public static func buildExpression(_ tab: IMTab<Selection>) -> [IMTab<Selection>] {
+        [tab]
+    }
+
+    /// A sequence of statements — tabs, conditionals, loops — in order.
+    public static func buildBlock(_ parts: [IMTab<Selection>]...) -> [IMTab<Selection>] {
+        parts.flatMap { $0 }
     }
 
     /// `for` loops over tab declarations.
@@ -164,13 +175,18 @@ public enum IMTabsBuilder<Selection: Hashable> {
         component ?? []
     }
 
-    /// `if`/`else` — taken branch, `if` side.
+    /// `if`/`else` and `switch` — taken branch, first side.
     public static func buildEither(first component: [IMTab<Selection>]) -> [IMTab<Selection>] {
         component
     }
 
-    /// `if`/`else` — taken branch, `else` side.
+    /// `if`/`else` and `switch` — taken branch, second side.
     public static func buildEither(second component: [IMTab<Selection>]) -> [IMTab<Selection>] {
+        component
+    }
+
+    /// `if #available` — the gated tabs pass through unchanged.
+    public static func buildLimitedAvailability(_ component: [IMTab<Selection>]) -> [IMTab<Selection>] {
         component
     }
 }
@@ -230,6 +246,10 @@ private struct IMTabStrip<Selection: Hashable>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                // The active cell reports itself as selected, so VoiceOver
+                // announces which tab is showing rather than a row of
+                // undifferentiated buttons.
+                .accessibilityAddTraits(tab.id == selection ? .isSelected : [])
             }
         }
         // Bottom hairline runs full-width across the strip, separating it

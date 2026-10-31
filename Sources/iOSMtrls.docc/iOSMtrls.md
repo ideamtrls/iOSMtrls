@@ -80,6 +80,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMTextField``
 - ``IMSecureField``
 - ``IMSearchField``
+- ``IMTextFieldAutofocus``
 - ``IMTextEditor``
 - ``IMFieldLabel``
 - ``IMSlider``

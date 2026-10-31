@@ -4,6 +4,9 @@ import SwiftUI
 /// resolves, renders the image clipped to the chosen shape. Otherwise renders
 /// the initials of `name` on a tinted background — the hue is derived from a
 /// stable hash of the name so the same person always lands on the same color.
+///
+/// VoiceOver reads the avatar as one image labeled with `name` — photo or
+/// initials alike — whenever `name` has any non-whitespace text.
 public struct IMAvatar: View {
     /// Fixed diameter presets — 32/44/64 pt — with a matched initials font
     /// size so the glyph scales with the circle.
@@ -55,6 +58,9 @@ public struct IMAvatar: View {
     // for the hue on every render.
     private let extractedInitials: String
     private let backgroundHue: Double
+    /// `name` when it has any non-whitespace text, else `nil` — the avatar's
+    /// accessibility label.
+    private let spokenName: String?
 
     /// Saturation/brightness for the hashed-hue fallback fill — tuned so
     /// every hue lands as a mid-pastel that keeps white initials legible.
@@ -73,6 +79,7 @@ public struct IMAvatar: View {
         self.shape = shape
         self.extractedInitials = Self.extractInitials(name)
         self.backgroundHue = Self.hue(for: name ?? "")
+        self.spokenName = name.flatMap { $0.allSatisfy(\.isWhitespace) ? nil : $0 }
     }
 
     /// A `RoundedRectangle` that represents the chosen shape.
@@ -96,6 +103,12 @@ public struct IMAvatar: View {
         .frame(width: size.diameter, height: size.diameter)
         .clipShape(clipRect)
         .imHairline(clipRect, color: IMTheme.separator)
+        // One image element. With a name, it is the label whether the photo or
+        // the initials are showing (the initials alone read as letters); with
+        // no name, the element keeps whatever its content reports.
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(spokenName ?? "", isEnabled: spokenName != nil)
+        .accessibilityAddTraits(.isImage)
     }
 
     @ViewBuilder

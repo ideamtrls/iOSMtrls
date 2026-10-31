@@ -51,7 +51,10 @@ struct SecureFieldPage: View {
     static let parameters: [ComponentParameter] = [
         .init("text", type: "Binding<String>", "The password being edited. The field writes every keystroke back."),
         .init("placeholder", type: "String", default: "\"Password\"", "Hint shown while the field is empty."),
-        .init("autofocus", type: "Bool", default: "false", "`true` focuses the field and raises the keyboard as it appears."),
+        .init(
+            "autofocus", type: "IMTextFieldAutofocus", default: ".off",
+            "`.off` waits for a tap. `.caretAtEnd` focuses on appear and raises the keyboard; `.caretAtStart` does too, with the caret before any pre-filled text. The same type `IMTextField` takes."
+        ),
         .init(
             "showRevealButton", type: "Bool", default: "true",
             "`true` shows an eye button that flips dots and letters in place. `false` shows the clear button instead while there is text."

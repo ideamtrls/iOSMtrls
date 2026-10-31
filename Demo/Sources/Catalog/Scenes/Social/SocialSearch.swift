@@ -13,7 +13,7 @@ struct SocialSearchSheet: View {
             IMSearchField(
                 text: $model.searchQuery,
                 placeholder: "Search posts",
-                autofocus: true,
+                autofocus: .caretAtEnd,
                 onCancel: { model.searching = false }
             )
             .imCard()

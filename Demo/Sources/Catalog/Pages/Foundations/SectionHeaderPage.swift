@@ -66,7 +66,7 @@ struct SectionHeaderPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads its text. It doesn't add the header trait, so add `.accessibilityAddTraits(.isHeader)` when the group should appear in the headings rotor."),
+        .voiceOver("Reads its text with the header trait, so the group appears in VoiceOver's headings rotor. `IMFieldLabel`, which renders a section header above an input, removes the trait: a field label isn't a heading."),
         .dynamicType("Uses the caption text style, so it scales with text size and wraps."),
         .contrast("Caption text in `IMTheme.Text.primary`. The soft text shadow aids legibility over blur but doesn't add contrast."),
         .reduceMotion("No motion."),

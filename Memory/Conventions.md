@@ -2,7 +2,7 @@
 scope: Cross-cutting public-API, naming & authoring conventions for every iOSMtrls component — read before adding or changing ANY public API
 globs:
   - Sources/**
-keywords: [IM prefix, im prefix, public init ordering, systemImage, accessibilityLabel, autofocus, onSubmit, onCancel, onBack, ViewBuilder slot, string convenience init, StringLabel norm, EmptyView convenience, ButtonStyle, ToggleStyle, DisclosureGroupStyle, DatePickerStyle, ProgressViewStyle, LabeledContentStyle, PickerStyle, IMGlyphPressStyle, wrapper view, shadowing SwiftUI, UIKit escape hatch, UIViewRepresentable, IMUITextFieldRepresentable, IMUITextFieldConfig, BackdropBlur, IMModalBackdrop, Swift 6.2, StrictConcurrency, Sendable, action payload, MainActor closure, IMSemantic, iOS 26, pre-release, naming conventions, visual-only, quiet defaults, enforcement doctrine, motion policy, withAnimation, Reduce Motion, resolved, resolvedOrNil]
+keywords: [IM prefix, im prefix, public init ordering, systemImage, accessibilityLabel, autofocus, onSubmit, onCancel, onBack, ViewBuilder slot, string convenience init, StringLabel norm, EmptyView convenience, _disfavoredOverload, lone trailing closure, IMTextFieldAutofocus, ButtonStyle, ToggleStyle, DisclosureGroupStyle, DatePickerStyle, ProgressViewStyle, LabeledContentStyle, PickerStyle, IMGlyphPressStyle, wrapper view, shadowing SwiftUI, UIKit escape hatch, UIViewRepresentable, IMUITextFieldRepresentable, IMUITextFieldConfig, BackdropBlur, IMModalBackdrop, Swift 6.2, StrictConcurrency, Sendable, action payload, MainActor closure, IMSemantic, iOS 26, pre-release, naming conventions, visual-only, quiet defaults, enforcement doctrine, motion policy, withAnimation, Reduce Motion, resolved, resolvedOrNil]
 updated: 2026-10-30
 ---
 
@@ -67,10 +67,12 @@ Components that render a string or SF Symbol are **generic over a `Label: View`*
 
 Where a generic `@ViewBuilder` slot is optional (`.imPanelChrome`'s trailing accessory, `IMListRow.trailing`, `IMEmptyState`'s `actions` — `where Actions == EmptyView`), provide a second init/overload that defaults it — so callers don't type `trailing: { EmptyView() }`.
 
+**A lone unlabeled trailing closure means the trailing slot.** When a type has both a leading-only and a trailing-only `EmptyView` convenience with otherwise identical shapes (`IMListRow(title:…)`, `IMToolbar(title:)` / `IMToolbar()`), a single trailing closure would match both and fail as ambiguous. Mark the **leading-only** form `@_disfavoredOverload`, so the unlabeled closure lands in **trailing** — the accessory edge, like `LabeledContent` — and the leading slot is always spelled `leading:` (the disfavored form still wins when it is the only match). Pin each call shape with a type-assertion test (`TrailingClosureSlotTests`).
+
 ## Visual-only primitives + quiet defaults
 
 - **Visual only.** Interaction (taps, swipes, selection) is the caller's job — keeps primitives composable with `List`/`Form`. `IMListRow` is non-tappable; `IMSegmentedControl` only writes a binding. Don't bake tap handling into a surface primitive.
-- **Quiet defaults.** Anything attention-grabbing is opt-in or state-driven: `IMTextField` `autofocus` defaults `false`; banners/sheets/overlays appear only when a binding flips. No surprise keyboards. A primitive sits still until the user acts.
+- **Quiet defaults.** Anything attention-grabbing is opt-in or state-driven: the text fields' `autofocus` defaults `.off` (`IMTextFieldAutofocus`, shared by `IMTextField`/`IMSecureField`/`IMSearchField`; `IMTextEditor`'s is a `Bool` defaulting `false`); banners/sheets/overlays appear only when a binding flips. No surprise keyboards. A primitive sits still until the user acts.
 - **Screen-level presentation.** `.imBanner(item:)`, `.imSheet(...)`, `.imToast(item:)`, `.imAlert(item:)`, `.imLoadingOverlay(...)`, `.imActionsOverlay(...)` overlay whatever view they attach to — document "attach to your scene-root view" on every such API.
 
 ## Enforcement doctrine — make the opinions hard to violate
@@ -78,7 +80,7 @@ Where a generic `@ViewBuilder` slot is optional (`.imPanelChrome`'s trailing acc
 The package doesn't just *state* its rules, it *enforces* them: a design rule lives at the **highest rung of this ladder it can reach** (weakest → strongest), so a caller falls into the correct behavior instead of having to remember it.
 
 1. **Prose** — a `///` doc comment (weakest; documentation, not enforcement).
-2. **Quiet defaults** — the safe value is the default (`autofocus: false`, overlays present only on a binding flip).
+2. **Quiet defaults** — the safe value is the default (`autofocus: .off`, overlays present only on a binding flip).
 3. **Conveniences & containers** — a purpose-built type *encodes* a rule so call sites can't drift: `IMFormActions` (the paired form-commit row), `IMCardActionRow` (the card action-row arrangement + 2pt inset), `IMActionGrid` (the bottom-anchored menu layout), `IMFieldLabel` (input-inset-aligned micro-label). Using the container is easier than re-deriving the rule.
 4. **Type-level — invalid states don't compile.** `IMActionGridRow` takes *exactly* two, three, or four positional tiles via distinct constrained inits (no one-tile init, no variadic/array path), so a menu row with the wrong tile count is a compile error, not a runtime look-wrong. Constrained string-convenience inits (`where Label == Text`) are the same idea.
 5. **Runtime coordination via preference (child → parent).** State that must stay coherent across independently-attached modifiers flows through the view tree rather than caller bookkeeping — and it flows UP where attach order must not matter: `IMOverlayActivePreferenceKey` (`PresentationContext.swift`) is reported by every overlay presentation modifier (sheet, banner, toast, alert, actions overlay, loading overlay — each ORs into the subtree's value via `transformPreference` so stacked reports compose) and consumed by the `.imFloatingActions` hub, which fades its FAB out of the overlay's way no matter where in the scene the overlay was attached. No scene hand-tracks "is an overlay up."

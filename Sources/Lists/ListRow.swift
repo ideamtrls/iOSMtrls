@@ -20,7 +20,10 @@ private let listRowTitleSubtitleSpacing: CGFloat = 2
 ///
 /// The `content` slot replaces the default title/subtitle VStack — use the
 /// `title:`/`subtitle:` convenience inits to get the standard text rendering
-/// (an `IMListRowStringLabel`) without supplying a custom slot.
+/// (an `IMListRowStringLabel`) without supplying a custom slot. On the string
+/// path a single unlabeled trailing closure is the **trailing** accessory, as
+/// with `LabeledContent` — `IMListRow(title: "Storage") { IMTag("82%") }` —
+/// while `leading:` is always spelled out.
 ///
 /// Every slot builder runs once in `init` and the row stores the built views,
 /// so SwiftUI can compare rows and skip the ones that didn't change.
@@ -161,7 +164,11 @@ extension IMListRow where Content == IMListRowStringLabel {
 }
 
 extension IMListRow where Trailing == EmptyView {
-    /// No trailing slot — title/subtitle string path.
+    /// No trailing slot — title/subtitle string path. Spell out the `leading:`
+    /// label: `IMListRow(title:) { … }` with an unlabeled trailing closure
+    /// fills the *trailing* slot (the accessory, like `LabeledContent`), so
+    /// this leading-only form is disfavored to keep that call unambiguous.
+    @_disfavoredOverload
     public init(
         title: String,
         subtitle: String? = nil,

@@ -1,0 +1,86 @@
+import SwiftUI
+import XCTest
+@testable import iOSMtrls
+
+/// Compile-level checks for the single-trailing-closure call shapes of
+/// `IMListRow` and `IMToolbar`. Their leading-only conveniences are
+/// `@_disfavoredOverload`, so a lone unlabeled closure fills the **trailing**
+/// slot (the accessory edge, like `LabeledContent`) instead of being
+/// ambiguous, while the labeled `leading:` / `trailing:` forms still pick their
+/// own slot. A regression in the overload set stops this file compiling; the
+/// type assertions pin which slot each closure landed in. Every value is built
+/// without a contextual type so overload resolution alone decides.
+@MainActor
+final class TrailingClosureSlotTests: XCTestCase {
+    // MARK: IMListRow
+
+    func testListRowLoneClosureIsTrailing() {
+        let row = IMListRow(title: "Storage") { Text("82%") }
+        XCTAssertTrue(type(of: row) == IMListRow<EmptyView, Text, IMListRowStringLabel>.self)
+    }
+
+    func testListRowLoneClosureAfterConfigIsTrailing() {
+        let row = IMListRow(title: "Storage", subtitle: "Cache", isSelected: true, showsChevron: true) {
+            Text("82%")
+        }
+        XCTAssertTrue(type(of: row) == IMListRow<EmptyView, Text, IMListRowStringLabel>.self)
+    }
+
+    func testListRowLabeledLeadingFillsLeading() {
+        let row = IMListRow(title: "Account", leading: { Image(systemName: "person") })
+        XCTAssertTrue(type(of: row) == IMListRow<Image, EmptyView, IMListRowStringLabel>.self)
+    }
+
+    func testListRowLabeledTrailingFillsTrailing() {
+        let row = IMListRow(title: "Storage", trailing: { Text("82%") })
+        XCTAssertTrue(type(of: row) == IMListRow<EmptyView, Text, IMListRowStringLabel>.self)
+    }
+
+    func testListRowBothEdges() {
+        let row = IMListRow(title: "Storage") {
+            Image(systemName: "internaldrive")
+        } trailing: {
+            Text("82%")
+        }
+        XCTAssertTrue(type(of: row) == IMListRow<Image, Text, IMListRowStringLabel>.self)
+    }
+
+    // MARK: IMToolbar
+
+    func testToolbarLoneClosureIsTrailing() {
+        let bar = IMToolbar { Text("Edit") }
+        XCTAssertTrue(type(of: bar) == IMToolbar<EmptyView, Text, EmptyView>.self)
+    }
+
+    func testTitledToolbarLoneClosureIsTrailing() {
+        let bar = IMToolbar(title: "Inbox") { Text("Edit") }
+        XCTAssertTrue(type(of: bar) == IMToolbar<EmptyView, Text, Text>.self)
+    }
+
+    func testToolbarLabeledLeadingFillsLeading() {
+        let bar = IMToolbar(leading: { Text("Back") })
+        XCTAssertTrue(type(of: bar) == IMToolbar<Text, EmptyView, EmptyView>.self)
+    }
+
+    func testTitledToolbarLabeledLeadingFillsLeading() {
+        let bar = IMToolbar(title: "Photos", leading: { Text("Back") })
+        XCTAssertTrue(type(of: bar) == IMToolbar<Text, EmptyView, Text>.self)
+    }
+
+    func testToolbarLabeledTrailingFillsTrailing() {
+        let bar = IMToolbar(trailing: { Text("Edit") })
+        XCTAssertTrue(type(of: bar) == IMToolbar<EmptyView, Text, EmptyView>.self)
+
+        let titled = IMToolbar(title: "Inbox", trailing: { Text("Edit") })
+        XCTAssertTrue(type(of: titled) == IMToolbar<EmptyView, Text, Text>.self)
+    }
+
+    func testTitledToolbarBothEdges() {
+        let bar = IMToolbar(title: "Inbox") {
+            Text("Menu")
+        } trailing: {
+            Image(systemName: "square.and.pencil")
+        }
+        XCTAssertTrue(type(of: bar) == IMToolbar<Text, Image, Text>.self)
+    }
+}
