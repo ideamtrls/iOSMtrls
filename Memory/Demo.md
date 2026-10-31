@@ -3,12 +3,12 @@ scope: The XcodeGen-driven demo catalog app — the ComponentEntry registry, per
 globs:
   - Demo/**
 keywords: [Demo, catalog, ComponentEntry, CatalogRegistry, ComponentPage, ComponentSection, Pages, catalogGroup, catalogFlatDemo, widgetCatalogPair, catalogSwatch, catalogSpacingChip, SceneCarouselBand, EntryTileGrid, tileTitle, storybook, XcodeGen, project.yml, app icon, one-file, token discipline]
-updated: 2026-07-06
+updated: 2026-10-30
 ---
 
 # Demo
 
-The `Demo/` target is a data-driven catalog app: a flat registry of `ComponentEntry` values, one section per `Sources/` directory, where adding a component to the catalog touches exactly one file.
+The `Demo/` target is a data-driven catalog app: a flat registry of `ComponentEntry` values, one section per catalog grouping (components are drawn from several `Sources/` directories), where adding a component to the catalog touches exactly one file.
 
 ## Registry pattern — one file to add a component
 
@@ -54,22 +54,22 @@ enum TextInputsPages {
 
 `ComponentEntry` is `Identifiable, Hashable` keyed on `id` (a stable string). Fields: `id`, `section`, `title`, `tileTitle?`, `subtitle?`, `intro`, `systemImage?`, and a type-erased `makeView: @MainActor () -> AnyView`. `tileTitle` is the compact, ideally one-word label the home grid shows on each launcher tile (e.g. "Floating Action Button" → "FAB"); it falls back to `title` when nil, so single-word components leave it unset. **Every entry sets `subtitle` (a one-line pitch) and `systemImage`** — Scene cards on the root render icon + title + subtitle; component tiles render icon + `tileTitle`/`title` (subtitle unused on tiles but still required for consistency). Navigation in `ContentView.swift` routes through one `open(_:)` function: **component pages push** onto the catalog's `NavigationPath` via `navigationDestination(for: ComponentEntry.self)` (there is no per-section list page), while **`.screens` entries present as a `fullScreenCover(item:)`** — a scene owns its own `NavigationStack`, which a `fullScreenCover`'s fresh presentation context makes legal (the nesting mechanism is detailed in `DemoScenes.md` under Scene rules → Navigation architecture), so scenes read as the real apps they demo. The root and every pushed component page title the nav bar **"iOSMtrls Components"**; the per-component name shows only as the page's in-body `catalogCategoryHeader`. (Scenes carry no nav chrome at all; see `DemoScenes.md`.)
 
-## Sections and the Pages files (mirror Sources/ one-to-one)
+## Sections and the Pages files
 
-`ComponentSection` (in `ComponentSection.swift`) is a `String, CaseIterable` enum. Each case maps 1:1 to a `Pages/*.swift` file whose trailing enum is `<Name>Pages`. The grouping mirrors the `Sources/` directory layout one-to-one — a component's catalog section is the directory it lives in. **Three deliberate exceptions:** `IMPageHeader` and `IMSectionHeader` (which live in `Sources/Content/`) are demoed on the Foundations **Typography** page, not as Content tiles — they're typographic, and standalone "Page"/"Section" tiles would read as catalog structure rather than components; `.imSelectionCheck` (`Sources/Content/SelectionMark.swift`) is demoed as the Pickers **Selection Check** page (tile "Select") — it reads as a selection control, not display content; and `IMBackdropBlur` (`Sources/Surfaces/Overlays/BackdropBlur.swift`) is demoed as the Content **Backdrop Blur** page (tile "Blur") — it's a read-only visual treatment, not an attention-taking presentation, so it reads as display content rather than an overlay. Foundations has two pages: **Theme** (color swatches + spacing/radius chips + the elevation scale) and **Typography** (chrome-free by design: `ComponentPage(entry:showsTitle: false)` hides the scaffold title and there are NO `catalogGroup` headers — just one `IMPageHeader("Page Header")` + one `IMSectionHeader("Section Header")` specimen pair whose strings name the component they render, then the bare type ramp title→caption2 largest-to-smallest, largeTitle and callout omitted since nothing in the kit uses them). The runtime `.imTokens { … }` override layer and `imCrossfade` carry no catalog page — the package `///` doc comments are their documentation.
+`ComponentSection` (in `ComponentSection.swift`) is a `String, CaseIterable` enum. Each case maps 1:1 to a `Pages/*.swift` file whose trailing enum is `<Name>Pages`. The catalog's sections are its own grouping and do not mirror the `Sources/` directories one-to-one — the table's "Source dirs" column names where each section's components live. **Three deliberate exceptions:** `IMPageHeader` and `IMSectionHeader` (which live in `Sources/Foundations/`) are demoed on the Foundations **Typography** page, not as Content tiles — they're typographic, and standalone "Page"/"Section" tiles would read as catalog structure rather than components; `.imSelectionCheck` (`Sources/Selection/SelectionMark.swift`) is demoed as the Pickers **Selection Check** page (tile "Select") — it reads as a selection control, not display content; and `IMBackdropBlur` (`Sources/Overlays/BackdropBlur.swift`) is demoed as the Content **Backdrop Blur** page (tile "Blur") — it's a read-only visual treatment, not an attention-taking presentation, so it reads as display content rather than an overlay. Foundations has two pages: **Theme** (color swatches + spacing/radius chips + the elevation scale) and **Typography** (chrome-free by design: `ComponentPage(entry:showsTitle: false)` hides the scaffold title and there are NO `catalogGroup` headers — just one `IMPageHeader("Page Header")` + one `IMSectionHeader("Section Header")` specimen pair whose strings name the component they render, then the bare type ramp title→caption2 largest-to-smallest, largeTitle and callout omitted since nothing in the kit uses them). The runtime `.imTokens { … }` override layer and `imCrossfade` carry no catalog page — the package `///` doc comments are their documentation.
 
-| Section case | Source dir | Pages file | `<Name>Pages` enum |
+| Section case | Source dirs | Pages file | `<Name>Pages` enum |
 |---|---|---|---|
 | `.screens` | — (Scenes) | `Pages/Screens.swift` | `ScreensPages` |
-| `.foundations` | `Tokens/` | `Pages/Foundations.swift` | `FoundationsPages` |
-| `.frames` | `Surfaces/Frames/` | `Pages/Frames.swift` | `FramesPages` |
+| `.foundations` | `Foundations/` | `Pages/Foundations.swift` | `FoundationsPages` |
+| `.frames` | `Layout/`, `Navigation/` (Panel, Toolbar) | `Pages/Frames.swift` | `FramesPages` |
 | `.lists` | `Lists/` | `Pages/Lists.swift` | `ListsPages` |
-| `.buttons` | `Controls/Buttons/` | `Pages/Buttons.swift` | `ButtonsPages` |
-| `.textInputs` | `Controls/Inputs/` | `Pages/TextInputs.swift` | `TextInputsPages` |
-| `.pickers` | `Controls/Pickers/` | `Pages/Pickers.swift` | `PickersPages` |
-| `.overlays` | `Surfaces/Overlays/` | `Pages/Overlays.swift` | `OverlaysPages` |
-| `.content` | `Content/` | `Pages/Content.swift` | `ContentPages` |
-| `.collections` | `Collections/` | `Pages/Collections.swift` | `CollectionsPages` |
+| `.buttons` | `Actions/` | `Pages/Buttons.swift` | `ButtonsPages` |
+| `.textInputs` | `Inputs/` (text inputs) | `Pages/TextInputs.swift` | `TextInputsPages` |
+| `.pickers` | `Inputs/` (date, color, toggle, slider, stepper), `Selection/` (segmented, menu, selection check) | `Pages/Pickers.swift` | `PickersPages` |
+| `.overlays` | `Overlays/`, `Feedback/` (banner, toast, loading) | `Pages/Overlays.swift` | `OverlaysPages` |
+| `.content` | `DataDisplay/`, `Feedback/`, `Selection/` (calendar), `Layout/` (divider), `Lists/` (LabeledContent), `Overlays/` (backdrop blur) | `Pages/Content.swift` | `ContentPages` |
+| `.collections` | `DataDisplay/` (card stack, carousel), `Selection/` (chip group), `Navigation/` (page indicator, tabs) | `Pages/Collections.swift` | `CollectionsPages` |
 
 Case order is **curated root-screen order** (it does not follow the table's row order): screens, foundations, textInputs, buttons, content, pickers, frames, overlays, lists, collections — `.screens` leads (the big-picture pitch), then foundations + display content, then interactive controls, then structural surfaces, then list/collection containers. Per-section entry order in each file's `entries` array is flagship-first, EXCEPT Lists which is paired: Row, Reorderable Row, Card, Reorderable Card (see below).
 

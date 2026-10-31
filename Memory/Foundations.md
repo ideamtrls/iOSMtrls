@@ -1,14 +1,14 @@
 ---
-scope: Design tokens (IMTheme statics + overridable IMTokens) and the inverted-layering signature aesthetic
+scope: Design tokens (IMTheme statics + overridable IMTokens), the inverted-layering signature aesthetic, and the IMPageHeader/IMSectionHeader typographic headers
 globs:
-  - Sources/Tokens/**
-keywords: [IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+  - Sources/Foundations/**
+keywords: [IMSectionHeader, IMPageHeader, imHeaderTreatment, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
 updated: 2026-10-30
 ---
 
 # Foundations
 
-Design tokens and the signature inverted-layering aesthetic for iOSMtrls. Seven files: `Theme.swift`, `Tokens.swift`, `Elevation.swift`, `Hairline.swift`, `SurfaceStyle.swift`, `Semantic.swift`, and `Motion.swift` — all under `Sources/Tokens/`.
+Design tokens and the signature inverted-layering aesthetic for iOSMtrls. Nine files, all under `Sources/Foundations/`: `Theme.swift`, `Tokens.swift`, `Elevation.swift`, `Hairline.swift`, `SurfaceStyle.swift`, `Semantic.swift`, `Motion.swift`, and the two typographic headers `PageHeader.swift` and `SectionHeader.swift`.
 
 ## Two-tier token system (the central architecture)
 
@@ -126,7 +126,7 @@ Internal static helper `IMTheme.controlForeground(enabled: Bool, role: ButtonRol
 
 ## App-facing motion primitives (`Motion.swift`)
 
-The `Motion` *token* group above (springs, `dismissThreshold`) is what package components animate *with*. `Sources/Tokens/Motion.swift` is separate: it holds the **only two motion calls an app is meant to write**, because apps never hand-roll `withAnimation`/`.transition` (the motion policy — see `Conventions.md`). Both are Reduce-Motion–aware, so the whole system slows and stills together.
+The `Motion` *token* group above (springs, `dismissThreshold`) is what package components animate *with*. `Sources/Foundations/Motion.swift` is separate: it holds the **only two motion calls an app is meant to write**, because apps never hand-roll `withAnimation`/`.transition` (the motion policy — see `Conventions.md`). Both are Reduce-Motion–aware, so the whole system slows and stills together.
 
 - **`imInstantSwitch(_ changes: () -> Void)`** (`@MainActor` free function) — swap a scene's root content **instantly, tab-bar style**, with no slide or fade. Wraps `withTransaction(\.disablesAnimations, true, changes)`, so it suppresses the `.animation(_:value:)` slide baked into any scene-level value animation. Wrap the view flip plus any panel/selection resets that should land already-settled inside the closure; keep overlay *dismissals* (the menu that triggered the swap) outside so they still fade over the swapped view.
 - **`.imCrossfade(value: some Hashable)`** (View modifier) — crossfade the receiver whenever `value` changes, for a root/phase swap that legitimately *wants* motion (a sign-in wizard step, a mode change). Re-identifies the content on each change (`.id(value)` + `.opacity`) and animates through the Reduce-Motion resolver below (instant, `nil`, under `\.accessibilityReduceMotion`). Prefer this to a hand-rolled `.transition`.
@@ -143,6 +143,16 @@ So a component passes its own full-motion spring and the resolver applies the sy
 ## Rule: bespoke per-component constants are deliberately NOT tokens
 
 Tuned per-interaction values — `IMCardStack` fling geometry, `IMSkeleton`'s shimmer, FAB lift choreography — live as named `private` constants in their component files, never as tokens. The reason: a theme override (via `.imTokens`) must not be able to distort a carefully tuned interaction. When adding a value, ask whether a consumer should ever re-theme it; if not, keep it a private component constant, not a token.
+
+## Page and section headers
+
+### IMSectionHeader — `SectionHeader.swift`
+The "labels vanish over `IMBackdropBlur`" fix. Generic over `Content`; string init renders `IMSectionHeaderStringLabel`.
+- Legibility + layout come from the shared internal `imHeaderTreatment(font:)` (in `Sources/Internal/ContentHelpers.swift`, see `DataDisplay.md`), the one recipe `IMPageHeader` and `IMSectionHeader` both apply to their slot: `.font(font)` + `IMTheme.Text.primary` + `.imElevation(.text)` + leading `frame(maxWidth: .infinity)`. The `.imElevation(.text)` is a **two-layer (near+far) drop shadow** tuned tight/dark for glyph edges (see `Tokens/Elevation.swift`, the `.text` case). `IMSectionHeader` passes `.caption.weight(.semibold)`.
+- String label is `.uppercased()` with `0.5` tracking, then `.textCase(nil)` to **override Form's default uppercasing** so the already-cased text wins (without it Form would re-case). Font caption-semibold, `Text.primary`, leading-aligned — applied by the generic body, not the label.
+
+### IMPageHeader — `PageHeader.swift`
+Large screen-title header, the page-title counterpart to `IMSectionHeader`. Generic over `Content`; the `where Content == Text` string init (`IMPageHeader("Library")`) renders the title **as-is — no uppercasing** (page titles are headings, not labels). Body applies the same shared `imHeaderTreatment(font:)` recipe as `IMSectionHeader` — here with `.title.weight(.bold)` — so it gets `IMTheme.Text.primary`, leading alignment, and the same `.imElevation(.text)` two-layer legibility shadow, surviving over a `IMBackdropBlur`. The demo's page title helper (`catalogCategoryHeader`) dogfoods it (catalog placement in `Demo.md`).
 
 ## See also
 - `Conventions.md` — `IM`/`im` prefixing, visual-only primitives, style-protocol idioms, the enforcement doctrine and the motion policy that governs `Motion.swift`.

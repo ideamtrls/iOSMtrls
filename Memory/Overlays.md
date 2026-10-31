@@ -1,63 +1,17 @@
 ---
-scope: Static surface frames (Card/Panel/Section/Disclosure/Toolbar) and transient overlays (Sheet/Banner/Toast/Alert/ActionsOverlay/LoadingOverlay/BackdropBlur)
+scope: Presented overlays and their shared plumbing — sheets, alerts, the actions overlay, backdrop blur, paused backdrop; scene-root attachment, FAB hiding, Reduce Motion, drag-dismiss, modal backdrop scaffold
 globs:
-  - Sources/Surfaces/**
-keywords: [imCard, imPanel, imPanelChrome, IMPanelTitleBar, IMSection, IMToolbar, IMToolbarButton, IMToolbarButtonSize, prominent, imElevatedSurface, controlForeground, IMCardDisclosureGroupStyle, imSheet, IMSheetHeight, imBanner, imToast, imAlert, imLoadingOverlay, imActionsOverlay, IMModalBackdrop, IMModalDismissMode, IMBackdropBlur, imPausedBackdrop, IMPausedScrim, imDragDismiss, imTapCatcher, imAutoDismiss, IMTransientItem, accessibilityAction escape, dismissThreshold, scene-root, navigationDestination, IMOverlayActivePreferenceKey, transformPreference, overlays beat the FAB, imFloatingActions]
+  - Sources/Overlays/**
+  - Sources/Internal/Dismissal.swift
+  - Sources/Internal/ModalBackdrop.swift
+  - Sources/Internal/PresentationContext.swift
+keywords: [imSheet, IMSheetHeight, imAlert, IMAlert, imActionsOverlay, IMModalBackdrop, IMModalDismissMode, IMBackdropBlur, IMDarkScrim, imPausedBackdrop, IMPausedScrim, imDragDismiss, imTapCatcher, imAutoDismiss, IMTransientItem, imPresentationEdge, accessibilityAction escape, dismissThreshold, scene-root, IMOverlayActivePreferenceKey, transformPreference, overlays beat the FAB, imFloatingActions, Reduce Motion, backdrop-knob policy]
 updated: 2026-10-30
 ---
 
-# Surfaces
+# Overlays
 
-Static frames a screen lives *inside* (`Frames/`) versus transient layers that appear *when state says so* (`Overlays/`).
-
-## The Frames vs Overlays split
-
-The package is one SwiftPM target (`path: "Sources"`); `Sources/Surfaces/` is two folders:
-
-- **`Frames/`** — "I sit here." Always-present chrome a screen is built from: `Card.swift`, `Panel.swift`, `Section.swift`, `Disclosure.swift`, `Toolbar.swift`. Composed inline into layouts.
-- **`Overlays/`** — "I appear when state says so." Presented via a `Binding` and gone again: `Sheet.swift`, `Banner.swift`, `Toast.swift`, `Alert.swift`, `ActionsOverlay.swift`, `LoadingOverlay.swift`, plus the shared primitives `ModalBackdrop.swift` (the one modal-backdrop scaffold), `BackdropBlur.swift`, `PausedBackdrop.swift`, `PresentationContext.swift`, and `Dismissal.swift`.
-
-## `.imCard()` — the base surface treatment
-
-`Card.swift`. The one-line modifier every other surface composes on: a continuous-corner `RoundedRectangle` **background fill** in `IMTheme.Surface.primary` (there is no content clip — full-bleed children can overflow the rounded corners), and the elevated treatment applied through the shared internal `.imElevatedSurface(shape, elevation:)` helper — the fill casting the two-layer drop shadow via `.imElevation(_:)` (default `.low`) from the shape, never from the content, plus a **dark-mode-only** hairline; the fused recipe (color, width, placement, dark-mode conditionality) lives in `Foundations.md`. Radius defaults to `tokens.radius.lg`. Pass `padding:` to inset content; omit if the caller already pads.
-
-Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
-- `.elevated` (default at a screen root): draws fill + dark-mode hairline + shadow + applies `padding`.
-- `.flat` (set when nested inside another card): draws **nothing** — no fill, no hairline, no shadow — and **skips `padding`** entirely. Content rides directly on the parent surface; the parent's interior padding is the only inset.
-- The card always sets `.flat` on *its own content slot* (`content.environment(\.imSurfaceStyle, .flat)`), so any nested card primitive demotes in turn. This is what prevents double-padding and stacked shadows when surfaces sit inside surfaces. Widgets (pickers, sliders, toggles, text inputs) do NOT read `\.imSurfaceStyle` — they are flat by nature; nesting demote applies only to card surfaces.
-
-`IMSection`, `IMAlert`'s card, `IMCardDisclosureGroupStyle`, `IMBanner`'s card, and several style conformances all build on `.imCard()`.
-
-## Panels — styled native navigation pushes (`Panel.swift`)
-
-A panel is a **styled native navigation push**, not a custom slide-in overlay. The package supplies only the chrome; the push/pop motion, the interactive finger-tracking edge-swipe-back, and Reduce Motion **all come from the system** — `Panel.swift` contains zero transition or animation code (the motion policy in action). Panels REQUIRE an enclosing `NavigationStack` (scenes own one at their root).
-
-- **Internal `IMPanelTitleBar<Trailing>`**: a centered `.headline` title (ZStack optical-centering, the same trick as `IMToolbar`), a leading `IMToolbarButton(systemImage: "chevron.left")` back chip, and an optional trailing accessory slot sized to `IMToolbarChipMetrics.size` (36) so it aligns with the chip. Padded by `tokens.titleBarInsets` (14/10) so it reads identically to `IMToolbar`. **Internal** — callers never build it directly (modifier-only doctrine).
-
-Public API is all modifiers:
-- **`.imPanelChrome(title:)`** (plus a `trailing:` accessory overload) styles a navigation destination as a panel: `.toolbar(.hidden, for: .navigationBar)` to drop the system bar, and a top `safeAreaInset` hosting `IMPanelTitleBar` whose back chip runs the destination's `\.dismiss` (popping the stack exactly like the system back button). **The chrome is transparent — it paints NO background of its own** (no page fill, no title-bar fill): the app's backdrop (a scene gradient, a pastel substrate, the plain page surface) runs uninterrupted behind the title bar and the status bar, and the destination supplies whatever fill it wants. There is no `showsBackground:` knob — nothing to opt out of.
-- **`.imPanel(isPresented:title:content:)`** and the **preferred `.imPanel(item:title:content:)`** (each with a `trailing:` overload) are presentation sugar over `navigationDestination(isPresented:)` / `navigationDestination(item:)` that apply `.imPanelChrome` to the pushed content. The back chip and system swipe-back set the binding back to `false` / `nil`. **Prefer the `item:` form:** `navigationDestination(item:)` captures the item's value **at presentation**, so `title`/`content` are built from the captured value and can't blank out mid-pop the way an `isPresented` destination reading external scene state can. There is no back-drag strip and no bespoke slide animation — those concepts don't exist; the native push owns all of it.
-
-## `IMSection` — header + card + footer bundle
-
-`Section.swift`. Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, inset: true) { content }`.
-- `IMSectionHeader(title)` on top, content block, optional footer in `.footnote` / `IMTheme.Text.secondary`.
-- `style: .card` (default) wraps content in `.imCard(padding: tokens.blockInsets)`. `style: .flat` puts it on a full-bleed `IMTheme.Surface.primary` fill, no corners/elevation — matches `IMListRow` for prose/reading blocks.
-- `inset: true` pads header/footer (and the card) by `tokens.spacing.lg` horizontally; `.flat` extends to screen edges. `inset: false` opts out for full-bleed hosts.
-
-## Disclosure — `.imCard` on `DisclosureGroupStyle`
-
-`Disclosure.swift`. Implemented as `IMCardDisclosureGroupStyle` (a conformance, not a wrapper view) because `DisclosureGroupStyle` is publicly conformable — the idiomatic extension point. Applied via `.disclosureGroupStyle(.imCard)`.
-- Header is a card row: caller's label leading, `chevron.down` trailing that rotates `-90°` collapsed → `0°` expanded. Tapping anywhere on the row toggles `configuration.isExpanded`.
-- Expanded content slides in **below the header inside the same `.imCard()`**: the `IMDivider()` and the content are **grouped in one `VStack`** carrying a single `.transition(.opacity.combined(with: .move(edge: .top)))`, so divider + body enter/leave as one motion. The header row has `.zIndex(1)` (content `.zIndex(0)`) so the collapsing content can't draw over the header as it slides up.
-- Toggle animation is a bespoke `disclosureToggleSpring = .spring(response: 0.35, dampingFraction: 0.86)` (between `snapSpring` and `presentSpring`). Under Reduce Motion the toggle animation softens to `overlayFade` and the transition drops to `.opacity`.
-- Header `.frame(minHeight: IMTheme.rowMinHeight)` so short rows match other surface-card primitives' height.
-
-## `IMToolbar` + `IMToolbarButton`
-
-`Toolbar.swift`. Top action strip that floats over the page substrate like the panel's title bar (`IMPanelTitleBar`) — no fill, no hairline. Generic over `Leading`/`Trailing`/`Center`; the center is optically centered via a `ZStack` independent of edge-cluster widths. Many convenience inits exist (string `title:` path renders styled `Text` into the `Center == AnyView` slot; empty-slot variants). Padded by `tokens.titleBarInsets` (14/10) so it reads identically to the panel title bar. **Visual only** — taps inside slots stay with the caller's content.
-
-`IMToolbarButton(systemImage:size: = .regular, role:disabled: = false, accessibilityLabel:action:)` — `accessibilityLabel` is **required** (non-optional — there is no `nil → systemImage` fallback). The round surface chip: `IMTheme.Surface.primary` fill, the elevated treatment via the shared `.imElevatedSurface(Circle())` (fill casting `.imElevation(.low)` + dark-mode-only hairline — recipe in `Foundations.md`). `size: IMToolbarButtonSize` (`Sendable`) picks the scale, same fill/hairline/elevation recipe at both: **`.regular`** = 36×36 circle (`IMToolbarChipMetrics.size`) with an 18pt glyph (`IMToolbarChipMetrics.iconSize`) — the default toolbar/panel affordance; **`.prominent`** = a 60pt circle with a 30pt glyph, transport-control scale for a hero action (a media play/pause). The glyph color comes from the shared `IMTheme.controlForeground(enabled: !disabled, role:, semantic:)` cascade (see `Foundations.md`) so toolbar chips can't drift from the filled/ghost buttons: `disabled: true` greys the glyph to `IMTheme.Icon.disabled` and stops taps; `role == .destructive` colors it `tokens.semantic.destructive`; otherwise `Text.primary`. One implementation shared by the toolbar *and* the panel back chip (`IMPanelTitleBar`) so chip affordances stay identical. For an icon-first button *inside* a card's action row use `IMCardButton` instead — it's deliberately flat (the surrounding `.imCard()` already supplies fill + shadow).
+Transient layers that appear when state says so: "I appear when state says so." Presented via a `Binding` and gone again. Files live in `Sources/Overlays/` (`Sheet.swift`, `Alert.swift`, `ActionsOverlay.swift`, `BackdropBlur.swift`, `PausedBackdrop.swift`); `IMBanner`, `IMToast`, and `IMLoadingOverlay` live in `Sources/Feedback/` (see `Feedback.md`) but follow every rule in this file. The shared internal primitives are `Sources/Internal/ModalBackdrop.swift` (the one modal-backdrop scaffold), `Sources/Internal/PresentationContext.swift` (`IMOverlayActivePreferenceKey`), and `Sources/Internal/Dismissal.swift` (tap catcher, auto-dismiss, drag-dismiss, presentation-edge transition). The package is one SwiftPM target (`path: "Sources"`).
 
 ## Overlay rule: attach to the scene root
 
@@ -81,7 +35,7 @@ Two patterns, mirroring SwiftUI's stock APIs:
 - **`Item?` binding** (like `.sheet(item:)`): `.imBanner($item)`, `.imToast($item)`, `.imAlert($item)`. Setting the `Item?` non-nil presents; the modifier (or a button) clears it. `IMBanner.Item` / `IMToast.Item` are `Identifiable, Equatable, Sendable`; `IMAlert.Item` is `Identifiable, Sendable`. All carry a `let id: UUID` and animations key off `item?.id` so a new item with no nil transition still animates/restarts timers.
 - **`isPresented:` Bool**: `.imSheet(isPresented:)`, `.imPanel(isPresented:)`, `.imLoadingOverlay(isPresented:)`, `.imActionsOverlay(isPresented:)`.
 
-Banner and Toast share ONE auto-dismiss timer, the internal `.imAutoDismiss(_ item:)` (in `Dismissal.swift`), constrained to the internal `IMTransientItem` protocol (`Identifiable, Sendable`, with a `duration: Duration`). It runs a `.task(id: item?.id)` that `Task.sleep(for: current.duration)` then clears the binding; SwiftUI cancels/restarts on every id change and on disappear (no leaked timers). `IMBanner.Item` and `IMToast.Item` conform to `IMTransientItem` (the two conforming items are public, the protocol is package plumbing). Banner default duration 4s, Toast default 2s; both also dismiss on tap. `.imToast` takes `anchor: .center` (default) / `.trailing` / `.leading` — the corner anchors pin the pill away from centered content (the FAB needs no clearing; it fades while any overlay is up). Banner also renders a separate 220pt top scrim behind its card — a `Surface.primary` gradient, opaque through location 0.2 then fading to clear — so the (also `Surface.primary`) card blends into the screen top with only its hairline and shadow defining edges; the scrim is non-hit-testing and carries its own `.opacity` transition while the card slides.
+Banner and Toast share ONE auto-dismiss timer, the internal `.imAutoDismiss(_ item:)` (in `Dismissal.swift`), constrained to the internal `IMTransientItem` protocol (`Identifiable, Sendable`, with a `duration: Duration`). It runs a `.task(id: item?.id)` that `Task.sleep(for: current.duration)` then clears the binding; SwiftUI cancels/restarts on every id change and on disappear (no leaked timers). `IMBanner.Item` and `IMToast.Item` conform to `IMTransientItem` (the two conforming items are public, the protocol is package plumbing).
 
 ## Drag-dismiss thresholds (exact)
 
@@ -142,10 +96,9 @@ API: a `IMAlert` enum namespace with `IMAlert.Item` and `IMAlert.Action`. Presen
 
 `height: IMSheetHeight = .full` (a `Sendable` enum) controls how tall the card grows: `.full` fills the screen (the default); `.content` hugs its content. A flexible `maxHeight` frame alone grows to its cap whenever the proposal allows, so the card sits inside the private `IMSheetHeightLayout`: `.full` passes the proposal through, `.content` proposes the card its ideal height (nil height at the proposed width), which the frame clamps, so the card is `min(ideal, cap)`. **Neither can exceed the screen:** `.content` is capped at `contentMaxHeight` (the reader's `proxy.size.height`, i.e. the safe-area height) via the card frame's `maxHeight`, content is `alignment: .top`, and the card's content is `.clipShape`d to its rounded-top shape, and the `.imElevation(.medium)` shadow is cast by a background fill of that shape outside the clip (shadow from the shape, never from the content — `Foundations.md`) — so anything taller is clipped at the bottom rather than spilling over the status bar. Host content that can overflow in its own `ScrollView`; sheet callers pass `.frame(maxHeight: .infinity)` on their content so a fill (e.g. a text editor) or a self-scrolling list takes the available height, with the grabber strip above staying a drag-to-dismiss handle. Reports through `IMOverlayActivePreferenceKey` like every overlay — a floating hub fades out of the sheet's way. **Safe-area handling:** a GeometryReader that does **not** ignore the safe area reads the real insets (a reader that *does* ignore them reports zeros). Its `.top` (`topInset`) stops the `.full` card (which fills via `maxHeight: .infinity`) just below the status bar via `.padding(.top, topInset)`. The inner bottom-aligned ZStack carries `.ignoresSafeArea()` (all regions) so the card *fill* spans the entire screen — under the home indicator AND under the keyboard, so the keyboard's rounded corners sit on the sheet rather than the scene behind it. The card's *content* is then padded up by `.padding(.bottom, max(spacing.xxl, bottomInset))`, where `bottomInset` (the reader's `.bottom`) is the keyboard height when it's up / the home indicator when it's not — keeping the buttons (and a focused `IMTextEditor`) above the keyboard.
 
-## `IMLoadingOverlay` (`LoadingOverlay.swift`)
-
-`.imLoadingOverlay(isPresented:message:)` — no `blurRadius:` knob (backdrop knobs are signature-locked; see the backdrop-knob policy under `IMModalBackdrop`). Full-screen blocking spinner for saves/uploads. Presented through `IMModalBackdrop(dismiss: .blocking)` (blur + `IMDarkScrim` + a `.blocking` input-wall catcher) wrapping a centered `ProgressView` with `.progressViewStyle(.imSpinner)` (message defaults to "Loading"). Fades with `overlayFade` + `.opacity` (already RM-correct) and gets `.isModal` from the scaffold; reports the overlay preference like every overlay, so a floating hub fades out of its way. **No dismissal gesture** — the `.blocking` catcher only blocks input; the caller flips `isPresented` back to false when async work finishes.
-
 ## See also
-
-- `Foundations.md` — token definitions behind everything here (motion springs, dismiss thresholds, `Overlay` blur/scrim, hairlines, elevation, `titleBarInsets`).
+- `Feedback.md` — `IMBanner`, `IMToast`, `IMLoadingOverlay` (which follow the rules here)
+- `Foundations.md` — token definitions behind everything here (motion springs, dismiss thresholds, `Overlay` blur/scrim, hairlines, elevation, `titleBarInsets`)
+- `Actions.md` — `IMActionGridButton` (typical `.imActionsOverlay` content) and `IMFloatingActionButton`
+- `Layout.md` — the `.imCard` modifier `IMAlert`/`IMSheet` build on
+- `Navigation.md` — panels (navigation pushes, not overlays)

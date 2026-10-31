@@ -3,7 +3,7 @@ scope: Cross-cutting public-API, naming & authoring conventions for every iOSMtr
 globs:
   - Sources/**
 keywords: [IM prefix, im prefix, public init ordering, systemImage, accessibilityLabel, autofocus, onSubmit, onCancel, onBack, ViewBuilder slot, string convenience init, StringLabel norm, EmptyView convenience, ButtonStyle, ToggleStyle, DisclosureGroupStyle, DatePickerStyle, ProgressViewStyle, LabeledContentStyle, PickerStyle, IMGlyphPressStyle, wrapper view, shadowing SwiftUI, UIKit escape hatch, UIViewRepresentable, IMUITextFieldRepresentable, IMUITextFieldConfig, BackdropBlur, IMModalBackdrop, Swift 6.2, StrictConcurrency, Sendable, action payload, MainActor closure, IMSemantic, iOS 26, pre-release, naming conventions, visual-only, quiet defaults, enforcement doctrine, motion policy, withAnimation, Reduce Motion, resolved, resolvedOrNil]
-updated: 2026-07-06
+updated: 2026-10-30
 ---
 
 # Conventions
@@ -91,7 +91,7 @@ Motion is package-owned the way spacing and color are. **Apps do not call `withA
 1. **Native containers first.** A navigation push (`.imPanel` is a styled native push), a `.sheet`, a `Picker` — so the transition, the interactive finger-tracking, and Reduce Motion all come free from the system and the package writes zero animation code.
 2. **Package-owned motion second.** Every package component that animates owns the decision and is Reduce-Motion–aware.
 
-The **only** app-facing motion primitives are `imInstantSwitch { }` (instant tab-bar-style root swap — wraps `withTransaction(\.disablesAnimations, true)`) and `.imCrossfade(value:)` (Reduce-Motion–aware keyed crossfade), both in `Sources/Tokens/Motion.swift` (see `Foundations.md`). If an app needs motion the package doesn't cover, **that is a package gap to fill**, not a reason to hand-roll.
+The **only** app-facing motion primitives are `imInstantSwitch { }` (instant tab-bar-style root swap — wraps `withTransaction(\.disablesAnimations, true)`) and `.imCrossfade(value:)` (Reduce-Motion–aware keyed crossfade), both in `Sources/Foundations/Motion.swift` (see `Foundations.md`). If an app needs motion the package doesn't cover, **that is a package gap to fill**, not a reason to hand-roll.
 
 All package motion honors `\.accessibilityReduceMotion`: `.move(edge:)` presentation transitions collapse to `.opacity`, springs soften to a gentle ease (or to no animation), shimmer renders static — while **drag tracking stays 1:1** (direct manipulation is exempt per Apple guidance). The spring-soften step is itself enforced structurally: the collapse lives in **one place**, the two resolvers `IMTokens.Motion.resolved(_:reduceMotion:)` (soften to `overlayFade`) and `resolvedOrNil(_:reduceMotion:)` (drop to `nil`), and every animating primitive routes its full-motion spring through one of them rather than re-writing `reduceMotion ? … : …` at each site. Adding a resolver is the enforcement rung for RM: a new animating primitive can't quietly forget the collapse if it reaches for `resolved`/`resolvedOrNil` instead of a bare spring (see `Foundations.md`). The demo-side check is a one-line grep over `Demo/Sources` for `withAnimation` / `.animation(` / `.transition(` / `withTransaction(`, excluding the sanctioned `TimelineView(.animation…)` schedule — documented in `Build.md`; the repo intentionally carries no script tooling.
 

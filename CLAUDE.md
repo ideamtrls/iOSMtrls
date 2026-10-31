@@ -1,7 +1,7 @@
 # iOSMtrls
 
-A SwiftUI design system for iOS — visual components (surfaces, controls, content,
-collections) and the design tokens behind them. No app logic, no data. Targets
+A SwiftUI design system for iOS — visual components (actions, inputs, selection, navigation,
+layout, lists, feedback, overlays, data display) and the design tokens behind them. No app logic, no data. Targets
 **iOS 26 / Swift 6.2 strict concurrency**, the package is **pre-release** (breaking
 parameter reorders are allowed), and **every public symbol iOSMtrls adds carries the
 `IM`/`im` prefix**.
@@ -19,12 +19,16 @@ This project's working context lives in `Memory/`, with one file per category of
 | Memory file | Read this when… |
 | ----------- | --------------- |
 | `Memory/Conventions.md` | adding or changing ANY public API — naming, `public init` parameter order, the `IM`/`im` prefix rule, string-convenience content slots, choosing a style protocol vs a wrapper view, `Sendable`/strict-concurrency expectations, or the motion policy (`withAnimation`, Reduce Motion) and its enforcement doctrine |
-| `Memory/Foundations.md` | touching design tokens, colors, spacing, radii, the two-layer shadow/elevation, hairlines, the inverted-layering look, or `IMTheme`/`IMTokens` theming — anything under `Sources/Tokens/` |
-| `Memory/Surfaces.md` | working on cards, panels, sections, toolbars, or disclosures (Frames) and on overlays — sheets, banners, toasts, alerts, action/loading overlays, backdrop blur — plus the scene-root attachment rule |
-| `Memory/Controls.md` | working on buttons & button styles, the FAB, icon/card buttons, text inputs (and the UIKit text bridge), or pickers/sliders/steppers/toggles |
-| `Memory/Lists.md` | working on list rows/cards, drag-to-reorder lists (`IMListRow`, `IMListCard`, the card-vs-row reorderable variants), or swipeable rows with trailing actions |
-| `Memory/Content.md` | working on read-only display — avatars, tags, badges, dividers, timelines, calendars, page/section headers, empty states, skeletons, selection marks, remote images, or the ProgressView/LabeledContent styles |
-| `Memory/Collections.md` | working on card stacks, carousels, chip groups, page indicators, or tabs — the gesture/paging/flow-layout math |
+| `Memory/Foundations.md` | touching design tokens, colors, spacing, radii, the two-layer shadow/elevation, hairlines, the inverted-layering look, `IMTheme`/`IMTokens` theming, or `IMPageHeader`/`IMSectionHeader` — anything under `Sources/Foundations/` |
+| `Memory/Actions.md` | working on buttons & button styles, the FAB (`IMFloatingActionButton`, `.imFloatingActions`), icon/card/action-grid buttons, or the action-menu containers (`IMActionGrid`, `IMFormActions`, `IMCardActionRow`) — anything under `Sources/Actions/` |
+| `Memory/Inputs.md` | working on text inputs (`IMTextField`, `IMSecureField`, `IMSearchField`, `IMTextEditor`, the UIKit text bridge), or the flat-row date/color pickers, toggles, sliders, and steppers and their shared `imPickerRow` recipe — `Sources/Inputs/` plus `TextFieldBridge`/`PickerRow` |
+| `Memory/Selection.md` | working on choosing among options — segmented control, menu picker, chip groups, the month calendar, or selection marks/rings — anything under `Sources/Selection/` |
+| `Memory/Navigation.md` | working on panels (`.imPanel`, `.imPanelChrome`), toolbars and `IMToolbarButton`, page indicators, or tabs — anything under `Sources/Navigation/` |
+| `Memory/Layout.md` | working on the static frames — `.imCard()`, `IMSection`, the card disclosure style, or `IMDivider` — and nested-surface (`imSurfaceStyle`) behavior — anything under `Sources/Layout/` |
+| `Memory/Lists.md` | working on list rows/cards, drag-to-reorder lists (`IMListRow`, `IMListCard`, the card-vs-row reorderable variants), swipeable rows with trailing actions, or the `LabeledContent` row style |
+| `Memory/Feedback.md` | working on banners, toasts, the loading overlay, empty states, skeletons/shimmer, or the ProgressView styles (`imSpinner`, `imBar`) — anything under `Sources/Feedback/` |
+| `Memory/Overlays.md` | working on sheets, alerts, the actions overlay, backdrop blur/paused backdrop, or any shared overlay rule — the scene-root attachment rule, `IMOverlayActivePreferenceKey`, drag-dismiss, `IMModalBackdrop`, Reduce Motion for presentations |
+| `Memory/DataDisplay.md` | working on read-only display — avatars, tags, badges, timelines, remote images and the image pipeline — or card stacks and carousels (the gesture/paging math, `IndexClamp`, `HorizontalPanGesture`) and the shared collection contract |
 | `Memory/Demo.md` | adding a component to the catalog app, editing Pages, `ComponentEntry`/registry plumbing, the ComponentPage scaffold or catalog helpers, or regenerating the Demo Xcode project (XcodeGen, `project.yml`, app icon) |
 | `Memory/DemoScenes.md` | working on the demo's Auth, Calendar, Gallery, Music/NowPlaying, or Social scenes — shared scene rules, FAB action grids, scene navigation/state, bundled `Resources/Audio` (anything under `Demo/Sources/Catalog/Scenes/`) |
 | `Memory/Build.md` | building or running the package or Demo, XcodeGen, simulators, documentation policy, or setting up tests/CI |

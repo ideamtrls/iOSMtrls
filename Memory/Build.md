@@ -97,7 +97,7 @@ is a demo-only concern, not a design-system dependency.
 grep -rnE 'withAnimation|\.animation\(|\.transition\(|withTransaction\(' Demo/Sources | grep -v 'TimelineView(\.animation'
 ```
 
-No output = the demo is clean. The second grep filters the one sanctioned pattern, the `TimelineView(.animation…)` schedule (a clock source, not the animation modifier). The only motion an app is allowed is native containers and the two `Sources/Tokens/Motion.swift` primitives (`imInstantSwitch`, `.imCrossfade`), none of which match the banned patterns.
+No output = the demo is clean. The second grep filters the one sanctioned pattern, the `TimelineView(.animation…)` schedule (a clock source, not the animation modifier). The only motion an app is allowed is native containers and the two `Sources/Foundations/Motion.swift` primitives (`imInstantSwitch`, `.imCrossfade`), none of which match the banned patterns.
 
 ## Documentation — agent-only, no human docs
 

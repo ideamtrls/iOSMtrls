@@ -1,0 +1,47 @@
+---
+scope: Static layout frames — Card, Section, Disclosure, and Divider; the always-present chrome a screen is composed from
+globs:
+  - Sources/Layout/**
+keywords: [imCard, imElevatedSurface, IMSection, IMCardDisclosureGroupStyle, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, hairline]
+updated: 2026-10-30
+---
+
+# Layout
+
+Static frames a screen lives *inside* — "I sit here." Always-present chrome composed inline into layouts: `Card.swift`, `Section.swift`, `Disclosure.swift`, `Divider.swift` in `Sources/Layout/`. Transient layers that appear when state says so are in `Overlays.md` and `Feedback.md`; panels and toolbars are in `Navigation.md`.
+
+## `.imCard()` — the base surface treatment
+
+`Card.swift`. The one-line modifier every other surface composes on: a continuous-corner `RoundedRectangle` **background fill** in `IMTheme.Surface.primary` (there is no content clip — full-bleed children can overflow the rounded corners), and the elevated treatment applied through the shared internal `.imElevatedSurface(shape, elevation:)` helper — the fill casting the two-layer drop shadow via `.imElevation(_:)` (default `.low`) from the shape, never from the content, plus a **dark-mode-only** hairline; the fused recipe (color, width, placement, dark-mode conditionality) lives in `Foundations.md`. Radius defaults to `tokens.radius.lg`. Pass `padding:` to inset content; omit if the caller already pads.
+
+Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
+- `.elevated` (default at a screen root): draws fill + dark-mode hairline + shadow + applies `padding`.
+- `.flat` (set when nested inside another card): draws **nothing** — no fill, no hairline, no shadow — and **skips `padding`** entirely. Content rides directly on the parent surface; the parent's interior padding is the only inset.
+- The card always sets `.flat` on *its own content slot* (`content.environment(\.imSurfaceStyle, .flat)`), so any nested card primitive demotes in turn. This is what prevents double-padding and stacked shadows when surfaces sit inside surfaces. Widgets (pickers, sliders, toggles, text inputs) do NOT read `\.imSurfaceStyle` — they are flat by nature; nesting demote applies only to card surfaces.
+
+`IMSection`, `IMAlert`'s card, `IMCardDisclosureGroupStyle`, `IMBanner`'s card, and several style conformances all build on `.imCard()`.
+
+## `IMSection` — header + card + footer bundle
+
+`Section.swift`. Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, inset: true) { content }`.
+- `IMSectionHeader(title)` on top, content block, optional footer in `.footnote` / `IMTheme.Text.secondary`.
+- `style: .card` (default) wraps content in `.imCard(padding: tokens.blockInsets)`. `style: .flat` puts it on a full-bleed `IMTheme.Surface.primary` fill, no corners/elevation — matches `IMListRow` for prose/reading blocks.
+- `inset: true` pads header/footer (and the card) by `tokens.spacing.lg` horizontally; `.flat` extends to screen edges. `inset: false` opts out for full-bleed hosts.
+
+## Disclosure — `.imCard` on `DisclosureGroupStyle`
+
+`Disclosure.swift`. Implemented as `IMCardDisclosureGroupStyle` (a conformance, not a wrapper view) because `DisclosureGroupStyle` is publicly conformable — the idiomatic extension point. Applied via `.disclosureGroupStyle(.imCard)`.
+- Header is a card row: caller's label leading, `chevron.down` trailing that rotates `-90°` collapsed → `0°` expanded. Tapping anywhere on the row toggles `configuration.isExpanded`.
+- Expanded content slides in **below the header inside the same `.imCard()`**: the `IMDivider()` and the content are **grouped in one `VStack`** carrying a single `.transition(.opacity.combined(with: .move(edge: .top)))`, so divider + body enter/leave as one motion. The header row has `.zIndex(1)` (content `.zIndex(0)`) so the collapsing content can't draw over the header as it slides up.
+- Toggle animation is a bespoke `disclosureToggleSpring = .spring(response: 0.35, dampingFraction: 0.86)` (between `snapSpring` and `presentSpring`). Under Reduce Motion the toggle animation softens to `overlayFade` and the transition drops to `.opacity`.
+- Header `.frame(minHeight: IMTheme.rowMinHeight)` so short rows match other surface-card primitives' height.
+
+## IMDivider — `Divider.swift`
+Themed hairline = `Rectangle().fill(IMTheme.separator)` at `IMTheme.hairlineWidth`. `inset:` is leading padding; **pass `IMTheme.Input.inset` to line up with `IMListRow`'s leading inset** — the doc comment names the token so overrides track.
+
+## See also
+- `Foundations.md` — `IMSurfaceStyle`, hairlines, elevation, the token recipes behind surfaces
+- `Navigation.md` — panels and toolbars
+- `Overlays.md` — sheets, alerts, and other presented surfaces built on `.imCard()`
+- `Inputs.md` — flat row widgets that sit inside a card
+- `Lists.md` — `IMListCard`, which composes `.imCard`
