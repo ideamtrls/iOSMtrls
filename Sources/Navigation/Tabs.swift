@@ -79,16 +79,13 @@ public struct IMTabs<Selection: Hashable>: View {
 /// `IMTabs.selection`); label is shown in the strip; content is the view that
 /// renders below when the tab is active.
 ///
-/// Content is stored as a `() -> AnyView` closure rather than eagerly
-/// evaluated into an `AnyView` at init time, so inactive tabs' content trees
-/// never get constructed — only the selected tab pays the build cost. The
-/// `AnyView` boxing itself is the price of the result-builder API: tabs in
-/// the array are heterogeneous View types, and runtime selection requires
-/// uniform storage.
+/// Content is built lazily: inactive tabs' content trees never get
+/// constructed — only the selected tab pays the build cost.
 ///
-/// Labels follow the same type-erasure pattern: both the string and custom-
-/// view paths produce an `AnyView`-backed `labelView` so the strip can
-/// render every tab uniformly without knowing the concrete label type.
+/// Type erasure is an internal detail. Tabs in the builder's array are
+/// heterogeneous view types and runtime selection needs uniform storage, so
+/// the label and content are boxed internally; the public surface is just
+/// `id`, `label`, and the two inits.
 public struct IMTab<Selection: Hashable>: Identifiable {
     /// Selection value this tab represents — compared against
     /// `IMTabs.selection` to decide active state.
@@ -99,14 +96,15 @@ public struct IMTab<Selection: Hashable>: Identifiable {
     public let label: String?
     /// Type-erased label rendered in the strip. Both init paths populate this
     /// so `IMTabStrip` always calls `tab.labelView` — no branching needed there.
-    internal let labelView: AnyView
-    /// Lazily-built, type-erased content for the tab's active pane — see the
-    /// type-level note on why this is a closure rather than a stored view.
-    public let content: () -> AnyView
+    let labelView: AnyView
+    /// Lazily-built, type-erased content for the tab's active pane — a closure
+    /// rather than a stored view so inactive tabs never build their trees.
+    let content: () -> AnyView
 
-    /// String label — builds `labelView` as a `Text` with
-    /// `.font(.subheadline.weight(.semibold))` baked in here; the strip adds
-    /// only the selected/unselected foreground tint.
+    /// String label — rendered as a `Text` in
+    /// `.font(.subheadline.weight(.semibold))`; the strip adds only the
+    /// selected/unselected foreground tint. `content` builds only while the
+    /// tab is selected.
     public init<C: View>(
         id: Selection,
         label: String,
@@ -124,10 +122,13 @@ public struct IMTab<Selection: Hashable>: Identifiable {
     /// Custom-view label. The caller supplies any `View` via `@ViewBuilder`;
     /// the strip wraps it in the same equal-width cell and applies the same
     /// selected / unselected foreground treatment as the string path.
-    /// Font styling (if any) is the caller's responsibility.
+    /// Font styling (if any) is the caller's responsibility. Content comes
+    /// first and the label last, like `NavigationLink { } label: { }`.
     ///
     /// ```swift
-    /// IMTab(id: "camera", content: { CameraView() }) {
+    /// IMTab(id: "camera") {
+    ///     CameraView()
+    /// } label: {
     ///     Label("Camera", systemImage: "camera")
     /// }
     /// ```

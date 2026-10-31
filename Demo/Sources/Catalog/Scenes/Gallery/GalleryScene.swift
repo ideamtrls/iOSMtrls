@@ -165,7 +165,7 @@ public struct GalleryScene: View {
     /// library, albums on the albums screen). The add-to-album button applies to
     /// photo selection only, so it appears for library selection alone; the trash
     /// button deletes whichever selection is live; cancel exits select mode. Each
-    /// button greys itself via `disabled:` — no hand-rolled opacity.
+    /// button greys itself via `.disabled(_:)` — no hand-rolled opacity.
     private var selectToolbar: some View {
         VStack {
             Spacer()
@@ -174,14 +174,16 @@ public struct GalleryScene: View {
                 leading: {
                     HStack(spacing: IMTheme.Spacing.sm) {
                         if currentView == .library {
-                            IMToolbarButton(systemImage: "rectangle.stack.badge.plus", disabled: selectedIDs.isEmpty, accessibilityLabel: "Add to album") {
+                            IMToolbarButton(systemImage: "rectangle.stack.badge.plus", accessibilityLabel: "Add to album") {
                                 presentAlbumSheet(for: Array(selectedIDs))
                             }
+                            .disabled(selectedIDs.isEmpty)
                         }
 
-                        IMToolbarButton(systemImage: "trash", role: .destructive, disabled: isSelectionEmpty, accessibilityLabel: "Delete selected") {
+                        IMToolbarButton(systemImage: "trash", role: .destructive, accessibilityLabel: "Delete selected") {
                             confirmDeleteSelection()
                         }
+                        .disabled(isSelectionEmpty)
                     }
                 },
                 trailing: {

@@ -23,7 +23,7 @@ Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 
 ## `IMSection` — header + card + footer bundle
 
-`Section.swift`. Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, inset: true) { content }`.
+`Section.swift`. Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, inset: true) { content }`. The content is stored as a **built view** (`public let content: Content`; the non-escaping `@ViewBuilder` runs in `init`).
 - `IMSectionHeader(title)` on top, content block, optional footer in `.footnote` / `IMTheme.Text.secondary`.
 - `style: .card` (default) wraps content in `.imCard(padding: tokens.blockInsets)`. `style: .flat` puts it on a full-bleed `IMTheme.Surface.primary` fill, no corners/elevation — matches `IMListRow` for prose/reading blocks.
 - `inset: true` pads header/footer (and the card) by `tokens.spacing.lg` horizontally; `.flat` extends to screen edges. `inset: false` opts out for full-bleed hosts.

@@ -11,33 +11,39 @@ import SwiftUI
 ///
 /// ```
 /// IMToolbar(title: "Inbox") {
-///     IMToolbarButton(systemImage: "line.3.horizontal") { … }
+///     IMToolbarButton(systemImage: "line.3.horizontal", accessibilityLabel: "Menu") { … }
 /// } trailing: {
-///     IMToolbarButton(systemImage: "square.and.pencil") { … }
+///     IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose") { … }
 /// }
 /// ```
 ///
-/// Supply a `center` `@ViewBuilder` slot for fully custom center content —
-/// the optical-centering ZStack keeps the center view independent of the
-/// leading/trailing cluster widths. The `title:` string inits render the
-/// standard headline-styled `Text` into the slot.
+/// Two center forms come with conveniences for every leading/trailing
+/// combination (an absent edge is `EmptyView`): the `title:` inits render the
+/// standard headline-styled `Text` (`Center == Text`), and the title-less
+/// inits leave the center empty (`Center == EmptyView`). For fully custom
+/// center content use the designated `init(leading:trailing:center:)`, which
+/// spells out every slot. The optical-centering ZStack keeps the center view
+/// independent of the leading/trailing cluster widths.
 public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
-    @ViewBuilder public var leading: () -> Leading
-    @ViewBuilder public var trailing: () -> Trailing
+    /// Leading-edge cluster, built once at init.
+    public let leading: Leading
+    /// Trailing-edge cluster, built once at init.
+    public let trailing: Trailing
     /// Content rendered at the center of the toolbar, independent of the
     /// leading/trailing cluster widths.
-    @ViewBuilder public var center: () -> Center
+    public let center: Center
     @Environment(\.imTokens) private var tokens
 
-    /// Designated init — supply a fully custom `center` slot.
+    /// Designated init — a fully custom `center` slot alongside both edge
+    /// clusters. The builders run here, so the toolbar stores built views.
     public init(
-        @ViewBuilder leading: @escaping () -> Leading,
-        @ViewBuilder trailing: @escaping () -> Trailing,
-        @ViewBuilder center: @escaping () -> Center
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing,
+        @ViewBuilder center: () -> Center
     ) {
-        self.leading = leading
-        self.trailing = trailing
-        self.center = center
+        self.leading = leading()
+        self.trailing = trailing()
+        self.center = center()
     }
 
     public var body: some View {
@@ -45,12 +51,12 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
             // Centered content is independent of the edge clusters' widths so it
             // stays optically centered regardless of how many leading/trailing
             // items the caller supplied. Same trick as `IMPanel`'s title bar.
-            center()
+            center
 
             HStack {
-                leading()
+                leading
                 Spacer(minLength: tokens.spacing.md)
-                trailing()
+                trailing
             }
         }
         // Padding rhythm mirrors `IMPanel`'s title bar via `tokens.titleBarInsets`
@@ -69,7 +75,9 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
 /// One implementation, used by both the toolbar and the panel's back button so
 /// circle-chip affordances stay identical across the system.
 ///
-/// `disabled: true` greys the glyph to `IMTheme.Icon.disabled` and stops taps.
+/// Disable it like any `Button`, with `.disabled(_:)`: the chip reads
+/// `\.isEnabled` from the environment, greys the glyph to
+/// `IMTheme.Icon.disabled`, and stops taps.
 ///
 /// For an icon-first compact button that lives *inside* a card's action row,
 /// use `IMCardButton` instead — it's deliberately flat (no fill, no shadow)
@@ -78,23 +86,24 @@ public struct IMToolbarButton: View {
     public let systemImage: String
     public let size: IMToolbarButtonSize
     public let role: ButtonRole?
-    public let disabled: Bool
     public let accessibilityLabel: String
     public let action: () -> Void
     @Environment(\.imTokens) private var tokens
+    @Environment(\.isEnabled) private var isEnabled
 
+    /// Creates a round surface-chip button. `accessibilityLabel` is required
+    /// (the chip shows only a glyph). Disabled state comes from the
+    /// environment via `.disabled(_:)`, exactly like `Button`.
     public init(
         systemImage: String,
         size: IMToolbarButtonSize = .regular,
         role: ButtonRole? = nil,
-        disabled: Bool = false,
         accessibilityLabel: String,
         action: @escaping () -> Void
     ) {
         self.systemImage = systemImage
         self.size = size
         self.role = role
-        self.disabled = disabled
         self.accessibilityLabel = accessibilityLabel
         self.action = action
     }
@@ -111,15 +120,15 @@ public struct IMToolbarButton: View {
                 .imElevatedSurface(Circle())
         }
         .buttonStyle(.plain)
-        .disabled(disabled)
         .accessibilityLabel(accessibilityLabel)
     }
 
-    /// Glyph color precedence: disabled greys out, then a destructive role
-    /// reddens, otherwise the standard primary text color — the shared control
-    /// cascade so toolbar chips can't drift from filled/ghost buttons.
+    /// Glyph color precedence: disabled (read from the environment) greys
+    /// out, then a destructive role reddens, otherwise the standard primary
+    /// text color — the shared control cascade so toolbar chips can't drift
+    /// from filled/ghost buttons.
     private var glyphColor: Color {
-        IMTheme.controlForeground(enabled: !disabled, role: role, semantic: tokens.semantic)
+        IMTheme.controlForeground(enabled: isEnabled, role: role, semantic: tokens.semantic)
     }
 }
 
@@ -163,82 +172,74 @@ enum IMToolbarChipMetrics {
     static let iconSize: CGFloat = 18
 }
 
-// MARK: - String convenience inits
+// MARK: - Title / no-title convenience inits
 
-extension IMToolbar {
-    /// Renders the title (when non-nil) into the `center` slot as a
-    /// headline-styled `Text` in `IMTheme.Text.primary`.
+extension IMToolbar where Center == Text {
+    /// Renders `title` into the `center` slot as a headline-styled `Text` in
+    /// `IMTheme.Text.primary`.
     public init(
-        title: String? = nil,
-        @ViewBuilder leading: @escaping () -> Leading,
-        @ViewBuilder trailing: @escaping () -> Trailing
-    ) where Center == AnyView {
+        title: String,
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
         self.init(leading: leading, trailing: trailing) {
-            AnyView(
-                Group {
-                    if let title {
-                        Text(title)
-                            .font(.headline)
-                            .foregroundStyle(IMTheme.Text.primary)
-                    }
-                }
-            )
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
         }
+    }
+}
+
+extension IMToolbar where Center == EmptyView {
+    /// No title — the leading and trailing clusters only.
+    public init(
+        @ViewBuilder leading: () -> Leading,
+        @ViewBuilder trailing: () -> Trailing
+    ) {
+        self.init(leading: leading, trailing: trailing) { EmptyView() }
     }
 }
 
 // MARK: - Empty leading/trailing slot convenience inits
 
 extension IMToolbar where Leading == EmptyView {
-    /// No leading slot — title string path.
+    /// No leading slot — title plus the trailing cluster.
     public init(
-        title: String? = nil,
-        @ViewBuilder trailing: @escaping () -> Trailing
-    ) where Center == AnyView {
+        title: String,
+        @ViewBuilder trailing: () -> Trailing
+    ) where Center == Text {
         self.init(title: title, leading: { EmptyView() }, trailing: trailing)
     }
 
-    /// No leading slot — custom `center` slot.
+    /// No leading slot and no title — the trailing cluster only.
     public init(
-        @ViewBuilder trailing: @escaping () -> Trailing,
-        @ViewBuilder center: @escaping () -> Center
-    ) {
-        self.init(leading: { EmptyView() }, trailing: trailing, center: center)
+        @ViewBuilder trailing: () -> Trailing
+    ) where Center == EmptyView {
+        self.init(leading: { EmptyView() }, trailing: trailing)
     }
 }
 
 extension IMToolbar where Trailing == EmptyView {
-    /// No trailing slot — title string path.
+    /// No trailing slot — the leading cluster plus title.
     public init(
-        title: String? = nil,
-        @ViewBuilder leading: @escaping () -> Leading
-    ) where Center == AnyView {
+        title: String,
+        @ViewBuilder leading: () -> Leading
+    ) where Center == Text {
         self.init(title: title, leading: leading, trailing: { EmptyView() })
     }
 
-    /// No trailing slot — custom `center` slot.
+    /// No trailing slot and no title — the leading cluster only.
     public init(
-        @ViewBuilder leading: @escaping () -> Leading,
-        @ViewBuilder center: @escaping () -> Center
-    ) {
-        self.init(leading: leading, trailing: { EmptyView() }, center: center)
+        @ViewBuilder leading: () -> Leading
+    ) where Center == EmptyView {
+        self.init(leading: leading, trailing: { EmptyView() })
     }
 }
 
-extension IMToolbar where Leading == EmptyView, Trailing == EmptyView {
-    /// Header-only toolbar — title is required (the receiver has no
-    /// leading/trailing slots, so a nil title would render nothing useful).
-    /// The leading/trailing-bearing convenience inits take `String?` instead,
-    /// since their slot content keeps a no-title toolbar useful.
-    public init(title: String) where Center == AnyView {
-        self.init(title: title as String?, leading: { EmptyView() }, trailing: { EmptyView() })
-    }
-
-    /// No leading or trailing slots — custom `center` slot.
-    public init(
-        @ViewBuilder center: @escaping () -> Center
-    ) {
-        self.init(leading: { EmptyView() }, trailing: { EmptyView() }, center: center)
+extension IMToolbar where Leading == EmptyView, Trailing == EmptyView, Center == Text {
+    /// Header-only toolbar — just the centered title.
+    public init(title: String) {
+        self.init(title: title, leading: { EmptyView() }, trailing: { EmptyView() })
     }
 }
 
@@ -266,9 +267,9 @@ struct ToolbarPreviewContent: View {
             HStack(spacing: IMTheme.Spacing.xl) {
                 IMToolbarButton(
                     systemImage: "square.and.pencil",
-                    disabled: true,
                     accessibilityLabel: "Compose unavailable"
                 ) {}
+                .disabled(true)
                 IMToolbarButton(
                     systemImage: "play.fill",
                     size: .prominent,

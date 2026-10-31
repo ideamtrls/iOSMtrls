@@ -32,21 +32,26 @@ public struct IMSection<Content: View>: View {
     public let footer: String?
     public let inset: Bool
     public let style: Style
-    @ViewBuilder public var content: () -> Content
+    /// The section's content block, built once at init.
+    public let content: Content
     @Environment(\.imTokens) private var tokens
 
+    /// Creates a titled section. `footer` adds a secondary caption below the
+    /// content; `style` picks the card or full-bleed flat block; `inset: false`
+    /// drops the horizontal screen-edge padding. The `content` builder runs
+    /// here, so the section stores the built view.
     public init(
         _ title: String,
         footer: String? = nil,
         style: Style = .card,
         inset: Bool = true,
-        @ViewBuilder content: @escaping () -> Content
+        @ViewBuilder content: () -> Content
     ) {
         self.title = title
         self.footer = footer
         self.inset = inset
         self.style = style
-        self.content = content
+        self.content = content()
     }
 
     public var body: some View {
@@ -69,14 +74,14 @@ public struct IMSection<Content: View>: View {
     private var contentBlock: some View {
         switch style {
         case .card:
-            content()
+            content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .imCard(padding: tokens.blockInsets)
                 .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         case .flat:
             // Full-bleed surface fill, no rounded corners, no elevation —
             // same treatment IMListRow uses for in-flow reading blocks.
-            content()
+            content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(tokens.spacing.lg)
                 .background(IMTheme.Surface.primary)

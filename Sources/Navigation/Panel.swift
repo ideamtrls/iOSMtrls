@@ -13,17 +13,18 @@ import SwiftUI
 struct IMPanelTitleBar<Trailing: View>: View {
     let title: String
     let onBack: () -> Void
-    @ViewBuilder var trailing: () -> Trailing
+    /// Trailing accessory, built once at init.
+    let trailing: Trailing
     @Environment(\.imTokens) private var tokens
 
     init(
         title: String,
         onBack: @escaping () -> Void,
-        @ViewBuilder trailing: @escaping () -> Trailing
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self.title = title
         self.onBack = onBack
-        self.trailing = trailing
+        self.trailing = trailing()
     }
 
     var body: some View {
@@ -45,7 +46,7 @@ struct IMPanelTitleBar<Trailing: View>: View {
 
                 // Sized to the chip so a trailing accessory aligns with the
                 // back button even when the caller supplies none (EmptyView).
-                trailing()
+                trailing
                     .frame(width: IMToolbarChipMetrics.size, height: IMToolbarChipMetrics.size)
             }
         }
@@ -61,15 +62,16 @@ struct IMPanelTitleBar<Trailing: View>: View {
 /// pops the stack exactly like the system back button.
 private struct IMPanelChromeModifier<Trailing: View>: ViewModifier {
     let title: String
-    let trailing: () -> Trailing
+    /// Trailing accessory, built once when the modifier is applied.
+    let trailing: Trailing
     @Environment(\.dismiss) private var dismiss
 
     init(
         title: String,
-        @ViewBuilder trailing: @escaping () -> Trailing
+        @ViewBuilder trailing: () -> Trailing
     ) {
         self.title = title
-        self.trailing = trailing
+        self.trailing = trailing()
     }
 
     func body(content: Content) -> some View {
@@ -82,7 +84,7 @@ private struct IMPanelChromeModifier<Trailing: View>: ViewModifier {
             // title and up behind the status bar. The destination supplies
             // whatever fill it wants.
             .safeAreaInset(edge: .top, spacing: 0) {
-                IMPanelTitleBar(title: title, onBack: { dismiss() }, trailing: trailing)
+                IMPanelTitleBar(title: title, onBack: { dismiss() }) { trailing }
             }
     }
 }
@@ -112,12 +114,13 @@ extension View {
     }
 
     /// Panel chrome with a trailing accessory in the title bar (sized to the
-    /// back chip). See `imPanelChrome(title:)` for the transparent-chrome
+    /// back chip). The `trailing` builder runs here, so the title bar stores
+    /// the built view. See `imPanelChrome(title:)` for the transparent-chrome
     /// stance, the enclosing-`NavigationStack` requirement, and the
     /// system-motion behavior.
     public func imPanelChrome<Trailing: View>(
         title: String,
-        @ViewBuilder trailing: @escaping () -> Trailing
+        @ViewBuilder trailing: () -> Trailing
     ) -> some View {
         modifier(IMPanelChromeModifier(title: title, trailing: trailing))
     }
