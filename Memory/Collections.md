@@ -3,7 +3,7 @@ scope: Sequence-driven interactive primitives — own the gesture/animation of m
 globs:
   - Sources/Collections/**
 keywords: [IMCardStack, IMCarousel, IMChipGroup, IMPageIndicator, IMTabs, IMTab, swipe, fling, pager, peek, FlowLayout, Layout protocol, chip, matchedGeometryEffect, result builder, paging, DragGesture, predictedEndTranslation, imClampIndex, IndexClamp, visibleWindowIDs, withAnimation completion, resolved, resolvedOrNil, accessibilityAdjustableAction, accessibilityAction]
-updated: 2026-07-05
+updated: 2026-10-30
 ---
 
 # Collections
@@ -50,9 +50,9 @@ Two init paths. In both, the `selection:` binding comes BEFORE the defaulted `sp
 - String keypath: `IMChipGroup(items, id:, label: \.name, selection:, spacing:)` (extension where `Label == Text`).
 - Custom `@ViewBuilder` label: the trailing closure is the `label:` param — `IMChipGroup(items, id:, selection:, spacing:, label: { item in ... })`, usually written as a trailing closure `IMChipGroup(items, id:, selection:) { item in ... }`.
 
-Both type-erase into `makeLabel: (Item) -> AnyView` so `body` never branches. Chip **treatment is fixed** for consistency: `.font(.caption.weight(.semibold))`, horizontal pad `spacing.md`, vertical pad `spacing.xs + 2` (the `+2` `verticalPadBoost` sits chips between the xs/sm steps), `Capsule(style: .continuous)` filled with `Color.accentColor` when selected else `IMTheme.neutralFill`, `imHairline` width `IMTheme.hairlineWidth` unless selected (width 0). Selected label is hardcoded `Color.white` (accent tints are saturated enough that white reads in both schemes). Toggle animates with `tokens.motion.selectionFade`.
+Both populate `makeLabel: (Item) -> Label` (no type erasure; the private `ChipLabelView<Label>` is generic too) so `body` never branches. Chip **treatment is fixed** for consistency: `.font(.caption.weight(.semibold))`, horizontal pad `spacing.md`, vertical pad `spacing.xs + 2` (the `+2` `verticalPadBoost` sits chips between the xs/sm steps), `Capsule(style: .continuous)` filled with `Color.accentColor` when selected else `IMTheme.neutralFill`, `imHairline` width `IMTheme.hairlineWidth` unless selected (width 0). Selected label is hardcoded `Color.white` (accent tints are saturated enough that white reads in both schemes). Toggle animates with `tokens.motion.selectionFade`.
 
-Wrapping is a **custom `FlowLayout: Layout`** (the SwiftUI `Layout` protocol, not an HStack — SwiftUI has no wrapping stack). Greedy left-to-right: a row fills until the next item won't fit, then breaks; row height = tallest item. It caches computed `[Row]` keyed by container width (`CacheData.width`/`.rows`) so `placeSubviews` reuses the work `sizeThatFits` did in the same cycle; `updateCache` resets on subview change.
+Wrapping is a **custom `FlowLayout: Layout`** (the SwiftUI `Layout` protocol, not an HStack — SwiftUI has no wrapping stack). Greedy left-to-right: a row fills until the next item won't fit, then breaks; row height = tallest item. An item whose ideal width exceeds the container is clamped — re-measured at `ProposedViewSize(width: maxWidth, height: nil)` so its label wraps; only a rigid (fixed-width) label still overflows. `makeCache`/`updateCache` measure every subview at `.unspecified` once (`CacheData.sizes`); computed `[Row]` are cached keyed by container width (`CacheData.width`/`.rows`) so `placeSubviews` reuses the work `sizeThatFits` did in the same cycle and a new width redoes only row breaking.
 
 ## IMPageIndicator (PageIndicator.swift)
 

@@ -115,6 +115,10 @@ public struct IMSwipeableRow<Content: View>: View {
     @State private var dragTranslation: CGFloat = 0
     /// Fallback open-state when no external `isOpen` binding is supplied.
     @State private var internalIsOpen = false
+    /// Set on the first drag or open and never reset — a row that is never
+    /// swiped never builds its tray, and one that has been keeps it mounted
+    /// so the close animation never races an unmount.
+    @State private var hasRevealedTray = false
 
     /// Whether the tray is snapped open. Reads/writes the caller's `isOpen`
     /// binding when one was supplied, otherwise the internal `@State` — so a
@@ -140,36 +144,47 @@ public struct IMSwipeableRow<Content: View>: View {
     }
 
     public var body: some View {
-        ZStack(alignment: .trailing) {
-            actionTray
-                // The tray lives behind the row at all times; hide it from
-                // VoiceOver while closed so a resting row doesn't announce
-                // phantom "Delete"/"Archive" buttons.
-                .accessibilityHidden(!isOpen)
-            content
-                .offset(x: displayedOffset)
-                // While open, a clear catcher over the shifted row swallows its
-                // own taps and closes instead — so the gesture never leaks
-                // through to whatever the row would otherwise do on tap.
-                .overlay {
-                    if isOpen {
-                        Color.clear
-                            .contentShape(Rectangle())
-                            .onTapGesture { close() }
-                    }
+        content
+            .offset(x: displayedOffset)
+            // While open, a clear catcher over the shifted row swallows its
+            // own taps and closes instead — so the gesture never leaks
+            // through to whatever the row would otherwise do on tap.
+            .overlay {
+                if isOpen {
+                    Color.clear
+                        .contentShape(Rectangle())
+                        .onTapGesture { close() }
                 }
-                // VoiceOver can't perform the swipe, so surface each action as a
-                // rotor custom action on the row — routed through the same
-                // `trigger` path a tap takes, so the row still closes around the
-                // call.
-                .accessibilityActions {
-                    ForEach(actions.indices, id: \.self) { index in
-                        Button(actions[index].title) { trigger(actions[index]) }
-                    }
+            }
+            // VoiceOver can't perform the swipe, so surface each action as a
+            // rotor custom action on the row — routed through the same
+            // `trigger` path a tap takes, so the row still closes around the
+            // call.
+            .accessibilityActions {
+                ForEach(actions.indices, id: \.self) { index in
+                    Button(actions[index].title) { trigger(actions[index]) }
                 }
-        }
-        .clipped()
-        .modifier(SwipeGestureModifier(enabled: !actions.isEmpty, gesture: dragGesture))
+            }
+            // The tray sits behind the row as a background so it takes
+            // exactly the row's height — it never stretches the row in a
+            // height-limited container. Mounted from the first reveal
+            // (`isOpen` covers an external open in the same transaction);
+            // `.identity` keeps an animated open from fading it in.
+            .background(alignment: .trailing) {
+                if hasRevealedTray || isOpen {
+                    actionTray
+                        // Hide the tray from VoiceOver while closed so a
+                        // resting row doesn't announce phantom
+                        // "Delete"/"Archive" buttons.
+                        .accessibilityHidden(!isOpen)
+                        .transition(.identity)
+                }
+            }
+            .clipped()
+            .onChange(of: isOpen, initial: true) { _, open in
+                if open, !hasRevealedTray { hasRevealedTray = true }
+            }
+            .modifier(SwipeGestureModifier(enabled: !actions.isEmpty, gesture: dragGesture))
     }
 
     // MARK: - Tray
@@ -255,6 +270,7 @@ public struct IMSwipeableRow<Content: View>: View {
     private var dragGesture: some Gesture {
         DragGesture(minimumDistance: 12)
             .onChanged { value in
+                if !hasRevealedTray { hasRevealedTray = true }
                 dragTranslation = value.translation.width
             }
             .onEnded { value in

@@ -25,9 +25,9 @@ public struct IMChipGroup<Item, ID, Label: View>: View where ID: Hashable {
 
     private let items: [Item]
     private let idKeyPath: KeyPath<Item, ID>
-    /// Type-erased label factory. Both init paths populate this so `body`
-    /// doesn't need to branch on label kind.
-    private let makeLabel: (Item) -> AnyView
+    /// Label factory. Both init paths populate this so `body` doesn't need
+    /// to branch on label kind.
+    private let makeLabel: (Item) -> Label
     private let spacing: CGFloat?
     @Binding private var selection: Set<ID>
 
@@ -47,7 +47,7 @@ public struct IMChipGroup<Item, ID, Label: View>: View where ID: Hashable {
     ) {
         self.items = items
         self.idKeyPath = id
-        self.makeLabel = { AnyView(label($0)) }
+        self.makeLabel = label
         self.spacing = spacing
         self._selection = selection
     }
@@ -90,7 +90,7 @@ extension IMChipGroup where Label == Text {
     ) {
         self.items = items
         self.idKeyPath = id
-        self.makeLabel = { AnyView(Text($0[keyPath: label])) }
+        self.makeLabel = { Text($0[keyPath: label]) }
         self.spacing = spacing
         self._selection = selection
     }
@@ -98,25 +98,25 @@ extension IMChipGroup where Label == Text {
 
 // MARK: - Chip
 
-/// Fixed-treatment chip that renders a type-erased label view inside the
-/// standard capsule. Both the string-keypath and custom-view-label paths
-/// produce an `AnyView` label, so this single struct handles both.
+/// Fixed-treatment chip that renders the caller's label view inside the
+/// standard capsule. Generic over the label, so the string-keypath (`Text`)
+/// and custom-view-label paths share this single struct.
 ///
 /// Visual constants — selected label color and vertical-padding boost — are
 /// centralised here so neither init path needs to duplicate them.
-private struct ChipLabelView: View {
+private struct ChipLabelView<Label: View>: View {
     /// Label color on the accent-filled selected capsule. Fixed white: the
     /// system accent tints are saturated enough that white stays legible in
     /// both color schemes, and matching the system's tinted-control look
     /// matters more than tracking `Text.primary`.
-    private static let selectedLabel = Color.white
+    private static var selectedLabel: Color { .white }
 
     /// Extra vertical padding beyond `spacing.xs` — chips sit between the
     /// `xs` and `sm` steps by design, tall enough to read as pills without
     /// bulking up to row height.
-    private static let verticalPadBoost: CGFloat = 2
+    private static var verticalPadBoost: CGFloat { 2 }
 
-    let label: AnyView
+    let label: Label
     let isSelected: Bool
     let action: () -> Void
 
@@ -147,24 +147,28 @@ private struct ChipLabelView: View {
 
 /// Greedy left-to-right wrapping layout. Each row fills until the next item
 /// won't fit, then breaks. Row height matches the tallest item in the row.
+/// An item wider than the container is clamped to it — re-measured at the
+/// container width so its label wraps instead of overflowing.
 ///
-/// Caches the computed rows keyed by container width so `placeSubviews` can
-/// reuse the work `sizeThatFits` did earlier in the same layout cycle.
-/// SwiftUI invalidates the cache via `updateCache` when subviews change.
+/// Caches each subview's ideal size once per `updateCache` (SwiftUI calls it
+/// when subviews change), plus the computed rows keyed by container width so
+/// `placeSubviews` can reuse the work `sizeThatFits` did earlier in the same
+/// layout cycle — a new width redoes only the row breaking.
 private struct FlowLayout: Layout {
     let spacing: CGFloat
 
     struct CacheData {
+        var sizes: [CGSize] = []
         var width: CGFloat = .nan
         var rows: [Row] = []
     }
 
     func makeCache(subviews: Subviews) -> CacheData {
-        CacheData()
+        CacheData(sizes: subviews.map { $0.sizeThatFits(.unspecified) })
     }
 
     func updateCache(_ cache: inout CacheData, subviews: Subviews) {
-        cache = CacheData()
+        cache = makeCache(subviews: subviews)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout CacheData) -> CGSize {
@@ -201,17 +205,19 @@ private struct FlowLayout: Layout {
         if cache.width == maxWidth, !cache.rows.isEmpty {
             return cache.rows
         }
-        let computed = layoutRows(maxWidth: maxWidth, subviews: subviews)
+        let computed = layoutRows(maxWidth: maxWidth, sizes: cache.sizes, subviews: subviews)
         cache.width = maxWidth
         cache.rows = computed
         return computed
     }
 
-    private func layoutRows(maxWidth: CGFloat, subviews: Subviews) -> [Row] {
+    private func layoutRows(maxWidth: CGFloat, sizes: [CGSize], subviews: Subviews) -> [Row] {
         var rows: [Row] = []
         var current = Row()
-        for (index, subview) in subviews.enumerated() {
-            let size = subview.sizeThatFits(.unspecified)
+        for (index, ideal) in sizes.enumerated() {
+            let size = ideal.width > maxWidth
+                ? subviews[index].sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+                : ideal
             let projectedWidth = current.items.isEmpty ? size.width : current.width + spacing + size.width
             if projectedWidth > maxWidth, !current.items.isEmpty {
                 rows.append(current)

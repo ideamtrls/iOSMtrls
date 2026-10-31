@@ -63,7 +63,7 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
     }
 
     /// Forwards the latest items, content closure, and resolved tokens to
-    /// the coordinator, which diffs and re-snapshots as needed.
+    /// the coordinator, which re-snapshots only on a structural change.
     public func updateUIView(_ uiView: UICollectionView, context: Context) {
         context.coordinator.update(
             items: items,
@@ -78,17 +78,47 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
         Coordinator(items: items, idKeyPath: idKeyPath, content: content, itemsBinding: $items)
     }
 
+    /// Observable source the hosted cells read from. `update` only assigns
+    /// here: field edits — and the content closure's captured state — reach
+    /// the visible cells through observation instead of a reconfigure pass.
+    @MainActor @Observable
+    fileprivate final class CellModel {
+        /// First-wins on duplicate ids, matching a linear `first(where:)`.
+        var itemsByID: [ID: Item]
+        var content: (Item) -> Content
+
+        init(itemsByID: [ID: Item], content: @escaping (Item) -> Content) {
+            self.itemsByID = itemsByID
+            self.content = content
+        }
+    }
+
+    /// Root view of each hosted cell — resolves its item by id at render
+    /// time, so a reused cell only needs its id swapped.
+    fileprivate struct CellView: View {
+        let id: ID
+        let model: CellModel
+
+        var body: some View {
+            if let item = model.itemsByID[id] {
+                model.content(item)
+            }
+        }
+    }
+
     /// UIKit-side owner of the diffable data source, cell registration, and
-    /// drag/drop delegation. Holds its own copy of `items` (the cell
-    /// registration and reorder handler need synchronous access) and writes
-    /// committed reorders back through the SwiftUI binding.
+    /// drag/drop delegation. Holds its own copy of the item ids (the reorder
+    /// handler and the structural diff need synchronous access) plus the
+    /// observable cell model, and writes committed reorders back through the
+    /// SwiftUI binding.
     public final class Coordinator: NSObject, UICollectionViewDragDelegate, UICollectionViewDropDelegate {
-        fileprivate var items: [Item]
+        /// Item ids in display order — the diffable snapshot's contents.
+        private var ids: [ID]
         /// Resolved style tokens from the representable's environment —
         /// refreshed on every `updateUIView` so cell margins track overrides.
         fileprivate var tokens: IMTokens = .standard
         private let idKeyPath: KeyPath<Item, ID>
-        private var content: (Item) -> Content
+        private let model: CellModel
         private let itemsBinding: Binding<[Item]>
         private weak var collectionView: UICollectionView?
         private var dataSource: UICollectionViewDiffableDataSource<Int, ID>?
@@ -99,22 +129,23 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
             content: @escaping (Item) -> Content,
             itemsBinding: Binding<[Item]>
         ) {
-            self.items = items
+            self.ids = items.map { $0[keyPath: idKeyPath] }
             self.idKeyPath = idKeyPath
-            self.content = content
+            self.model = CellModel(itemsByID: Self.lookup(items, idKeyPath: idKeyPath), content: content)
             self.itemsBinding = itemsBinding
+        }
+
+        private static func lookup(_ items: [Item], idKeyPath: KeyPath<Item, ID>) -> [ID: Item] {
+            Dictionary(items.map { ($0[keyPath: idKeyPath], $0) }, uniquingKeysWith: { first, _ in first })
         }
 
         func attach(to collectionView: UICollectionView) {
             self.collectionView = collectionView
 
             let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ID> { [weak self] cell, _, id in
-                guard
-                    let self,
-                    let item = self.items.first(where: { $0[keyPath: self.idKeyPath] == id })
-                else { return }
+                guard let self else { return }
                 cell.contentConfiguration = UIHostingConfiguration {
-                    self.content(item)
+                    CellView(id: id, model: self.model)
                 }
                 .margins(.horizontal, self.tokens.spacing.lg)
                 .margins(.vertical, self.tokens.spacing.xs)
@@ -128,10 +159,8 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
             ds.reorderingHandlers.didReorder = { [weak self] transaction in
                 guard let self else { return }
                 let orderedIDs = transaction.finalSnapshot.itemIdentifiers
-                let reordered = orderedIDs.compactMap { id in
-                    self.items.first(where: { $0[keyPath: self.idKeyPath] == id })
-                }
-                self.items = reordered
+                let reordered = orderedIDs.compactMap { self.model.itemsByID[$0] }
+                self.ids = orderedIDs
                 self.itemsBinding.wrappedValue = reordered
             }
             self.dataSource = ds
@@ -141,29 +170,32 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
             guard let dataSource else { return }
             var snapshot = NSDiffableDataSourceSnapshot<Int, ID>()
             snapshot.appendSections([0])
-            snapshot.appendItems(items.map { $0[keyPath: idKeyPath] })
+            snapshot.appendItems(ids)
             dataSource.apply(snapshot, animatingDifferences: animated)
         }
 
         func update(items: [Item], content: @escaping (Item) -> Content, tokens: IMTokens) {
-            let oldIDs = self.items.map { $0[keyPath: idKeyPath] }
-            self.items = items
-            self.content = content
+            let newIDs = items.map { $0[keyPath: idKeyPath] }
+            let tokensChanged = tokens != self.tokens
             self.tokens = tokens
+            // A caller-side field edit (e.g. `task.done.toggle()`) reaches the
+            // hosted cells through observation — surviving cells of a
+            // structural change included — so nothing is reconfigured here.
+            model.itemsByID = Self.lookup(items, idKeyPath: idKeyPath)
+            model.content = content
 
             guard let dataSource else { return }
-            let newIDs = items.map { $0[keyPath: idKeyPath] }
-
-            if oldIDs != newIDs {
+            if newIDs != ids {
                 // Structural change (add / remove / reorder) — apply a new
                 // snapshot so the collection view animates the diff.
+                ids = newIDs
                 applySnapshot(animated: true)
-            } else {
-                // Same items in the same order, but a caller-side mutation may
-                // have flipped a field (e.g. `task.done.toggle()`). Reconfigure
-                // so each cell's hosted SwiftUI view re-evaluates.
+            }
+            if tokensChanged {
+                // Margins live on the hosting configuration, outside SwiftUI's
+                // reach — reconfigure so every cell picks up the new spacing.
                 var snap = dataSource.snapshot()
-                snap.reconfigureItems(newIDs)
+                snap.reconfigureItems(snap.itemIdentifiers)
                 dataSource.apply(snap, animatingDifferences: false)
             }
         }

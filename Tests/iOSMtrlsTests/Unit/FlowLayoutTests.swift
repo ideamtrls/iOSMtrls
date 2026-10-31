@@ -30,8 +30,18 @@ final class FlowLayoutTests: XCTestCase {
         XCTAssertEqual(result.chipOrigins, [CGPoint(x: 0, y: 0), CGPoint(x: 60, y: 0), CGPoint(x: 0, y: 42)])
     }
 
-    func testOversizedItemGetsItsOwnRowUnshrunk() {
-        // A 400pt chip in a 300pt container is placed alone at full width.
+    func testOversizedItemIsClampedToContainerOnItsOwnRow() {
+        // A chip that would be 400pt in a 300pt container is re-proposed the
+        // container width, so its flexible label shrinks to 276 (300 - 24).
+        let result = layOut(labels: [(26, 20), (376, 20), (26, 20)], spacing: 10, width: 300, flexibleLabels: true)
+        XCTAssertEqual(result.chipOrigins, [CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 42), CGPoint(x: 0, y: 84)])
+        XCTAssertEqual(result.labelWidths, [26, 276, 26])
+        XCTAssertEqual(result.size, CGSize(width: 300, height: 32 * 3 + 10 * 2))
+    }
+
+    func testRigidOversizedItemGetsItsOwnRowUnshrunk() {
+        // A fixed-width 400pt chip can't take the clamp: it's still placed
+        // alone and reported at its real width.
         let result = layOut(labels: [(26, 20), (376, 20), (26, 20)], spacing: 10, width: 300)
         XCTAssertEqual(result.chipOrigins, [CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 42), CGPoint(x: 0, y: 84)])
         XCTAssertEqual(result.size, CGSize(width: 400, height: 32 * 3 + 10 * 2))
@@ -72,12 +82,16 @@ final class FlowLayoutTests: XCTestCase {
     private struct Result {
         var size: CGSize
         var chipOrigins: [CGPoint]
+        var labelWidths: [CGFloat]
     }
 
+    /// `flexibleLabels` makes each label's width ideal rather than fixed, so
+    /// a narrower proposal can shrink it.
     private func layOut(
         labels: [(CGFloat, CGFloat)],
         spacing: CGFloat?,
         width: CGFloat?,
+        flexibleLabels: Bool = false,
         tokens: @escaping (inout IMTokens) -> Void = { _ in },
         file: StaticString = #filePath,
         line: UInt = #line
@@ -87,7 +101,12 @@ final class FlowLayoutTests: XCTestCase {
         let space = NamedCoordinateSpace.named("flow")
         let group = IMChipGroup(boxes, id: \.id, selection: .constant([]), spacing: spacing) { box in
             Color.clear
-                .frame(width: box.size.width, height: box.size.height)
+                .frame(
+                    minWidth: flexibleLabels ? nil : box.size.width,
+                    idealWidth: box.size.width,
+                    maxWidth: box.size.width
+                )
+                .frame(height: box.size.height)
                 .recordFrame(into: recorder, id: box.id, in: space)
         }
         .coordinateSpace(space)
@@ -107,6 +126,7 @@ final class FlowLayoutTests: XCTestCase {
             }
             return CGPoint(x: frame.minX - Self.chipPadding.width / 2, y: frame.minY - Self.chipPadding.height / 2)
         }
-        return Result(size: recorder.size ?? CGSize(width: -1, height: -1), chipOrigins: origins)
+        let labelWidths = boxes.map { recorder.frames[$0.id]?.width ?? -1 }
+        return Result(size: recorder.size ?? CGSize(width: -1, height: -1), chipOrigins: origins, labelWidths: labelWidths)
     }
 }
