@@ -6,7 +6,7 @@ struct ListCardPage: View {
         id: "listCard",
         category: .lists,
         title: "List Card",
-        summary: "Card-shaped list item with block padding",
+        summary: "Card-shaped list item with row padding",
         systemImage: "rectangle.on.rectangle",
         keywords: ["IMListCard", "card", "imCard", "padding", "imRowPadding", "row", "cell"],
         related: ["listRow", "reorderableCardList", "card", "cardButton"]

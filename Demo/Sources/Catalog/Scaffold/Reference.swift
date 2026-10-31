@@ -34,7 +34,8 @@ struct ComponentParameter: Identifiable, Hashable, Sendable {
 }
 
 /// The Parameters table: a four-column grid on regular width, stacked rows on
-/// compact width.
+/// compact width. Each parameter is a row: 22 pt above and below its text and
+/// 16 pt at the sides, like every library row.
 struct ParameterTable: View {
     let parameters: [ComponentParameter]
 
@@ -48,39 +49,44 @@ struct ParameterTable: View {
                 stacked
             }
         }
-        .imCard(padding: .imBlock)
+        .imCard()
     }
 
+    /// Grid cells can't take `.imRowPadding()` (it spans the width), so each
+    /// cell carries the row's top and bottom padding and the grid the sides.
     private var grid: some View {
-        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: IMTheme.Spacing.lg, verticalSpacing: IMTheme.Spacing.md) {
+        Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: IMTheme.Spacing.lg, verticalSpacing: 0) {
             GridRow {
                 ForEach(["Name", "Type", "Default", "Purpose"], id: \.self) { heading in
                     Text(heading)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(IMTheme.Text.secondary)
+                        .rowCell()
                 }
             }
             ForEach(parameters) { parameter in
                 IMDivider()
                     .gridCellColumns(4)
                 GridRow {
-                    code(parameter.name, weight: .semibold)
-                    code(parameter.type, color: IMTheme.Text.secondary)
-                    code(parameter.defaultValue ?? "—", color: IMTheme.Text.secondary)
+                    code(parameter.name, weight: .semibold).rowCell()
+                    code(parameter.type, color: IMTheme.Text.secondary).rowCell()
+                    code(parameter.defaultValue ?? "—", color: IMTheme.Text.secondary).rowCell()
                     Text(markdown: parameter.purpose)
                         .font(.subheadline)
                         .foregroundStyle(IMTheme.Text.primary)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .rowCell()
                 }
             }
         }
+        .padding(.horizontal, IMTheme.Spacing.lg)
     }
 
     private var stacked: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(parameters) { parameter in
                 if parameter.id != parameters.first?.id {
-                    IMDivider()
+                    IMDivider(inset: IMTheme.Spacing.lg)
                 }
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                     code(parameter.name, weight: .semibold)
@@ -101,7 +107,7 @@ struct ParameterTable: View {
                         .font(.footnote)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .imRowPadding()
             }
         }
     }
@@ -111,6 +117,13 @@ struct ParameterTable: View {
             .font(.subheadline.monospaced().weight(weight))
             .foregroundStyle(color)
             .environment(\.layoutDirection, .leftToRight)
+    }
+}
+
+private extension View {
+    /// A grid cell's share of the row rule: the row's top and bottom padding.
+    func rowCell() -> some View {
+        padding(.vertical, IMTheme.rowVerticalPadding)
     }
 }
 
@@ -149,7 +162,8 @@ struct AccessibilityNote: Identifiable, Hashable, Sendable {
     static func contrast(_ text: String) -> Self { .init(topic: .contrast, text: text) }
 }
 
-/// The Accessibility notes: icon, topic, and note per row, in one card.
+/// The Accessibility notes: icon, topic, and note per row, in one card. Each
+/// note is a row: 22 pt above and below its text and 16 pt at the sides.
 struct AccessibilityNotes: View {
     let notes: [AccessibilityNote]
 
@@ -157,10 +171,10 @@ struct AccessibilityNotes: View {
     @ScaledMetric(relativeTo: .subheadline) private var iconColumnWidth = 24.0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+        VStack(alignment: .leading, spacing: 0) {
             ForEach(notes) { note in
                 if note.id != notes.first?.id {
-                    IMDivider()
+                    IMDivider(inset: IMTheme.Spacing.lg)
                 }
                 HStack(alignment: .firstTextBaseline, spacing: IMTheme.Spacing.md) {
                     Image(systemName: note.topic.systemImage)
@@ -179,9 +193,10 @@ struct AccessibilityNotes: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .imRowPadding()
             }
         }
-        .imCard(padding: .imBlock)
+        .imCard()
     }
 }
 
