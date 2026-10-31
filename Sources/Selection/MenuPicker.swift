@@ -8,7 +8,9 @@ import SwiftUI
 /// the caller's card/section provides the surface.
 ///
 /// Visual: leading label slot (caller's headline), trailing "current value
-/// chevron.down" cluster (fixed). Tap anywhere on the row opens the menu.
+/// chevron.down" cluster (fixed). At accessibility text sizes the cluster
+/// moves under the label, aligned to its leading edge. Tap anywhere on the
+/// row opens the menu.
 ///
 /// The generic `Label` slot lets callers supply icons, attributed strings,
 /// or composite views for the leading area while keeping the fixed treatment
@@ -73,10 +75,10 @@ public struct IMMenuPicker<Value: Hashable, Label: View>: View {
                 }
             }
         } label: {
-            HStack(spacing: tokens.spacing.md) {
+            // The value cluster stacks under the label at accessibility sizes.
+            IMPickerRowStack(controlAtAccessibilitySizes: .underLabel) {
                 label
-                    .imPickerRowLabel()
-
+            } control: {
                 HStack(spacing: tokens.spacing.xs) {
                     Text(display(selection))
                         .font(.subheadline)

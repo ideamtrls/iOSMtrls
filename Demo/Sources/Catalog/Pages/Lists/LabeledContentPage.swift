@@ -49,7 +49,7 @@ struct LabeledContentPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the label then the value, as SwiftUI's own `LabeledContent` does. The row isn't a button and adds no traits."),
-        .dynamicType("Both texts scale with text size and wrap. The row keeps 22 pt above and below its text, like every other row, and grows taller to fit."),
+        .dynamicType("Both texts scale with text size and wrap. At accessibility sizes the value moves under the label, as close as a subtitle sits to its title. The row keeps 22 pt above and below its text, like every other row, and grows taller to fit."),
         .reduceMotion("No motion."),
     ]
 }

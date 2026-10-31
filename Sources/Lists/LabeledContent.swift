@@ -5,33 +5,61 @@ import SwiftUI
 /// label/value. Padded with the row recipe (`.imRowPadding()`: 16 sides,
 /// 22 top/bottom), so it lines up with every other row.
 ///
+/// The value sits trailing; at accessibility text sizes
+/// (`DynamicTypeSize.isAccessibilitySize`) it moves under the label, aligned
+/// to its leading edge and as close as a list row's subtitle sits to its
+/// title, in the same font and color.
+///
 /// Like `IMListRow`, it paints its own `IMTheme.Surface.primary` fill only
 /// when standing on the page (`\.imSurfaceStyle == .elevated`); inside a
 /// `.imCard()` (`.flat`) it paints none, so the card's rounded corners show.
 public struct IMRowLabeledContentStyle: LabeledContentStyle {
     @Environment(\.imTokens) private var tokens
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Creates the row style. Prefer the `.imRow` static accessor at call sites.
     nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: tokens.spacing.md) {
-            configuration.label
-                .font(tokens.typography.rowTitle)
-                .foregroundStyle(IMTheme.Text.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
+        labelAndValue(configuration)
+            .imRowPadding()
+            .imFlatRowSurface()
+    }
 
-            configuration.content
-                .font(tokens.typography.body)
-                .foregroundStyle(IMTheme.Text.secondary)
+    /// Label and value side by side — or, at an accessibility text size, the
+    /// value under the label at the list row's title/subtitle spacing, so text
+    /// sits under text the way a subtitle does.
+    @ViewBuilder private func labelAndValue(_ configuration: Configuration) -> some View {
+        if dynamicTypeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: listRowTitleSubtitleSpacing) {
+                label(configuration)
+                value(configuration)
+            }
+        } else {
+            HStack(spacing: tokens.spacing.md) {
+                label(configuration)
+                value(configuration)
+            }
         }
-        .imRowPadding()
-        .imFlatRowSurface()
+    }
+
+    private func label(_ configuration: Configuration) -> some View {
+        configuration.label
+            .font(tokens.typography.rowTitle)
+            .foregroundStyle(IMTheme.Text.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func value(_ configuration: Configuration) -> some View {
+        configuration.content
+            .font(tokens.typography.body)
+            .foregroundStyle(IMTheme.Text.secondary)
     }
 }
 
 extension LabeledContentStyle where Self == IMRowLabeledContentStyle {
     /// Full-bleed label/value row on `IMTheme.Surface.primary` — or on the
-    /// enclosing card's surface when placed inside a `.imCard()`.
+    /// enclosing card's surface when placed inside a `.imCard()`. The value
+    /// sits trailing, and under the label at accessibility text sizes.
     public static var imRow: IMRowLabeledContentStyle { .init() }
 }
 

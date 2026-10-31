@@ -19,7 +19,6 @@ public struct IMColorPicker: View {
     public let label: String
     @Binding public var selection: Color
     public let supportsOpacity: Bool
-    @Environment(\.imTokens) private var tokens
 
     /// Creates a color-picker row. `supportsOpacity` passes through to the
     /// system picker — set it `false` to hide the opacity slider.
@@ -34,10 +33,11 @@ public struct IMColorPicker: View {
     }
 
     public var body: some View {
-        HStack(spacing: tokens.spacing.md) {
+        // The swatch is a small fixed-size control: it stays trailing at
+        // every text size.
+        IMPickerRowStack(controlAtAccessibilitySizes: .trailing) {
             Text(label)
-                .imPickerRowLabel()
-
+        } control: {
             // Pass the real label into the stock ColorPicker so VoiceOver names
             // the color well, then hide it visually — the leading Text carries
             // the on-screen label.

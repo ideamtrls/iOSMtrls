@@ -2,8 +2,9 @@ import SwiftUI
 
 /// Gap between the title and subtitle lines — tighter than `spacing.xs` so
 /// the pair reads as one text block, not two stacked rows. Used by
-/// `IMListRowStringLabel`.
-private let listRowTitleSubtitleSpacing: CGFloat = 2
+/// `IMListRowStringLabel`, and by the `.imRow` `LabeledContent` style for the
+/// value it stacks under the label at accessibility text sizes.
+let listRowTitleSubtitleSpacing: CGFloat = 2
 
 /// Full-bleed row for vertical lists. Fills the available width with
 /// `IMTheme.Surface.primary`, no rounded corners, no shadow — meant to sit
@@ -31,6 +32,13 @@ private let listRowTitleSubtitleSpacing: CGFloat = 2
 /// Sits to the right of any caller-supplied trailing content, so a row can
 /// pair a status tag (or value label) with the chevron.
 ///
+/// At accessibility text sizes (`DynamicTypeSize.isAccessibilitySize`) the
+/// trailing content moves under the text, aligned to the text's leading edge
+/// (past the leading slot) and `spacing.sm` below it, leaving the text column
+/// its full width. The chevron stays at the trailing edge and the leading
+/// slot stays put. A row with no trailing content lays out the same at every
+/// size.
+///
 /// The `content` slot replaces the default title/subtitle VStack — use the
 /// `title:`/`subtitle:` convenience inits to get the standard text rendering
 /// (an `IMListRowStringLabel`) without supplying a custom slot. On the string
@@ -51,12 +59,14 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
     /// when built with a convenience init that omits it.
     public let leading: Leading
     /// Slot after the text block — status tag, value label. Sits before the
-    /// chevron when both are present.
+    /// chevron when both are present, and under the text block at
+    /// accessibility text sizes.
     public let trailing: Trailing
     /// Text-area content rendered where the title/subtitle VStack sits.
     public let content: Content
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     /// Designated init — supply a fully custom `content` slot in place of the
     /// default title/subtitle VStack. Each builder runs once, here.
@@ -75,31 +85,57 @@ public struct IMListRow<Leading: View, Trailing: View, Content: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: tokens.spacing.md) {
-            leading
-            content
-            Spacer(minLength: tokens.spacing.sm)
-            trailing
-            if showsChevron {
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(IMTheme.Icon.muted)
+        slots
+            // The row recipe: 22 above and below the content, 16 at the sides.
+            .imRowPadding()
+            // Own fill on the page, none inside a card (see `imFlatRowSurface`).
+            .imFlatRowSurface()
+            // Selection ring is slightly thicker than the system hairline so
+            // selected rows stand out against neighbors. `strokeBorder` keeps
+            // the entire stroke inside the row bounds — a plain `.stroke` would
+            // center on the path, putting half the line outside the row, which
+            // visually thins whichever edge is clipped by an adjacent row.
+            .overlay {
+                if isSelected {
+                    Rectangle()
+                        .strokeBorder(IMTheme.selectionRing, lineWidth: IMTheme.selectionRingWidth)
+                }
+            }
+    }
+
+    /// Leading, text, trailing, and chevron side by side — or, at an
+    /// accessibility text size, with the trailing content under the text, so
+    /// a wide accessory (an `IMTag` never wraps) doesn't squeeze the text
+    /// column. The leading slot and the chevron keep their places, centered
+    /// on the text column; a row with no trailing content stays side by side.
+    @ViewBuilder private var slots: some View {
+        if dynamicTypeSize.isAccessibilitySize && Trailing.self != EmptyView.self {
+            HStack(spacing: tokens.spacing.md) {
+                leading
+                VStack(alignment: .leading, spacing: tokens.spacing.sm) {
+                    content
+                    trailing
+                }
+                Spacer(minLength: tokens.spacing.sm)
+                chevron
+            }
+        } else {
+            HStack(spacing: tokens.spacing.md) {
+                leading
+                content
+                Spacer(minLength: tokens.spacing.sm)
+                trailing
+                chevron
             }
         }
-        // The row recipe: 22 above and below the content, 16 at the sides.
-        .imRowPadding()
-        // Own fill on the page, none inside a card (see `imFlatRowSurface`).
-        .imFlatRowSurface()
-        // Selection ring is slightly thicker than the system hairline so
-        // selected rows stand out against neighbors. `strokeBorder` keeps
-        // the entire stroke inside the row bounds — a plain `.stroke` would
-        // center on the path, putting half the line outside the row, which
-        // visually thins whichever edge is clipped by an adjacent row.
-        .overlay {
-            if isSelected {
-                Rectangle()
-                    .strokeBorder(IMTheme.selectionRing, lineWidth: IMTheme.selectionRingWidth)
-            }
+    }
+
+    /// The trailing drill-down glyph, when `showsChevron` asks for it.
+    @ViewBuilder private var chevron: some View {
+        if showsChevron {
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(IMTheme.Icon.muted)
         }
     }
 }

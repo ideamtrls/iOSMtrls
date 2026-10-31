@@ -8,16 +8,15 @@ import SwiftUI
 /// label. Callers can opt into a multi-line label by passing a custom
 /// `VStack` inside the `Toggle { ... }` closure.
 public struct IMRowToggleStyle: ToggleStyle {
-    @Environment(\.imTokens) private var tokens
-
     /// Creates the row toggle style.
     nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        HStack(spacing: tokens.spacing.md) {
+        // The switch is a small fixed-size control: it stays trailing at
+        // every text size, as the system's own toggle rows do.
+        IMPickerRowStack(controlAtAccessibilitySizes: .trailing) {
             configuration.label
-                .imPickerRowLabel()
-
+        } control: {
             // Name the switch for VoiceOver by handing it the real label, then
             // hide it — the leading label carries the on-screen text.
             Toggle(isOn: configuration.$isOn) { configuration.label }

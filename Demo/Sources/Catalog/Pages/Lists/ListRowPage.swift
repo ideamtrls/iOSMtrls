@@ -93,7 +93,7 @@ struct ListRowPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the title and subtitle as text. The row is not a button and adds no traits; the chevron is decorative, and selection is only visual, so attach your own tap and `accessibilityAddTraits(.isSelected)` where needed."),
-        .dynamicType("Title uses the headline style and subtitle the caption style. Both wrap, so long text or a larger text size makes the row taller rather than cutting words off; `.lineLimit(1)` keeps each to one line, truncating. A row is as tall as its text plus 22 pt above and below, so a row without a subtitle is shorter, and every row grows with text size."),
+        .dynamicType("Title uses the headline style and subtitle the caption style. Both wrap, so long text or a larger text size makes the row taller rather than cutting words off; `.lineLimit(1)` keeps each to one line, truncating. A row is as tall as its text plus 22 pt above and below, so a row without a subtitle is shorter, and every row grows with text size. At accessibility sizes the trailing slot moves under the text, aligned with it past the leading icon, so a tag never squeezes the title; the chevron stays at the trailing edge."),
         .contrast("Title uses `IMTheme.Text.primary` and subtitle `IMTheme.Text.secondary` on `Surface.primary`."),
         .reduceMotion("No motion."),
     ]

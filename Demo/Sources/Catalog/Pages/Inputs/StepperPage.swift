@@ -65,7 +65,7 @@ struct StepperPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("The string form reads “Guests, 2, adjustable”; swipe up or down to change it. The `@ViewBuilder` form doesn't name the stepper, so add `.accessibilityLabel` to your label content."),
-        .dynamicType("The title uses the headline style and wraps; the value readout keeps monospaced digits. The row grows with the text."),
+        .dynamicType("The title uses the headline style and wraps; the value readout keeps monospaced digits. At accessibility sizes the minus and plus buttons move under the title, aligned with its leading edge. The row grows with the text."),
         .reduceMotion("No motion. Buttons are the system stepper."),
     ]
 }

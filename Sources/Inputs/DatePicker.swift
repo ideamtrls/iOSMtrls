@@ -3,16 +3,15 @@ import SwiftUI
 /// Flat row widget for SwiftUI's `DatePicker`. `DatePickerStyle` is
 /// publicly conformable, so this is the idiomatic extension point — applied
 /// via `.datePickerStyle(.imRow)`. The label sits leading, the system compact
-/// date/time selector sits trailing. A flat row widget — the caller's
-/// card/section provides the surface.
+/// date/time selector sits trailing — and at accessibility text sizes the
+/// selector moves under the label, aligned to its leading edge. A flat row
+/// widget — the caller's card/section provides the surface.
 ///
 /// ```
 /// DatePicker("Due", selection: $date, displayedComponents: .date)
 ///     .datePickerStyle(.imRow)
 /// ```
 public struct IMRowDatePickerStyle: DatePickerStyle {
-    @Environment(\.imTokens) private var tokens
-
     /// Creates the row date-picker style.
     nonisolated public init() {}
 
@@ -20,10 +19,11 @@ public struct IMRowDatePickerStyle: DatePickerStyle {
         // Evaluate the bounds once so the range construction doesn't repeat
         // the `??` resolution every render.
         let range = (configuration.minimumDate ?? .distantPast) ... (configuration.maximumDate ?? .distantFuture)
-        return HStack(spacing: tokens.spacing.md) {
+        // The pills grow with the text, so they stack under the label at
+        // accessibility sizes.
+        return IMPickerRowStack(controlAtAccessibilitySizes: .underLabel) {
             configuration.label
-                .imPickerRowLabel()
-
+        } control: {
             // Force the system compact selector — the wheel style would
             // overflow a single card row.
             DatePicker(
@@ -42,7 +42,8 @@ public struct IMRowDatePickerStyle: DatePickerStyle {
 
 extension DatePickerStyle where Self == IMRowDatePickerStyle {
     /// Row-style date picker: caller's label leading, system compact
-    /// date/time selector trailing.
+    /// date/time selector trailing (under the label at accessibility text
+    /// sizes).
     /// A widget — compose it inside `.imCard()` / `IMSection` / a sheet;
     /// the container supplies the surface.
     public static var imRow: IMRowDatePickerStyle { .init() }

@@ -1,7 +1,9 @@
 import SwiftUI
 
 /// Flat row stepper widget: leading label, trailing `-` / value / `+` controls.
-/// A flat row widget — the caller's card/section provides the surface.
+/// At accessibility text sizes the controls move under the label, aligned to
+/// its leading edge. A flat row widget — the caller's card/section provides
+/// the surface.
 ///
 /// Accepts `Int` values only. For fractional values use `IMSlider`.
 ///
@@ -26,8 +28,6 @@ public struct IMStepper<Label: View>: View {
     /// custom-`@ViewBuilder` init — that caller owns the control's a11y.
     private let accessibilityLabelText: String?
 
-    @Environment(\.imTokens) private var tokens
-
     /// Creates a stepper with a custom leading label. `value` is clamped to
     /// `range` and moves by `step` per tap. The `label` builder runs once,
     /// here; the stepper stores the built view.
@@ -45,10 +45,10 @@ public struct IMStepper<Label: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: tokens.spacing.md) {
+        // The controls stack under the label at accessibility sizes.
+        IMPickerRowStack(controlAtAccessibilitySizes: .underLabel) {
             label
-                .imPickerRowLabel()
-
+        } control: {
             nativeStepper
         }
         .imPickerRow()

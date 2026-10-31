@@ -60,7 +60,7 @@ struct DatePickerPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("The title and current value are read, with “adjustable”. Double-tap opens the system calendar popover, which is fully accessible."),
-        .dynamicType("The label uses the headline style and wraps; the compact control scales with text size."),
+        .dynamicType("The label uses the headline style and wraps; the compact control scales with text size. At accessibility sizes the control moves under the label, aligned with its leading edge."),
         .reduceMotion("No motion of its own. The popover uses the system presentation."),
     ]
 }
