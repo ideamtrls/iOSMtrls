@@ -270,21 +270,21 @@ public struct IMSwipeableRow<Content: View>: View {
 
     // MARK: - Gesture
 
-    private var dragGesture: some Gesture {
-        DragGesture(minimumDistance: 12)
-            .onChanged { value in
-                if !hasRevealedTray { hasRevealedTray = true }
-                dragTranslation = value.translation.width
+    /// Horizontal-only, so a vertical swipe that starts on the row still
+    /// scrolls an enclosing `ScrollView`.
+    private var dragGesture: IMHorizontalPanGesture {
+        IMHorizontalPanGesture { translation in
+            if !hasRevealedTray { hasRevealedTray = true }
+            dragTranslation = translation
+        } onEnded: { _, predictedEndTranslation in
+            // Velocity-aware: a quick flick commits even on a short drag.
+            let predicted = committedOffset + predictedEndTranslation
+            let shouldOpen = predicted <= -openWidth * Self.commitFraction
+            withAnimation(snapAnimation) {
+                isOpen = shouldOpen
+                dragTranslation = 0
             }
-            .onEnded { value in
-                // Velocity-aware: a quick flick commits even on a short drag.
-                let predicted = committedOffset + value.predictedEndTranslation.width
-                let shouldOpen = predicted <= -openWidth * Self.commitFraction
-                withAnimation(snapAnimation) {
-                    isOpen = shouldOpen
-                    dragTranslation = 0
-                }
-            }
+        }
     }
 
     private var snapAnimation: Animation {
@@ -306,9 +306,9 @@ public struct IMSwipeableRow<Content: View>: View {
 
 /// Attaches the swipe drag gesture only when there are actions to reveal, so an
 /// empty action set leaves the row inert and lets a parent scroll unimpeded.
-private struct SwipeGestureModifier<G: Gesture>: ViewModifier {
+private struct SwipeGestureModifier: ViewModifier {
     let enabled: Bool
-    let gesture: G
+    let gesture: IMHorizontalPanGesture
 
     func body(content: Content) -> some View {
         if enabled {

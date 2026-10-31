@@ -131,41 +131,40 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
             imClampIndex(currentIndex, count: count)
         }
 
-        private var dragGesture: some Gesture {
-            DragGesture()
-                .onChanged { value in
-                    dragOffset = value.translation.width
-                }
-                .onEnded { value in
-                    guard stride > 0, count > 0 else {
-                        // Degenerate geometry: no page to snap to, just settle home.
-                        withAnimation(tokens.motion.resolved(IMCarousel.degenerateReturnSpring, reduceMotion: reduceMotion)) {
-                            dragOffset = 0
-                        }
-                        return
-                    }
-
-                    // Negative drag (leftward) advances; positive (rightward) goes back.
-                    // Use the predicted end translation so a quick flick commits even
-                    // when the finger hasn't crossed the geometric threshold.
-                    let predicted = value.predictedEndTranslation.width
-                    let pageShift = Int((-predicted / stride).rounded())
-                    let target = imClampIndex(clampedIndex + pageShift, count: count)
-
-                    if target == clampedIndex {
-                        // No page change (rejected drag) — the index-keyed authority
-                        // won't fire, so spring the drag offset home explicitly.
-                        withAnimation(tokens.motion.resolved(IMCarousel.degenerateReturnSpring, reduceMotion: reduceMotion)) {
-                            dragOffset = 0
-                        }
-                    } else {
-                        // Page change — plain assignments; the single index-keyed
-                        // `.animation(value: currentIndex)` authority animates the
-                        // index shift and the offset reset together as one motion.
-                        currentIndex = target
+        /// Horizontal-only, so a vertical swipe that starts on the pager
+        /// still scrolls an enclosing `ScrollView`.
+        private var dragGesture: IMHorizontalPanGesture {
+            IMHorizontalPanGesture { translation in
+                dragOffset = translation
+            } onEnded: { _, predicted in
+                guard stride > 0, count > 0 else {
+                    // Degenerate geometry: no page to snap to, just settle home.
+                    withAnimation(tokens.motion.resolved(IMCarousel.degenerateReturnSpring, reduceMotion: reduceMotion)) {
                         dragOffset = 0
                     }
+                    return
                 }
+
+                // Negative drag (leftward) advances; positive (rightward) goes back.
+                // Use the predicted end translation so a quick flick commits even
+                // when the finger hasn't crossed the geometric threshold.
+                let pageShift = Int((-predicted / stride).rounded())
+                let target = imClampIndex(clampedIndex + pageShift, count: count)
+
+                if target == clampedIndex {
+                    // No page change (rejected drag) — the index-keyed authority
+                    // won't fire, so spring the drag offset home explicitly.
+                    withAnimation(tokens.motion.resolved(IMCarousel.degenerateReturnSpring, reduceMotion: reduceMotion)) {
+                        dragOffset = 0
+                    }
+                } else {
+                    // Page change — plain assignments; the single index-keyed
+                    // `.animation(value: currentIndex)` authority animates the
+                    // index shift and the offset reset together as one motion.
+                    currentIndex = target
+                    dragOffset = 0
+                }
+            }
         }
     }
 }
