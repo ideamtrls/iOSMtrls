@@ -1,7 +1,7 @@
 import Foundation
 
 /// Value types + curated sample data for the Photos scene. Pure data — no
-/// views. Favorites is never stored: the scene derives it from
+/// views. Favorites is never stored: the Library's Favorites filter reads
 /// `PhotoItem.isFavorite`.
 
 /// The four places the library was shot in, one per stretch of the summer.
@@ -68,10 +68,6 @@ struct PhotoAlbum: Identifiable, Hashable {
         self.photoIDs = photoIDs
     }
 }
-
-/// Month display order, newest first. Grouping iterates this list, not the
-/// photo array.
-let photosMonths = ["October 2026", "September 2026", "August 2026"]
 
 private func photo(
     _ id: Int, imageID: Int, _ month: Int, _ day: Int, _ hour: Int, _ minute: Int,
