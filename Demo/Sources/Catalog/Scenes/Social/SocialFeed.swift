@@ -1,64 +1,128 @@
 import SwiftUI
 import iOSMtrls
 
-/// The main feed: page header with notification bell, skeleton first-load,
-/// pull-to-refresh, and interactive post cards.
+/// The Feed: the page header and its alerts bell over Catch up — a card
+/// stack of the posts you haven't seen, oldest first — and Latest, the seen
+/// posts newest first. A right swipe likes the top card, a left swipe passes,
+/// and either way the post joins the top of Latest; once the stack is empty
+/// the section becomes one "You're all caught up" line. While the scene
+/// loads, everything under the header is the same feed, redacted and
+/// shimmering.
 struct SocialFeedView: View {
     let model: SocialModel
 
+    /// The catch-up deck's height; it grows with the cards' text.
+    @ScaledMetric(relativeTo: .subheadline) private var catchUpHeight: CGFloat = 200
+
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: IMTheme.Spacing.md) {
+            LazyVStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                 header
-                if model.isLoading {
-                    // Skeleton = the real PostCard rendered from placeholder
-                    // data, redacted + shimmered, so it can't drift from the
-                    // live card. Non-interactive while it loads.
-                    ForEach(socialPlaceholderPosts) { post in
-                        PostCard(post: post, model: model)
-                            .redacted(reason: .placeholder)
-                            .imShimmer()
-                            .allowsHitTesting(false)
-                    }
-                } else {
-                    ForEach(model.feed) { post in
-                        PostCard(post: post, model: model)
-                    }
+                catchUpSection
+                    .feedLoading(model.isLoading)
+                IMSectionHeader("Latest")
+                    .feedLoading(model.isLoading)
+                ForEach(model.feed) { post in
+                    PostCard(post: post, model: model)
+                        .feedLoading(model.isLoading)
                 }
             }
-            .padding(IMTheme.Spacing.lg)
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .padding(.top, IMTheme.Spacing.lg)
+            .padding(.bottom, socialFabClearance)
         }
+        .imStatusBarEdge()
         .refreshable { await model.refresh() }
     }
 
+    /// Stays live while the feed loads, so the bell works and nothing moves
+    /// when the posts land.
     private var header: some View {
-        HStack(alignment: .center, spacing: IMTheme.Spacing.md) {
+        HStack {
             IMPageHeader("Feed")
             Spacer()
             IMIconButton(
                 systemImage: "bell",
-                badge: model.unreadCount > 0 ? .count(model.unreadCount) : nil,
-                accessibilityLabel: "Notifications"
+                badge: .count(model.unreadCount),
+                accessibilityLabel: "Alerts"
             ) {
-                imInstantSwitch { model.currentView = .alerts }
+                model.switchTo(.alerts)
             }
         }
     }
+
+    /// The "Catch up" header over the stack, or one caption line once the
+    /// stack is empty.
+    private var catchUpSection: some View {
+        Group {
+            if model.catchUp.isEmpty {
+                Label("You're all caught up", systemImage: "checkmark.circle")
+                    .font(.subheadline)
+                    .foregroundStyle(IMTheme.Text.secondary)
+            } else {
+                VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                    IMSectionHeader("Catch up")
+                    IMCardStack(
+                        model.catchUp,
+                        accessibilityLeftAction: "Pass",
+                        accessibilityRightAction: "Like",
+                        onSwipe: { post, direction in
+                            model.catchUp(post.id, liked: direction == .right)
+                        }
+                    ) { post in
+                        CatchUpCard(post: post, model: model)
+                    }
+                    .frame(height: catchUpHeight)
+                    // Room below for the peeks.
+                    .padding(.bottom, IMTheme.Spacing.lg)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .imCrossfade(value: model.catchUp.isEmpty)
+    }
 }
 
-/// Stable placeholder posts whose real `PostCard`s — redacted and shimmered —
-/// are the feed's first-load skeleton, so the skeleton can't drift from the
-/// live card layout. Authored by the "placeholder" (unknown) user, so the
-/// identity/text redact to neutral bars.
-private let socialPlaceholderPosts: [SocialPost] = (0..<4).map { i in
-    SocialPost(
-        authorID: "placeholder",
-        text: String(repeating: "Placeholder feed text spanning a couple of lines. ", count: 2 + i % 3),
-        topic: nil,
-        timestamp: "now",
-        likes: 42, reposts: 7
-    )
+// MARK: - Catch-up card
+
+/// An unseen post as one tappable card: the author over up to four lines of
+/// the text, with the topic at the foot. A tap opens the post and leaves it
+/// on top; the stack's swipes are its VoiceOver actions.
+private struct CatchUpCard: View {
+    let post: SocialPost
+    let model: SocialModel
+
+    private var author: SocialUser { model.user(post.authorID) }
+
+    var body: some View {
+        Button {
+            model.openPost(post.id)
+        } label: {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                HStack(spacing: IMTheme.Spacing.sm) {
+                    IMAvatar(url: author.avatarURL, name: author.name, size: .md)
+                        .accessibilityHidden(true)
+                    PostIdentityHeader(author: author, timestamp: post.timestamp, style: .detail)
+                }
+                Text(post.text)
+                    .font(.subheadline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                    .lineLimit(4)
+                    .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+                if let topic = post.topic {
+                    IMTag(topic.title)
+                }
+            }
+            .padding(IMTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .imCard()
+        }
+        .buttonStyle(.plain)
+    }
 }
+
+// MARK: - Post card
 
 private struct PostCard: View {
     let post: SocialPost
@@ -113,10 +177,26 @@ private struct PostCard: View {
                 model.toggleLike(post.id)
             }
             Spacer()
-            IMCardButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share") {}
             IMCardButton(systemImage: "ellipsis", accessibilityLabel: "More") {
                 model.showPostMenu(post.id)
             }
+        }
+    }
+}
+
+// MARK: - Loading
+
+private extension View {
+    /// The feed's loading look: this same view, redacted, shimmering and
+    /// inert. It switches once, when the feed lands.
+    @ViewBuilder
+    func feedLoading(_ isLoading: Bool) -> some View {
+        if isLoading {
+            redacted(reason: .placeholder)
+                .imShimmer()
+                .allowsHitTesting(false)
+        } else {
+            self
         }
     }
 }
