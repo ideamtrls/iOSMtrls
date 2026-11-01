@@ -91,8 +91,10 @@ struct MusicQueueSheet: View {
                     .foregroundStyle(IMTheme.Text.secondary)
             }
             .lineLimit(1)
+            // Filling the width itself, rather than beside a Spacer, so the
+            // row spends one gap before the buttons, not two.
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
-            Spacer(minLength: 0)
             // The buttons' 44 pt targets already space their glyphs, leaving
             // the title as much room as it can get.
             HStack(spacing: 0) {
