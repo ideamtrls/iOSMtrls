@@ -12,7 +12,7 @@ struct FloatingActionButtonPage: View {
             "IMFloatingActionButton", "imFloatingActions", "FAB", "hub", "floating", "plus",
             "moveable", "drag", "IMActionGrid", "actions menu", "offset", "bottomInset",
         ],
-        related: ["actionGrid", "actionGridButton", "actionsOverlay", "iconButton", "nowPlayingScene"]
+        related: ["actionGrid", "actionGridButton", "actionsOverlay", "iconButton", "musicScene"]
     ) { FloatingActionButtonPage() }
 
     var body: some View {

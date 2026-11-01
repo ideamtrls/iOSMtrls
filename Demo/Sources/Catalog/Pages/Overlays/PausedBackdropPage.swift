@@ -9,7 +9,7 @@ struct PausedBackdropPage: View {
         summary: "Blur and scrim that still a substrate",
         systemImage: "pause.rectangle",
         keywords: ["imPausedBackdrop", "IMPausedScrim", "modal", "page", "crossfading", "blur", "scrim", "substrate"],
-        related: ["backdropBlur", "actionsOverlay", "alert", "photosScene", "nowPlayingScene"]
+        related: ["backdropBlur", "actionsOverlay", "alert", "photosScene", "musicScene"]
     ) { PausedBackdropPage() }
 
     var body: some View {

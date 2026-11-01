@@ -36,7 +36,7 @@ import AVFoundation
 /// any overlay (the toast, the queue sheet, its menu, or the long-press queue
 /// menu) is up.
 
-public struct NowPlayingScene: View {
+public struct MusicScene: View {
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.dismiss) private var dismiss
     @State private var catalog: MusicCatalog?
@@ -192,7 +192,7 @@ public struct NowPlayingScene: View {
                 MusicAlbumPanelContent(
                     catalog: catalog,
                     album: album,
-                    nowPlayingID: currentTrack?.id,
+                    currentTrackID: currentTrack?.id,
                     onPlayTrack: { track in
                         let tracks = catalog.tracks(in: album)
                         play(tracks, startingAt: tracks.firstIndex(of: track) ?? 0)
@@ -746,5 +746,5 @@ private enum RepeatMode {
 }
 
 #Preview {
-    NowPlayingScene()
+    MusicScene()
 }

@@ -9,7 +9,7 @@ struct ReorderableRowListPage: View {
         summary: "Drag-to-reorder list of flat rows",
         systemImage: "line.3.horizontal",
         keywords: ["IMReorderableRowList", "reorder", "drag", "onMove", "editMode", "EditMode", "List", "rowInsets", "swipeActions", "IMSwipeAction", "swipe", "remove"],
-        related: ["listRow", "reorderableCardList", "swipeableRow", "nowPlayingScene"]
+        related: ["listRow", "reorderableCardList", "swipeableRow", "musicScene"]
     ) { ReorderableRowListPage() }
 
     var body: some View {

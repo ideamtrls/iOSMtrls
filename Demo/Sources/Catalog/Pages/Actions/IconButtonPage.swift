@@ -9,7 +9,7 @@ struct IconButtonPage: View {
         summary: "Bare SF Symbol with a proper tap target",
         systemImage: "play.circle",
         keywords: ["IMIconButton", "IMIconButtonSize", "glyph", "transport", "badge", "active", "muted", "toggle"],
-        related: ["cardButton", "buttonStyles", "toolbarButton", "nowPlayingScene"]
+        related: ["cardButton", "buttonStyles", "toolbarButton", "musicScene"]
     ) { IconButtonPage() }
 
     var body: some View {

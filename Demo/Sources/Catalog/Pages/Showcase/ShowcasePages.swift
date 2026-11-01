@@ -14,13 +14,13 @@ enum ShowcasePages {
             keywords: ["feed", "avatar", "card button", "floating action button", "scene"]
         ) { SocialScene() },
         ComponentEntry(
-            id: "nowPlayingScene",
+            id: "musicScene",
             category: .showcase,
-            title: "Now Playing",
-            summary: "Player and library with a real queue",
+            title: "Music",
+            summary: "A player, a library, and a real queue",
             systemImage: "play.circle.fill",
-            keywords: ["music", "player", "slider", "carousel", "queue", "scene"]
-        ) { NowPlayingScene() },
+            keywords: ["music", "player", "card stack", "slider", "segmented control", "queue", "reorder", "scene"]
+        ) { MusicScene() },
         ComponentEntry(
             id: "photosScene",
             category: .showcase,

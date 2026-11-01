@@ -1,7 +1,7 @@
 import SwiftUI
 import AVFoundation
 
-/// Data layer for the `NowPlayingScene` player + library. The catalog is built at
+/// Data layer for the `MusicScene` player + library. The catalog is built at
 /// launch by scanning the bundled `Audio/` directory and reading each MP3's ID3
 /// tags — titles, artist, album, track order, durations, and embedded artwork
 /// (extracted to the caches directory at runtime). Per-album gradient palettes

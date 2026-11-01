@@ -9,7 +9,7 @@ struct SliderPage: View {
         summary: "Flat row slider with icon or text ends",
         systemImage: "slider.horizontal.3",
         keywords: ["IMSlider", "IMSliderDecoration", "Slider", "range", "volume", "brightness", "scrubber"],
-        related: ["stepper", "toggle", "nowPlayingScene"]
+        related: ["stepper", "toggle", "musicScene"]
     ) { SliderPage() }
 
     var body: some View {

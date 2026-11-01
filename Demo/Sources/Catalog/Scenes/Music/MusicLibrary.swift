@@ -1,7 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// Library half of the `NowPlayingScene` player + library rework: the
+/// Library half of the `MusicScene` player + library rework: the
 /// full-screen library browser and the two panel-content views (artist albums,
 /// album track list). All three are presentational — the scene root owns the
 /// panels, overlays, and every piece of state; these views just render the
@@ -140,7 +140,7 @@ struct MusicArtistPanelContent: View {
 struct MusicAlbumPanelContent: View {
     let catalog: MusicCatalog
     let album: MusicAlbum
-    let nowPlayingID: String?
+    let currentTrackID: String?
     let onPlayTrack: (MusicTrack) -> Void
     let onLongPress: (MusicQueueTarget) -> Void
 
@@ -150,7 +150,7 @@ struct MusicAlbumPanelContent: View {
                 ForEach(catalog.tracks(in: album), id: \.id) { track in
                     musicTrackRow(
                         track,
-                        isPlaying: track.id == nowPlayingID,
+                        isPlaying: track.id == currentTrackID,
                         onPlay: onPlayTrack,
                         onLongPress: onLongPress
                     )
@@ -193,32 +193,12 @@ private let previewCatalog: MusicCatalog = {
     )
 }
 
-#Preview("MusicLibraryView · Dark") {
-    MusicLibraryView(
-        catalog: previewCatalog,
-        onOpenArtist: {},
-        onLongPress: { _ in }
-    )
-    .preferredColorScheme(.dark)
-}
-
 #Preview("MusicAlbumPanelContent") {
     MusicAlbumPanelContent(
         catalog: previewCatalog,
         album: previewCatalog.albums[0],
-        nowPlayingID: previewCatalog.albums[0].trackIDs.first,
+        currentTrackID: previewCatalog.albums[0].trackIDs.first,
         onPlayTrack: { _ in },
         onLongPress: { _ in }
     )
-}
-
-#Preview("MusicAlbumPanelContent · Dark") {
-    MusicAlbumPanelContent(
-        catalog: previewCatalog,
-        album: previewCatalog.albums[1],
-        nowPlayingID: nil,
-        onPlayTrack: { _ in },
-        onLongPress: { _ in }
-    )
-    .preferredColorScheme(.dark)
 }

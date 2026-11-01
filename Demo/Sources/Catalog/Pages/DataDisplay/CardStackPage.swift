@@ -9,7 +9,7 @@ struct CardStackPage: View {
         summary: "Swipeable deck with peeking cards",
         systemImage: "square.stack",
         keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "currentIndex", "wraps", "visibleDepth"],
-        related: ["carousel", "card", "swipeableRow", "nowPlayingScene", "socialScene"]
+        related: ["carousel", "card", "swipeableRow", "musicScene", "socialScene"]
     ) { CardStackPage() }
 
     var body: some View {
