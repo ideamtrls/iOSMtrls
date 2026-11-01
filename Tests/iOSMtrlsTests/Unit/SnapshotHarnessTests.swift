@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import XCTest
 
 /// Self-checks for the determinism pins the snapshot suite relies on.
@@ -20,6 +21,16 @@ final class SnapshotHarnessTests: XCTestCase {
         for date in [SnapshotClock.reference, SnapshotClock.date(2026, 2, 14), SnapshotClock.date(2025, 3, 31)] {
             XCTAssertLessThan(date, thisMonth)
         }
+    }
+
+    /// A new `UIDatePicker` reads the pinned reference date, not the wall
+    /// clock. SwiftUI sizes a compact `DatePicker` for the date its
+    /// `UIDatePicker` starts with, so a wall-clock start date would make the
+    /// date pill's width — and whether "Jun 18, 2025" fits or falls back to
+    /// "6/18/25" — depend on the day the suite runs.
+    func testNewDatePickerStartsAtTheReferenceDate() {
+        SnapshotProcess.pin()
+        XCTAssertEqual(UIDatePicker().date, SnapshotClock.reference)
     }
 
     /// The shared session is offline: every request fails immediately.

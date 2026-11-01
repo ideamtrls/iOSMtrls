@@ -231,6 +231,16 @@ content gets a light + dark snapshot test.
   reading `Calendar.current` agrees), Gregorian calendar, animations disabled,
   `_accessibilityReduceMotion` false (true only for the skeleton, which is the
   only clock-free shimmer path).
+- A new `UIDatePicker` starts at `SnapshotClock.reference`, not the wall
+  clock (`SnapshotProcess.pin()` replaces the private
+  `-[_UIDatePickerDataModel effectiveDate]` for an unset date — UIKit has no
+  public hook). A compact picker measures its pills for the date it holds
+  while being created, and SwiftUI's `DatePicker` keeps that width after
+  setting the selection; UIKit then shows the selection's "Jun 18, 2025" only
+  if it fits that width and otherwise falls back to "6/18/25". Unpinned, the
+  date picker references would change with the day (and minute) the suite
+  runs. `SnapshotHarnessTests.testNewDatePickerStartsAtTheReferenceDate`
+  fails if a runtime renames the hook point.
 - `OfflineURLProtocol` fails every request instantly; remote-image fixtures
   render their fallback. `Date()` in previews becomes `SnapshotClock.reference`
   (18 June 2025); calendar fixtures show past months, so the wall-clock
