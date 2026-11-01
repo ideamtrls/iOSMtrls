@@ -116,10 +116,12 @@ private struct BannerModifier: ViewModifier {
             .imAutoDismiss($item)
     }
 
-    /// A tap (or VoiceOver's activate): the caller's action, then dismiss.
+    /// A tap (or VoiceOver's activate): dismiss, then the caller's action.
+    /// Dismissing first lets the action present a follow-up banner, which a
+    /// later `item = nil` would clear.
     private func tap(_ presented: IMBanner.Item) {
-        onTap?(presented)
         item = nil
+        onTap?(presented)
     }
 }
 
@@ -195,10 +197,11 @@ extension View {
     /// "Error"), then the title, then the message. An info banner reads its
     /// title and message alone.
     ///
-    /// Pass `onTap` to make the banner actionable: a tap calls it with the
-    /// presented item, then dismisses. Swiping up and the auto-dismiss timer
-    /// never call it. With an `onTap`, VoiceOver announces the banner as one
-    /// button.
+    /// Pass `onTap` to make the banner actionable: a tap dismisses the
+    /// banner, then calls `onTap` with the item it showed, so the action can
+    /// present another banner by setting the binding again. Swiping up and
+    /// the auto-dismiss timer never call it. With an `onTap`, VoiceOver
+    /// announces the banner as one button.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`

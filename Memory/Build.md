@@ -169,7 +169,8 @@ Layout of `Tests/iOSMtrlsTests/`:
   the elements and check an `.imRow` toggle and a banner each read as one
   element with the label once, a banner speaks its severity ahead of the
   title (none for info), a tappable banner is a button whose
-  `accessibilityActivate()` runs its `onTap`, the three
+  `accessibilityActivate()` runs its `onTap`, a tap action that sets a new
+  banner keeps it (the banner dismisses before the action runs), the three
   bridged fields are named by their placeholder once filled and an empty one
   takes no label, and `.imStatusBarEdge()` adds no element — UIKit's own
   `UITextField` accessibility loads only while an assistive technology runs,

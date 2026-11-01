@@ -75,6 +75,21 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(tapped, [Self.banner])
     }
 
+    /// The banner dismisses before its tap action runs, so the action can
+    /// present the next banner without the dismissal clearing it.
+    func testBannerTapActionCanPresentAnotherBanner() {
+        let followUp = IMBanner.Item(title: "Code filled in", style: .success, duration: .seconds(60))
+        let presented = BannerBox(Self.banner)
+        let elements = accessibilityElements(of:
+            Color.clear.imBanner(
+                item: Binding(get: { presented.item }, set: { presented.item = $0 }),
+                onTap: { _ in presented.item = followUp }
+            )
+        )
+        XCTAssertEqual(elements.first?.object.accessibilityActivate(), true)
+        XCTAssertEqual(presented.item, followUp)
+    }
+
     // MARK: - Text fields
 
     func testTextFieldIsNamedByItsPlaceholder() {
@@ -124,6 +139,13 @@ final class AccessibilityTests: XCTestCase {
         message: "Tap to fill it in",
         duration: .seconds(60)
     )
+
+    /// The presented banner, held outside the view so a test can read what
+    /// the banner's binding was last set to.
+    private final class BannerBox {
+        var item: IMBanner.Item?
+        init(_ item: IMBanner.Item?) { self.item = item }
+    }
 
     private struct Element {
         let label: String?

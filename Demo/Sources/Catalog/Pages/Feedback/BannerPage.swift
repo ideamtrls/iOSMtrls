@@ -57,7 +57,7 @@ struct BannerPage: View {
         ),
         .init(
             "onTap", type: "((IMBanner.Item) -> Void)?", default: "nil",
-            "Runs when the banner is tapped, with the presented item, and then the banner dismisses. Swiping up and the timer never call it. Leave it nil for a banner that only informs."
+            "Runs when the banner is tapped: the banner dismisses, then this runs with the item it showed, so it can present another banner. Swiping up and the timer never call it. Leave it nil for a banner that only informs."
         ),
         .init(
             "id", type: "UUID", default: "UUID()",
@@ -79,7 +79,7 @@ struct BannerPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The banner is one element: VoiceOver reads its severity (“Success”, “Warning”, or “Error”; nothing for info), the title, then the message. Tapping it, or swiping up, dismisses it. With an `onTap` action it is one button, and activating it runs the action before it dismisses. Keep the title self-explanatory, because the banner can leave before it is reached."),
+        .voiceOver("The banner is one element: VoiceOver reads its severity (“Success”, “Warning”, or “Error”; nothing for info), the title, then the message. Tapping it, or swiping up, dismisses it. With an `onTap` action it is one button, and activating it dismisses the banner, then runs the action. Keep the title self-explanatory, because the banner can leave before it is reached."),
         .dynamicType("Title and message scale with text size, and the card grows in height to fit; long messages wrap."),
         .reduceMotion("The slide-in from the top becomes a cross-dissolve, and the spring softens to a gentle ease."),
         .contrast("Each style pairs its tint with a different SF Symbol, so status never relies on color alone."),
