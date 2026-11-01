@@ -332,6 +332,51 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(elements.contains { $0.traits.contains(.header) })
     }
 
+    // MARK: - Chip group
+
+    /// A single-choice group marks only the chosen chip as selected.
+    func testSingleChoiceChipIsTheOnlySelected() throws {
+        let elements = accessibilityElements(of:
+            IMChipGroup(["All", "Favorites", "Kyoto"], id: \.self, label: \.self, selection: .constant("Favorites"))
+        )
+        XCTAssertEqual(elements.map(\.label), ["All", "Favorites", "Kyoto"])
+        XCTAssertTrue(elements.allSatisfy { $0.traits.contains(.button) })
+        XCTAssertEqual(elements.filter { $0.traits.contains(.selected) }.map(\.label), ["Favorites"])
+    }
+
+    /// A tap chooses the chip; tapping the chosen chip keeps it chosen.
+    func testSingleChoiceChipTapChooses() throws {
+        let box = ChoiceBox("All")
+        let elements = accessibilityElements(of:
+            IMChipGroup(
+                ["All", "Favorites", "Kyoto"], id: \.self, label: \.self,
+                selection: Binding(get: { box.value }, set: { box.value = $0 })
+            )
+        )
+        let kyoto = try XCTUnwrap(elements.first { $0.label == "Kyoto" })
+        XCTAssertEqual(kyoto.object.accessibilityActivate(), true)
+        XCTAssertEqual(box.value, "Kyoto")
+        XCTAssertEqual(kyoto.object.accessibilityActivate(), true)
+        XCTAssertEqual(box.value, "Kyoto")
+    }
+
+    /// A set selection still toggles membership.
+    func testMultiChoiceChipTapStillToggles() throws {
+        let box = ChoiceBox<Set<String>>(["All"])
+        let elements = accessibilityElements(of:
+            IMChipGroup(
+                ["All", "Favorites", "Kyoto"], id: \.self, label: \.self,
+                selection: Binding(get: { box.value }, set: { box.value = $0 })
+            )
+        )
+        let kyoto = try XCTUnwrap(elements.first { $0.label == "Kyoto" })
+        let all = try XCTUnwrap(elements.first { $0.label == "All" })
+        XCTAssertEqual(kyoto.object.accessibilityActivate(), true)
+        XCTAssertEqual(box.value, ["All", "Kyoto"])
+        XCTAssertEqual(all.object.accessibilityActivate(), true)
+        XCTAssertEqual(box.value, ["Kyoto"])
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(
@@ -388,6 +433,13 @@ final class AccessibilityTests: XCTestCase {
     private final class BannerBox {
         var item: IMBanner.Item?
         init(_ item: IMBanner.Item?) { self.item = item }
+    }
+
+    /// A selection held outside the view so a test can read what the
+    /// binding was last set to.
+    private final class ChoiceBox<Value> {
+        var value: Value
+        init(_ value: Value) { self.value = value }
     }
 
     private struct Element {

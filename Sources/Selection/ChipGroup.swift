@@ -1,7 +1,9 @@
 import SwiftUI
 
-/// Wrapping flow of selectable chip buttons. Renders a chip per item, tap to
-/// toggle membership in the `selection` set. Wraps to the next line when a
+/// Wrapping flow of selectable chip buttons. Renders a chip per item. With a
+/// `Set` selection a tap toggles the chip's membership; with a single `ID`
+/// selection a tap chooses that chip, and tapping the chosen chip keeps it
+/// chosen, so exactly one is always selected. Wraps to the next line when a
 /// row's chips overflow the container width (an ``IMFlowLayout``).
 ///
 /// Visual mechanics + selection — the primitive owns the layout and the
@@ -29,17 +31,42 @@ import SwiftUI
 /// ```swift
 /// IMChipGroup(tags, id: \.self, label: \.self, selection: $picked)
 /// ```
+///
+/// Single choice, a `Binding<ID>` in place of the set:
+/// ```swift
+/// IMChipGroup(filters, label: \.title, selection: $filter)
+/// ```
 public struct IMChipGroup<Item, ID, Label: View>: View where ID: Hashable {
 
     private let items: [Item]
     private let idKeyPath: KeyPath<Item, ID>
-    /// Label factory. Both init paths populate this so `body` doesn't need
+    /// Label factory. Every init populates this so `body` doesn't need
     /// to branch on label kind.
     private let makeLabel: (Item) -> Label
     private let spacing: CGFloat?
-    @Binding private var selection: Set<ID>
+    /// Whether a chip's id is selected, and what a tap on it does. Each init
+    /// builds these from its binding (a set toggles, a single id chooses) so
+    /// `body` doesn't branch on the selection mode.
+    private let isSelected: (ID) -> Bool
+    private let choose: (ID) -> Void
 
     @Environment(\.imTokens) private var tokens
+
+    private init(
+        _ items: [Item],
+        id: KeyPath<Item, ID>,
+        spacing: CGFloat?,
+        isSelected: @escaping (ID) -> Bool,
+        choose: @escaping (ID) -> Void,
+        makeLabel: @escaping (Item) -> Label
+    ) {
+        self.items = items
+        self.idKeyPath = id
+        self.spacing = spacing
+        self.isSelected = isSelected
+        self.choose = choose
+        self.makeLabel = makeLabel
+    }
 
     /// Custom-view label init. The caller supplies a `@ViewBuilder` closure
     /// producing any `View`; the chip's capsule treatment (fill, font, padding,
@@ -53,11 +80,41 @@ public struct IMChipGroup<Item, ID, Label: View>: View where ID: Hashable {
         spacing: CGFloat? = nil,
         @ViewBuilder label: @escaping (Item) -> Label
     ) {
-        self.items = items
-        self.idKeyPath = id
-        self.makeLabel = label
-        self.spacing = spacing
-        self._selection = selection
+        self.init(
+            items, id: id, spacing: spacing,
+            isSelected: { selection.wrappedValue.contains($0) },
+            choose: { id in
+                if selection.wrappedValue.contains(id) {
+                    selection.wrappedValue.remove(id)
+                } else {
+                    selection.wrappedValue.insert(id)
+                }
+            },
+            makeLabel: label
+        )
+    }
+
+    /// Single-choice custom-view label init. A tap sets `selection` to that
+    /// chip's id; tapping the chosen chip keeps it chosen.
+    ///
+    /// ```swift
+    /// IMChipGroup(filters, id: \.self, selection: $filter) { Text($0) }
+    /// ```
+    ///
+    /// `spacing` defaults to the inherited token (`spacing.sm`) when `nil`.
+    public init(
+        _ items: [Item],
+        id: KeyPath<Item, ID>,
+        selection: Binding<ID>,
+        spacing: CGFloat? = nil,
+        @ViewBuilder label: @escaping (Item) -> Label
+    ) {
+        self.init(
+            items, id: id, spacing: spacing,
+            isSelected: { selection.wrappedValue == $0 },
+            choose: { selection.wrappedValue = $0 },
+            makeLabel: label
+        )
     }
 
     public var body: some View {
@@ -66,18 +123,10 @@ public struct IMChipGroup<Item, ID, Label: View>: View where ID: Hashable {
                 let id = item[keyPath: idKeyPath]
                 ChipLabelView(
                     label: makeLabel(item),
-                    isSelected: selection.contains(id),
-                    action: { toggle(id) }
+                    isSelected: isSelected(id),
+                    action: { choose(id) }
                 )
             }
-        }
-    }
-
-    private func toggle(_ id: ID) {
-        if selection.contains(id) {
-            selection.remove(id)
-        } else {
-            selection.insert(id)
         }
     }
 }
@@ -96,11 +145,25 @@ extension IMChipGroup where Label == Text {
         selection: Binding<Set<ID>>,
         spacing: CGFloat? = nil
     ) {
-        self.items = items
-        self.idKeyPath = id
-        self.makeLabel = { Text($0[keyPath: label]) }
-        self.spacing = spacing
-        self._selection = selection
+        self.init(items, id: id, selection: selection, spacing: spacing) { Text($0[keyPath: label]) }
+    }
+
+    /// Single-choice string-keypath init. A tap sets `selection` to that
+    /// chip's id; tapping the chosen chip keeps it chosen.
+    ///
+    /// ```swift
+    /// IMChipGroup(["All", "Kyoto"], id: \.self, label: \.self, selection: $filter)
+    /// ```
+    ///
+    /// `spacing` defaults to the inherited token (`spacing.sm`) when `nil`.
+    public init(
+        _ items: [Item],
+        id: KeyPath<Item, ID>,
+        label: KeyPath<Item, String>,
+        selection: Binding<ID>,
+        spacing: CGFloat? = nil
+    ) {
+        self.init(items, id: id, selection: selection, spacing: spacing) { Text($0[keyPath: label]) }
     }
 }
 
@@ -119,6 +182,19 @@ extension IMChipGroup where Item: Identifiable, ID == Item.ID {
     ) {
         self.init(items, id: \.id, selection: selection, spacing: spacing, label: label)
     }
+
+    /// Single-choice custom-view label init for `Identifiable` items — a tap
+    /// sets `selection` to the chip's item `id`.
+    ///
+    /// `spacing` defaults to the inherited token (`spacing.sm`) when `nil`.
+    public init(
+        _ items: [Item],
+        selection: Binding<ID>,
+        spacing: CGFloat? = nil,
+        @ViewBuilder label: @escaping (Item) -> Label
+    ) {
+        self.init(items, id: \.id, selection: selection, spacing: spacing, label: label)
+    }
 }
 
 extension IMChipGroup where Item: Identifiable, ID == Item.ID, Label == Text {
@@ -130,6 +206,22 @@ extension IMChipGroup where Item: Identifiable, ID == Item.ID, Label == Text {
         _ items: [Item],
         label: KeyPath<Item, String>,
         selection: Binding<Set<ID>>,
+        spacing: CGFloat? = nil
+    ) {
+        self.init(items, id: \.id, label: label, selection: selection, spacing: spacing)
+    }
+
+    /// Single-choice string-keypath init for `Identifiable` items.
+    ///
+    /// ```swift
+    /// IMChipGroup(model.filters, label: \.title, selection: $model.filter)
+    /// ```
+    ///
+    /// `spacing` defaults to the inherited token (`spacing.sm`) when `nil`.
+    public init(
+        _ items: [Item],
+        label: KeyPath<Item, String>,
+        selection: Binding<ID>,
         spacing: CGFloat? = nil
     ) {
         self.init(items, id: \.id, label: label, selection: selection, spacing: spacing)
@@ -221,6 +313,19 @@ struct ChipGroupPreviewContent: View {
     }
 }
 
+struct ChipGroupSingleChoicePreviewContent: View {
+    private let filters = ["All", "Favorites", "Brooklyn", "Kyoto", "Lisbon", "Reykjavík"]
+
+    @State private var filter = "Kyoto"
+
+    var body: some View {
+        IMChipGroup(filters, id: \.self, label: \.self, selection: $filter)
+            .padding(IMTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(IMTheme.Surface.page)
+    }
+}
+
 #Preview("IMChipGroup") {
     ChipGroupPreviewContent()
 }
@@ -228,4 +333,8 @@ struct ChipGroupPreviewContent: View {
 #Preview("IMChipGroup · Dark") {
     ChipGroupPreviewContent()
         .preferredColorScheme(.dark)
+}
+
+#Preview("IMChipGroup · Single choice") {
+    ChipGroupSingleChoicePreviewContent()
 }

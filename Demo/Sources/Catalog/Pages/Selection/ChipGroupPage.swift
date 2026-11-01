@@ -6,7 +6,7 @@ struct ChipGroupPage: View {
         id: "chipGroup",
         category: .selection,
         title: "Chip Group",
-        summary: "Wrapping chips for multiple selection",
+        summary: "Wrapping chips for one or many choices",
         systemImage: "tag.circle",
         keywords: ["IMChipGroup", "chip", "filter", "tags", "multi-select", "flow layout", "Set"],
         related: ["segmentedControl", "tag", "menuPicker", "galleryScene"]
@@ -21,6 +21,7 @@ struct ChipGroupPage: View {
             ExampleGroup("Variants") {
                 Example("Custom label") { MoodChips() }
                 Example("Plain strings") { TopicChips() }
+                Example("Single choice") { PlaceFilterChips() }
             }
 
             ExampleGroup("Sizes") {
@@ -47,8 +48,8 @@ struct ChipGroupPage: View {
             "String-convenience form: the chip's text, in caption semibold. Use the trailing builder instead for custom labels."
         ),
         .init(
-            "selection", type: "Binding<Set<ID>>",
-            "The selected ids. Tapping a chip inserts or removes its id."
+            "selection", type: "Binding<Set<ID>> or Binding<ID>",
+            "The selected ids. With a set, tapping a chip inserts or removes its id. With a single `ID`, tapping a chip chooses it, and tapping the chosen chip keeps it chosen."
         ),
         .init(
             "spacing", type: "CGFloat?", default: "nil",
@@ -62,6 +63,7 @@ struct ChipGroupPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Each chip is a button that reads its label. Chips in the selection also carry the selected trait, so VoiceOver announces them as selected, not just by fill color."),
+        .voiceOver("In a single-choice group the chosen chip reads as selected; tapping it again keeps it."),
         .dynamicType("Chips use the caption style and scale with text size. Rows wrap onto more lines, and a chip wider than the container wraps its own label instead of overflowing."),
         .touchTarget("A chip draws about 28 pt tall but takes taps 44 pt tall, reaching into the gap between rows; a tap on a chip's label always reaches that chip."),
         .contrast("Selected chips use white text on the accent color; unselected chips use primary text on the neutral fill with a hairline."),
@@ -123,6 +125,17 @@ private struct TopicChips: View {
 
     var body: some View {
         IMChipGroup(topics, id: \.self, label: \.self, selection: $picked)
+    }
+}
+// end example
+
+// example: Single choice
+private struct PlaceFilterChips: View {
+    private let filters = ["All", "Favorites", "Brooklyn", "Kyoto", "Lisbon", "Reykjavík"]
+    @State private var filter = "All"
+
+    var body: some View {
+        IMChipGroup(filters, id: \.self, label: \.self, selection: $filter)
     }
 }
 // end example
