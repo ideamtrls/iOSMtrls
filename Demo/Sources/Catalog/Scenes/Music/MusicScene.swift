@@ -8,7 +8,7 @@ import iOSMtrls
 /// from the FAB); the artist and album panels push as `.imPanelChrome`
 /// panels, with the native back chip and edge swipe.
 ///
-/// The toast, the Queue sheet, the press-and-hold queue menu, and the
+/// The Queue sheet, the toast, the press-and-hold queue menu, and the
 /// `.imFloatingActions` hub attach on the stack, so they cover the pushed
 /// panels and the FAB floats above them, fading out of the way while any
 /// overlay, or its own menu, is up.
@@ -33,10 +33,11 @@ public struct MusicScene: View {
                 // hide the bar again through `imPanelChrome`.
                 .toolbar(.hidden, for: .navigationBar)
         }
-        .imToast(item: $model.toast)
         .imSheet(isPresented: $model.showingQueue, title: "Queue") {
             MusicQueueSheet(model: model)
         }
+        // Over the sheet, so its own queue edits show their toast.
+        .imToast(item: $model.toast)
         .imActionsOverlay(isPresented: queueMenuPresented) {
             MusicQueueMenu(model: model)
         }
