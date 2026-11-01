@@ -108,7 +108,6 @@ public struct CalendarScene: View {
     private var calendarView: some View {
         CalendarLandingView(
             month: displayedMonth,
-            eventCounts: CalendarDates.eventCounts(for: events),
             selectedDate: shownDate,
             events: events,
             onSelectDay: { day in
@@ -117,8 +116,11 @@ public struct CalendarScene: View {
             onPeekDay: { day in
                 peekDay = CalendarDates.startOfDay(day)
             },
-            onSelectEvent: { event in
-                eventSheet = EventSheetContext(event: event, defaultDate: shownDate)
+            // An occurrence opens its series: the stored event, with its own
+            // dates.
+            onSelectEvent: { occurrence in
+                let series = events.first { $0.id == occurrence.id } ?? occurrence
+                eventSheet = EventSheetContext(event: series, defaultDate: shownDate)
             }
         )
     }

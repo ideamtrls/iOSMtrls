@@ -124,19 +124,83 @@ struct EventData: Identifiable, Equatable {
         max(firstDay, CalendarDates.startOfDay(end.addingTimeInterval(-1)))
     }
 
-    /// True when the event falls on `day`.
+    /// True when the event, or one of its repeats, falls on `day`.
     func occurs(on day: Date) -> Bool {
-        (firstDay...lastDay).contains(CalendarDates.startOfDay(day))
+        occurrence(on: day) != nil
     }
 
-    /// "9:00 – 9:45 AM" (localized), or "All day". An event that ends at
-    /// midnight stays on its day, so it shows its times alone ("9:30 PM –
-    /// 12:00 AM"); the interval style would add both dates, since the end
-    /// falls on the next day.
+    /// The occurrence that falls on `day`: this event itself, or — when it
+    /// repeats — a copy with the same `id` shifted to the repeat that touches
+    /// `day`. A repeat is the whole event moved by whole periods from its own
+    /// start (days, weeks of seven days, or months, counted by `Calendar`, so
+    /// times of day hold across daylight saving). Repeats have no end and
+    /// never come before the first occurrence. A monthly event skips a month
+    /// that lacks its day number, the 31st in June for one. When occurrences
+    /// overlap, the latest to start wins.
+    func occurrence(on day: Date) -> EventData? {
+        let day = CalendarDates.startOfDay(day)
+        guard day >= firstDay else { return nil }
+        let calendar = CalendarDates.calendar
+        let latest = switch repeatRule {
+        case .never: 0
+        case .daily: calendar.dateComponents([.day], from: firstDay, to: day).day ?? 0
+        case .weekly: (calendar.dateComponents([.day], from: firstDay, to: day).day ?? 0) / 7
+        case .monthly: calendar.dateComponents([.month], from: firstDay, to: day).month ?? 0
+        }
+        for period in stride(from: latest, through: 0, by: -1) {
+            guard let occurrence = shifted(byPeriods: period) else { continue }
+            // Earlier periods end earlier still.
+            if occurrence.lastDay < day { return nil }
+            if occurrence.firstDay <= day { return occurrence }
+        }
+        return nil
+    }
+
+    /// This event moved `periods` repeat periods later — itself for none —
+    /// or `nil` for a monthly repeat in a month without its day number.
+    private func shifted(byPeriods periods: Int) -> EventData? {
+        guard periods > 0 else { return self }
+        let calendar = CalendarDates.calendar
+        let shift: (Calendar.Component, Int) = switch repeatRule {
+        case .never: (.day, 0)
+        case .daily: (.day, periods)
+        case .weekly: (.day, 7 * periods)
+        case .monthly: (.month, periods)
+        }
+        guard let newStart = calendar.date(byAdding: shift.0, value: shift.1, to: start) else { return nil }
+        // `Calendar` clamps a short month to its last day; a repeat on the
+        // 31st skips that month instead.
+        if repeatRule == .monthly,
+           calendar.component(.day, from: newStart) != calendar.component(.day, from: start) {
+            return nil
+        }
+        // The end keeps its days after the start and its time of day.
+        let endDays = calendar.dateComponents(
+            [.day], from: CalendarDates.startOfDay(start), to: CalendarDates.startOfDay(end)
+        ).day ?? 0
+        let endTime = calendar.dateComponents([.hour, .minute, .second], from: end)
+        guard let endDay = calendar.date(
+            byAdding: .day, value: endDays, to: CalendarDates.startOfDay(newStart)
+        ), let newEnd = calendar.date(
+            bySettingHour: endTime.hour ?? 0,
+            minute: endTime.minute ?? 0,
+            second: endTime.second ?? 0,
+            of: endDay
+        ) else { return nil }
+        var occurrence = self
+        occurrence.start = newStart
+        occurrence.end = newEnd
+        return occurrence
+    }
+
+    /// "9:00 – 9:45 AM" (localized) — the times alone, whatever the span;
+    /// the day heading names the day — or "All day". An event that ends on a
+    /// later day, midnight included, joins its two times itself: the interval
+    /// style would add both dates.
     var timeLabel: String {
         if isAllDay { return "All day" }
         let end = max(start, end)
-        guard lastDay == firstDay, !CalendarDates.isSameDay(start, end) else {
+        guard !CalendarDates.isSameDay(start, end) else {
             return (start..<end).formatted(date: .omitted, time: .shortened)
         }
         let startTime = start.formatted(date: .omitted, time: .shortened)
@@ -180,7 +244,7 @@ enum AgendaEntry: Identifiable {
     /// entry sits at the current time — after the events that have started,
     /// before the ones still to come. It never holds a `.more` entry.
     static func agenda(for day: Date, events: [EventData], now: Date) -> [AgendaEntry] {
-        let onDay = events.filter { $0.occurs(on: day) }
+        let onDay = events.compactMap { $0.occurrence(on: day) }
         let allDay = onDay.filter(\.isAllDay).sorted(by: startsFirst)
         let timed = onDay.filter { !$0.isAllDay }.sorted(by: startsFirst)
 
@@ -278,25 +342,12 @@ enum CalendarDates {
         month.formatted(.dateTime.month(.wide))
     }
 
-    /// The Calendar view's agenda heading: "Today" for the current day, else
-    /// the wide weekday with the abbreviated month and day (e.g. "Tuesday,
-    /// Jul 7").
-    static func dayHeading(for date: Date) -> String {
-        if calendar.isDateInToday(date) { return "Today" }
+    /// The Calendar view's agenda heading: "Today" for the day `now` falls
+    /// on, else the wide weekday with the abbreviated month and day (e.g.
+    /// "Tuesday, Jul 7").
+    static func dayHeading(for date: Date, now: Date = Date()) -> String {
+        if isSameDay(date, now) { return "Today" }
         return date.formatted(.dateTime.weekday(.wide).month(.abbreviated).day())
-    }
-
-    /// Events per day, keyed by start of day — feeds the month grid's dots.
-    /// An event counts on every day it touches.
-    static func eventCounts(for events: [EventData]) -> [Date: Int] {
-        events.reduce(into: [:]) { counts, event in
-            var day = event.firstDay
-            while day <= event.lastDay {
-                counts[day, default: 0] += 1
-                guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
-                day = next
-            }
-        }
     }
 
     /// A concrete time on the day `dayOffset` days from today.

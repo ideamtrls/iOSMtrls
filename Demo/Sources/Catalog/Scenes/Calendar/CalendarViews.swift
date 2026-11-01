@@ -23,11 +23,10 @@ private let nowRuleWidth: CGFloat = IMTheme.hairlineWidth * 2
 struct CalendarLandingView: View {
     /// The month on screen — a month-start date owned by the scene root.
     let month: Date
-    let eventCounts: [Date: Int]
     /// The selected day (start-of-day) — highlighted in the grid and headlined
     /// over the agenda.
     let selectedDate: Date
-    /// Every event; the agenda picks out the selected day's.
+    /// Every event; the grid's dots and the agenda pick out each day's.
     let events: [EventData]
     let onSelectDay: (Date) -> Void
     /// Called with a day's start of day when it is pressed and held.
@@ -60,7 +59,7 @@ struct CalendarLandingView: View {
                 get: { selectedDate },
                 set: { onSelectDay($0) }
             ),
-            markers: { eventCounts[CalendarDates.startOfDay($0)] ?? 0 },
+            markers: { day in events.count { $0.occurs(on: day) } },
             onLongPress: onPeekDay
         )
         .frame(maxWidth: .infinity)
@@ -80,10 +79,11 @@ struct DayAgenda: View {
     let onSelectEvent: (EventData) -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            IMSectionHeader(CalendarDates.dayHeading(for: day))
-
-            TimelineView(.everyMinute) { context in
+        // The heading is inside, so "Today" follows the clock with the now
+        // marker.
+        TimelineView(.everyMinute) { context in
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                IMSectionHeader(CalendarDates.dayHeading(for: day, now: context.date))
                 let entries = AgendaEntry.agenda(for: day, events: events, now: context.date)
                 if entries.isEmpty {
                     IMEmptyState(
