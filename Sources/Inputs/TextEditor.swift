@@ -6,6 +6,9 @@ import SwiftUI
 /// suffer from it). Adds a placeholder overlay that disappears once text
 /// exists, and an auto-grow height between `minHeight` and `maxHeight` —
 /// content scrolls past the cap.
+///
+/// VoiceOver names the editor by its placeholder, filled or empty; with no
+/// placeholder, pair it with an `IMFieldLabel`.
 public struct IMTextEditor: View {
     /// `TextEditor`'s internal leading inset — the placeholder pads by this
     /// much to sit over the first character.

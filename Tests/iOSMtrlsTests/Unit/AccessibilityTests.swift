@@ -246,8 +246,38 @@ final class AccessibilityTests: XCTestCase {
                 DatePicker("Reminder", selection: .constant(SnapshotClock.reference), displayedComponents: components)
             )
             XCTAssertEqual(pills.map(\.label), labels, "\(components)")
-            XCTAssertEqual(pills.map { $0.value ?? "" }, values, "\(components)")
+            // Side by side the pills carry no value at all; alone, each
+            // carries its text.
+            XCTAssertEqual(pills.map(\.value), values.map { $0.isEmpty ? nil : $0 }, "\(components)")
         }
+    }
+
+    /// The pills format in the environment's time zone, not the process's:
+    /// 9:41 AM in New York is 2:41 PM in London, and past midnight in
+    /// Auckland (June 19, 1:41 AM), where the date rolls over too.
+    func testDatePickerFollowsTheTimeZone() throws {
+        let both: DatePickerComponents = [.date, .hourAndMinute]
+        let london = datePickerPills(
+            of: DatePicker("Reminder", selection: .constant(SnapshotClock.reference), displayedComponents: both),
+            timeZone: try XCTUnwrap(TimeZone(identifier: "Europe/London"))
+        )
+        XCTAssertEqual(london.map(\.label), ["Jun 18, 2025", "2:41\u{202F}PM"])
+
+        let auckland = datePickerPills(
+            of: DatePicker("Reminder", selection: .constant(SnapshotClock.reference), displayedComponents: both),
+            timeZone: try XCTUnwrap(TimeZone(identifier: "Pacific/Auckland"))
+        )
+        XCTAssertEqual(auckland.map(\.label), ["Jun 19, 2025", "1:41\u{202F}AM"])
+    }
+
+    /// The date pill formats in the environment's calendar: the same day
+    /// reads in the Japanese era calendar as "Jun 18, Reiwa 7".
+    func testDatePickerFollowsTheCalendar() {
+        let pills = datePickerPills(
+            of: DatePicker("Due", selection: .constant(SnapshotClock.reference), displayedComponents: .date),
+            calendar: Calendar(identifier: .japanese)
+        )
+        XCTAssertEqual(pills.map(\.value), ["Jun 18, Reiwa 7"])
     }
 
     /// A disabled picker's pills are buttons VoiceOver reports as dimmed.
@@ -328,15 +358,20 @@ final class AccessibilityTests: XCTestCase {
 
     /// The button elements of an `.imRow` date picker, rendered in `locale`
     /// with the pinned calendar and time zone.
-    private func datePickerPills<V: View>(of picker: V, locale: Locale = SnapshotClock.locale) -> [Element] {
-        var calendar = SnapshotClock.calendar
+    private func datePickerPills<V: View>(
+        of picker: V,
+        locale: Locale = SnapshotClock.locale,
+        calendar base: Calendar = SnapshotClock.calendar,
+        timeZone: TimeZone = SnapshotClock.timeZone
+    ) -> [Element] {
+        var calendar = base
         calendar.locale = locale
         return accessibilityElements(of:
             picker
                 .datePickerStyle(.imRow)
                 .environment(\.locale, locale)
                 .environment(\.calendar, calendar)
-                .environment(\.timeZone, SnapshotClock.timeZone)
+                .environment(\.timeZone, timeZone)
         ).filter { $0.traits.contains(.button) }
     }
 

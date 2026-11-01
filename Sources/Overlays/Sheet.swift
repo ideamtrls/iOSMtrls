@@ -68,9 +68,9 @@ extension View {
     /// the content without a title of its own. `nil` (the default) leaves the
     /// sheet untitled. `surface` picks the card's fill: `.primary` (default),
     /// or `.page` for a sheet that holds cards, painting the title bar's
-    /// backing and fade in the same page gray. Keep a presented sheet's title either nil or non-nil
-    /// for its whole presentation; switching rebuilds the content and resets
-    /// its state.
+    /// backing and fade in the same page gray. Keep a presented sheet's title
+    /// either nil or non-nil for its whole presentation; switching rebuilds
+    /// the content and resets its state.
     ///
     /// ```swift
     /// .imSheet(isPresented: $showsHelp, height: .content, title: "Help") {
@@ -94,9 +94,9 @@ extension View {
 
     /// Present a iOSMtrls sheet built from `item` whenever `item.wrappedValue`
     /// is non-nil — the `.sheet(item:)` counterpart of
-    /// `imSheet(isPresented:height:title:content:)`, with the same card,
-    /// `height` behavior, `title`, `surface`, and dismissal. Tap-outside or downward
-    /// drag sets the item back to `nil`. Replacing the item with one of a
+    /// `imSheet(isPresented:height:title:surface:content:)`, with the same
+    /// card, `height` behavior, `title`, `surface`, and dismissal.
+    /// Tap-outside or downward drag sets the item back to `nil`. Replacing the item with one of a
     /// different `id` while the sheet is up swaps its content in place with
     /// fresh view state, so per-item `@State` never carries over. Attach to
     /// your scene-root view so the card spans the full screen edge-to-edge.

@@ -42,8 +42,8 @@ public struct IMSection<Content: View>: View {
     /// Creates a titled section. `footer` adds a secondary caption below the
     /// content; `style` picks the card or full-bleed flat block; `elevation`
     /// sets the card's shadow (`.none` draws a flat card; the `.flat` style
-    /// ignores it); `inset: false` drops the horizontal screen-edge padding. The `content` builder runs
-    /// here, so the section stores the built view.
+    /// ignores it); `inset: false` drops the horizontal screen-edge padding.
+    /// The `content` builder runs here, so the section stores the built view.
     public init(
         _ title: String,
         footer: String? = nil,
