@@ -1,16 +1,17 @@
 import SwiftUI
 import iOSMtrls
 
-/// Content for the compose sheet: editor with live character counter and a
-/// primary action that prepends a new post to the feed — or, in reply mode
-/// (`model.replyTargetID != nil`), appends a reply to the targeted post.
+/// Content for the compose sheet, under the sheet's "New Post" / "Reply"
+/// title: editor with live character counter and a primary action that
+/// prepends a new post to the feed — or, in reply mode, appends a reply to
+/// the targeted post.
 struct SocialComposeSheet: View {
     let model: SocialModel
     @State private var text: String = ""
 
     private let limit = 280
 
-    private var isReply: Bool { model.replyTargetID != nil }
+    private var isReply: Bool { model.replyTarget != nil }
 
     private var trimmed: String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -18,15 +19,10 @@ struct SocialComposeSheet: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            Text(isReply ? "Reply" : "New Post")
-                .font(.headline)
-                .foregroundStyle(IMTheme.Text.primary)
-                .padding(.top, IMTheme.Spacing.sm)
-
             HStack(alignment: .top, spacing: IMTheme.Spacing.sm) {
                 IMAvatar(
                     url: model.selfUser.avatarURL,
-                    name: model.selfUser.initials,
+                    name: model.selfUser.name,
                     size: .sm
                 )
                 // Tall cap so the editor grows to fill the full-height sheet
@@ -50,13 +46,8 @@ struct SocialComposeSheet: View {
             }
 
             Button(isReply ? "Reply" : "Post") {
-                let draft = trimmed
+                model.send(text)
                 text = ""
-                if isReply {
-                    model.addReply(text: draft)
-                } else {
-                    model.addPost(text: draft)
-                }
             }
             .buttonStyle(.imPrimary)
             .disabled(trimmed.isEmpty || text.count > limit)

@@ -4,7 +4,7 @@ import iOSMtrls
 /// The Alerts view: a standalone scene view (not a panel) of notification
 /// rows with unread dot badges. Swapped in for the feed by SocialScene; you
 /// return to the feed through the FAB action menu, so it carries no back button.
-struct SocialNotificationsView: View {
+struct SocialAlertsView: View {
     let model: SocialModel
 
     var body: some View {
@@ -33,9 +33,9 @@ struct SocialNotificationsView: View {
                 } label: {
                     IMListRow(leading: {
                         if notification.isRead {
-                            IMAvatar(url: actor.avatarURL, name: actor.initials, size: .sm)
+                            IMAvatar(url: actor.avatarURL, name: actor.name, size: .sm)
                         } else {
-                            IMAvatar(url: actor.avatarURL, name: actor.initials, size: .sm)
+                            IMAvatar(url: actor.avatarURL, name: actor.name, size: .sm)
                                 .imBadge(tint: IMTheme.Semantic.info)
                         }
                     }, trailing: {

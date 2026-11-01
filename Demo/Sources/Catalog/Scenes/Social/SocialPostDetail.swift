@@ -12,7 +12,7 @@ struct SocialPostDetailView: View {
     let model: SocialModel
 
     private var post: SocialPost? {
-        model.posts.first { $0.id == postID }
+        model.post(postID)
     }
 
     var body: some View {
@@ -54,19 +54,13 @@ struct SocialPostDetailView: View {
         let author = model.user(post.authorID)
         return VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
             HStack(spacing: IMTheme.Spacing.sm) {
-                Button {
-                    model.openProfile(author.id)
-                } label: {
-                    IMAvatar(url: author.avatarURL, name: author.initials, size: .md)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(author.name) profile")
+                SocialAvatarButton(user: author, model: model)
 
                 PostIdentityHeader(author: author, timestamp: post.timestamp, style: .detail)
                 Spacer()
             }
 
-            postBodyContent(post, textFont: .body, imageSize: 300)
+            postBodyContent(post, textFont: .body)
 
             IMCardActionRow {
                 IMCardButton(
@@ -109,13 +103,7 @@ struct SocialPostDetailView: View {
             ForEach(replies, id: \.id) { reply in
                 let author = model.user(reply.authorID)
                 IMListRow(leading: {
-                    Button {
-                        model.openProfile(author.id)
-                    } label: {
-                        IMAvatar(url: author.avatarURL, name: author.initials, size: .sm)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("\(author.name) profile")
+                    SocialAvatarButton(user: author, size: .sm, model: model)
                 }, content: {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(alignment: .firstTextBaseline, spacing: IMTheme.Spacing.xs) {

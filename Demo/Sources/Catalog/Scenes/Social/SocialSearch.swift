@@ -59,7 +59,7 @@ struct SocialSearchSheet: View {
             model.openSearchResult(post.id)
         } label: {
             IMListRow(showsChevron: true, leading: {
-                IMAvatar(url: author.avatarURL, name: author.initials, size: .sm)
+                IMAvatar(url: author.avatarURL, name: author.name, size: .sm)
             }, content: {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: IMTheme.Spacing.xs) {
