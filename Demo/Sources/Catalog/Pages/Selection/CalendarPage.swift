@@ -8,7 +8,7 @@ struct CalendarPage: View {
         title: "Calendar",
         summary: "Month grid with event markers",
         systemImage: "calendar",
-        keywords: ["IMCalendar", "month", "date", "markers", "events", "dots", "day picker"],
+        keywords: ["IMCalendar", "month", "date", "markers", "events", "dots", "day picker", "onLongPress", "long press", "hold", "preview"],
         related: ["datePicker", "calendarScene", "timeline", "card"]
     ) { CalendarPage() }
 
@@ -34,6 +34,12 @@ struct CalendarPage: View {
                 Example("Without markers") { PlainCalendar() }
             }
 
+            ExampleGroup("Interaction") {
+                Example("Press and hold") {
+                    OverlayDemoLauncher { DayPreviewScreen() }
+                }
+            }
+
             ExampleGroup("Composition") {
                 Example("With the day's events") { AgendaCalendar() }
             }
@@ -54,6 +60,10 @@ struct CalendarPage: View {
             "Event-dot count for a day, drawn capped at three. Called once per visible day."
         ),
         .init(
+            "onLongPress", type: "((Date) -> Void)?", default: "nil",
+            "Called with a day's start of day when it's pressed and held, in place of selecting it, with a light impact as the hold registers. A tap still selects. `nil` leaves days tap-only."
+        ),
+        .init(
             ".environment(\\.calendar, _:)", type: "Calendar", default: "the environment's",
             "Drives month math, the first weekday, and the localized weekday header."
         ),
@@ -64,7 +74,7 @@ struct CalendarPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Each day is a button labeled with its full date in the environment calendar and locale (“Friday, October 30, 2026”). Today, the selected day, and event dots are not announced, so surface counts in nearby text."),
+        .voiceOver("Each day is a button labeled with its full date in the environment calendar and locale (“Friday, October 30, 2026”). Today, the selected day, and event dots are not announced, so surface counts in nearby text. With `onLongPress`, every day also offers a “Preview” action that calls it, in place of the hold."),
         .dynamicType("Day numbers and weekday symbols scale with text size up to `.xxLarge`, the largest size at which a two-digit day still sits inside its 30 pt circle with room on each side, and the whole grid stops there, so larger sizes keep it uniform. Cell height is fixed at 44 pt. In a narrow container the text can shrink to half size to stay on one line."),
         .touchTarget("Each cell is a full-width, 44 pt-tall tap target."),
         .reduceMotion("No motion: the highlight moves instantly."),
@@ -119,6 +129,46 @@ private struct PlainCalendar: View {
     var body: some View {
         IMCalendar(month: selectedDay, selection: $selectedDay)
             .imCard()
+    }
+}
+// end example
+
+// example: Press and hold
+private struct DayPreviewScreen: View {
+    @State private var selectedDay = Date()
+    @State private var toast: IMToast.Item?
+    /// Event count by day of the month.
+    private let schedule = [3: 1, 7: 3, 12: 2, 18: 1, 24: 3, 28: 2]
+
+    var body: some View {
+        IMCalendar(
+            month: selectedDay,
+            selection: $selectedDay,
+            markers: eventCount,
+            onLongPress: { day in
+                toast = IMToast.Item(text: preview(of: day), systemImage: "calendar")
+            }
+        )
+        .imCard()
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imToast(item: $toast)
+    }
+
+    private func eventCount(on day: Date) -> Int {
+        schedule[Calendar.current.component(.day, from: day), default: 0]
+    }
+
+    /// “Thu, Nov 12 · 2 events”
+    private func preview(of day: Date) -> String {
+        let date = day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+        let count = eventCount(on: day)
+        let events = switch count {
+        case 0: "Nothing scheduled"
+        case 1: "1 event"
+        default: "\(count) events"
+        }
+        return "\(date) · \(events)"
     }
 }
 // end example

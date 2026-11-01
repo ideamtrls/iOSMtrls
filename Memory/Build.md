@@ -175,7 +175,9 @@ Layout of `Tests/iOSMtrlsTests/`:
   `accessibilityActivate()` runs its `onTap`, a tap action that sets a new
   banner keeps it (the banner dismisses before the action runs), the three
   bridged fields are named by their placeholder once filled and an empty one
-  takes no label, and `.imStatusBarEdge()` adds no element — UIKit's own
+  takes no label, an `IMCalendar` day with `onLongPress` offers a "Preview"
+  custom action that passes the day's start (and none without it), and
+  `.imStatusBarEdge()` adds no element — UIKit's own
   `UITextField` accessibility loads only while an assistive technology runs,
   so for a field they read the label the bridge sets and the field's text);
   `.imFocused` (`FocusTests`: two `IMTextField`s bound to one focus value —
@@ -193,7 +195,9 @@ Layout of `Tests/iOSMtrlsTests/`:
   `IMReorderableCardList.Coordinator` diffable id rebuild; `IMTabsBuilder`
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
   compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
-  pinned by resolved generic type (`TrailingClosureSlotTests`); the row recipe
+  pinned by resolved generic type (`TrailingClosureSlotTests`); `IMCalendar`'s
+  call shapes — `(month:selection:)`, a lone trailing closure as `markers`,
+  and `(month:selection:markers:onLongPress:)` (`CalendarTests`); the row recipe
   (`RowPaddingTests`: 22 pt above and below the text of a custom row (64 pt for
   one headline line), one- and two-line `IMListRow`, `.imRow` `LabeledContent`,
   a menu picker, and `IMTextField`; stepper and toggle rows taller than a text

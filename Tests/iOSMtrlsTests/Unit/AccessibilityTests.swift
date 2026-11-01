@@ -122,6 +122,30 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(labels, [nil])
     }
 
+    // MARK: - Calendar
+
+    /// With a long-press action, every day offers it to VoiceOver as a
+    /// "Preview" action, which passes that day's start.
+    func testCalendarDayOffersPreviewAction() throws {
+        var held: [Date] = []
+        let elements = accessibilityElements(of:
+            Self.calendar(onLongPress: { held.append($0) })
+        )
+        let day = try XCTUnwrap(elements.first { $0.label == "Wednesday, June 18, 2025" })
+        XCTAssertTrue(day.traits.contains(.button))
+        let preview = try XCTUnwrap(day.object.accessibilityCustomActions?.first { $0.name == "Preview" })
+        XCTAssertTrue(perform(preview))
+        XCTAssertEqual(held, [SnapshotClock.calendar.startOfDay(for: SnapshotClock.date(2025, 6, 18))])
+    }
+
+    /// Without one, a day is a plain button with no extra actions.
+    func testCalendarDayWithoutLongPressHasNoActions() throws {
+        let elements = accessibilityElements(of: Self.calendar(onLongPress: nil))
+        let day = try XCTUnwrap(elements.first { $0.label == "Wednesday, June 18, 2025" })
+        XCTAssertTrue(day.traits.contains(.button))
+        XCTAssertEqual(day.object.accessibilityCustomActions?.count ?? 0, 0)
+    }
+
     // MARK: - Status bar edge
 
     func testStatusBarEdgeAddsNoElement() {
@@ -139,6 +163,23 @@ final class AccessibilityTests: XCTestCase {
         message: "Tap to fill it in",
         duration: .seconds(60)
     )
+
+    /// June 2025 in the pinned calendar and locale, so day labels read
+    /// “Wednesday, June 18, 2025”.
+    private static func calendar(onLongPress: ((Date) -> Void)?) -> some View {
+        let month = SnapshotClock.date(2025, 6, 10)
+        return IMCalendar(month: month, selection: .constant(month), onLongPress: onLongPress)
+            .environment(\.calendar, SnapshotClock.calendar)
+            .environment(\.locale, SnapshotClock.locale)
+    }
+
+    /// Runs a custom action the way VoiceOver does.
+    private func perform(_ action: UIAccessibilityCustomAction) -> Bool {
+        if let handler = action.actionHandler { return handler(action) }
+        guard let target = action.target as? NSObject else { return false }
+        _ = target.perform(action.selector, with: action)
+        return true
+    }
 
     /// The presented banner, held outside the view so a test can read what
     /// the banner's binding was last set to.

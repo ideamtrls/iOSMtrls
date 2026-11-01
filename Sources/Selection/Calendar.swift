@@ -27,6 +27,11 @@ import SwiftUI
 ///     eventCounts[day, default: 0]
 /// }
 /// ```
+///
+/// Pass `onLongPress` to act on a day the user presses and holds — a preview
+/// of its events, say — without selecting it. The calendar plays a light
+/// impact as the hold registers, a tap still selects, and VoiceOver offers the
+/// action on every day as "Preview".
 public struct IMCalendar: View {
     /// A date within the month to display — the grid derives the month from it.
     public let month: Date
@@ -35,6 +40,12 @@ public struct IMCalendar: View {
     @Binding public var selection: Date
     /// Per-day event-dot count, rendered capped at three; defaults to no dots.
     public let markers: (Date) -> Int
+    /// Called with a day's start of day when the user presses and holds it;
+    /// `nil` (the default) leaves days tap-only.
+    public let onLongPress: ((Date) -> Void)?
+
+    /// Counts holds, so each one plays the impact.
+    @State private var holds = 0
 
     @Environment(\.imTokens) private var tokens
 
@@ -67,14 +78,19 @@ public struct IMCalendar: View {
     ///   - selection: The selected day; tapping a cell writes it here.
     ///   - markers: The event-dot count for a given day (capped at three when
     ///     drawn). Defaults to no dots.
+    ///   - onLongPress: Called with a day's start of day when the user presses
+    ///     and holds it, instead of selecting it. VoiceOver offers it on every
+    ///     day as "Preview". Defaults to `nil`: days are tap-only.
     public init(
         month: Date,
         selection: Binding<Date>,
-        markers: @escaping (Date) -> Int = { _ in 0 }
+        markers: @escaping (Date) -> Int = { _ in 0 },
+        onLongPress: ((Date) -> Void)? = nil
     ) {
         self.month = month
         self._selection = selection
         self.markers = markers
+        self.onLongPress = onLongPress
     }
 
     private static var columns: [GridItem] {
@@ -126,11 +142,27 @@ public struct IMCalendar: View {
                         .equatable()
                     }
                     .buttonStyle(.plain)
+                    // Ahead of the button's tap: a hold calls `onLongPress`
+                    // and cancels the tap, so it doesn't also select; a tap
+                    // ends the hold early and selects. Off without one.
+                    .highPriorityGesture(
+                        LongPressGesture().onEnded { _ in
+                            holds += 1
+                            onLongPress?(day.date)
+                        },
+                        isEnabled: onLongPress != nil
+                    )
+                    .accessibilityActions {
+                        if let onLongPress {
+                            Button("Preview") { onLongPress(day.date) }
+                        }
+                    }
                 } else {
                     Color.clear.frame(height: Self.cellHeight)
                 }
             }
         }
+        .sensoryFeedback(.impact(weight: .light), trigger: holds)
     }
 
     // MARK: - Calendar math
