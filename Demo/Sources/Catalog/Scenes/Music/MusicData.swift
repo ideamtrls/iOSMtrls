@@ -1,23 +1,13 @@
 import SwiftUI
 import AVFoundation
+import iOSMtrls
 
 /// The Music scene's data: the value types and the async loader that builds
 /// the catalog at launch by scanning the bundled `Audio/` directory and
 /// reading each MP3's ID3 tags — titles, artist, album, track order,
 /// durations, and embedded artwork (extracted to the caches directory at
-/// runtime). Albums group into artists by the album's artist. Per-album
-/// gradient palettes come from a slug-keyed table with a neutral default for
-/// unknown albums. No views and no playback live here.
-
-/// Two-stop gradient palette with light/dark variants.
-struct MusicPalette: Hashable {
-    let light: [Color]   // exactly 2 stops
-    let dark: [Color]    // exactly 2 stops
-    func gradient(for scheme: ColorScheme) -> LinearGradient {
-        LinearGradient(colors: scheme == .dark ? dark : light,
-                       startPoint: .topLeading, endPoint: .bottomTrailing)
-    }
-}
+/// runtime). Albums group into artists by the album's artist. No views and
+/// no playback live here.
 
 struct MusicTrack: Identifiable, Hashable {
     let id: String              // slug of the filename (lowercased, alphanumerics-and-hyphens)
@@ -36,7 +26,6 @@ struct MusicAlbum: Identifiable, Hashable {
     let artistID: String        // slug of `artist`
     let artist: String          // the most common track artist
     let trackIDs: [String]      // sorted by trackNumber (ties: by title)
-    let palette: MusicPalette
     let coverURL: URL?
 }
 
@@ -147,7 +136,6 @@ struct MusicCatalog: Hashable {
                 artistID: musicSlug(artist),
                 artist: artist,
                 trackIDs: sorted.map(\.id),
-                palette: palettes[albumID] ?? .neutral,
                 coverURL: albumCover
             ))
         }
@@ -275,34 +263,6 @@ private func isAscending(_ a: String, _ b: String) -> Bool {
     a.localizedStandardCompare(b) == .orderedAscending
 }
 
-// MARK: - Palettes
-
-extension MusicPalette {
-    /// Default gradient for albums without a tuned palette (and for the loading /
-    /// nil-catalog background).
-    static let neutral = MusicPalette(
-        light: [Color(red: 0.90, green: 0.90, blue: 0.93), Color(red: 0.82, green: 0.83, blue: 0.89)],
-        dark: [Color(red: 0.11, green: 0.11, blue: 0.14), Color(red: 0.07, green: 0.07, blue: 0.10)]
-    )
-}
-
-/// Tuned light/dark gradients keyed by album slug; unknown albums fall back to
-/// `MusicPalette.neutral`.
-private let palettes: [String: MusicPalette] = [
-    "internet-on-the-tv": MusicPalette(
-        light: [Color(red: 0.91, green: 0.86, blue: 0.96), Color(red: 0.84, green: 0.78, blue: 0.96)],
-        dark: [Color(red: 0.16, green: 0.10, blue: 0.24), Color(red: 0.10, green: 0.08, blue: 0.18)]
-    ),
-    "silent-artillery-of-time": MusicPalette(
-        light: [Color(red: 0.88, green: 0.90, blue: 0.94), Color(red: 0.78, green: 0.82, blue: 0.91)],
-        dark: [Color(red: 0.10, green: 0.11, blue: 0.15), Color(red: 0.07, green: 0.08, blue: 0.11)]
-    ),
-    "street-fight": MusicPalette(
-        light: [Color(red: 0.93, green: 0.87, blue: 0.87), Color(red: 0.80, green: 0.84, blue: 0.93)],
-        dark: [Color(red: 0.13, green: 0.08, blue: 0.10), Color(red: 0.07, green: 0.09, blue: 0.16)]
-    ),
-]
-
 // MARK: - The queue
 
 /// One place in the queue. Each entry has its own id, so the same song can
@@ -336,6 +296,10 @@ enum MusicQueueTarget: Hashable {
 }
 
 // MARK: - Shared view constants and labels
+
+/// Bottom room every Music scroll view and the Player leave so their last
+/// row clears the FAB: the FAB's diameter plus an `xl` gap.
+@MainActor let musicFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
 
 /// Standard leading cover-art thumbnail edge for track/album rows — the library
 /// rows and the queue sheet's up-next rows.

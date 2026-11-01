@@ -102,6 +102,9 @@ final class MusicModel {
     @ObservationIgnored private var tick: Task<Void, Never>?
     @ObservationIgnored private var sessionIsSet = false
 
+    /// How far short of a track's end a seek stops, in seconds.
+    private static let seekEndMargin: Double = 1
+
     // MARK: Derived state
 
     var currentEntry: MusicQueueEntry? {
@@ -228,9 +231,13 @@ final class MusicModel {
         repeatMode = repeatMode.next
     }
 
+    /// Moves playback to `seconds`, stopping `seekEndMargin` short of the
+    /// track's end: a seek never ends a track, so a scrubber held at its far
+    /// end can't skip. Only playback reaching the end moves the queue on.
     func seek(to seconds: Double) {
-        currentTime = seconds
-        player?.currentTime = seconds
+        let end = max((currentTrack?.durationSeconds ?? 0) - Self.seekEndMargin, 0)
+        currentTime = min(max(seconds, 0), end)
+        player?.currentTime = currentTime
     }
 
     // MARK: Playing and queueing
@@ -340,7 +347,8 @@ final class MusicModel {
         tick = Task { [weak self] in
             while true {
                 do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
-                guard let self else { return }
+                // A pause can land between the sleep ending and this line.
+                guard let self, !Task.isCancelled else { return }
                 self.advanceClock()
             }
         }

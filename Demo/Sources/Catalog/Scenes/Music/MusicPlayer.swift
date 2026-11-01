@@ -1,22 +1,24 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Player root view: the gradient screen. A full-bleed IMCarousel of the
-/// queue's cover art drives the model's current entry, with the flat
-/// transport band connected directly beneath it — an IMSlider scrubs, an
-/// IMIconButton transport row wraps a prominent IMToolbarButton play/pause —
-/// and the FAB floats over the exposed gradient below. The per-album gradient
-/// adapts to light/dark. While the catalog is still scanning the player
-/// layout is rendered from a placeholder track and shimmered; a catalog with
-/// no MP3s shows an IMEmptyState.
+/// The Player root view. The current cover, blurred under the page wash,
+/// fills the screen behind a column that doesn't scroll: the page header, a
+/// bound IMCardStack of the queue's covers in the room left over, the
+/// track's title and artist, the scrubber, the transport row and the volume
+/// slider, ending `musicFabClearance` above the bottom so the FAB has room.
+/// A left swipe on the top cover skips to the next entry and a right swipe
+/// brings the previous one back; the transport buttons step the stack the
+/// same way.
+///
+/// While the scan runs, the same column is drawn from a one-entry
+/// placeholder queue, redacted and shimmered under the live header, so
+/// nothing moves when the library lands. A scan with no songs shows an
+/// IMEmptyState under the header.
 struct MusicPlayerView: View {
-    let model: MusicModel
-    @Environment(\.colorScheme) private var colorScheme
+    @Bindable var model: MusicModel
 
-    /// Synthetic track shaping the loading skeleton — the real player layout is
-    /// rendered from this, then redacted + shimmered, so the loading state
-    /// reuses the finished layout instead of a hand-maintained twin.
-    private static let placeholderTrack = MusicTrack(
+    /// The one entry the loading layout is drawn from.
+    private static let placeholderEntry = MusicQueueEntry(track: MusicTrack(
         id: "placeholder",
         title: "Track Title",
         artist: "Artist Name",
@@ -25,136 +27,196 @@ struct MusicPlayerView: View {
         durationSeconds: 225,
         audioURL: URL(fileURLWithPath: "/dev/null"),
         coverURL: nil
-    )
+    ))
 
-    /// Loading (catalog scanning) → empty (no MP3s) → player.
     var body: some View {
+        ZStack {
+            backdrop
+            VStack(spacing: 0) {
+                IMPageHeader("Now Playing")
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    .padding(.top, IMTheme.Spacing.lg)
+                content
+            }
+            .padding(.bottom, musicFabClearance)
+        }
+    }
+
+    /// The current cover, full-bleed under the page wash. An album's tracks
+    /// share its cover, so the backdrop dissolves only when the album
+    /// changes.
+    private var backdrop: some View {
+        IMRemoteImage(
+            url: model.currentTrack?.coverURL,
+            cornerRadius: 0,
+            fallback: { IMTheme.Surface.page }
+        )
+        .imPausedBackdrop(.page, crossfading: model.currentAlbum?.id)
+    }
+
+    /// Loading (the placeholder, redacted) → empty (no songs) → the player.
+    @ViewBuilder
+    private var content: some View {
         if let catalog = model.catalog {
-            ZStack {
-                currentPalette.gradient(for: colorScheme).ignoresSafeArea()
-                if catalog.tracks.isEmpty {
-                    emptyLayout
-                } else {
-                    playerLayout
-                }
+            if catalog.tracks.isEmpty {
+                IMEmptyState(
+                    "No music",
+                    systemImage: "music.note",
+                    description: "Songs you add to your library show up here."
+                )
+                .frame(maxHeight: .infinity)
+            } else if let track = model.currentTrack {
+                player(queue: model.queue, track: track)
             }
         } else {
-            ZStack {
-                MusicPalette.neutral.gradient(for: colorScheme).ignoresSafeArea()
-                loadingLayout
-            }
+            player(queue: [Self.placeholderEntry], track: Self.placeholderEntry.track)
+                .redacted(reason: .placeholder)
+                .imShimmer()
+                .disabled(true)
         }
     }
 
-    /// Player gradient — the current album's palette, or neutral while loading /
-    /// empty.
-    private var currentPalette: MusicPalette {
-        model.currentAlbum?.palette ?? .neutral
-    }
-
-    /// The bottom keep-out inset shared by the FAB overlay and the player
-    /// layouts: the real safe-area bottom inset, floored at `lg` so there's
-    /// always a gap above the screen edge even on devices without a home
-    /// indicator.
-    private func edgeGap(_ proxy: GeometryProxy) -> CGFloat {
-        max(proxy.safeAreaInsets.bottom, IMTheme.Spacing.lg)
-    }
-
-    // MARK: - Player layout
-
-    /// The gradient screen's content: a full-bleed cover-art carousel with the
-    /// flat transport band connected directly beneath it, so art and controls
-    /// read as one sheet. The sheet pins to the top and a bottom spacer drops
-    /// the leftover space beneath it — the bottom padding reserves the FAB zone
-    /// so that lower gap is measured to the button, not the screen edge.
-    private var playerLayout: some View {
-        GeometryReader { proxy in
-            playerScreen(proxy: proxy, track: model.currentTrack) {
-                IMCarousel(
-                    model.queue,
-                    id: \.id,
-                    currentIndex: Binding(get: { model.currentIndex }, set: { model.goTo($0) }),
-                    sideInset: 0
-                ) { entry in
-                    IMRemoteImage(
-                        url: entry.track.coverURL,
-                        size: proxy.size.width,
-                        cornerRadius: 0,
-                        fallback: {
-                            IMSkeleton.rect(width: proxy.size.width, height: proxy.size.width, cornerRadius: 0)
-                        }
-                    )
-                }
-                .frame(height: proxy.size.width)
-            }
-        }
-        .ignoresSafeArea(.container, edges: .bottom)
-    }
-
-    // MARK: - Loading layout
-
-    /// The loading state IS the real player layout: `playerScreen` rendered from
-    /// a placeholder track (a plain cover block plus the live controls), then
-    /// redacted and shimmered. No separate skeleton twin to keep in sync — the
-    /// shimmer sweeps the finished silhouette. Disabled so the redacted
-    /// controls don't take taps while the catalog scans.
-    private var loadingLayout: some View {
-        GeometryReader { proxy in
-            playerScreen(proxy: proxy, track: Self.placeholderTrack) {
-                Rectangle()
-                    .fill(IMTheme.separator)
-                    .frame(width: proxy.size.width, height: proxy.size.width)
-            }
-            .redacted(reason: .placeholder)
-            .imShimmer()
-            .disabled(true)
-        }
-        .ignoresSafeArea(.container, edges: .bottom)
-    }
-
-    /// Shared player-screen recipe: the square cover (a live carousel or a
-    /// loading block) atop the flat controls band, top-aligned with a bottom
-    /// spacer that reserves the FAB zone below. `track` supplies the band's
-    /// meta/scrubber — the placeholder track while loading.
-    @ViewBuilder
-    private func playerScreen<Cover: View>(
-        proxy: GeometryProxy,
-        track: MusicTrack?,
-        @ViewBuilder cover: () -> Cover
-    ) -> some View {
+    /// The column under the header. The sliders are flat rows whose own
+    /// insets carry the gutter and the gaps above and below them; everything
+    /// else takes the gutter here.
+    private func player(queue: [MusicQueueEntry], track: MusicTrack) -> some View {
         VStack(spacing: 0) {
-            cover()
-
-            if let track {
-                MusicPlayerControls(model: model, track: track)
-                    .background(IMTheme.Surface.primary)
-            }
-
-            Spacer(minLength: 0)
+            coverStack(queue)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                // Room above for the header, and below for the peeks.
+                .padding(.vertical, IMTheme.Spacing.lg)
+            trackMeta(track)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+            scrubber(track)
+            transportRow
+                .padding(.horizontal, IMTheme.Spacing.lg)
+            volume
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.bottom, edgeGap(proxy) + IMFloatingActionButton.diameter)
     }
 
-    // MARK: - Empty layout
+    // MARK: - Cover
 
-    /// Shown when the scan finds no MP3s. The FAB still switches to the
-    /// (empty) library or exits.
-    private var emptyLayout: some View {
-        IMEmptyState(
-            "No Music",
-            systemImage: "music.note",
-            description: "Add MP3 files to the app's Audio folder to build your library."
-        )
+    /// The queue's covers, the current one on top: as large a square as the
+    /// room left over allows, centered in it.
+    private func coverStack(_ queue: [MusicQueueEntry]) -> some View {
+        IMCardStack(
+            queue,
+            currentIndex: Binding(get: { model.currentIndex }, set: model.goTo),
+            wraps: model.wraps
+        ) { entry in
+            IMRemoteImage(
+                url: entry.track.coverURL,
+                cornerRadius: IMTheme.Radius.lg,
+                fallbackSystemImage: "music.note",
+                accessibilityLabel: coverLabel(entry.track)
+            )
+            .imCard()
+        }
+        .aspectRatio(1, contentMode: .fit)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func coverLabel(_ track: MusicTrack) -> String {
+        guard let album = model.catalog?.album(track.albumID) else { return "Album cover" }
+        return "Album cover, \(album.title)"
+    }
+
+    // MARK: - Controls
+
+    private func trackMeta(_ track: MusicTrack) -> some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
+            Text(track.title)
+                .font(.title2.weight(.semibold))
+                .foregroundStyle(IMTheme.Text.primary)
+            Text(track.artist)
+                .font(.body)
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Elapsed and remaining time flank the track; VoiceOver reads
+    /// "Track position, 1:02 of 3:43".
+    private func scrubber(_ track: MusicTrack) -> some View {
+        let duration = track.durationSeconds
+        let elapsed = musicTimeLabel(seconds: model.currentTime)
+        return IMSlider(
+            value: Binding(get: { model.currentTime }, set: model.seek),
+            in: 0...max(duration, 1),
+            leading: .text(elapsed),
+            trailing: .text("−" + musicTimeLabel(seconds: max(0, duration - model.currentTime))),
+            accessibilityValue: "\(elapsed) of \(musicTimeLabel(seconds: duration))",
+            accessibilityLabel: "Track position"
+        )
+    }
+
+    private var transportRow: some View {
+        HStack(spacing: 0) {
+            IMIconButton(
+                systemImage: "shuffle",
+                active: model.isShuffling,
+                accessibilityLabel: "Shuffle"
+            ) {
+                model.toggleShuffle()
+            }
+            .accessibilityValue(model.isShuffling ? "On" : "Off")
+            Spacer()
+            IMIconButton(
+                systemImage: "backward.fill",
+                size: .large,
+                accessibilityLabel: "Previous"
+            ) {
+                model.previous()
+            }
+            .disabled(!model.canGoBack)
+            Spacer()
+            IMToolbarButton(
+                systemImage: model.isPlaying ? "pause.fill" : "play.fill",
+                size: .prominent,
+                accessibilityLabel: model.isPlaying ? "Pause" : "Play"
+            ) {
+                model.togglePlay()
+            }
+            Spacer()
+            IMIconButton(
+                systemImage: "forward.fill",
+                size: .large,
+                accessibilityLabel: "Next"
+            ) {
+                model.next()
+            }
+            .disabled(!model.canGoForward)
+            Spacer()
+            IMIconButton(
+                systemImage: model.repeatMode.systemImage,
+                active: model.repeatMode != .off,
+                accessibilityLabel: "Repeat"
+            ) {
+                model.cycleRepeat()
+            }
+            .accessibilityValue(model.repeatMode.spokenValue)
+        }
+    }
+
+    private var volume: some View {
+        IMSlider(
+            value: $model.volume,
+            in: 0...1,
+            leading: .icon("speaker.fill"),
+            trailing: .icon("speaker.wave.3.fill"),
+            accessibilityLabel: "Volume"
+        )
     }
 }
 
-/// Track meta + transport + scrubber — the player screen's flat band, and the
-/// card-framed controls pinned under the queue sheet.
+// MARK: - Queue sheet controls
+
+/// Track meta + transport + scrubber, the card pinned under the Queue
+/// sheet.
 struct MusicPlayerControls: View {
     let model: MusicModel
-    /// The track the meta and scrubber show — the placeholder while loading.
+    /// The track the meta and scrubber show.
     let track: MusicTrack
 
     /// Tight title↔artist spacing in the track meta — deliberately below

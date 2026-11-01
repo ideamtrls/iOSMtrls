@@ -182,9 +182,9 @@ private let previewCatalog: MusicCatalog = {
     ]
     let albums = [
         MusicAlbum(id: "album-alpha", title: "Album Alpha", artistID: "demo-artist", artist: "Demo Artist",
-                   trackIDs: ["track-one", "track-two"], palette: .neutral, coverURL: nil),
+                   trackIDs: ["track-one", "track-two"], coverURL: nil),
         MusicAlbum(id: "album-beta", title: "Album Beta", artistID: "demo-artist", artist: "Demo Artist",
-                   trackIDs: ["track-three"], palette: .neutral, coverURL: nil),
+                   trackIDs: ["track-three"], coverURL: nil),
     ]
     let artists = [MusicArtist(id: "demo-artist", name: "Demo Artist", albumIDs: ["album-alpha", "album-beta"])]
     return MusicCatalog(artists: artists, albums: albums, tracks: tracks)
