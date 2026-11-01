@@ -36,7 +36,7 @@ private struct AccountQuestion: Hashable {
         ),
         AccountQuestion(
             question: "How do I reset my password?",
-            answer: "Tap Forgot password? on the sign-in screen and we'll email you a reset link. The link works for an hour, on any device."
+            answer: "Tap Forgot Password? on the sign-in screen and we'll email you a reset link. The link works for an hour, on any device."
         ),
         AccountQuestion(
             question: "Can I change my email?",

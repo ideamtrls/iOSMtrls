@@ -318,6 +318,11 @@ private struct EventDraft {
         if saved.isAllDay {
             saved.start = times.start(onFirstDay: event.start)
             saved.end = times.end(onLastDay: event.end)
+            // An end on the midnight that opens the shown last day would
+            // drop that day; one more day keeps it.
+            if saved.end <= event.end {
+                saved.end = CalendarDates.calendar.date(byAdding: .day, value: 1, to: saved.end) ?? saved.end
+            }
         }
         saved.end = max(saved.end, saved.start)
         return saved
@@ -356,7 +361,7 @@ private struct EventTimes {
         startTime = calendar.dateComponents([.hour, .minute], from: event.start)
         endTime = calendar.dateComponents([.hour, .minute], from: event.end)
         let endDay = CalendarDates.startOfDay(event.end)
-        endDayOffset = calendar.dateComponents([.day], from: event.lastDay, to: endDay).day ?? 0
+        endDayOffset = max(0, calendar.dateComponents([.day], from: event.lastDay, to: endDay).day ?? 0)
     }
 
     /// The start time on the event's first day.
