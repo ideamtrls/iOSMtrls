@@ -1,13 +1,13 @@
 import SwiftUI
 import AVFoundation
 
-/// Data layer for the `MusicScene` player + library. The catalog is built at
-/// launch by scanning the bundled `Audio/` directory and reading each MP3's ID3
-/// tags — titles, artist, album, track order, durations, and embedded artwork
-/// (extracted to the caches directory at runtime). Per-album gradient palettes
-/// come from a slug-keyed table with a neutral default for unknown albums. No app
-/// logic lives here — this file is pure data plus the value types describing it
-/// and the async loader that produces them.
+/// The Music scene's data: the value types and the async loader that builds
+/// the catalog at launch by scanning the bundled `Audio/` directory and
+/// reading each MP3's ID3 tags — titles, artist, album, track order,
+/// durations, and embedded artwork (extracted to the caches directory at
+/// runtime). Albums group into artists by the album's artist. Per-album
+/// gradient palettes come from a slug-keyed table with a neutral default for
+/// unknown albums. No views and no playback live here.
 
 /// Two-stop gradient palette with light/dark variants.
 struct MusicPalette: Hashable {
@@ -33,34 +33,55 @@ struct MusicTrack: Identifiable, Hashable {
 struct MusicAlbum: Identifiable, Hashable {
     let id: String              // slug of the album title
     let title: String
-    let artist: String
+    let artistID: String        // slug of `artist`
+    let artist: String          // the most common track artist
     let trackIDs: [String]      // sorted by trackNumber (ties: by title)
     let palette: MusicPalette
     let coverURL: URL?
 }
 
+struct MusicArtist: Identifiable, Hashable {
+    let id: String              // slug of the name
+    let name: String
+    let albumIDs: [String]      // in album title order
+}
+
 struct MusicCatalog: Hashable {
+    let artists: [MusicArtist]  // sorted by name
     let albums: [MusicAlbum]    // sorted by title
     let tracks: [MusicTrack]    // album order: albums[0]'s tracks, then albums[1]'s, …
-    var artistName: String      // most common track artist; "Unknown Artist" if empty
 
-    func album(_ id: String) -> MusicAlbum {
-        albums.first { $0.id == id } ?? albums[0]
+    func artist(_ id: String) -> MusicArtist? {
+        artists.first { $0.id == id }
     }
 
-    func track(_ id: String) -> MusicTrack {
-        tracks.first { $0.id == id }!
+    func album(_ id: String) -> MusicAlbum? {
+        albums.first { $0.id == id }
+    }
+
+    func albums(by artist: MusicArtist) -> [MusicAlbum] {
+        artist.albumIDs.compactMap(album)
     }
 
     func tracks(in album: MusicAlbum) -> [MusicTrack] {
         album.trackIDs.compactMap { id in tracks.first { $0.id == id } }
     }
 
+    func tracks(by artist: MusicArtist) -> [MusicTrack] {
+        albums(by: artist).flatMap(tracks(in:))
+    }
+
+    /// Every track A–Z by title. `tracks` runs in album then track order and
+    /// `sorted` is stable, so equal titles keep that order.
+    var songs: [MusicTrack] {
+        tracks.sorted { isAscending($0.title, $1.title) }
+    }
+
     /// Scans the bundled `Audio/` directory and builds the whole library from the
     /// MP3s' ID3 metadata. Pure I/O — runs off the main actor; callers await it
     /// from a `.task`. A missing directory or zero files yields an empty catalog.
     static func load() async -> MusicCatalog {
-        let empty = MusicCatalog(albums: [], tracks: [], artistName: "Unknown Artist")
+        let empty = MusicCatalog(artists: [], albums: [], tracks: [])
 
         guard let audioDir = Bundle.main.resourceURL?.appendingPathComponent("Audio"),
               let contents = try? FileManager.default.contentsOfDirectory(
@@ -119,16 +140,24 @@ struct MusicCatalog: Hashable {
                 if (try? data.write(to: file)) != nil { albumCover = file }
             }
             if let albumCover { for raw in sorted { covers[raw.id] = albumCover } }
+            let artist = mostCommon(sorted.map(\.artist)) ?? "Unknown Artist"
             albums.append(MusicAlbum(
                 id: albumID,
                 title: sorted[0].albumTitle,
-                artist: mostCommon(sorted.map(\.artist)) ?? "Unknown Artist",
+                artistID: musicSlug(artist),
+                artist: artist,
                 trackIDs: sorted.map(\.id),
                 palette: palettes[albumID] ?? .neutral,
                 coverURL: albumCover
             ))
         }
-        albums.sort { $0.title < $1.title }
+        albums.sort { isAscending($0.title, $1.title) }
+
+        // Group the albums into artists by the album's artist; grouping keeps
+        // each artist's albums in title order.
+        let artists = Dictionary(grouping: albums, by: \.artistID)
+            .map { id, albums in MusicArtist(id: id, name: albums[0].artist, albumIDs: albums.map(\.id)) }
+            .sorted { isAscending($0.name, $1.name) }
 
         // Flatten to a catalog-ordered track list (album order, then track order).
         let byID = Dictionary(uniqueKeysWithValues: raws.map { ($0.id, $0) })
@@ -149,11 +178,7 @@ struct MusicCatalog: Hashable {
             }
         }
 
-        return MusicCatalog(
-            albums: albums,
-            tracks: tracks,
-            artistName: mostCommon(tracks.map(\.artist)) ?? "Unknown Artist"
-        )
+        return MusicCatalog(artists: artists, albums: albums, tracks: tracks)
     }
 }
 
@@ -244,6 +269,12 @@ private func musicSlug(_ text: String) -> String {
     return slug
 }
 
+/// The library's A–Z order: Finder-style, so case and numbers sort as people
+/// expect ("Track 2" before "Track 10").
+private func isAscending(_ a: String, _ b: String) -> Bool {
+    a.localizedStandardCompare(b) == .orderedAscending
+}
+
 // MARK: - Palettes
 
 extension MusicPalette {
@@ -272,37 +303,56 @@ private let palettes: [String: MusicPalette] = [
     ),
 ]
 
-// MARK: - Shared view-state types
+// MARK: - The queue
+
+/// One place in the queue. Each entry has its own id, so the same song can
+/// be queued twice and the two rows reorder and remove independently.
+struct MusicQueueEntry: Identifiable, Hashable {
+    let id: UUID
+    let track: MusicTrack
+
+    /// A fresh entry for `track`.
+    init(track: MusicTrack) {
+        id = UUID()
+        self.track = track
+    }
+}
+
+/// What a press and hold in the library acts on. A track carries the list it
+/// was held in, so Play plays that list from it.
+enum MusicQueueTarget: Hashable {
+    case artist(MusicArtist)
+    case album(MusicAlbum)
+    case track(MusicTrack, context: [MusicTrack])
+
+    /// What Add to Queue adds: the artist's or album's songs, or the one song.
+    func tracks(in catalog: MusicCatalog) -> [MusicTrack] {
+        switch self {
+        case .artist(let artist): catalog.tracks(by: artist)
+        case .album(let album): catalog.tracks(in: album)
+        case .track(let track, _): [track]
+        }
+    }
+}
+
+// MARK: - Shared view constants and labels
 
 /// Standard leading cover-art thumbnail edge for track/album rows — the library
 /// rows and the queue sheet's up-next rows.
 let musicCoverThumbSize: CGFloat = 40
 
-/// Shared "m:ss" duration label used by the player card, queue rows, and
-/// library track rows.
+/// A duration as "m:ss", e.g. "3:41".
 func musicTimeLabel(seconds: Double) -> String {
     let total = Int(seconds.rounded())
     return String(format: "%d:%02d", total / 60, total % 60)
 }
 
-/// Which top-level view the scene shows. Root owns it; the FAB grid switches it.
-enum MusicView { case player, library }
+/// A count and its noun, plural past one: "1 song", "9 songs", "3 albums".
+func musicCount(_ n: Int, _ noun: String) -> String {
+    "\(n) \(noun)\(n == 1 ? "" : "s")"
+}
 
-/// Long-press target for the [Play, Add to Queue] menu. Resolution takes the
-/// catalog so tracks come from the loaded library rather than static data.
-enum MusicQueueTarget: Identifiable, Hashable {
-    case artist                 // the one artist = whole catalog
-    case album(MusicAlbum)
-    case track(MusicTrack)
-    var id: String { switch self { case .artist: "artist"; case .album(let a): "qa-\(a.id)"; case .track(let t): "qt-\(t.id)" } }
-    /// Display label. The `.artist` case is a placeholder — the call site resolves
-    /// the real name via `catalog.artistName`.
-    var label: String { switch self { case .artist: "Artist"; case .album(let a): a.title; case .track(let t): t.title } }
-    func tracks(in catalog: MusicCatalog) -> [MusicTrack] {
-        switch self {
-        case .artist: catalog.tracks
-        case .album(let a): catalog.tracks(in: a)
-        case .track(let t): [t]
-        }
-    }
+/// A running time in whole minutes, e.g. "11 min".
+func musicLengthLabel(seconds: Double) -> String {
+    "\(Int((seconds / 60).rounded())) min"
 }

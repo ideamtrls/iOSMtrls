@@ -89,8 +89,8 @@ extraction is skipped to keep the build log free of the
 `Demo/Sources`, re-run `xcodegen generate`.
 
 The Demo app's Music scene imports **AVFoundation** for local audio playback
-(`Demo/Sources/Catalog/Scenes/Music/MusicData.swift`,
-`Demo/Sources/Catalog/Scenes/Music/MusicScene.swift`). The package itself stays
+(`Demo/Sources/Catalog/Scenes/Music/MusicData.swift` reads the ID3 tags,
+`Demo/Sources/Catalog/Scenes/Music/MusicModel.swift` plays the files). The package itself stays
 platform-pure — `grep -rn AVFoundation Sources/` is empty — since AVFoundation
 is a demo-only concern, not a design-system dependency.
 

@@ -3,9 +3,9 @@ import iOSMtrls
 
 /// Library half of the `MusicScene` player + library rework: the
 /// full-screen library browser and the two panel-content views (artist albums,
-/// album track list). All three are presentational — the scene root owns the
-/// panels, overlays, and every piece of state; these views just render the
-/// `MusicCatalog` and forward taps / long-presses through their closures.
+/// album track list). The library view reads and changes `MusicModel`; the
+/// two panel contents render the `MusicCatalog` and forward taps /
+/// long-presses through their closures.
 
 // MARK: - Shared row pieces
 
@@ -45,10 +45,12 @@ private func musicAlbumRow(
 
 /// Track row (title + artist + cover, trailing mono-digit duration). The row
 /// whose id matches the now-playing track carries the selection ring. Tap
-/// plays the track; long-press opens the [Play, Add to Queue] menu.
+/// plays the track; long-press opens the [Play, Add to Queue] menu for the
+/// track in `context`, the list it sits in.
 @MainActor
 private func musicTrackRow(
     _ track: MusicTrack,
+    context: [MusicTrack],
     isPlaying: Bool,
     onPlay: @escaping (MusicTrack) -> Void,
     onLongPress: @escaping (MusicQueueTarget) -> Void
@@ -66,17 +68,15 @@ private func musicTrackRow(
     )
     .contentShape(Rectangle())
     .onTapGesture { onPlay(track) }
-    .onLongPressGesture { onLongPress(.track(track)) }
+    .onLongPressGesture { onLongPress(.track(track, context: context)) }
 }
 
 // MARK: - Library view
 
-/// Full-screen library view. Presentational — panels/overlays live at the
-/// scene root. A single artist row drills into the artist's albums.
+/// Full-screen library view. Panels/overlays live at the scene root. A
+/// single row — the first artist — drills into the artist's albums.
 struct MusicLibraryView: View {
-    let catalog: MusicCatalog
-    let onOpenArtist: () -> Void
-    let onLongPress: (MusicQueueTarget) -> Void
+    let model: MusicModel
 
     var body: some View {
         VStack(spacing: 0) {
@@ -85,8 +85,10 @@ struct MusicLibraryView: View {
                 .padding(.top, IMTheme.Spacing.lg)
 
             ScrollView {
-                artistRow
-                    .padding(.top, IMTheme.Spacing.md)
+                if let catalog = model.catalog, let artist = catalog.artists.first {
+                    artistRow(artist, in: catalog)
+                        .padding(.top, IMTheme.Spacing.md)
+                }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -94,19 +96,19 @@ struct MusicLibraryView: View {
         .background(IMTheme.Surface.page)
     }
 
-    /// The one artist row (the catalog's sole artist = the whole library). Counts
-    /// come from the catalog rather than hardcoded numbers. Tap opens the albums
-    /// panel; long-press opens the [Play, Add to Queue] menu.
-    private var artistRow: some View {
+    /// The one artist row (the catalog's first artist). Counts come from the
+    /// catalog rather than hardcoded numbers. Tap opens the albums panel;
+    /// long-press opens the [Play, Add to Queue] menu.
+    private func artistRow(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
         IMListRow(
-            title: catalog.artistName,
+            title: artist.name,
             subtitle: "\(catalog.tracks.count) songs · \(catalog.albums.count) albums",
             showsChevron: true,
-            leading: { IMAvatar(url: nil, name: catalog.artistName, size: .sm) }
+            leading: { IMAvatar(url: nil, name: artist.name, size: .sm) }
         )
         .contentShape(Rectangle())
-        .onTapGesture { onOpenArtist() }
-        .onLongPressGesture { onLongPress(.artist) }
+        .onTapGesture { model.path.append(.artist(artist.id)) }
+        .onLongPressGesture { model.queueMenuTarget = .artist(artist) }
     }
 }
 
@@ -147,9 +149,11 @@ struct MusicAlbumPanelContent: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                ForEach(catalog.tracks(in: album), id: \.id) { track in
+                let tracks = catalog.tracks(in: album)
+                ForEach(tracks, id: \.id) { track in
                     musicTrackRow(
                         track,
+                        context: tracks,
                         isPlaying: track.id == currentTrackID,
                         onPlay: onPlayTrack,
                         onLongPress: onLongPress
@@ -177,20 +181,17 @@ private let previewCatalog: MusicCatalog = {
                    trackNumber: 1, durationSeconds: 150, audioURL: noURL, coverURL: nil),
     ]
     let albums = [
-        MusicAlbum(id: "album-alpha", title: "Album Alpha", artist: "Demo Artist",
+        MusicAlbum(id: "album-alpha", title: "Album Alpha", artistID: "demo-artist", artist: "Demo Artist",
                    trackIDs: ["track-one", "track-two"], palette: .neutral, coverURL: nil),
-        MusicAlbum(id: "album-beta", title: "Album Beta", artist: "Demo Artist",
+        MusicAlbum(id: "album-beta", title: "Album Beta", artistID: "demo-artist", artist: "Demo Artist",
                    trackIDs: ["track-three"], palette: .neutral, coverURL: nil),
     ]
-    return MusicCatalog(albums: albums, tracks: tracks, artistName: "Demo Artist")
+    let artists = [MusicArtist(id: "demo-artist", name: "Demo Artist", albumIDs: ["album-alpha", "album-beta"])]
+    return MusicCatalog(artists: artists, albums: albums, tracks: tracks)
 }()
 
 #Preview("MusicLibraryView") {
-    MusicLibraryView(
-        catalog: previewCatalog,
-        onOpenArtist: {},
-        onLongPress: { _ in }
-    )
+    MusicLibraryView(model: MusicModel())
 }
 
 #Preview("MusicAlbumPanelContent") {
