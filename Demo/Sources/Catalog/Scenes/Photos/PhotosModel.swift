@@ -100,7 +100,9 @@ final class PhotosModel {
 
     // Overlays
     var showingAlbumSheet = false
-    /// The photos the Add to Album sheet adds.
+    /// The photos the Add to Album sheet adds. They outlast the sheet, which
+    /// still draws them as it slides away, until the next
+    /// `presentAddToAlbum` replaces them.
     var albumSheetTargets: [Int] = []
     var infoPhoto: PhotoItem?
     var alert: IMAlert.Item?
@@ -310,7 +312,6 @@ final class PhotosModel {
             toast = IMToast.Item(text: "Added \(photoCount(added.count)) to \(name)", systemImage: "checkmark.circle.fill")
         }
         showingAlbumSheet = false
-        albumSheetTargets = []
         if selecting != nil { endSelecting() }
     }
 

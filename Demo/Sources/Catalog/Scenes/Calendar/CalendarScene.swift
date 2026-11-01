@@ -11,11 +11,10 @@ import iOSMtrls
 /// plus a year-sectioned months view the FAB's Years tile swaps in — two root
 /// views exchanged with `imInstantSwitch`, like Social's Feed/Alerts. Nothing
 /// pushes, so the scene owns no `NavigationStack` (the Account precedent). All
-/// state lives here as plain `@State` (Photos precedent); sub-views are
-/// pure. The toast, the event sheet, the delete confirmation above it, and
-/// the day peek attach on the root content, and the `.imFloatingActions` hub
-/// wraps the scene, fading out of the way while any of them, or its own menu,
-/// is up.
+/// state lives here as plain `@State`; sub-views are pure. The toast, the
+/// event sheet, the delete confirmation above it, and the day peek attach on
+/// the root content, and the `.imFloatingActions` hub wraps the scene, fading
+/// out of the way while any of them, or its own menu, is up.
 public struct CalendarScene: View {
     /// Event-sheet context: `event == nil` presents the sheet in new mode,
     /// pre-filled to `defaultDate` (the selected day).
