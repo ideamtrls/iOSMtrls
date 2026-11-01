@@ -8,7 +8,8 @@ import UIKit
 /// fills red so Delete reads as the dangerous anchor — while `tint` overrides
 /// the fill for anything else (Archive, Flag, …). Order the array in visual
 /// order: the first action sits closest to the row, the last against the
-/// trailing edge, matching `.swipeActions(edge: .trailing)`.
+/// trailing edge — the reverse of `.swipeActions(edge: .trailing)`, whose
+/// first button takes the edge.
 public struct IMSwipeAction: Sendable {
     /// The intent behind an action, which drives its default fill and reads
     /// through to assistive tech.
@@ -48,6 +49,25 @@ public struct IMSwipeAction: Sendable {
         self.role = role
         self.tint = tint
         self.action = action
+    }
+}
+
+extension IMSwipeAction {
+    /// The action's fill — `tint` when set, otherwise the theme's destructive
+    /// tint for a destructive action and a neutral gray for the rest. One
+    /// rule for `IMSwipeableRow`'s tray and `IMReorderableRowList`'s swipe
+    /// actions.
+    func fill(in tokens: IMTokens) -> Color {
+        if let tint { return tint }
+        switch role {
+        case .destructive: return tokens.semantic.destructive
+        case .normal:
+            #if canImport(UIKit)
+            return Color(uiColor: .systemGray2)
+            #else
+            return Color.gray
+            #endif
+        }
     }
 }
 
@@ -243,25 +263,10 @@ public struct IMSwipeableRow<Content: View>: View {
             .foregroundStyle(.white)
             .frame(width: Self.actionWidth)
             .frame(maxHeight: .infinity)
-            .background(fillColor(for: action))
+            .background(action.fill(in: tokens))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(action.title)
-    }
-
-    /// Destructive rows default to the theme's destructive tint; everything
-    /// else falls back to a neutral gray unless the caller supplies a `tint`.
-    private func fillColor(for action: IMSwipeAction) -> Color {
-        if let tint = action.tint { return tint }
-        switch action.role {
-        case .destructive: return tokens.semantic.destructive
-        case .normal:
-            #if canImport(UIKit)
-            return Color(uiColor: .systemGray2)
-            #else
-            return Color.gray
-            #endif
-        }
     }
 
     // MARK: - Geometry

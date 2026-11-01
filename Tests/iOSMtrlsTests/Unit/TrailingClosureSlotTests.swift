@@ -7,8 +7,10 @@ import XCTest
 /// `@_disfavoredOverload`, so a lone unlabeled closure fills the **trailing**
 /// slot (the accessory edge, like `LabeledContent`) instead of being
 /// ambiguous, while the labeled `leading:` / `trailing:` forms still pick their
-/// own slot. A regression in the overload set stops this file compiling; the
-/// type assertions pin which slot each closure landed in. Every value is built
+/// own slot. `IMReorderableRowList`'s defaulted `actions:` closure sits ahead
+/// of `content:`, so a lone trailing closure skips it and builds the rows. A
+/// regression in the overload set stops this file compiling; the type
+/// assertions pin which slot each closure landed in. Every value is built
 /// without a contextual type so overload resolution alone decides.
 @MainActor
 final class TrailingClosureSlotTests: XCTestCase {
@@ -82,5 +84,19 @@ final class TrailingClosureSlotTests: XCTestCase {
             Image(systemName: "square.and.pencil")
         }
         XCTAssertTrue(type(of: bar) == IMToolbar<Text, Image, Text>.self)
+    }
+
+    // MARK: IMReorderableRowList
+
+    func testReorderableRowListLoneClosureIsContent() {
+        let list = IMReorderableRowList(.constant(SampleItem.stories)) { Text($0.title) }
+        XCTAssertTrue(type(of: list) == IMReorderableRowList<SampleItem, Int, Text>.self)
+    }
+
+    func testReorderableRowListTrailingClosureAfterActionsIsContent() {
+        let list = IMReorderableRowList(.constant(SampleItem.stories), actions: { story in
+            [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) { _ = story }]
+        }) { Text($0.title) }
+        XCTAssertTrue(type(of: list) == IMReorderableRowList<SampleItem, Int, Text>.self)
     }
 }
