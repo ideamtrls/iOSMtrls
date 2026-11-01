@@ -139,15 +139,15 @@ enum SnapshotProcess {
     /// A compact picker sizes its pills while it is created, for the date it
     /// holds then — the wall clock, since nothing has set one yet — and
     /// SwiftUI's `DatePicker` keeps that measured width after it sets the
-    /// selection. The pill then shows the selection as "Jun 18, 2025" only if
-    /// that fits the width measured for today ("Oct 31, 2026" is wide enough,
-    /// "Nov 1, 2026" is not); otherwise UIKit falls back to "6/18/25". So
-    /// without this pin the date picker references
-    /// change with the day (and, for a date-and-time picker, the minute) the
-    /// suite runs. UIKit has no public hook for the start date: the unset date
-    /// reads through `-[_UIDatePickerDataModel effectiveDate]`, which this
-    /// replaces for an unset date only. If a runtime renames it, nothing is
-    /// pinned and `testNewDatePickerStartsAtTheReferenceDate` fails.
+    /// selection. The pill shows the selection in full ("Jun 18, 2025") only
+    /// if that text fits the width measured for today's date; otherwise UIKit
+    /// falls back to the numeric form ("6/18/25"). So without this pin the
+    /// date picker references change with the day (and, for a date-and-time
+    /// picker, the minute) the suite runs. UIKit has no public hook for the
+    /// start date: an unset date reads through
+    /// `-[_UIDatePickerDataModel effectiveDate]`, which this replaces for an
+    /// unset date only. If a runtime renames it, nothing is pinned and
+    /// `testNewDatePickerStartsAtTheReferenceDate` fails.
     private static func pinDatePickerStartDate() {
         let effectiveDateSelector = NSSelectorFromString("effectiveDate")
         let dateSelector = NSSelectorFromString("date")
@@ -158,9 +158,9 @@ enum SnapshotProcess {
         else { return }
         typealias DateGetter = @convention(c) (AnyObject, Selector) -> NSDate?
         let systemEffectiveDate = unsafeBitCast(method_getImplementation(effectiveDate), to: DateGetter.self)
-        let setDate = unsafeBitCast(class_getMethodImplementation(dataModel, dateSelector), to: DateGetter.self)
+        let explicitDate = unsafeBitCast(class_getMethodImplementation(dataModel, dateSelector), to: DateGetter.self)
         let pinnedEffectiveDate: @convention(block) (AnyObject) -> NSDate? = { model in
-            setDate(model, dateSelector) == nil
+            explicitDate(model, dateSelector) == nil
                 ? SnapshotClock.reference as NSDate
                 : systemEffectiveDate(model, effectiveDateSelector)
         }
