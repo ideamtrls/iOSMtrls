@@ -203,7 +203,11 @@ Layout of `Tests/iOSMtrlsTests/`:
   content starts at the 62 pt safe-area top with and without it, laid out in
   swift-snapshot-testing's off-screen window — the soft edge itself is drawn
   by the system, which the snapshot renderer doesn't capture);
-  `IMReorderableCardList.Coordinator` diffable id rebuild; `IMTabsBuilder`
+  `IMReorderableCardList.Coordinator` diffable id rebuild, and the list's
+  size in a `ScrollView` (`ReorderableCardListTests`, hosted in
+  swift-snapshot-testing's off-screen window and re-rendered in place: with
+  `.scrollDisabled(true)` its cards' height, following a removal; otherwise
+  its frame); `IMTabsBuilder`
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
   compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
   pinned by resolved generic type (`TrailingClosureSlotTests`); `IMCalendar`'s

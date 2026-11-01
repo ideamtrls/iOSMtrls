@@ -22,6 +22,23 @@ import UIKit
 ///     }
 /// }
 /// ```
+///
+/// The list scrolls inside the frame you give it and fills that frame. To
+/// put it in a scrolling page of your own — under a page header, say — turn
+/// its scrolling off with `.scrollDisabled(true)`: it then takes its cards'
+/// height (each card plus the margins around it) and scrolls with the page,
+/// following inserts, removes, and edits that change a card's height.
+///
+/// ```
+/// ScrollView {
+///     IMPageHeader("Albums")
+///     IMReorderableCardList($albums) { album in … }
+///         .scrollDisabled(true)
+/// }
+/// ```
+///
+/// With scrolling off, a drag can't scroll the list or the page toward a far
+/// position, so keep that mode for lists that fit the screen.
 public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
     where ID: Hashable & Sendable, Content: View {
 
@@ -50,11 +67,15 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
         listConfig.showsSeparators = false
         let layout = UICollectionViewCompositionalLayout.list(using: listConfig)
 
-        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        let collectionView = CardCollectionView(frame: .zero, collectionViewLayout: layout)
         collectionView.backgroundColor = .clear
         collectionView.dragInteractionEnabled = true
         collectionView.dragDelegate = context.coordinator
         collectionView.dropDelegate = context.coordinator
+        collectionView.onContentHeightChange = { [weak coordinator = context.coordinator] in
+            coordinator?.contentHeightChanged()
+        }
+        Self.setScrolling(context.environment.isScrollEnabled, of: collectionView)
 
         // The coordinator lives in UIKit-land where the SwiftUI environment
         // doesn't flow implicitly — hand it the resolved token set so the
@@ -66,13 +87,45 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
     }
 
     /// Forwards the latest items, content closure, and resolved tokens to
-    /// the coordinator, which re-snapshots only on a structural change.
+    /// the coordinator, which re-snapshots only on a structural change, and
+    /// follows `.scrollDisabled(_:)`.
     public func updateUIView(_ uiView: UICollectionView, context: Context) {
+        Self.setScrolling(context.environment.isScrollEnabled, of: uiView)
         context.coordinator.update(
             items: items,
             content: content,
             tokens: context.environment.imTokens
         )
+    }
+
+    /// With scrolling on (the default) the list fills the frame it's given.
+    /// With `.scrollDisabled(true)` it takes its cards' height at the
+    /// proposed width — each card plus the vertical margins around it — so
+    /// it sits in the caller's scroll view.
+    public func sizeThatFits(_ proposal: ProposedViewSize, uiView: UICollectionView, context: Context) -> CGSize? {
+        guard !context.environment.isScrollEnabled else { return nil }
+        // An unspecified or unbounded width (an ideal-size probe) falls back
+        // to the width the list already has.
+        let proposed = proposal.width ?? uiView.bounds.width
+        let width = proposed.isFinite ? proposed : uiView.bounds.width
+        guard width > 0 else { return nil }
+        let height = context.coordinator.contentHeight(width: width, traits: CardTraits(context.environment))
+        return CGSize(width: width, height: height)
+    }
+
+    /// Scrolling off, the list is content in someone else's scroll view: it
+    /// doesn't scroll, inset itself from the safe area, answer the status
+    /// bar's scroll-to-top, or clip its cards' shadows at its edges.
+    private static func setScrolling(_ isEnabled: Bool, of collectionView: UICollectionView) {
+        (collectionView as? CardCollectionView)?.sizesToContent = !isEnabled
+        guard collectionView.isScrollEnabled != isEnabled else { return }
+        collectionView.isScrollEnabled = isEnabled
+        collectionView.scrollsToTop = isEnabled
+        collectionView.clipsToBounds = isEnabled
+        collectionView.contentInsetAdjustmentBehavior = isEnabled ? .automatic : .never
+        if !isEnabled {
+            collectionView.contentOffset = .zero
+        }
     }
 
     /// Seeds the coordinator with the initial items and the write-back
@@ -125,6 +178,11 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
         private let itemsBinding: Binding<[Item]>
         private weak var collectionView: UICollectionView?
         private var dataSource: UICollectionViewDiffableDataSource<Int, ID>?
+        /// Measures cards off-screen for `contentHeight(width:traits:)`.
+        private lazy var sizingCell = UICollectionViewCell()
+        /// The last measured total, kept until something that could change
+        /// a card's height happens.
+        private var measurement: (width: CGFloat, traits: CardTraits, height: CGFloat)?
 
         init(
             items: [Item],
@@ -147,11 +205,7 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
 
             let cellRegistration = UICollectionView.CellRegistration<UICollectionViewCell, ID> { [weak self] cell, _, id in
                 guard let self else { return }
-                cell.contentConfiguration = UIHostingConfiguration {
-                    CellView(id: id, model: self.model)
-                }
-                .margins(.horizontal, self.tokens.spacing.lg)
-                .margins(.vertical, self.tokens.spacing.xs)
+                cell.contentConfiguration = self.configuration(for: id)
                 cell.backgroundConfiguration = .clear()
             }
 
@@ -167,6 +221,55 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
                 self.itemsBinding.wrappedValue = reordered
             }
             self.dataSource = ds
+        }
+
+        /// A card's hosted content and the margins around it.
+        private func configuration(for id: ID) -> UIHostingConfiguration<CellView, EmptyView> {
+            withMargins(UIHostingConfiguration {
+                CellView(id: id, model: model)
+            })
+        }
+
+        /// The cell margins, shared by the cells and the sizing cell so a
+        /// measured card is the card shown.
+        private func withMargins<V: View>(_ configuration: UIHostingConfiguration<V, EmptyView>) -> UIHostingConfiguration<V, EmptyView> {
+            configuration
+                .margins(.horizontal, tokens.spacing.lg)
+                .margins(.vertical, tokens.spacing.xs)
+        }
+
+        /// The cards' total height at `width`: each card measured in a sizing
+        /// cell, so cards the collection view hasn't realized yet count at
+        /// their real height, not the list layout's estimate. A detached cell
+        /// doesn't get the collection view's traits, so the measured content
+        /// gets them as environment values instead.
+        fileprivate func contentHeight(width: CGFloat, traits: CardTraits) -> CGFloat {
+            if let measurement, measurement.width == width, measurement.traits == traits {
+                return measurement.height
+            }
+            let cell = sizingCell
+            let target = CGSize(width: width, height: UIView.layoutFittingCompressedSize.height)
+            let height = ids.reduce(CGFloat(0)) { total, id in
+                cell.contentConfiguration = withMargins(UIHostingConfiguration {
+                    CellView(id: id, model: model).cardTraits(traits)
+                })
+                return total + cell.systemLayoutSizeFitting(
+                    target,
+                    withHorizontalFittingPriority: .required,
+                    verticalFittingPriority: .fittingSizeLevel
+                ).height
+            }
+            measurement = (width, traits, height)
+            return height
+        }
+
+        /// A realized card changed height on its own (content that reads
+        /// state outside `items`, a text-size change): drop the measurement
+        /// and ask SwiftUI to size the list again. Its new frame doesn't
+        /// change the content height, so this settles in one pass.
+        func contentHeightChanged() {
+            measurement = nil
+            collectionView?.invalidateIntrinsicContentSize()
         }
 
         func applySnapshot(animated: Bool) {
@@ -186,6 +289,7 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
             // structural change included — so nothing is reconfigured here.
             model.itemsByID = Self.lookup(items, idKeyPath: idKeyPath)
             model.content = content
+            measurement = nil
 
             guard let dataSource else { return }
             if newIDs != ids {
@@ -227,6 +331,55 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
             // Reorder is handled by the diffable data source's reorderingHandlers;
             // this delegate method only needs to exist so UIKit's drop pipeline
             // accepts the gesture.
+        }
+    }
+}
+
+/// What a hosted card's layout reads from its cell's traits. Read from the
+/// list's SwiftUI environment — the source those traits are bridged from —
+/// it is current on the first sizing pass, before UIKit has passed new
+/// traits down to the cells.
+private struct CardTraits: Equatable {
+    let dynamicTypeSize: DynamicTypeSize
+    let legibilityWeight: LegibilityWeight?
+    let layoutDirection: LayoutDirection
+    let displayScale: CGFloat
+    let horizontalSizeClass: UserInterfaceSizeClass?
+    let verticalSizeClass: UserInterfaceSizeClass?
+
+    init(_ environment: EnvironmentValues) {
+        dynamicTypeSize = environment.dynamicTypeSize
+        legibilityWeight = environment.legibilityWeight
+        layoutDirection = environment.layoutDirection
+        displayScale = environment.displayScale
+        horizontalSizeClass = environment.horizontalSizeClass
+        verticalSizeClass = environment.verticalSizeClass
+    }
+}
+
+private extension View {
+    /// Lays the content out under `traits`, as a cell carrying them would.
+    func cardTraits(_ traits: CardTraits) -> some View {
+        environment(\.dynamicTypeSize, traits.dynamicTypeSize)
+            .environment(\.legibilityWeight, traits.legibilityWeight)
+            .environment(\.layoutDirection, traits.layoutDirection)
+            .environment(\.displayScale, traits.displayScale)
+            .environment(\.horizontalSizeClass, traits.horizontalSizeClass)
+            .environment(\.verticalSizeClass, traits.verticalSizeClass)
+    }
+}
+
+/// The list's collection view. While the list takes its cards' height
+/// (scrolling off), a change in their total — a card resizing itself, an
+/// insert, a remove — reports back so SwiftUI sizes the list again.
+private final class CardCollectionView: UICollectionView {
+    var sizesToContent = false
+    var onContentHeightChange: (() -> Void)?
+
+    override var contentSize: CGSize {
+        didSet {
+            guard sizesToContent, contentSize.height != oldValue.height else { return }
+            onContentHeightChange?()
         }
     }
 }
