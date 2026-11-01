@@ -169,6 +169,16 @@ private struct IMDatePickerPillsLayout: Layout {
     }
 }
 
+/// The pill's button style: dims the label while pressed, like `.plain`, but
+/// never fades it for `.disabled`. A disabled pill dims once — its text takes
+/// the disabled color — and keeps its capsule fill, so the value stays readable.
+private struct IMDatePickerPillButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? IMTheme.Press.glyphOpacity : 1)
+    }
+}
+
 /// One pill: the selection's date or time as text on a tertiary-fill
 /// capsule — a button that opens the system picker for that part in a
 /// popover anchored to it (kept a popover on iPhone). Its text takes the
@@ -209,7 +219,7 @@ private struct IMDatePickerPill: View {
                 .background(Capsule().fill(Color(uiColor: .tertiarySystemFill)))
                 .imMinimumHitArea()
         }
-        .buttonStyle(.plain)
+        .buttonStyle(IMDatePickerPillButtonStyle())
         .accessibilityLabel(accessibilityName ?? "", isEnabled: accessibilityName != nil)
         .accessibilityValue(text, isEnabled: accessibilityName != nil)
         // Open above or below the pill, toward the more room in its scroll

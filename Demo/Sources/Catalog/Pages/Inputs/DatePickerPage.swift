@@ -66,7 +66,7 @@ struct DatePickerPage: View {
         .init("selection", type: "Binding<Date>", "The chosen date."),
         .init("in", type: "ClosedRange<Date> / PartialRangeFrom<Date> / PartialRangeThrough<Date>", default: "unbounded", "Earliest and latest selectable dates, read from the `DatePicker` itself. The calendar and wheel offer nothing outside it."),
         .init("displayedComponents", type: "DatePickerComponents", default: "[.hourAndMinute, .date]", "Which pills to show: `.date` (opens the calendar), `.hourAndMinute` (opens the wheel), or both side by side."),
-        .init(".disabled(_:)", type: "Bool", default: "false", "SwiftUI's enabled environment. Greys the pills' text to `IMTheme.Icon.disabled`; they don't open."),
+        .init(".disabled(_:)", type: "Bool", default: "false", "SwiftUI's enabled environment. The pills keep their fill and the text takes `IMTheme.Icon.disabled`, so the value stays readable; they don't open."),
         .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row's spacing for everything below it."),
     ]
 
