@@ -6,7 +6,7 @@ globs:
   - Sources/Internal/ModalBackdrop.swift
   - Sources/Internal/PresentationContext.swift
 keywords: [imSheet, imSheet(item:), IMSheetPresenter, IMSheetHeight, imAlert, IMAlert, imActionsOverlay, IMModalBackdrop, IMModalDismissMode, IMBackdropBlur, IMDarkScrim, imPausedBackdrop, IMPausedScrim, imDragDismiss, imTapCatcher, imAutoDismiss, IMTransientItem, imPresentationEdge, accessibilityAction escape, dismissThreshold, scene-root, IMOverlayActivePreferenceKey, transformPreference, overlays beat the FAB, imFloatingActions, Reduce Motion, backdrop-knob policy]
-updated: 2026-10-30
+updated: 2026-10-31
 ---
 
 # Overlays
@@ -32,7 +32,7 @@ VoiceOver: `.imAlert`, `.imActionsOverlay`, and `.imLoadingOverlay` carry `.acce
 ## Presentation ergonomics
 
 Two patterns, mirroring SwiftUI's stock APIs — every presentation modifier leads with a labeled `item:` / `isPresented:` binding, then config, then the content builder last:
-- **`item:` binding** (like `.sheet(item:)`): `.imBanner(item:)`, `.imToast(item:anchor:)`, `.imAlert(item:)`, `.imSheet(item:height:content:)`. Setting the `Item?` non-nil presents; the modifier (or a button) clears it. `IMBanner.Item` / `IMToast.Item` are `Identifiable, Hashable, Sendable`; `IMAlert.Item` is `Identifiable, Sendable` only — it carries `IMAlert.Action` closures, so equality would be a lie. Banner/toast/alert items carry a `let id: UUID` and animations key off `item?.id` so a new item with no nil transition still animates/restarts timers; `.imSheet(item:)` takes any `Identifiable` item and re-identifies its content per `id`.
+- **`item:` binding** (like `.sheet(item:)`): `.imBanner(item:onTap:)`, `.imToast(item:anchor:)`, `.imAlert(item:)`, `.imSheet(item:height:content:)`. Setting the `Item?` non-nil presents; the modifier (or a button) clears it. `IMBanner.Item` / `IMToast.Item` are `Identifiable, Hashable, Sendable`; `IMAlert.Item` is `Identifiable, Sendable` only — it carries `IMAlert.Action` closures, so equality would be a lie. Banner/toast/alert items carry a `let id: UUID` and animations key off `item?.id` so a new item with no nil transition still animates/restarts timers; `.imSheet(item:)` takes any `Identifiable` item and re-identifies its content per `id`.
 - **`isPresented:` Bool**: `.imSheet(isPresented:)`, `.imPanel(isPresented:)`, `.imLoadingOverlay(isPresented:)`, `.imActionsOverlay(isPresented:)`.
 
 Config enums are `Sendable, Hashable`: `IMSheetHeight`, `IMToast.Anchor`, `IMPausedScrim`.

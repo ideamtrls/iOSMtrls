@@ -30,8 +30,13 @@ extension View {
     /// and the status bar together.
     ///
     /// What makes the system draw the effect here is observed iOS 26
-    /// behavior, not documented API (see `IMStatusBarEdgeModifier`), so
-    /// re-check it on each iOS release. If the system stops drawing it, the
+    /// behavior, not documented API, so re-check it on each iOS release. The
+    /// system softens content only beneath a bar's elements: it skips a bar
+    /// that draws nothing, and a bar with any height would push the content
+    /// down. So this modifier sets the soft top scroll-edge style and puts,
+    /// in a top `safeAreaBar`, a blank line of text clipped to zero height:
+    /// an element that draws nothing, adds no inset, takes no touches, and is
+    /// hidden from VoiceOver. If the system stops drawing the effect, the
     /// edge disappears and the layout stays unchanged.
     public func imStatusBarEdge() -> some View {
         modifier(IMStatusBarEdgeModifier())

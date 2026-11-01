@@ -128,7 +128,7 @@ scene-root view, not to a sub-component.
 | | `IMReorderableRowList`, `IMReorderableCardList` | Drag-to-reorder lists of rows or cards. |
 | | `IMSwipeableRow`, `IMSwipeAction` | Row with trailing swipe actions. |
 | | `.labeledContentStyle(.imRow)` | Label and value row. |
-| Feedback | `.imBanner(item:)` | Top banner that dismisses itself after a delay. |
+| Feedback | `.imBanner(item:onTap:)` | Top banner that dismisses itself after a delay, with an optional tap action. |
 | | `.imToast(item:anchor:)` | Short bottom confirmation pill. |
 | | `.imLoadingOverlay(isPresented:message:)` | Full-screen blocking progress. |
 | | `IMEmptyState` | Icon, title, description, and an optional call to action. |

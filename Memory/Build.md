@@ -148,7 +148,8 @@ Layout of `Tests/iOSMtrlsTests/`:
   every snapshot test calls. `Support/Fixtures.swift` — shared scaffolding
   (`PlaceholderScene`, `SampleItem`, `SampleCard`). `Support/LayoutProbe.swift`
   — `GeometryRecorder` + `performLayout(of:width:)` (an `ImageRenderer` pass)
-  for asserting on geometry from private layout code.
+  for asserting on geometry from layout code (`IMFlowLayout`, the calendar's
+  private month grid).
 - `Snapshots/` — one file per area (`Foundations`, `Surfaces`, `Controls`,
   `Lists`, `Content`, `Collections`) plus `AdaptiveLayoutSnapshotTests`.
   References live in `Snapshots/__Snapshots__/<TestFile>/<test>.<variant>.png`
@@ -158,7 +159,9 @@ Layout of `Tests/iOSMtrlsTests/`:
   `lineSpacing`, line height, the oversize clamp — and through `IMChipGroup`
   with fixed-size labels); calendar month-cell math (via `IMCalendar`'s laid-out height per
   week row); avatar initials + djb2 hue; the badge number's luminance
-  rule (`BadgeTests`); `IMTokens` defaults, `.imTokens`
+  rule (`BadgeTests`); the `.imBanner(item:onTap:)` call shapes (`BannerTests`: the
+  one-argument form through the defaulted `onTap`, a trailing closure as the
+  tap action, the labeled `onTap:`); `IMTokens` defaults, `.imTokens`
   override/composition, derived insets, typography roles (`IMTheme.Typography`
   defaults, and an override reaching `IMSectionHeader`/`IMFieldLabel`/
   `IMPageHeader`/`IMListRow`/`IMTag` layout), Reduce-Motion resolvers, `IMSemantic`,
