@@ -20,13 +20,15 @@ struct AccountSetup: View {
     }
 }
 
-/// Where setup stands, as a bar in a card.
+/// Where setup stands, as a bar in a card: the profile is the last of the
+/// three create-account steps (account details, code, profile), with the
+/// first two done.
 private struct AccountSetupProgress: View {
     var body: some View {
         ProgressView(value: 2, total: 3) {
-            Text("Almost there")
+            Text("Last step")
         } currentValueLabel: {
-            Text("Step 2 of 3")
+            Text("Step 3 of 3")
         }
         .progressViewStyle(.imBar)
         .imCard()
@@ -62,9 +64,11 @@ struct AccountSetupForm: View {
     }
 
     /// The avatar beside the name field; its initials follow the typing.
+    /// VoiceOver skips the avatar: the field beside it already reads the name.
     private var identity: some View {
         HStack(spacing: IMTheme.Spacing.md) {
             IMAvatar(url: nil, name: name, size: .lg)
+                .accessibilityHidden(true)
             IMTextField(
                 text: $name,
                 placeholder: "Your name",

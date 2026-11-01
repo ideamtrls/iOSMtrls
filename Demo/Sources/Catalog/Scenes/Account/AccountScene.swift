@@ -45,6 +45,9 @@ public struct AccountScene: View {
         .imSheet(isPresented: $model.showsForgotPassword, height: .content) {
             AccountForgotPasswordSheet(model: model)
         }
+        .imSheet(isPresented: $model.showsEditProfile, height: .content) {
+            AccountEditProfileSheet(model: model)
+        }
         .imAlert(item: $model.alert)
         // The floating hub guarantees the FAB rule: the button fades out of
         // the way while any overlay above, or its own menu, is up.
@@ -55,6 +58,9 @@ public struct AccountScene: View {
         ) {
             fabMenu
         }
+        // Settings' Theme, for the whole scene: overlays and the status bar
+        // too. System (`nil`) leaves it to the device.
+        .preferredColorScheme(model.appearance.colorScheme)
         .onDisappear { model.cancelPendingWork() }
     }
 
@@ -89,15 +95,9 @@ public struct AccountScene: View {
     @ViewBuilder
     private var signedInContent: some View {
         switch model.currentView {
-        case .profile: signedInPage("Profile")
-        case .settings: signedInPage("Settings")
+        case .profile: AccountProfile(model: model)
+        case .settings: AccountSettings(model: model)
         }
-    }
-
-    private func signedInPage(_ title: String) -> some View {
-        IMPageHeader(title)
-            .padding(IMTheme.Spacing.lg)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     // MARK: - FAB menu
@@ -159,6 +159,25 @@ struct AccountStepPage<Content: View>: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
         }
+    }
+}
+
+/// The page each signed-in view sits on: a scrolling column inset by the
+/// page gutter, its blocks a section apart, ending clear of the FAB.
+struct AccountPage<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .padding(.top, IMTheme.Spacing.lg)
+            .padding(.bottom, accountFabClearance)
+        }
+        .scrollBounceBehavior(.basedOnSize)
     }
 }
 

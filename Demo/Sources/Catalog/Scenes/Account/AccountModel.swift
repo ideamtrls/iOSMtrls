@@ -30,6 +30,23 @@ enum AccountAppearance: String, CaseIterable {
     case system
     case light
     case dark
+
+    var title: String {
+        switch self {
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+
+    /// The scheme the scene asks for; `nil` follows the device.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
 }
 
 // MARK: - Model
@@ -50,7 +67,7 @@ final class AccountModel {
     var password = ""
     var code = ""
     var name = "Ada Lovelace"
-    var interests: Set<String> = []
+    var interests: Set<String> = ["Science", "History", "Books"]
 
     // Settings
     var pushAlerts = true
@@ -106,7 +123,12 @@ final class AccountModel {
 
     /// The code is complete at exactly six digits.
     var isCodeComplete: Bool {
-        code.count == 6 && code.allSatisfy(\.isWholeNumber)
+        code.count == 6 && code.allSatisfy(Self.isCodeDigit)
+    }
+
+    /// The account's interests, in the order the interest picker lists them.
+    var orderedInterests: [AccountInterest] {
+        AccountInterest.all.filter { interests.contains($0.name) }
     }
 
     // MARK: Signed-out flow
@@ -162,10 +184,16 @@ final class AccountModel {
         sendCode()
     }
 
-    /// Keeps the code to six digits, whatever is typed or pasted.
+    /// Keeps the code to six digits 0–9, whatever is typed or pasted.
     func trimCode() {
-        let digits = String(code.filter(\.isWholeNumber).prefix(6))
+        let digits = String(code.filter(Self.isCodeDigit).prefix(6))
         if digits != code { code = digits }
+    }
+
+    /// A code digit is 0–9 only: `isWholeNumber` alone also passes other
+    /// scripts' digits ("٤", full-width "４") and numerals like "万".
+    private static func isCodeDigit(_ character: Character) -> Bool {
+        character.isASCII && character.isWholeNumber
     }
 
     /// Fills in the code the banner shows.
@@ -212,6 +240,14 @@ final class AccountModel {
 
     // MARK: Signed in
 
+    /// Saves the Edit Profile sheet's draft and closes the sheet.
+    func saveProfile(name: String, interests: Set<String>) {
+        self.name = name
+        self.interests = interests
+        showsEditProfile = false
+        toast = IMToast.Item(text: "Profile updated", systemImage: "checkmark.circle.fill")
+    }
+
     /// Asks before signing out.
     func confirmSignOut() {
         alert = IMAlert.Item(
@@ -231,7 +267,7 @@ final class AccountModel {
         code = ""
         isSignedIn = false
         phase = .intro
-        toast = IMToast.Item(text: "Signed out")
+        toast = IMToast.Item(text: "Signed out", systemImage: "checkmark.circle.fill")
     }
 
     /// Abandons any request in flight, stops the resend countdown and any

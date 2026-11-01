@@ -14,6 +14,9 @@ struct CatalogRoot: View {
     @State private var detailPath: [ComponentEntry] = []
     @State private var presentedScene: ComponentEntry?
     @State private var preferredColumn = NavigationSplitViewColumn.sidebar
+    /// The scheme the catalog shows, which a presented scene's System
+    /// appearance follows.
+    @Environment(\.colorScheme) private var colorScheme
 
     init() {
         // Debug launch argument `-catalogEntry <id>` opens an entry directly.
@@ -44,7 +47,7 @@ struct CatalogRoot: View {
         }
         .fullScreenCover(item: $presentedScene) { entry in
             entry.page()
-                .catalogInspection()
+                .catalogInspection(presenter: colorScheme)
         }
     }
 
