@@ -46,8 +46,7 @@ struct EventSheetView: View {
                 calendarGroup
                 notesGroup
             }
-            // The gutter, and room for the cards' shadows inside the scroll
-            // view's clip.
+            // The gutter.
             .padding(IMTheme.Spacing.lg)
         }
         .scrollBounceBehavior(.basedOnSize)
@@ -167,7 +166,7 @@ private struct EventFormGroup<Rows: View>: View {
             VStack(spacing: 0) {
                 rows
             }
-            .imCard()
+            .imCard(elevation: .none)
         }
     }
 }

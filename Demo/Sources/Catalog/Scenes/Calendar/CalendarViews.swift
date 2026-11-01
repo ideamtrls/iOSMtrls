@@ -91,7 +91,7 @@ struct DayAgenda: View {
                     .padding(.top, IMTheme.Spacing.lg)
                 } else {
                     AgendaTimeline(entries: entries, onSelectEvent: onSelectEvent)
-                        .imCard(padding: .imBlock)
+                        .imCard(padding: .imBlock, elevation: .none)
                 }
             }
         }
@@ -228,12 +228,11 @@ struct DayPeek: View {
         }
     }
 
-    /// The day's heading over its compact agenda in a card — the same
+    /// The day's heading over its compact agenda in a flat card — the same
     /// heading and timeline the month view lists under the grid. Inset
-    /// inside the scroll fallback, so the card's shadow isn't clipped at
-    /// the sides.
+    /// by the page gutter.
     private var preview: some View {
-        IMSection(CalendarDates.dayHeading(for: day), inset: false) {
+        IMSection(CalendarDates.dayHeading(for: day), elevation: .none, inset: false) {
             TimelineView(.everyMinute) { context in
                 let entries = AgendaEntry.compactAgenda(
                     for: day,
