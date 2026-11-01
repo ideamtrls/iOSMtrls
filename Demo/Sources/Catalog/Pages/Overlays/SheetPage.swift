@@ -8,7 +8,7 @@ struct SheetPage: View {
         title: "Sheet",
         summary: "Bottom sheet over unblurred content",
         systemImage: "rectangle.bottomthird.inset.filled",
-        keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber", "title"],
+        keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber", "title", "IMSheetSurface", "surface", "page"],
         related: ["alert", "actionsOverlay", "banner", "panel", "socialScene"]
     ) { SheetPage() }
 
@@ -28,6 +28,9 @@ struct SheetPage: View {
             ExampleGroup("Content") {
                 Example("Title") {
                     OverlayDemoLauncher { TitledSheetScreen() }
+                }
+                Example("Page surface") {
+                    OverlayDemoLauncher { PageSurfaceSheetScreen() }
                 }
             }
 
@@ -55,6 +58,10 @@ struct SheetPage: View {
         .init(
             "title", type: "String?", default: "nil",
             "A centered title under the grabber, read by VoiceOver as a heading. A `ScrollView` in the content starts below it and scrolls under it, fading out as it reaches the title. `nil` leaves the sheet untitled."
+        ),
+        .init(
+            "surface", type: "IMSheetSurface", default: ".primary",
+            "The card's fill. `.primary` is the default card surface. `.page` is page gray, for a sheet that holds cards (a grouped form): the cards stand on it the way they do on a page, and the title bar's backing and fade take the same gray."
         ),
         .init(
             "content", type: "() -> some View",
@@ -154,6 +161,34 @@ private struct TitledSheetScreen: View {
         }
     }
 }
+
+// example: Page surface
+private struct PageSurfaceSheetScreen: View {
+    @State private var showsSettings = false
+
+    var body: some View {
+        VStack {
+            Button("Notification Settings") { showsSettings = true }
+                .buttonStyle(.imPrimary)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imSheet(isPresented: $showsSettings, title: "Notifications", surface: .page) {
+            ScrollView {
+                VStack(spacing: 0) {
+                    Toggle("Mentions", isOn: .constant(true))
+                        .toggleStyle(.imRow)
+                    IMDivider(inset: IMTheme.Spacing.lg)
+                    Toggle("Replies", isOn: .constant(false))
+                        .toggleStyle(.imRow)
+                }
+                .imCard(elevation: .none)
+                .padding(IMTheme.Spacing.lg)
+            }
+        }
+    }
+}
+// end example
 
 private struct Shortcut {
     let action: String

@@ -161,9 +161,10 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 ### Overlays
 
-- ``SwiftUICore/View/imSheet(isPresented:height:title:content:)``
-- ``SwiftUICore/View/imSheet(item:height:title:content:)``
+- ``SwiftUICore/View/imSheet(isPresented:height:title:surface:content:)``
+- ``SwiftUICore/View/imSheet(item:height:title:surface:content:)``
 - ``IMSheetHeight``
+- ``IMSheetSurface``
 - ``SwiftUICore/View/imAlert(item:)``
 - ``IMAlert``
 - ``SwiftUICore/View/imActionsOverlay(isPresented:content:)``

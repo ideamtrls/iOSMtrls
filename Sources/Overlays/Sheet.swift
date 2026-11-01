@@ -33,6 +33,23 @@ public enum IMSheetHeight: Sendable, Hashable {
     case full
 }
 
+/// The surface an `.imSheet` card is painted in.
+public enum IMSheetSurface: Sendable, Hashable {
+    /// The default card surface, `IMTheme.Surface.primary`.
+    case primary
+    /// Page gray, for sheets that hold cards (a grouped form): the cards
+    /// stand on page gray the way they do on a page. The title bar's
+    /// backing and fade take the same surface.
+    case page
+
+    var color: Color {
+        switch self {
+        case .primary: IMTheme.Surface.primary
+        case .page: IMTheme.Surface.page
+        }
+    }
+}
+
 extension View {
     /// Present a iOSMtrls sheet over the receiver. The sheet card floats on top
     /// without blurring the underlying content; tap-outside or downward drag
@@ -49,7 +66,9 @@ extension View {
     /// content starts below it and scrolls under it, softening and fading
     /// out as it reaches the title, so content never reads through it. Pass
     /// the content without a title of its own. `nil` (the default) leaves the
-    /// sheet untitled. Keep a presented sheet's title either nil or non-nil
+    /// sheet untitled. `surface` picks the card's fill: `.primary` (default),
+    /// or `.page` for a sheet that holds cards, painting the title bar's
+    /// backing and fade in the same page gray. Keep a presented sheet's title either nil or non-nil
     /// for its whole presentation; switching rebuilds the content and resets
     /// its state.
     ///
@@ -67,15 +86,16 @@ extension View {
         isPresented: Binding<Bool>,
         height: IMSheetHeight = .full,
         title: String? = nil,
+        surface: IMSheetSurface = .primary,
         @ViewBuilder content: @escaping () -> C
     ) -> some View {
-        modifier(IMSheetPresentedModifier(isPresented: isPresented, height: height, title: title, sheetContent: content))
+        modifier(IMSheetPresentedModifier(isPresented: isPresented, height: height, title: title, surface: surface, sheetContent: content))
     }
 
     /// Present a iOSMtrls sheet built from `item` whenever `item.wrappedValue`
     /// is non-nil — the `.sheet(item:)` counterpart of
     /// `imSheet(isPresented:height:title:content:)`, with the same card,
-    /// `height` behavior, `title`, and dismissal. Tap-outside or downward
+    /// `height` behavior, `title`, `surface`, and dismissal. Tap-outside or downward
     /// drag sets the item back to `nil`. Replacing the item with one of a
     /// different `id` while the sheet is up swaps its content in place with
     /// fresh view state, so per-item `@State` never carries over. Attach to
@@ -89,9 +109,10 @@ extension View {
         item: Binding<Item?>,
         height: IMSheetHeight = .full,
         title: String? = nil,
+        surface: IMSheetSurface = .primary,
         @ViewBuilder content: @escaping (Item) -> C
     ) -> some View {
-        modifier(IMItemSheetModifier(item: item, height: height, title: title, sheetContent: content))
+        modifier(IMItemSheetModifier(item: item, height: height, title: title, surface: surface, sheetContent: content))
     }
 }
 
@@ -101,6 +122,7 @@ private struct IMSheetPresentedModifier<C: View>: ViewModifier {
     @Binding var isPresented: Bool
     let height: IMSheetHeight
     let title: String?
+    let surface: IMSheetSurface
     let sheetContent: () -> C
 
     func body(content: Content) -> some View {
@@ -109,6 +131,7 @@ private struct IMSheetPresentedModifier<C: View>: ViewModifier {
                 isPresented: isPresented,
                 height: height,
                 title: title,
+                surface: surface,
                 onDismiss: { isPresented = false },
                 sheetContent: sheetContent
             )
@@ -123,6 +146,7 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
     @Binding var item: Item?
     let height: IMSheetHeight
     let title: String?
+    let surface: IMSheetSurface
     let sheetContent: (Item) -> C
 
     func body(content: Content) -> some View {
@@ -131,6 +155,7 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
                 isPresented: item != nil,
                 height: height,
                 title: title,
+                surface: surface,
                 onDismiss: { item = nil },
                 sheetContent: { item.map { sheetContent($0).id($0.id) } }
             )
@@ -144,6 +169,7 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
     let isPresented: Bool
     let height: IMSheetHeight
     let title: String?
+    let surface: IMSheetSurface
     let onDismiss: () -> Void
     let sheetContent: () -> C
     @Environment(\.imTokens) private var tokens
@@ -237,7 +263,7 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
 
             if let title {
                 sheetContent()
-                    .modifier(IMSheetTitleBar(title: title))
+                    .modifier(IMSheetTitleBar(title: title, surface: surface))
             } else {
                 sheetContent()
             }
@@ -270,7 +296,7 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
             // shadow's blur passes. Same silhouette, so the same shadow.
             .background {
                 shape
-                    .fill(IMTheme.Surface.primary)
+                    .fill(surface.color)
                     .imElevation(.medium)
             }
             // Hairline outline in the selection-ring gray, so the sheet reads as
@@ -294,6 +320,7 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
 /// (a sheet that doesn't scroll) is never covered.
 private struct IMSheetTitleBar: ViewModifier {
     let title: String
+    let surface: IMSheetSurface
     @Environment(\.imTokens) private var tokens
 
     func body(content: Content) -> some View {
@@ -317,9 +344,9 @@ private struct IMSheetTitleBar: ViewModifier {
     /// and fading out over the bar's bottom padding.
     private var backing: some View {
         VStack(spacing: 0) {
-            IMTheme.Surface.primary
+            surface.color
             LinearGradient(
-                colors: [IMTheme.Surface.primary, IMTheme.Surface.primary.opacity(0)],
+                colors: [surface.color, surface.color.opacity(0)],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -400,12 +427,14 @@ struct SheetPreviewContent: View {
 /// draws no scrolled scroll view, so the scrolled reference uses it.
 struct TitledSheetPreviewContent: View {
     var listOffset: CGFloat = 0
+    var surface: IMSheetSurface = .primary
+    var flatCards = false
     @State private var presented = true
 
     var body: some View {
         Color.clear
             .background(IMTheme.Surface.page)
-            .imSheet(isPresented: $presented, title: "Reading List") {
+            .imSheet(isPresented: $presented, title: "Reading List", surface: surface) {
                 ScrollView {
                     VStack(spacing: IMTheme.Spacing.md) {
                         ForEach(0..<12, id: \.self) { i in
@@ -414,7 +443,7 @@ struct TitledSheetPreviewContent: View {
                                 .foregroundStyle(IMTheme.Text.primary)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(IMTheme.Spacing.lg)
-                                .imCard()
+                                .imCard(elevation: flatCards ? .none : .low)
                         }
                     }
                     .padding(IMTheme.Spacing.lg)
