@@ -1,7 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// The two-factor step: the code field, Verify, and Resend code with its
+/// The two-factor step: the code field, Verify, and Resend Code with its
 /// countdown. The code itself arrives a moment after the step opens, as a
 /// banner the scene root shows; tapping it fills the field and verifies.
 struct AccountTwoFactor: View {
@@ -42,11 +42,11 @@ struct AccountTwoFactor: View {
         .onChange(of: model.code) { model.trimCode() }
     }
 
-    /// "Resend code (0:30)" while the countdown runs, then "Resend code".
+    /// "Resend Code (0:30)" while the countdown runs, then "Resend Code".
     private var resendTitle: String {
-        guard model.resendSecondsLeft > 0 else { return "Resend code" }
+        guard model.resendSecondsLeft > 0 else { return "Resend Code" }
         let wait = Duration.seconds(model.resendSecondsLeft).formatted(.time(pattern: .minuteSecond))
-        return "Resend code (\(wait))"
+        return "Resend Code (\(wait))"
     }
 
     private func verify() {

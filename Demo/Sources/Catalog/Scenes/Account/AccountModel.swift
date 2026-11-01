@@ -69,7 +69,7 @@ final class AccountModel {
     var showActivity = true
 
     // Two-factor
-    /// Seconds until Resend code is available again; zero when it is.
+    /// Seconds until Resend Code is available again; zero when it is.
     private(set) var resendSecondsLeft = 0
 
     // Overlays
@@ -98,7 +98,7 @@ final class AccountModel {
     private static let codeDeliveryDelay: Duration = .seconds(1.5)
     /// How long the code banner stays up.
     private static let codeBannerDuration: Duration = .seconds(8)
-    /// How long Resend code waits after each code.
+    /// How long Resend Code waits after each code.
     private static let resendWaitSeconds = 30
 
     // MARK: Derived
@@ -275,7 +275,7 @@ final class AccountModel {
         isSignedIn = true
     }
 
-    /// Texts a code to the phone: Resend code starts counting down, and a
+    /// Texts a code to the phone: Resend Code starts counting down, and a
     /// moment later the code arrives as a banner the scene root shows. Both
     /// stop when `cancelPendingWork()` moves the generation on.
     private func sendCode() {

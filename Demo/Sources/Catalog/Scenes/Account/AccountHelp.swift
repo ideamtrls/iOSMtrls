@@ -40,7 +40,7 @@ private struct AccountQuestion: Hashable {
     static let all: [AccountQuestion] = [
         AccountQuestion(
             question: "Where's my sign-in code?",
-            answer: "We text a six-digit code to the phone on your account each time you sign in. If it hasn't arrived after 30 seconds, tap Resend code."
+            answer: "We text a six-digit code to the phone on your account each time you sign in. If it hasn't arrived after 30 seconds, tap Resend Code."
         ),
         AccountQuestion(
             question: "How do I reset my password?",

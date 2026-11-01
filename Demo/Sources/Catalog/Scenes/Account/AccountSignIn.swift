@@ -42,13 +42,13 @@ struct AccountSignIn: View {
         switch mode {
         case .signIn:
             HStack {
-                Button("Forgot password?") { model.showsForgotPassword = true }
+                Button("Forgot Password?") { model.showsForgotPassword = true }
                 Spacer()
-                Button("Create account") { model.begin(.createAccount) }
+                Button("Create Account") { model.begin(.createAccount) }
             }
             .buttonStyle(.imGhost)
         case .createAccount:
-            Button("I have an account") { model.begin(.signIn) }
+            Button("I Have an Account") { model.begin(.signIn) }
                 .buttonStyle(.imGhost)
         }
     }
