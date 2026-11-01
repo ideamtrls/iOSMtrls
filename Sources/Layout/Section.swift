@@ -34,18 +34,21 @@ public struct IMSection<Content: View>: View {
     public let footer: String?
     public let inset: Bool
     public let style: Style
+    public let elevation: IMElevation
     /// The section's content block, built once at init.
     public let content: Content
     @Environment(\.imTokens) private var tokens
 
     /// Creates a titled section. `footer` adds a secondary caption below the
-    /// content; `style` picks the card or full-bleed flat block; `inset: false`
-    /// drops the horizontal screen-edge padding. The `content` builder runs
+    /// content; `style` picks the card or full-bleed flat block; `elevation`
+    /// sets the card's shadow (`.none` draws a flat card; the `.flat` style
+    /// ignores it); `inset: false` drops the horizontal screen-edge padding. The `content` builder runs
     /// here, so the section stores the built view.
     public init(
         _ title: String,
         footer: String? = nil,
         style: Style = .card,
+        elevation: IMElevation = .low,
         inset: Bool = true,
         @ViewBuilder content: () -> Content
     ) {
@@ -53,6 +56,7 @@ public struct IMSection<Content: View>: View {
         self.footer = footer
         self.inset = inset
         self.style = style
+        self.elevation = elevation
         self.content = content()
     }
 
@@ -78,7 +82,7 @@ public struct IMSection<Content: View>: View {
         case .card:
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .imCard(padding: tokens.blockInsets)
+                .imCard(padding: tokens.blockInsets, elevation: elevation)
                 .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         case .flat:
             // Full-bleed surface fill, no rounded corners, no elevation —

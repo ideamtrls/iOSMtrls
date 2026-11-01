@@ -48,6 +48,14 @@ struct SectionPage: View {
                     }
                     // end example
                 }
+                Example("Flat card") {
+                    // example: Flat card
+                    IMSection("Calendar", elevation: .none) {
+                        Text("No shadow; the fill still lifts it off the page")
+                            .foregroundStyle(IMTheme.Text.primary)
+                    }
+                    // end example
+                }
                 Example("Without screen-edge inset") {
                     // example: Without screen-edge inset
                     IMSection("Storage", inset: false) {
@@ -90,6 +98,10 @@ struct SectionPage: View {
         .init(
             "style", type: "IMSection.Style", default: ".card",
             "`.card` wraps the content in `.imCard(padding:)` with the block inset. `.flat` puts it on a full-bleed `IMTheme.Surface.primary` fill with no corners or shadow, like a list row."
+        ),
+        .init(
+            "elevation", type: "IMElevation", default: ".low",
+            "The card's shadow, passed to `.imCard(elevation:)`. `.none` draws a flat card (fill and radius kept; dark mode keeps its hairline). The `.flat` style ignores it."
         ),
         .init(
             "inset", type: "Bool", default: "true",

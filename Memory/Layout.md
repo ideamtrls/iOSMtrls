@@ -3,7 +3,7 @@ scope: Static layout frames — Card, Section, Disclosure, and Divider; the alwa
 globs:
   - Sources/Layout/**
 keywords: [imCard, imRowPadding, imCardCornerRadius, NamedCoordinateSpace.imCard, containerShape, row recipe, row rhythm, rowVerticalPadding, RowPaddingModifier, RowPaddingTests, accessibility sizes, isAccessibilitySize, dynamicTypeSize, stacked trailing content, IMPickerRowStack, imElevatedSurface, IMSection, IMCardDisclosureGroupStyle, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, hairline]
-updated: 2026-10-31
+updated: 2026-11-01
 ---
 
 # Layout
@@ -31,9 +31,10 @@ Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 
 ## `IMSection` — header + card + footer bundle
 
-`Section.swift`. Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, inset: true) { content }`. The content is stored as a **built view** (`public let content: Content`; the non-escaping `@ViewBuilder` runs in `init`).
+`Section.swift`. Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, elevation: .low, inset: true) { content }`. The content is stored as a **built view** (`public let content: Content`; the non-escaping `@ViewBuilder` runs in `init`).
 - `IMSectionHeader(title)` on top, content block, optional footer in `.footnote` / `IMTheme.Text.secondary`.
 - `style: .card` (default) wraps content in `.imCard(padding: tokens.blockInsets)`. `style: .flat` puts it on a full-bleed `IMTheme.Surface.primary` fill, no corners/elevation — matches `IMListRow` for prose/reading blocks, including the nesting contract (no fill inside a card, via `imFlatRowSurface()`).
+- `elevation: IMElevation = .low` is the card's shadow, passed to `.imCard(elevation:)`; `.none` draws a flat card (fill, radius and dark-mode hairline kept). `.flat` style ignores it.
 - `inset: true` pads header/footer (and the card) by `tokens.spacing.lg` horizontally; `.flat` extends to screen edges. `inset: false` opts out for full-bleed hosts.
 - **Block content only.** The `.card` block pads its content by `blockInsets`, and every row primitive brings the row recipe, so rows inside an `IMSection` sit `spacing.lg` twice inside the card. A group of rows is an `IMSectionHeader` over a bare `.imCard()` (no `padding:`) holding the rows — the `.imRowPadding()` canonical use above; the Account scene's `AccountRowGroup` (every Settings group, and Profile's This month and Recently read) is the living example (`DemoScenes.md`).
 
