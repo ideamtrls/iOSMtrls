@@ -380,7 +380,7 @@ final class AccessibilityTests: XCTestCase {
     // MARK: - Card stack
 
     /// Only the top card is an element; the peeks behind it are hidden.
-    /// An event stack names its two swipes.
+    /// An event stack offers the default swipe names.
     func testCardStackShowsOnlyItsTopCard() throws {
         let elements = accessibilityElements(of:
             IMCardStack(["One", "Two", "Three"], id: \.self, onSwipe: { _, _ in }) { Text($0) }
@@ -416,16 +416,18 @@ final class AccessibilityTests: XCTestCase {
     /// A named swipe takes the drag's path: the card flings off, then
     /// `onSwipe` hears the direction.
     func testNamedCardStackSwipeReportsItsDirection() throws {
-        let box = ChoiceBox<IMCardStackSwipeDirection?>(nil)
-        let elements = accessibilityElements(of: Self.namedStack { _, direction in box.value = direction })
-        let top = try XCTUnwrap(elements.first)
-        let like = try XCTUnwrap(top.object.accessibilityCustomActions?.first { $0.name == "Like" })
-        XCTAssertTrue(perform(like))
-        let reported = XCTNSPredicateExpectation(
-            predicate: NSPredicate { _, _ in MainActor.assumeIsolated { box.value == .right } },
-            object: nil
-        )
-        wait(for: [reported], timeout: 2)
+        for (name, direction) in [("Like", IMCardStackSwipeDirection.right), ("Pass", .left)] {
+            let box = ChoiceBox<IMCardStackSwipeDirection?>(nil)
+            let elements = accessibilityElements(of: Self.namedStack { _, swiped in box.value = swiped })
+            let top = try XCTUnwrap(elements.first)
+            let action = try XCTUnwrap(top.object.accessibilityCustomActions?.first { $0.name == name })
+            XCTAssertTrue(perform(action))
+            let reported = XCTNSPredicateExpectation(
+                predicate: NSPredicate { _, _ in MainActor.assumeIsolated { box.value == direction } },
+                object: nil
+            )
+            wait(for: [reported], timeout: 2)
+        }
     }
 
     /// A bound stack shows the card at its index and offers both steps.

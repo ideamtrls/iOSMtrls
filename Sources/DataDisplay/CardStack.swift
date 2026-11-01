@@ -100,12 +100,8 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     /// Fraction of the card width at which the tilt reaches `maxTiltDegrees`.
     private static var tiltFullAtWidthFraction: CGFloat { 0.5 }
 
-    /// Drag distance, as a fraction of width, past which release commits.
-    private static var commitDistanceFraction: CGFloat { 0.25 }
-
-    /// Predicted (velocity-driven) travel, as a fraction of width, past
-    /// which a quick flick commits even on a short drag.
-    private static var commitVelocityFraction: CGFloat { 0.6 }
+    // The commit thresholds live in `IMCardStackCommit`, apart from the
+    // view so the release rule is unit-tested.
 
     /// How far off-screen the flung card travels, as a fraction of width —
     /// comfortably past the edge so no corner lingers in view mid-rotation.
@@ -136,7 +132,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     private enum Mode {
         /// Hands each swipe to the caller, and names the left and right
         /// swipes for VoiceOver.
-        case event((Item, SwipeDirection) -> Void, leftAction: String, rightAction: String)
+        case event(onSwipe: (Item, SwipeDirection) -> Void, leftAction: String, rightAction: String)
         /// Steps through the deck by writing `currentIndex`.
         case bound(wraps: Bool)
     }
@@ -205,7 +201,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
             id: id,
             currentIndex: .constant(0),
             visibleDepth: visibleDepth,
-            mode: .event(onSwipe, leftAction: accessibilityLeftAction, rightAction: accessibilityRightAction),
+            mode: .event(onSwipe: onSwipe, leftAction: accessibilityLeftAction, rightAction: accessibilityRightAction),
             content: content
         )
     }
@@ -659,17 +655,8 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
                 // Reduce Motion); only the release choreography softens under RM.
                 dragOffset = translation
             } onEnded: { translation, predicted in
-                let dx = translation.width
-                let predictedDX = predicted.width
-                let beyondDistance = abs(dx) > width * IMCardStack.commitDistanceFraction
-                let beyondVelocity = abs(predictedDX) > width * IMCardStack.commitVelocityFraction
-
-                if beyondDistance || beyondVelocity {
-                    // The predicted end picks the side: the pan counts from
-                    // where it began, so a quick flick can end with next to
-                    // no travel and only its velocity says which way it went.
-                    let direction: SwipeDirection = predictedDX >= 0 ? .right : .left
-                    release(direction, predictedY: predicted.height)
+                if let side = IMCardStackCommit.side(dx: translation.width, predictedDX: predicted.width, width: width) {
+                    release(side, predictedY: predicted.height)
                 } else {
                     snapHome()
                 }
@@ -882,6 +869,35 @@ private struct FlingPose: GeometryEffect {
             .translatedBy(x: -size.width / 2, y: -size.height / 2)
             .concatenating(CGAffineTransform(translationX: offset * progress, y: 0))
         return ProjectionTransform(pose)
+    }
+}
+
+// MARK: - Release rule
+
+/// Whether a released drag commits, and to which side. The predicted end
+/// (the travel plus the velocity's coast) picks the side: the pan counts
+/// from where it began, so a quick flick can end with next to no travel,
+/// and only its velocity says which way it went. The release then commits
+/// only past a threshold on that side — travel past `distanceFraction` of
+/// the width, or a predicted end past `velocityFraction` of it — so a drag
+/// that reverses before lift commits only if it clears its new side, and
+/// otherwise snaps home.
+enum IMCardStackCommit {
+    /// Drag distance, as a fraction of width, past which a release commits.
+    static let distanceFraction: CGFloat = 0.25
+
+    /// Predicted (velocity-driven) travel, as a fraction of width, past
+    /// which a quick flick commits even on a short drag.
+    static let velocityFraction: CGFloat = 0.6
+
+    /// The side a release with travel `dx` and predicted end `predictedDX`
+    /// on a card `width` wide commits to, or `nil` to snap home.
+    static func side(dx: CGFloat, predictedDX: CGFloat, width: CGFloat) -> IMCardStackSwipeDirection? {
+        let side: IMCardStackSwipeDirection = predictedDX >= 0 ? .right : .left
+        let sign: CGFloat = side == .right ? 1 : -1
+        let beyondDistance = dx * sign > width * distanceFraction
+        let beyondVelocity = predictedDX * sign > width * velocityFraction
+        return beyondDistance || beyondVelocity ? side : nil
     }
 }
 
