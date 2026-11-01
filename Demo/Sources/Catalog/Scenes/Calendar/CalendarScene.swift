@@ -11,9 +11,9 @@ import iOSMtrls
 /// exchanged with `imInstantSwitch`, like Social's Feed/Alerts. Nothing
 /// pushes, so the scene owns no `NavigationStack` (the Account precedent). All
 /// state lives here as plain `@State` (Gallery precedent); sub-views are
-/// pure. The event sheet and toast attach on the root content, and the
-/// `.imFloatingActions` hub wraps the scene, fading out of the way while the
-/// sheet, the toast, or its own menu is up.
+/// pure. The toast, the event sheet, and the delete confirmation above it
+/// attach on the root content, and the `.imFloatingActions` hub wraps the
+/// scene, fading out of the way while any of them, or its own menu, is up.
 public struct CalendarScene: View {
     /// Event-sheet context: `event == nil` presents the sheet in new mode,
     /// pre-filled to `defaultDate` (the selected day).
@@ -39,6 +39,7 @@ public struct CalendarScene: View {
     @State private var eventSheet: EventSheetContext?
     @State private var showingActionMenu = false
     @State private var toast: IMToast.Item?
+    @State private var alert: IMAlert.Item?
     @State private var fabOffset: CGSize = .zero
     // Read once at scene-root level so the Exit tile dismisses the whole scene
     // back to the catalog.
@@ -55,12 +56,15 @@ public struct CalendarScene: View {
                         event: context.event,
                         defaultDate: context.defaultDate,
                         onSave: saveEvent,
-                        onDelete: deleteEvent
+                        onDelete: confirmDelete
                     )
                 }
             }
+            // After the sheet, so Delete's confirmation covers it.
+            .imAlert(item: $alert)
             // The floating hub guarantees the FAB rule: the button fades out
-            // of the way while the sheet, the toast, or its own menu is up.
+            // of the way while the sheet, the alert, the toast, or its own
+            // menu is up.
             .imFloatingActions(
                 isPresented: $showingActionMenu,
                 offset: $fabOffset,
@@ -215,16 +219,34 @@ public struct CalendarScene: View {
     }
 
     /// Event-sheet save: edit mode writes back over the matching id; new mode
-    /// appends.
+    /// appends. An event saved onto other days takes the selection (and the
+    /// month) to its first day, so it's in view when the sheet closes.
     private func saveEvent(_ event: EventData) {
         if let index = events.firstIndex(where: { $0.id == event.id }) {
             events[index] = event
-            toast = IMToast.Item(text: "Event saved", systemImage: "checkmark.circle.fill")
+            toast = IMToast.Item(text: "Event updated", systemImage: "checkmark.circle.fill")
         } else {
             events.append(event)
             toast = IMToast.Item(text: "Event added", systemImage: "calendar.badge.plus")
         }
+        if !event.occurs(on: shownDate) {
+            shownDate = event.firstDay
+            displayedMonth = CalendarDates.startOfMonth(event.firstDay)
+        }
         eventSheet = nil
+    }
+
+    /// The sheet's Delete asks first; Cancel leaves the sheet open.
+    private func confirmDelete(_ event: EventData) {
+        let title = events.first { $0.id == event.id }?.title ?? event.title
+        alert = IMAlert.Item(
+            title: "Delete event?",
+            message: "“\(title)” will be removed from your calendar.",
+            confirm: IMAlert.Action(label: "Delete", role: .destructive) {
+                deleteEvent(event)
+            },
+            cancel: IMAlert.Action(label: "Cancel")
+        )
     }
 
     private func deleteEvent(_ event: EventData) {
