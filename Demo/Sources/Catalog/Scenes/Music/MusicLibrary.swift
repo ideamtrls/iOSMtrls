@@ -1,26 +1,80 @@
 import SwiftUI
 import iOSMtrls
 
-/// Library half of the `MusicScene` player + library rework: the
-/// full-screen library browser and the two panel-content views (artist albums,
-/// album track list). The library view reads and changes `MusicModel`; the
-/// two panel contents render the `MusicCatalog` and forward taps /
-/// long-presses through their closures.
+/// The Library root, and the two panel contents it drills into. The Library
+/// reads and changes `MusicModel`; the artist and album panel contents render
+/// the `MusicCatalog` and forward taps and long-presses through closures.
 
-// MARK: - Shared row pieces
+// MARK: - Library view
 
-/// `musicCoverThumbSize` album/track artwork thumbnail with a shimmer skeleton
-/// fallback — the leading slot recipe shared by album and track rows.
-@MainActor
-private func musicCoverImage(_ url: URL?) -> some View {
-    IMRemoteImage(url: url, size: musicCoverThumbSize, cornerRadius: IMTheme.Radius.sm) {
-        IMSkeleton.rect(
-            width: musicCoverThumbSize,
-            height: musicCoverThumbSize,
-            cornerRadius: IMTheme.Radius.sm
-        )
+/// The Library: the page header and the Artists / Albums / Songs control over
+/// the chosen section, in one scroll view softened under the status bar.
+/// Panels and overlays live at the scene root.
+struct MusicLibraryView: View {
+    @Bindable var model: MusicModel
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
+                VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
+                    IMPageHeader("Library")
+                    IMSegmentedControl(
+                        selection: $model.librarySection,
+                        options: MusicLibrarySection.allCases.map { .init(label: $0.title, value: $0) }
+                    )
+                }
+                .padding(.horizontal, IMTheme.Spacing.lg)
+
+                if let catalog = model.catalog {
+                    if catalog.tracks.isEmpty {
+                        IMEmptyState(
+                            "No music",
+                            systemImage: "music.note",
+                            description: "Songs you add to your library show up here."
+                        )
+                    } else {
+                        section(in: catalog)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, IMTheme.Spacing.lg)
+            .padding(.bottom, musicFabClearance)
+        }
+        .imStatusBarEdge()
+        .background(IMTheme.Surface.page)
+    }
+
+    @ViewBuilder
+    private func section(in catalog: MusicCatalog) -> some View {
+        switch model.librarySection {
+        case .artists:
+            VStack(spacing: 0) {
+                ForEach(catalog.artists) { artist in
+                    MusicArtistRow(artist: artist, model: model)
+                }
+            }
+        case .albums:
+            MusicAlbumGrid(albums: catalog.albums, model: model)
+        case .songs:
+            let songs = catalog.songs
+            VStack(spacing: 0) {
+                ForEach(songs) { track in
+                    MusicTrackRow(
+                        track: track,
+                        subtitle: [track.artist, catalog.album(track.albumID)?.title]
+                            .compactMap(\.self)
+                            .joined(separator: " · "),
+                        context: songs,
+                        model: model
+                    )
+                }
+            }
+        }
     }
 }
+
+// MARK: - Panel row pieces
 
 /// Album row (title + "N songs" + cover, drill-down chevron). Used in the
 /// artist panel. Tap opens the album's track list; long-press opens the
@@ -33,9 +87,9 @@ private func musicAlbumRow(
 ) -> some View {
     IMListRow(
         title: album.title,
-        subtitle: "\(album.trackIDs.count) songs",
+        subtitle: musicCount(album.trackIDs.count, "song"),
         showsChevron: true,
-        leading: { musicCoverImage(album.coverURL) }
+        leading: { MusicThumb(url: album.coverURL) }
     )
     // IMListRow is visual-only, so tap + long-press live at the caller layer.
     .contentShape(Rectangle())
@@ -43,23 +97,23 @@ private func musicAlbumRow(
     .onLongPressGesture { onLongPress(.album(album)) }
 }
 
-/// Track row (title + artist + cover, trailing mono-digit duration). The row
-/// whose id matches the now-playing track carries the selection ring. Tap
-/// plays the track; long-press opens the [Play, Add to Queue] menu for the
-/// track in `context`, the list it sits in.
+/// Track row (title + artist + cover, trailing mono-digit duration). The
+/// current track's row carries the selection ring. Tap plays the track;
+/// long-press opens the [Play, Add to Queue] menu for the track in
+/// `context`, the list it sits in.
 @MainActor
 private func musicTrackRow(
     _ track: MusicTrack,
     context: [MusicTrack],
-    isPlaying: Bool,
+    isCurrent: Bool,
     onPlay: @escaping (MusicTrack) -> Void,
     onLongPress: @escaping (MusicQueueTarget) -> Void
 ) -> some View {
     IMListRow(
         title: track.title,
         subtitle: track.artist,
-        isSelected: isPlaying,
-        leading: { musicCoverImage(track.coverURL) },
+        isSelected: isCurrent,
+        leading: { MusicThumb(url: track.coverURL) },
         trailing: {
             Text(musicTimeLabel(seconds: track.durationSeconds))
                 .font(.caption.monospacedDigit())
@@ -69,47 +123,6 @@ private func musicTrackRow(
     .contentShape(Rectangle())
     .onTapGesture { onPlay(track) }
     .onLongPressGesture { onLongPress(.track(track, context: context)) }
-}
-
-// MARK: - Library view
-
-/// Full-screen library view. Panels/overlays live at the scene root. A
-/// single row — the first artist — drills into the artist's albums.
-struct MusicLibraryView: View {
-    let model: MusicModel
-
-    var body: some View {
-        VStack(spacing: 0) {
-            IMPageHeader("Library")
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                .padding(.top, IMTheme.Spacing.lg)
-
-            ScrollView {
-                if let catalog = model.catalog, let artist = catalog.artists.first {
-                    artistRow(artist, in: catalog)
-                        .padding(.top, IMTheme.Spacing.md)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        // The library is a "normal" screen; the gradient belongs to the player.
-        .background(IMTheme.Surface.page)
-    }
-
-    /// The one artist row (the catalog's first artist). Counts come from the
-    /// catalog rather than hardcoded numbers. Tap opens the albums panel;
-    /// long-press opens the [Play, Add to Queue] menu.
-    private func artistRow(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
-        IMListRow(
-            title: artist.name,
-            subtitle: "\(catalog.tracks.count) songs · \(catalog.albums.count) albums",
-            showsChevron: true,
-            leading: { IMAvatar(url: nil, name: artist.name, size: .sm) }
-        )
-        .contentShape(Rectangle())
-        .onTapGesture { model.path.append(.artist(artist.id)) }
-        .onLongPressGesture { model.queueMenuTarget = .artist(artist) }
-    }
 }
 
 // MARK: - Artist panel content
@@ -136,7 +149,7 @@ struct MusicArtistPanelContent: View {
 
 // MARK: - Album panel content
 
-/// Album panel content: the album's track list. The now-playing track carries
+/// Album panel content: the album's track list. The current track carries
 /// the selection ring. Tap plays a track; long-press opens the [Play, Add to
 /// Queue] menu.
 struct MusicAlbumPanelContent: View {
@@ -154,7 +167,7 @@ struct MusicAlbumPanelContent: View {
                     musicTrackRow(
                         track,
                         context: tracks,
-                        isPlaying: track.id == currentTrackID,
+                        isCurrent: track.id == currentTrackID,
                         onPlay: onPlayTrack,
                         onLongPress: onLongPress
                     )
@@ -168,38 +181,26 @@ struct MusicAlbumPanelContent: View {
 
 // MARK: - Previews
 
-/// Tiny inline catalog (2 albums / 3 tracks, no artwork) so previews render
-/// without running the async loader. Obviously-fake names, not the shipped set.
-private let previewCatalog: MusicCatalog = {
-    let noURL = URL(fileURLWithPath: "/dev/null")
-    let tracks = [
-        MusicTrack(id: "track-one", title: "Track One", artist: "Demo Artist", albumID: "album-alpha",
-                   trackNumber: 1, durationSeconds: 180, audioURL: noURL, coverURL: nil),
-        MusicTrack(id: "track-two", title: "Track Two", artist: "Demo Artist", albumID: "album-alpha",
-                   trackNumber: 2, durationSeconds: 205, audioURL: noURL, coverURL: nil),
-        MusicTrack(id: "track-three", title: "Track Three", artist: "Demo Artist", albumID: "album-beta",
-                   trackNumber: 1, durationSeconds: 150, audioURL: noURL, coverURL: nil),
-    ]
-    let albums = [
-        MusicAlbum(id: "album-alpha", title: "Album Alpha", artistID: "demo-artist", artist: "Demo Artist",
-                   trackIDs: ["track-one", "track-two"], coverURL: nil),
-        MusicAlbum(id: "album-beta", title: "Album Beta", artistID: "demo-artist", artist: "Demo Artist",
-                   trackIDs: ["track-three"], coverURL: nil),
-    ]
-    let artists = [MusicArtist(id: "demo-artist", name: "Demo Artist", albumIDs: ["album-alpha", "album-beta"])]
-    return MusicCatalog(artists: artists, albums: albums, tracks: tracks)
-}()
+// Both previews scan the bundled library, as the scene does.
 
 #Preview("MusicLibraryView") {
-    MusicLibraryView(model: MusicModel())
+    @Previewable @State var model = MusicModel()
+    MusicLibraryView(model: model)
+        .task { await model.load() }
 }
 
 #Preview("MusicAlbumPanelContent") {
-    MusicAlbumPanelContent(
-        catalog: previewCatalog,
-        album: previewCatalog.albums[0],
-        currentTrackID: previewCatalog.albums[0].trackIDs.first,
-        onPlayTrack: { _ in },
-        onLongPress: { _ in }
-    )
+    @Previewable @State var catalog: MusicCatalog?
+    Group {
+        if let catalog, let album = catalog.albums.first {
+            MusicAlbumPanelContent(
+                catalog: catalog,
+                album: album,
+                currentTrackID: album.trackIDs.first,
+                onPlayTrack: { _ in },
+                onLongPress: { _ in }
+            )
+        }
+    }
+    .task { catalog = await MusicCatalog.load() }
 }

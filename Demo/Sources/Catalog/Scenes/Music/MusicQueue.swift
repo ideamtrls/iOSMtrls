@@ -23,20 +23,7 @@ struct MusicQueueSheet: View {
                     IMListRow(
                         title: entry.track.title,
                         subtitle: entry.track.artist,
-                        leading: {
-                            IMRemoteImage(
-                                url: entry.track.coverURL,
-                                size: musicCoverThumbSize,
-                                cornerRadius: IMTheme.Radius.sm,
-                                fallback: {
-                                    IMSkeleton.rect(
-                                        width: musicCoverThumbSize,
-                                        height: musicCoverThumbSize,
-                                        cornerRadius: IMTheme.Radius.sm
-                                    )
-                                }
-                            )
-                        },
+                        leading: { MusicThumb(url: entry.track.coverURL) },
                         trailing: {
                             Text(musicTimeLabel(seconds: entry.track.durationSeconds))
                                 .font(.caption.monospacedDigit())

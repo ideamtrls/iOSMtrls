@@ -301,10 +301,6 @@ enum MusicQueueTarget: Hashable {
 /// row clears the FAB: the FAB's diameter plus an `xl` gap.
 @MainActor let musicFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
 
-/// Standard leading cover-art thumbnail edge for track/album rows — the library
-/// rows and the queue sheet's up-next rows.
-let musicCoverThumbSize: CGFloat = 40
-
 /// A duration as "m:ss", e.g. "3:41".
 func musicTimeLabel(seconds: Double) -> String {
     let total = Int(seconds.rounded())
@@ -320,3 +316,12 @@ func musicCount(_ n: Int, _ noun: String) -> String {
 func musicLengthLabel(seconds: Double) -> String {
     "\(Int((seconds / 60).rounded())) min"
 }
+
+// MARK: - Artwork sizes
+
+/// Every cover thumbnail's edge: the `IMAvatar` `.md` diameter, so artist,
+/// album and track rows line up.
+let musicThumbSize: CGFloat = IMAvatar.Size.md.diameter
+
+/// The album panel's header cover edge.
+let musicAlbumCoverSize: CGFloat = 220
