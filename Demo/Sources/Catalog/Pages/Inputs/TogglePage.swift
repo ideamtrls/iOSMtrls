@@ -9,7 +9,7 @@ struct TogglePage: View {
         summary: "Flat settings row with a trailing switch",
         systemImage: "switch.2",
         keywords: ["IMRowToggleStyle", "imRow", "toggleStyle", "Toggle", "switch", "settings", "preference"],
-        related: ["datePicker", "stepper", "menuPicker", "authScene"]
+        related: ["datePicker", "stepper", "menuPicker", "accountScene"]
     ) { TogglePage() }
 
     var body: some View {

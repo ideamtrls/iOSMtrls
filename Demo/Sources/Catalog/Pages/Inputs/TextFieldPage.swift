@@ -9,7 +9,7 @@ struct TextFieldPage: View {
         summary: "Single-line input with a clear button",
         systemImage: "character.cursor.ibeam",
         keywords: ["IMTextField", "TextField", "input", "keyboard", "autofocus", "caret", "autocorrectionDisabled", "clear"],
-        related: ["fieldLabel", "secureField", "searchField", "textEditor", "authScene"]
+        related: ["fieldLabel", "secureField", "searchField", "textEditor", "accountScene"]
     ) { TextFieldPage() }
 
     var body: some View {

@@ -9,7 +9,7 @@ struct ButtonStylesPage: View {
         summary: "Primary, secondary, and ghost button styles",
         systemImage: "button.horizontal.top.press",
         keywords: ["imPrimary", "imSecondary", "imGhost", "ButtonStyle", "buttonStyle", "CTA", "destructive", "disabled"],
-        related: ["iconButton", "cardButton", "formActions", "floatingActionButton", "authScene"]
+        related: ["iconButton", "cardButton", "formActions", "floatingActionButton", "accountScene"]
     ) { ButtonStylesPage() }
 
     var body: some View {

@@ -9,7 +9,7 @@ struct FormActionsPage: View {
         summary: "Save and Delete row that closes a form",
         systemImage: "checkmark.rectangle.stack",
         keywords: ["IMFormActions", "save", "delete", "destructive", "primary", "sheet", "footer", "edit"],
-        related: ["buttonStyles", "sheet", "textField", "authScene"]
+        related: ["buttonStyles", "sheet", "textField", "accountScene"]
     ) { FormActionsPage() }
 
     var body: some View {

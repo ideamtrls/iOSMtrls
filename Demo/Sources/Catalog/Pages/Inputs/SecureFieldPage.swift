@@ -9,7 +9,7 @@ struct SecureFieldPage: View {
         summary: "Password input with a show/hide toggle",
         systemImage: "lock.rectangle",
         keywords: ["IMSecureField", "SecureField", "password", "reveal", "eye", "secure entry"],
-        related: ["textField", "fieldLabel", "authScene"]
+        related: ["textField", "fieldLabel", "accountScene"]
     ) { SecureFieldPage() }
 
     var body: some View {

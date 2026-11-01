@@ -38,12 +38,12 @@ enum ShowcasePages {
             keywords: ["events", "month", "panel", "toast", "empty state", "scene"]
         ) { CalendarScene() },
         ComponentEntry(
-            id: "authScene",
+            id: "accountScene",
             category: .showcase,
-            title: "Auth",
-            summary: "Sign-in, two-factor, and welcome flow",
-            systemImage: "lock.fill",
-            keywords: ["sign in", "login", "2FA", "text field", "secure field", "buttons", "scene"]
-        ) { AuthScene() },
+            title: "Account",
+            summary: "Onboarding, sign-in, and settings",
+            systemImage: "person.crop.circle",
+            keywords: ["onboarding", "sign in", "login", "2FA", "carousel", "text field", "secure field", "buttons", "help", "scene"]
+        ) { AccountScene() },
     ]
 }

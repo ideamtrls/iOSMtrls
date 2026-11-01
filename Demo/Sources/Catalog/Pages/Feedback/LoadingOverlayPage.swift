@@ -9,7 +9,7 @@ struct LoadingOverlayPage: View {
         summary: "Full-screen blocking spinner for async work",
         systemImage: "hourglass",
         keywords: ["imLoadingOverlay", "IMLoadingOverlay", "spinner", "blocking", "saving", "uploading", "modal", "progress"],
-        related: ["progress", "alert", "banner", "authScene"]
+        related: ["progress", "alert", "banner", "accountScene"]
     ) { LoadingOverlayPage() }
 
     var body: some View {

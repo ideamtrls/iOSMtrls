@@ -1,0 +1,186 @@
+import SwiftUI
+import iOSMtrls
+
+/// Bottom room every Account page leaves so its last control clears the FAB.
+@MainActor let accountFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
+
+/// Account — onboarding, sign-in, and settings for Margin, a read-later app.
+/// One `@Observable` `AccountModel` owns the flow and every overlay. Signed
+/// out, the phases (intro → credentials → two-factor → setup) cross-fade in
+/// place; signed in, the FAB swaps Profile and Settings instantly. Nothing
+/// pushes, so the scene owns no `NavigationStack`.
+public struct AccountScene: View {
+    @State private var model = AccountModel()
+    @State private var showsActions = false
+    @State private var fabOffset: CGSize = .zero
+    /// Read once at the scene root, so the Exit tile dismisses the whole
+    /// scene back to the catalog.
+    @Environment(\.dismiss) private var dismiss
+
+    public init() {}
+
+    public var body: some View {
+        @Bindable var model = model
+
+        ZStack {
+            IMTheme.Surface.page.ignoresSafeArea()
+
+            if model.isSignedIn {
+                signedInContent
+            } else {
+                signedOutContent
+            }
+        }
+        .imBanner(item: $model.banner)
+        .imToast(item: $model.toast)
+        .imLoadingOverlay(isPresented: $model.isLoading, message: model.loadingMessage)
+        .imSheet(isPresented: $model.showsHelp, height: .content) {
+            AccountHelpSheet()
+        }
+        .imSheet(isPresented: $model.showsForgotPassword, height: .content) {
+            AccountForgotPasswordSheet(model: model)
+        }
+        .imAlert(item: $model.alert)
+        // The floating hub guarantees the FAB rule: the button fades out of
+        // the way while any overlay above, or its own menu, is up.
+        .imFloatingActions(
+            isPresented: $showsActions,
+            offset: $fabOffset,
+            accessibilityLabel: "Actions"
+        ) {
+            fabMenu
+        }
+        .onDisappear { model.cancelPendingWork() }
+    }
+
+    // MARK: - Signed out
+
+    /// The current phase. Every phase after the intro sits on a step page
+    /// whose Back chip walks the flow backward.
+    private var signedOutContent: some View {
+        Group {
+            switch model.phase {
+            case .intro:
+                AccountIntro(model: model)
+            case .credentials(let mode):
+                AccountStepPage(onBack: { model.goBack() }) {
+                    AccountSignIn(mode: mode, model: model)
+                }
+            case .twoFactor:
+                AccountStepPage(onBack: { model.goBack() }) {
+                    AccountStepHeader(
+                        "Two-factor",
+                        subtitle: "We sent a six-digit code to your phone ending in 42."
+                    )
+                }
+            case .setup:
+                AccountStepPage(onBack: { model.goBack() }) {
+                    IMPageHeader("Set up your profile")
+                }
+            }
+        }
+        .imCrossfade(value: model.phase)
+    }
+
+    // MARK: - Signed in
+
+    @ViewBuilder
+    private var signedInContent: some View {
+        switch model.currentView {
+        case .profile: signedInPage("Profile")
+        case .settings: signedInPage("Settings")
+        }
+    }
+
+    private func signedInPage(_ title: String) -> some View {
+        IMPageHeader(title)
+            .padding(IMTheme.Spacing.lg)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    // MARK: - FAB menu
+
+    /// Signed out: `[Help, Exit]`. Signed in: `[Profile, Settings]` over
+    /// `[Help, Exit]`.
+    private var fabMenu: some View {
+        IMActionGrid {
+            if model.isSignedIn {
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "person.crop.circle", title: "Profile") {
+                        show(.profile)
+                    },
+                    IMActionGridButton(systemImage: "gearshape", title: "Settings") {
+                        show(.settings)
+                    }
+                )
+            }
+            IMActionGridRow(
+                IMActionGridButton(systemImage: "questionmark.circle", title: "Help") {
+                    showsActions = false
+                    model.showsHelp = true
+                },
+                IMActionGridButton(systemImage: "rectangle.portrait.and.arrow.right", title: "Exit") {
+                    dismiss()
+                }
+            )
+        }
+    }
+
+    /// Swaps the signed-in root view instantly; the menu's own fade plays
+    /// over the swapped view.
+    private func show(_ view: AccountView) {
+        imInstantSwitch { model.currentView = view }
+        showsActions = false
+    }
+}
+
+// MARK: - Step page
+
+/// The page every phase after the intro sits on: a toolbar with the Back
+/// chip over a scrolling column inset by the page gutter.
+struct AccountStepPage<Content: View>: View {
+    let onBack: () -> Void
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack(spacing: 0) {
+            IMToolbar(leading: {
+                IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: onBack)
+            })
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    .padding(.top, IMTheme.Spacing.sm)
+                    .padding(.bottom, accountFabClearance)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollDismissesKeyboard(.interactively)
+        }
+    }
+}
+
+/// A step's page title with a one-line subtitle under it.
+struct AccountStepHeader: View {
+    let title: String
+    let subtitle: String
+
+    init(_ title: String, subtitle: String) {
+        self.title = title
+        self.subtitle = subtitle
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+            IMPageHeader(title)
+            Text(subtitle)
+                .font(.subheadline)
+                .foregroundStyle(IMTheme.Text.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+#Preview {
+    AccountScene()
+}

@@ -9,7 +9,7 @@ struct ProgressPage: View {
         summary: "Spinner and linear bar progress styles",
         systemImage: "progress.indicator",
         keywords: ["imSpinner", "imBar", "IMSpinnerProgressViewStyle", "IMBarProgressViewStyle", "ProgressView", "progressViewStyle", "loading", "determinate", "indeterminate"],
-        related: ["loadingOverlay", "skeleton", "emptyState", "authScene"]
+        related: ["loadingOverlay", "skeleton", "emptyState", "accountScene"]
     ) { ProgressPage() }
 
     var body: some View {

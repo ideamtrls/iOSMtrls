@@ -5,7 +5,7 @@ import iOSMtrls
 /// taps reveal that day's events inline beneath the grid, plus a
 /// year-sectioned months view the FAB's Years tile swaps in — two root views
 /// exchanged with `imInstantSwitch`, like Social's Feed/Alerts. Nothing
-/// pushes, so the scene owns no `NavigationStack` (the Auth precedent). All
+/// pushes, so the scene owns no `NavigationStack` (the Account precedent). All
 /// state lives here as plain `@State` (Gallery precedent); sub-views are
 /// pure. The event sheet and toast attach on the root content, and the
 /// `.imFloatingActions` hub wraps the scene, fading out of the way while the
