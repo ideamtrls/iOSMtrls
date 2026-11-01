@@ -22,13 +22,13 @@ enum ShowcasePages {
             keywords: ["music", "player", "slider", "carousel", "queue", "scene"]
         ) { NowPlayingScene() },
         ComponentEntry(
-            id: "galleryScene",
+            id: "photosScene",
             category: .showcase,
-            title: "Gallery",
+            title: "Photos",
             summary: "Browse, favorite, and organize photos",
             systemImage: "photo.on.rectangle.angled",
-            keywords: ["photos", "albums", "backdrop blur", "toolbar", "sheet", "scene"]
-        ) { GalleryScene() },
+            keywords: ["photos", "albums", "chips", "carousel", "backdrop blur", "reorder", "sheet", "scene"]
+        ) { PhotosScene() },
         ComponentEntry(
             id: "calendarScene",
             category: .showcase,

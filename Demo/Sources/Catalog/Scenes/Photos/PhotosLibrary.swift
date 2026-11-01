@@ -1,33 +1,33 @@
 import SwiftUI
 import iOSMtrls
 
-/// Browsing surfaces for the Gallery scene: the month-grouped library grid
+/// Browsing surfaces for the Photos scene: the month-grouped library grid
 /// (with its shimmering loading twin), the album-cards screen, and the grid
 /// shown inside an opened album. All views here are pure — state lives on
-/// `GalleryScene` and arrives via values and closures.
+/// `PhotosScene` and arrives via values and closures.
 
 /// Bottom padding that keeps a scroll view's last row clear of the FAB, derived
 /// from the FAB's own footprint (its diameter plus one `xxl` gap). The same
-/// value doubles as the select-mode FAB raise in `GalleryScene`, lifting the
+/// value doubles as the select-mode FAB raise in `PhotosScene`, lifting the
 /// button above the batch toolbar — both are "clear the FAB region" distances.
-@MainActor let galleryFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xxl
+@MainActor let photosFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xxl
 
 /// Edge length of a library / album grid thumbnail.
-private let galleryThumbSize: CGFloat = 120
+private let photosThumbSize: CGFloat = 120
 
 /// Edge length of an album-card cover image.
-private let galleryAlbumCoverSize: CGFloat = 140
+private let photosAlbumCoverSize: CGFloat = 140
 
 /// Number of shimmering tiles the loading twin shows.
-private let gallerySkeletonTileCount = 12
+private let photosSkeletonTileCount = 12
 
 /// Shared 3-column thumbnail grid. In select mode taps toggle selection and
 /// selected thumbnails carry a checkmark; otherwise taps open detail.
-struct GalleryPhotoGrid: View {
-    let photos: [GalleryPhoto]
+struct PhotoGrid: View {
+    let photos: [PhotosPhoto]
     var isSelecting: Bool = false
     var selectedIDs: Set<Int> = []
-    let onTap: (GalleryPhoto) -> Void
+    let onTap: (PhotosPhoto) -> Void
 
     var body: some View {
         LazyVGrid(
@@ -40,10 +40,10 @@ struct GalleryPhotoGrid: View {
                 } label: {
                     IMRemoteImage(
                         url: photo.thumbURL,
-                        size: galleryThumbSize,
+                        size: photosThumbSize,
                         cornerRadius: IMTheme.Radius.md,
                         fallback: {
-                            IMSkeleton.rect(width: galleryThumbSize, height: galleryThumbSize, cornerRadius: IMTheme.Radius.md)
+                            IMSkeleton.rect(width: photosThumbSize, height: photosThumbSize, cornerRadius: IMTheme.Radius.md)
                         }
                     )
                     .imSelectionCheck(isSelecting && selectedIDs.contains(photo.id))
@@ -57,12 +57,12 @@ struct GalleryPhotoGrid: View {
 
 /// The Library screen: page header + photo count, month-grouped grid,
 /// shimmering loading twin, empty state when the library empties.
-struct GalleryLibraryView: View {
-    let photos: [GalleryPhoto]
+struct PhotosLibraryView: View {
+    let photos: [PhotosPhoto]
     let isLoading: Bool
     let isSelecting: Bool
     let selectedIDs: Set<Int>
-    let onTap: (GalleryPhoto) -> Void
+    let onTap: (PhotosPhoto) -> Void
     let onRefresh: () -> Void
 
     var body: some View {
@@ -71,7 +71,7 @@ struct GalleryLibraryView: View {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                     IMPageHeader("Library")
                     if !isLoading && !photos.isEmpty {
-                        Text(galleryPhotoCount(photos.count))
+                        Text(photoCount(photos.count))
                             .font(.subheadline)
                             .foregroundStyle(IMTheme.Text.secondary)
                     }
@@ -88,12 +88,12 @@ struct GalleryLibraryView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.top, IMTheme.Spacing.xxl)
                 } else {
-                    ForEach(galleryMonths, id: \.self) { month in
+                    ForEach(photosMonths, id: \.self) { month in
                         let monthPhotos = photos.filter { $0.month == month }
                         if !monthPhotos.isEmpty {
                             VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                                 IMSectionHeader(month)
-                                GalleryPhotoGrid(
+                                PhotoGrid(
                                     photos: monthPhotos,
                                     isSelecting: isSelecting,
                                     selectedIDs: selectedIDs,
@@ -105,7 +105,7 @@ struct GalleryLibraryView: View {
                 }
             }
             .padding(IMTheme.Spacing.lg)
-            .padding(.bottom, galleryFabClearance)
+            .padding(.bottom, photosFabClearance)
         }
         .refreshable { onRefresh() }
     }
@@ -116,8 +116,8 @@ struct GalleryLibraryView: View {
     /// with the grid and preloads those thumbnails while the shimmer runs.
     private var loadingTwin: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            IMSectionHeader(galleryMonths[0])
-            GalleryPhotoGrid(photos: Array(photos.prefix(gallerySkeletonTileCount)), onTap: { _ in })
+            IMSectionHeader(photosMonths[0])
+            PhotoGrid(photos: Array(photos.prefix(photosSkeletonTileCount)), onTap: { _ in })
         }
         .redacted(reason: .placeholder)
         .imShimmer()
@@ -130,12 +130,12 @@ struct GalleryLibraryView: View {
 /// (a top-trailing checkmark marks the chosen ones, matching the photo grid)
 /// instead of opening it; the derived Favorites card can't be deleted, so it
 /// dims and ignores taps while selecting.
-struct GalleryAlbumsView: View {
-    let favorites: [GalleryPhoto]
-    let albums: [GalleryAlbum]
+struct PhotosAlbumsView: View {
+    let favorites: [PhotosPhoto]
+    let albums: [PhotosAlbum]
     var isSelecting: Bool = false
     var selectedNames: Set<String> = []
-    let coverPhoto: (GalleryAlbum) -> GalleryPhoto?
+    let coverPhoto: (PhotosAlbum) -> PhotosPhoto?
     let onOpen: (String) -> Void
     var onToggleSelect: (String) -> Void = { _ in }
 
@@ -160,11 +160,11 @@ struct GalleryAlbumsView: View {
                 }
             }
             .padding(IMTheme.Spacing.lg)
-            .padding(.bottom, galleryFabClearance)
+            .padding(.bottom, photosFabClearance)
         }
     }
 
-    private func albumCard(name: String, count: Int, cover: GalleryPhoto?, glyph: String, isFavorites: Bool) -> some View {
+    private func albumCard(name: String, count: Int, cover: PhotosPhoto?, glyph: String, isFavorites: Bool) -> some View {
         // Favorites is derived and cannot be deleted, so while selecting it
         // dims and its taps do nothing; manual cards toggle selection while
         // selecting and open otherwise.
@@ -184,7 +184,7 @@ struct GalleryAlbumsView: View {
                 Text(name)
                     .font(.headline)
                     .foregroundStyle(IMTheme.Text.primary)
-                Text(galleryPhotoCount(count))
+                Text(photoCount(count))
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
             }
@@ -196,16 +196,16 @@ struct GalleryAlbumsView: View {
         }
         .buttonStyle(.plain)
         .opacity(dimmed ? 0.4 : 1)
-        .accessibilityLabel("\(name), \(galleryPhotoCount(count))")
+        .accessibilityLabel("\(name), \(photoCount(count))")
     }
 
     /// One `IMRemoteImage` covers both cases: a cover thumbnail when the album
     /// has one, or the muted glyph placeholder (its `nil`-url fallback) when it
     /// doesn't.
-    private func albumCover(cover: GalleryPhoto?, glyph: String) -> some View {
+    private func albumCover(cover: PhotosPhoto?, glyph: String) -> some View {
         IMRemoteImage(
             url: cover?.thumbURL,
-            size: galleryAlbumCoverSize,
+            size: photosAlbumCoverSize,
             cornerRadius: IMTheme.Radius.md,
             fallbackSystemImage: glyph
         )
@@ -214,12 +214,12 @@ struct GalleryAlbumsView: View {
 
 /// The grid inside an opened album panel, with a per-album empty state
 /// ("No favorites yet" for Favorites).
-struct GalleryAlbumGridView: View {
-    let photos: [GalleryPhoto]
+struct AlbumGridView: View {
+    let photos: [PhotosPhoto]
     let emptyTitle: String
     let emptyGlyph: String
     let emptyDescription: String?
-    let onTap: (GalleryPhoto) -> Void
+    let onTap: (PhotosPhoto) -> Void
 
     var body: some View {
         if photos.isEmpty {
@@ -231,9 +231,9 @@ struct GalleryAlbumGridView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
             ScrollView {
-                GalleryPhotoGrid(photos: photos, onTap: onTap)
+                PhotoGrid(photos: photos, onTap: onTap)
                     .padding(IMTheme.Spacing.lg)
-                    .padding(.bottom, galleryFabClearance)
+                    .padding(.bottom, photosFabClearance)
             }
         }
     }

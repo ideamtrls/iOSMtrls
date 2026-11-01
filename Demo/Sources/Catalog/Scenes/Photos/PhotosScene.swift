@@ -14,23 +14,23 @@ import iOSMtrls
 /// current view's Select/Delete actions above it. Per-photo actions (Add to
 /// Album, Delete) come from the detail panel's own trailing chip. All overlays
 /// attach on the `NavigationStack` container so they cover the pushed panels.
-public struct GalleryScene: View {
-    private enum GalleryView {
+public struct PhotosScene: View {
+    private enum PhotosView {
         case library, albums
     }
 
     /// Scene-local navigation routes. `.detail` captures the ids the carousel
     /// pages through at push time; the live carousel page rides `detailIndex`.
-    private enum GalleryRoute: Hashable {
+    private enum PhotosRoute: Hashable {
         case album(String)
         case detail(ids: [Int])
     }
 
-    @State private var photos: [GalleryPhoto] = galleryPhotos
-    @State private var albums: [GalleryAlbum] = galleryAlbums
+    @State private var photos: [PhotosPhoto] = photosSampleLibrary
+    @State private var albums: [PhotosAlbum] = photosSampleAlbums
     @State private var isLoading: Bool = true
-    @State private var currentView: GalleryView = .library
-    @State private var path: [GalleryRoute] = []
+    @State private var currentView: PhotosView = .library
+    @State private var path: [PhotosRoute] = []
     @State private var detailIndex: Int = 0
     @State private var isSelecting: Bool = false
     @State private var selectedIDs: Set<Int> = []
@@ -50,7 +50,7 @@ public struct GalleryScene: View {
     public var body: some View {
         NavigationStack(path: $path) {
             rootContent
-                .navigationDestination(for: GalleryRoute.self) { route in
+                .navigationDestination(for: PhotosRoute.self) { route in
                     switch route {
                     case .album(let name): albumDestination(name)
                     case .detail(let ids): detailDestination(ids)
@@ -71,7 +71,7 @@ public struct GalleryScene: View {
         .imFloatingActions(
             isPresented: $showingMenu,
             offset: $fabOffset,
-            bottomInset: isSelecting ? galleryFabClearance : 0
+            bottomInset: isSelecting ? photosFabClearance : 0
         ) {
             fabMenu
         }
@@ -103,7 +103,7 @@ public struct GalleryScene: View {
     }
 
     private var libraryView: some View {
-        GalleryLibraryView(
+        PhotosLibraryView(
             photos: photos,
             isLoading: isLoading,
             isSelecting: isSelecting,
@@ -114,7 +114,7 @@ public struct GalleryScene: View {
     }
 
     private var albumsView: some View {
-        GalleryAlbumsView(
+        PhotosAlbumsView(
             favorites: favoritePhotos,
             albums: albums,
             isSelecting: isSelecting,
@@ -134,7 +134,7 @@ public struct GalleryScene: View {
     @ViewBuilder
     private func albumDestination(_ name: String) -> some View {
         let albumPhotos = (name == "Favorites") ? favoritePhotos : photosInAlbum(named: name)
-        GalleryAlbumGridView(
+        AlbumGridView(
             photos: albumPhotos,
             emptyTitle: name == "Favorites" ? "No favorites yet" : "No photos",
             emptyGlyph: name == "Favorites" ? "heart" : "rectangle.stack",
@@ -146,11 +146,11 @@ public struct GalleryScene: View {
         .imPanelChrome(title: name)
     }
 
-    /// The detail panel. `GalleryDetailView` supplies its own `.imPanelChrome`
+    /// The detail panel. `PhotoDetailView` supplies its own `.imPanelChrome`
     /// (so the title tracks the paging carousel and the backdrop shows
     /// through); per-photo actions live on the FAB menu floating above it.
     private func detailDestination(_ ids: [Int]) -> some View {
-        GalleryDetailView(
+        PhotoDetailView(
             ids: ids,
             photos: photos,
             index: $detailIndex,
@@ -269,7 +269,7 @@ public struct GalleryScene: View {
                 } label: {
                     IMListRow(
                         title: album.name,
-                        subtitle: galleryPhotoCount(album.photoIDs.count),
+                        subtitle: photoCount(album.photoIDs.count),
                         leading: {
                             Image(systemName: "rectangle.stack")
                                 .foregroundStyle(IMTheme.Icon.muted)
@@ -285,12 +285,12 @@ public struct GalleryScene: View {
 
     // MARK: - Derived state
 
-    private var favoritePhotos: [GalleryPhoto] {
+    private var favoritePhotos: [PhotosPhoto] {
         photos.filter(\.isFavorite)
     }
 
-    private var libraryOrderedPhotos: [GalleryPhoto] {
-        galleryMonths.flatMap { month in photos.filter { $0.month == month } }
+    private var libraryOrderedPhotos: [PhotosPhoto] {
+        photosMonths.flatMap { month in photos.filter { $0.month == month } }
     }
 
     /// The live selection is photos on the library and whole albums on the
@@ -303,14 +303,14 @@ public struct GalleryScene: View {
         currentView == .albums ? selectedAlbumNames.isEmpty : selectedIDs.isEmpty
     }
 
-    private func photosInAlbum(named name: String) -> [GalleryPhoto] {
+    private func photosInAlbum(named name: String) -> [PhotosPhoto] {
         guard let album = albums.first(where: { $0.name == name }) else { return [] }
         return album.photoIDs.compactMap { id in photos.first { $0.id == id } }
     }
 
     // MARK: - Actions
 
-    private func handleLibraryTap(_ photo: GalleryPhoto) {
+    private func handleLibraryTap(_ photo: PhotosPhoto) {
         if isSelecting {
             if selectedIDs.contains(photo.id) {
                 selectedIDs.remove(photo.id)
@@ -323,7 +323,7 @@ public struct GalleryScene: View {
     }
 
     /// Pushes the detail panel paging `context`, opened on `id`.
-    private func openDetail(with context: [GalleryPhoto], at id: Int) {
+    private func openDetail(with context: [PhotosPhoto], at id: Int) {
         guard let idx = context.firstIndex(where: { $0.id == id }) else { return }
         detailIndex = idx
         path.append(.detail(ids: context.map(\.id)))
@@ -353,7 +353,7 @@ public struct GalleryScene: View {
     /// stack back to the root and exits select mode — all instantly through
     /// `imInstantSwitch`. The menu dismissal stays outside the wrap so the
     /// overlay still fades over the swapped view.
-    private func switchTo(_ view: GalleryView) {
+    private func switchTo(_ view: PhotosView) {
         imInstantSwitch {
             path.removeAll()
             exitSelectMode()
@@ -449,5 +449,5 @@ public struct GalleryScene: View {
 }
 
 #Preview {
-    GalleryScene()
+    PhotosScene()
 }

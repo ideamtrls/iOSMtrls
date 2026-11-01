@@ -14,19 +14,19 @@ import iOSMtrls
 /// The view resolves its photos from the captured `ids` against the live
 /// `photos` array, so a deletion elsewhere simply drops the photo from the
 /// carousel; the scene pops the panel when the last one goes.
-struct GalleryDetailView: View {
+struct PhotoDetailView: View {
     /// Photo ids the carousel pages through, captured when the panel opened.
     let ids: [Int]
     /// Live library, for resolving `ids` and reflecting favorite/delete edits.
-    let photos: [GalleryPhoto]
+    let photos: [PhotosPhoto]
     @Binding var index: Int
     let onToggleFavorite: (Int) -> Void
 
-    private var resolvedPhotos: [GalleryPhoto] {
+    private var resolvedPhotos: [PhotosPhoto] {
         ids.compactMap { id in photos.first { $0.id == id } }
     }
 
-    private var current: GalleryPhoto? {
+    private var current: PhotosPhoto? {
         guard !resolvedPhotos.isEmpty else { return nil }
         return resolvedPhotos[max(0, min(resolvedPhotos.count - 1, index))]
     }
@@ -41,7 +41,7 @@ struct GalleryDetailView: View {
         .imPanelChrome(title: current?.title ?? "")
     }
 
-    private func panelBody(_ current: GalleryPhoto) -> some View {
+    private func panelBody(_ current: PhotosPhoto) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             GeometryReader { proxy in
                 IMCarousel(resolvedPhotos, id: \.id, currentIndex: $index, sideInset: 0) { photo in
@@ -67,7 +67,7 @@ struct GalleryDetailView: View {
         .padding(.top, IMTheme.Spacing.md)
     }
 
-    private func metadata(_ current: GalleryPhoto) -> some View {
+    private func metadata(_ current: PhotosPhoto) -> some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
             Text("\(current.date) · \(current.location)")
                 .font(.subheadline)
@@ -99,7 +99,7 @@ struct GalleryDetailView: View {
     /// bundles the blur, the translucent page wash, the full-bleed sizing, the
     /// hit-test opt-out, and the cross-dissolve between photos — all of it, so
     /// nothing here animates by hand.
-    private func backdrop(_ current: GalleryPhoto) -> some View {
+    private func backdrop(_ current: PhotosPhoto) -> some View {
         // The fill image lives in an overlay of a proposal-sized base so its
         // cover size never reports upward: a bare `scaledToFill` image returns
         // its filled-out size (larger than proposed), which would widen the

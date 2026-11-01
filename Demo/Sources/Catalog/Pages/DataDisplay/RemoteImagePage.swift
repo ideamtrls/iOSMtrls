@@ -9,7 +9,7 @@ struct RemoteImagePage: View {
         summary: "Cached async image with a fallback",
         systemImage: "photo",
         keywords: ["IMRemoteImage", "IMRemoteImageFallback", "AsyncImage", "url", "thumbnail", "placeholder", "cache"],
-        related: ["avatar", "carousel", "skeleton", "galleryScene"]
+        related: ["avatar", "carousel", "skeleton", "photosScene"]
     ) { RemoteImagePage() }
 
     var body: some View {

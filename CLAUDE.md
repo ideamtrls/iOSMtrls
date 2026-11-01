@@ -30,7 +30,7 @@ This project's working context lives in `Memory/`, with one file per category of
 | `Memory/Overlays.md` | working on sheets, alerts, the actions overlay, backdrop blur/paused backdrop, or any shared overlay rule — the scene-root attachment rule, `IMOverlayActivePreferenceKey`, drag-dismiss, `IMModalBackdrop`, Reduce Motion for presentations |
 | `Memory/DataDisplay.md` | working on read-only display — avatars, tags, badges, timelines, remote images and the image pipeline — or card stacks and carousels (the gesture/paging math, `IndexClamp`, `HorizontalPanGesture`) and the shared collection contract |
 | `Memory/Demo.md` | adding or porting a component page in the catalog app (the exact recipe), the sidebar/split-view browser, `CatalogCategory`/`ComponentEntry` registry, the `ComponentPage` scaffold (examples + code regions, playground, parameters, accessibility, related), stage layouts, the overlay demo host (`OverlayDemoLauncher`), inspection controls, debug launch arguments, or regenerating the Demo Xcode project (XcodeGen, `project.yml`, app icon) |
-| `Memory/DemoScenes.md` | working on the demo's Account, Calendar, Gallery, Music/NowPlaying, or Social scenes — shared scene rules, FAB action grids, scene navigation/state, bundled `Resources/Audio` (anything under `Demo/Sources/Catalog/Scenes/`) |
+| `Memory/DemoScenes.md` | working on the demo's Account, Calendar, Photos, Music/NowPlaying, or Social scenes — shared scene rules, FAB action grids, scene navigation/state, bundled `Resources/Audio` (anything under `Demo/Sources/Catalog/Scenes/`) |
 | `Memory/Build.md` | building or running the package or Demo, XcodeGen, simulators, documentation policy, or setting up tests/CI |
 
 <!-- memorymtrls:end -->

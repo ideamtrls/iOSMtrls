@@ -9,7 +9,7 @@ struct PageIndicatorPage: View {
         summary: "Read-only dot strip for paged content",
         systemImage: "ellipsis",
         keywords: ["IMPageIndicator", "dots", "pager", "pagination", "carousel", "onboarding"],
-        related: ["carousel", "tabs", "cardStack", "galleryScene"]
+        related: ["carousel", "tabs", "cardStack", "photosScene"]
     ) { PageIndicatorPage() }
 
     var body: some View {

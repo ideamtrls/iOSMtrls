@@ -9,7 +9,7 @@ struct ToastPage: View {
         summary: "Small neutral pill for quick confirmations",
         systemImage: "capsule.bottomhalf.filled",
         keywords: ["imToast", "IMToast", "IMToast.Item", "IMToast.Anchor", "snackbar", "confirmation", "copied", "transient"],
-        related: ["banner", "alert", "loadingOverlay", "galleryScene"]
+        related: ["banner", "alert", "loadingOverlay", "photosScene"]
     ) { ToastPage() }
 
     var body: some View {

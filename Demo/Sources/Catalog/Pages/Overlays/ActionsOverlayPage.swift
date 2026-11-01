@@ -9,7 +9,7 @@ struct ActionsOverlayPage: View {
         summary: "Blurred layer holding a grid of actions",
         systemImage: "square.grid.3x3.fill",
         keywords: ["imActionsOverlay", "IMActionGrid", "IMActionGridRow", "IMActionGridButton", "share sheet", "blur", "scrim"],
-        related: ["actionGrid", "actionGridButton", "floatingActionButton", "alert", "galleryScene"]
+        related: ["actionGrid", "actionGridButton", "floatingActionButton", "alert", "photosScene"]
     ) { ActionsOverlayPage() }
 
     var body: some View {

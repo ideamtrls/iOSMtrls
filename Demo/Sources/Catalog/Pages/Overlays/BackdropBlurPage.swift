@@ -9,7 +9,7 @@ struct BackdropBlurPage: View {
         summary: "Pure Gaussian blur with no tint",
         systemImage: "aqi.medium",
         keywords: ["IMBackdropBlur", "blur", "gaussian", "frosted", "material", "radius"],
-        related: ["pausedBackdrop", "actionsOverlay", "alert", "galleryScene"]
+        related: ["pausedBackdrop", "actionsOverlay", "alert", "photosScene"]
     ) { BackdropBlurPage() }
 
     var body: some View {

@@ -9,7 +9,7 @@ struct ChipGroupPage: View {
         summary: "Wrapping chips for one or many choices",
         systemImage: "tag.circle",
         keywords: ["IMChipGroup", "chip", "filter", "tags", "multi-select", "flow layout", "Set"],
-        related: ["segmentedControl", "tag", "menuPicker", "galleryScene"]
+        related: ["segmentedControl", "tag", "menuPicker", "photosScene"]
     ) { ChipGroupPage() }
 
     var body: some View {

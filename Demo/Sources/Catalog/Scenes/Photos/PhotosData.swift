@@ -1,9 +1,9 @@
 import Foundation
 
-/// Value types + curated sample data for the Gallery scene. Pure data — no
+/// Value types + curated sample data for the Photos scene. Pure data — no
 /// views. Favorites is never stored: the scene derives it from
-/// `GalleryPhoto.isFavorite`.
-struct GalleryPhoto: Identifiable {
+/// `PhotosPhoto.isFavorite`.
+struct PhotosPhoto: Identifiable {
     let id: Int
     let title: String
     let month: String        // grouping key + section header, e.g. "May 2026"
@@ -18,7 +18,7 @@ struct GalleryPhoto: Identifiable {
     var fullURL: URL? { URL(string: "https://picsum.photos/seed/iosmtrls-\(id)/600/600") }
 }
 
-struct GalleryAlbum: Identifiable {
+struct PhotosAlbum: Identifiable {
     let name: String
     var photoIDs: [Int]
     var id: String { name }
@@ -27,9 +27,9 @@ struct GalleryAlbum: Identifiable {
 /// Month display order, newest first. Grouping iterates this list, not the
 /// photo array, so a refresh shuffle reorders photos within a month but can
 /// never reorder the months themselves.
-let galleryMonths = ["May 2026", "April 2026", "March 2026"]
+let photosMonths = ["May 2026", "April 2026", "March 2026"]
 
-let galleryPhotos: [GalleryPhoto] = [
+let photosSampleLibrary: [PhotosPhoto] = [
     // May 2026
     .init(id: 1,  title: "Morning",    month: "May 2026",   date: "May 26, 2026",   location: "Kyoto, JP",       camera: "Fujifilm X-T5",  fileSize: "3.1 MB", tags: ["travel", "film"]),
     .init(id: 2,  title: "Drift",      month: "May 2026",   date: "May 24, 2026",   location: "Lisbon, PT",      camera: "iPhone 17 Pro",  fileSize: "2.4 MB", tags: ["street"]),
@@ -67,7 +67,7 @@ let galleryPhotos: [GalleryPhoto] = [
 
 /// The four manual albums. Favorites is NOT here — it is derived, so it can
 /// never be added to, reordered against, or drift out of sync.
-let galleryAlbums: [GalleryAlbum] = [
+let photosSampleAlbums: [PhotosAlbum] = [
     .init(name: "Travel 2026", photoIDs: [1, 4, 5, 9, 12, 14, 22, 23, 27]),
     .init(name: "Family",      photoIDs: [3, 15, 18, 25]),
     .init(name: "Inspiration", photoIDs: [7, 8, 13, 17, 21, 24, 26, 30]),
@@ -76,6 +76,6 @@ let galleryAlbums: [GalleryAlbum] = [
 
 /// "1 photo" / "n photos" — count labels shown on the library header,
 /// album cards, and album-picker rows.
-func galleryPhotoCount(_ count: Int) -> String {
+func photoCount(_ count: Int) -> String {
     count == 1 ? "1 photo" : "\(count) photos"
 }

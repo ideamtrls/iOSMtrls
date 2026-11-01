@@ -9,7 +9,7 @@ struct SelectionCheckPage: View {
         summary: "Corner checkmark for selectable tiles",
         systemImage: "checkmark.circle.fill",
         keywords: ["imSelectionCheck", "IMSelectionMark", "checkmark", "photo", "grid", "multi-select"],
-        related: ["chipGroup", "listRow", "galleryScene", "badge"]
+        related: ["chipGroup", "listRow", "photosScene", "badge"]
     ) { SelectionCheckPage() }
 
     var body: some View {
