@@ -28,6 +28,11 @@ extension View {
     /// A screen with its own top bar doesn't need it. Host the bar in
     /// `safeAreaBar(edge: .top)` and the system softens content under the bar
     /// and the status bar together.
+    ///
+    /// What makes the system draw the effect here is observed iOS 26
+    /// behavior, not documented API (see `IMStatusBarEdgeModifier`), so
+    /// re-check it on each iOS release. If the system stops drawing it, the
+    /// edge disappears and the layout stays unchanged.
     public func imStatusBarEdge() -> some View {
         modifier(IMStatusBarEdgeModifier())
     }

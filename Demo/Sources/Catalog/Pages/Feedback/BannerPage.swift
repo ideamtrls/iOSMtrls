@@ -70,7 +70,7 @@ struct BannerPage: View {
         ),
         .init(
             "style", type: "IMBanner.Style", default: ".info",
-            "Semantic accent for the glyph and tint: `.info`, `.success`, `.warning`, or `.destructive`."
+            "Semantic accent for the glyph and tint: `.info`, `.success`, `.warning`, or `.destructive`. VoiceOver speaks the last three as “Success”, “Warning”, or “Error” before the title."
         ),
         .init(
             "duration", type: "Duration", default: ".seconds(4)",
@@ -79,7 +79,7 @@ struct BannerPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The banner is a plain element: VoiceOver reads the glyph, the title, then the message. Tapping it, or swiping up, dismisses it. With an `onTap` action the banner is announced as a button, and activating it runs the action before it dismisses. Keep the title self-explanatory, because the banner can leave before it is reached."),
+        .voiceOver("The banner is one element: VoiceOver reads its severity (“Success”, “Warning”, or “Error”; nothing for info), the title, then the message. Tapping it, or swiping up, dismisses it. With an `onTap` action it is one button, and activating it runs the action before it dismisses. Keep the title self-explanatory, because the banner can leave before it is reached."),
         .dynamicType("Title and message scale with text size, and the card grows in height to fit; long messages wrap."),
         .reduceMotion("The slide-in from the top becomes a cross-dissolve, and the spring softens to a gentle ease."),
         .contrast("Each style pairs its tint with a different SF Symbol, so status never relies on color alone."),

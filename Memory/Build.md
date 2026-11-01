@@ -165,7 +165,8 @@ Layout of `Tests/iOSMtrlsTests/`:
   swift-snapshot-testing's off-screen window exposes SwiftUI's accessibility
   nodes through the hosting view's `accessibilityElements`; the tests collect
   the elements and check an `.imRow` toggle and a banner each read as one
-  element with the label once, a tappable banner is a button whose
+  element with the label once, a banner speaks its severity ahead of the
+  title (none for info), a tappable banner is a button whose
   `accessibilityActivate()` runs its `onTap`, the three
   bridged fields are named by their placeholder once filled and an empty one
   takes no label, and `.imStatusBarEdge()` adds no element — UIKit's own

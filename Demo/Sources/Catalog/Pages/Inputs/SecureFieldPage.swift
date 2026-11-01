@@ -52,7 +52,7 @@ struct SecureFieldPage: View {
 
     static let parameters: [ComponentParameter] = [
         .init("text", type: "Binding<String>", "The password being edited. The field writes every keystroke back."),
-        .init("placeholder", type: "String", default: "\"Password\"", "Hint shown while the field is empty."),
+        .init("placeholder", type: "String", default: "\"Password\"", "Hint shown while the field is empty. Also how VoiceOver names the field, filled or empty."),
         .init(
             "autofocus", type: "IMTextFieldAutofocus", default: ".off",
             "`.off` waits for a tap. `.caretAtEnd` focuses on appear and raises the keyboard; `.caretAtStart` does too, with the caret before any pre-filled text. The same type `IMTextField` takes."
@@ -68,7 +68,7 @@ struct SecureFieldPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads the placeholder as a secure text field. The eye button is spoken as “Show password” or “Hide password” to match what a tap will do; without it, the clear button is spoken as “Clear”."),
+        .voiceOver("A secure text field. Filled, it reads its placeholder as its name, then the masked text; empty, it reads the placeholder. The eye button is spoken as “Show password” or “Hide password” to match what a tap will do; without it, the clear button is spoken as “Clear”."),
         .dynamicType("Text uses the body style and scales with text size. The row keeps 22 pt above and below the text and grows with it."),
         .touchTarget("The whole row focuses the field when tapped. The eye and clear buttons take taps across 44 × 44 pt around their glyphs, reaching into the row's padding."),
         .reduceMotion("No motion."),

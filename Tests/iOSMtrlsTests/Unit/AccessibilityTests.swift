@@ -42,6 +42,27 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(elements.first?.traits.contains(.button) ?? true)
     }
 
+    /// Severity isn't color and shape alone: a success, warning, or
+    /// destructive banner speaks it ahead of the title; info doesn't.
+    func testBannerSpeaksItsSeverity() {
+        let expected: [(IMBanner.Style, String)] = [
+            (.info, "Upload failed, Check your connection"),
+            (.success, "Success, Upload failed, Check your connection"),
+            (.warning, "Warning, Upload failed, Check your connection"),
+            (.destructive, "Error, Upload failed, Check your connection"),
+        ]
+        for (style, label) in expected {
+            let item = IMBanner.Item(
+                title: "Upload failed",
+                message: "Check your connection",
+                style: style,
+                duration: .seconds(60)
+            )
+            let labels = accessibilityElements(of: Color.clear.imBanner(item: .constant(item))).map(\.label)
+            XCTAssertEqual(labels, [label], "\(style)")
+        }
+    }
+
     func testTappableBannerIsOneButton() {
         var tapped: [IMBanner.Item] = []
         let elements = accessibilityElements(of:

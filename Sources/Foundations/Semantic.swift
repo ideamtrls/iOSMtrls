@@ -41,4 +41,16 @@ public enum IMSemantic: Sendable, Hashable {
         case .destructive: return "xmark.octagon.fill"
         }
     }
+
+    /// The severity VoiceOver speaks for this role's glyph, ahead of the
+    /// banner's title: "Success", "Warning", "Error". `nil` for `.info`,
+    /// whose glyph stays silent — the title alone carries plain news.
+    var severityLabel: String? {
+        switch self {
+        case .info:        return nil
+        case .success:     return "Success"
+        case .warning:     return "Warning"
+        case .destructive: return "Error"
+        }
+    }
 }

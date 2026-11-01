@@ -65,7 +65,7 @@ struct TogglePage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads the label, “on” or “off”, and “switch button”; “dimmed” when disabled. The label is passed to the native switch, so it is named even though it is hidden there."),
+        .voiceOver("One element: reads the label once, “on” or “off”, and “switch button”; “dimmed” when disabled. The label is passed to the native switch, which speaks it, and the drawn label is hidden from VoiceOver so it isn't read twice."),
         .dynamicType("The label uses the headline style and wraps; the row grows with it, keeping 22 pt above and below."),
         .touchTarget("The system switch keeps its standard size and hit area."),
         .reduceMotion("No motion beyond the system switch's own."),

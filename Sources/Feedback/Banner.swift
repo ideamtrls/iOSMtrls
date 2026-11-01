@@ -154,7 +154,10 @@ private struct BannerView: View {
             Image(systemName: item.style.systemImage)
                 .font(.title3)
                 .foregroundStyle(item.style.color(tokens.semantic))
-                .accessibilityHidden(true)
+                // The glyph speaks the severity ("Warning", "Error"), so
+                // color and shape aren't the only signal; info stays silent.
+                .accessibilityLabel(item.style.severityLabel ?? "")
+                .accessibilityHidden(item.style.severityLabel == nil)
 
             VStack(alignment: .leading, spacing: textSpacing) {
                 Text(item.title)
@@ -174,8 +177,8 @@ private struct BannerView: View {
         // top border and the Selected List Item's ring, so all transient
         // floating surfaces read with the same definition over the page.
         .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
-        // One VoiceOver element that reads the title, then the message. The
-        // style glyph stays silent; the title says what happened.
+        // One VoiceOver element: the severity, the title, then the message
+        // ("Error, Upload failed, Check your connection").
         .accessibilityElement(children: .combine)
     }
 }
@@ -187,8 +190,10 @@ extension View {
     /// `.sheet(item:)`. Attach to your scene-root view so the banner overlays
     /// the full screen.
     ///
-    /// VoiceOver reads the banner as one element: the title, then the
-    /// message.
+    /// VoiceOver reads the banner as one element: the severity of a
+    /// success, warning, or destructive style ("Success", "Warning",
+    /// "Error"), then the title, then the message. An info banner reads its
+    /// title and message alone.
     ///
     /// Pass `onTap` to make the banner actionable: a tap calls it with the
     /// presented item, then dismisses. Swiping up and the auto-dismiss timer

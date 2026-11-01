@@ -55,7 +55,7 @@ struct TextFieldPage: View {
 
     static let parameters: [ComponentParameter] = [
         .init("text", type: "Binding<String>", "The text being edited. The field writes every keystroke back."),
-        .init("placeholder", type: "String", "Hint shown while the field is empty. Also what VoiceOver reads for an empty field."),
+        .init("placeholder", type: "String", "Hint shown while the field is empty. Also how VoiceOver names the field: read alone while it's empty, and as the name before the text once it's filled."),
         .init(
             "keyboard", type: "UIKeyboardType", default: ".default",
             "Keyboard layout, such as `.emailAddress`, `.numberPad`, or `.URL`."
@@ -80,7 +80,7 @@ struct TextFieldPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads the placeholder or the current text as a text field. The clear button is a separate control spoken as “Clear”, and it appears only while there is text."),
+        .voiceOver("A filled field reads its placeholder as its name, then the text (“Email, ada@example.com”); an empty field reads the placeholder. The clear button is a separate control spoken as “Clear”, and it appears only while there is text."),
         .dynamicType("Text uses the body style and scales with text size. The row keeps 22 pt above and below the text and grows with it."),
         .touchTarget("The whole row is the tap target: tapping the padding around the text focuses the field. The clear button takes taps across 44 × 44 pt around its glyph."),
         .reduceMotion("No motion."),
