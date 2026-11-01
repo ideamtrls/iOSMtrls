@@ -626,11 +626,13 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
                 // predictedY is 0 and the card flings/fades from its measured
                 // `width` exactly like a released swipe. The card is one
                 // element, so the actions sit on it once rather than on each
-                // of its parts.
+                // of its parts. SwiftUI lists the actions a view declares
+                // last first, so they're declared in reverse to reach the
+                // rotor in `actions` order.
                 .accessibilityElement(children: .combine)
                 .accessibilityActions {
                     if isTop {
-                        ForEach(actions, id: \.direction) { action in
+                        ForEach(actions.reversed(), id: \.direction) { action in
                             Button(action.name) { release(action.direction, predictedY: 0) }
                         }
                     }

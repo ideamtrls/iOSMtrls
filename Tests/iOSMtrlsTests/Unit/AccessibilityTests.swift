@@ -406,6 +406,39 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Swipe Right", "Swipe Left"])
     }
 
+    /// A peek is hidden even when its content is a button: the top card is
+    /// the only element, a button that carries the swipes, Like then Pass.
+    func testCardStackHidesPeeksThatAreButtons() throws {
+        let elements = accessibilityElements(of:
+            IMCardStack(
+                ["One", "Two", "Three"], id: \.self,
+                accessibilityLeftAction: "Pass", accessibilityRightAction: "Like",
+                onSwipe: { _, _ in }
+            ) { Button($0) {} }
+                .frame(width: 200, height: 200)
+        )
+        XCTAssertEqual(elements.map(\.label), ["One"])
+        let top = try XCTUnwrap(elements.first)
+        XCTAssertTrue(top.traits.contains(.button))
+        XCTAssertEqual(top.object.accessibilityCustomActions?.map(\.name), ["Like", "Pass"])
+    }
+
+    /// A peek is hidden even when its content is a labeled remote image: the
+    /// top cover is the only element, an image that carries Next, then
+    /// Previous.
+    func testCardStackHidesPeeksThatAreLabeledImages() throws {
+        let elements = accessibilityElements(of:
+            IMCardStack(["One", "Two", "Three", "Four"], id: \.self, currentIndex: .constant(1)) { title in
+                IMRemoteImage(url: nil, accessibilityLabel: "Cover, \(title)")
+            }
+            .frame(width: 200, height: 200)
+        )
+        XCTAssertEqual(elements.map(\.label), ["Cover, Two"])
+        let top = try XCTUnwrap(elements.first)
+        XCTAssertTrue(top.traits.contains(.image))
+        XCTAssertEqual(top.object.accessibilityCustomActions?.map(\.name), ["Next", "Previous"])
+    }
+
     /// An event stack takes its swipes' names from the caller.
     func testCardStackNamesItsSwipes() throws {
         let elements = accessibilityElements(of: Self.namedStack { _, _ in })
@@ -474,6 +507,23 @@ final class AccessibilityTests: XCTestCase {
             object: nil
         )
         wait(for: [stepped], timeout: 2)
+    }
+
+    // MARK: - Remote image
+
+    /// A labeled remote image is one image element, named by its label.
+    func testLabeledRemoteImageIsOneImage() throws {
+        let elements = accessibilityElements(of:
+            IMRemoteImage(url: nil, size: 96, accessibilityLabel: "Album cover")
+        )
+        XCTAssertEqual(elements.map(\.label), ["Album cover"])
+        XCTAssertTrue(try XCTUnwrap(elements.first).traits.contains(.image))
+    }
+
+    /// An unlabeled remote image is decorative: no element at all.
+    func testUnlabeledRemoteImageIsHidden() {
+        let elements = accessibilityElements(of: IMRemoteImage(url: nil, size: 96))
+        XCTAssertEqual(elements.map(\.label), [])
     }
 
     // MARK: - Slider
