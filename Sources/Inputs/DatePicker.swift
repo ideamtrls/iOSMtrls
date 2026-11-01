@@ -72,7 +72,7 @@ private enum IMDatePickerPillMetrics {
 /// accessibility text sizes they stay side by side at their own size (the
 /// label wraps instead); at accessibility sizes, where the row stacks them
 /// under its label, the time pill wraps under the date pill when the two
-/// don't fit one line.
+/// don't fit one line (`IMDatePickerPillsLayout`).
 private struct IMDatePickerPills: View {
     @Binding var selection: Date
     let range: ClosedRange<Date>
@@ -81,15 +81,9 @@ private struct IMDatePickerPills: View {
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
     var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: IMDatePickerPillMetrics.spacing) { pills }
-                VStack(alignment: .leading, spacing: IMDatePickerPillMetrics.spacing) { pills }
-            }
-        } else {
-            HStack(spacing: IMDatePickerPillMetrics.spacing) { pills }
-                .fixedSize()
-        }
+        // One set of pills in one layout, so each pill keeps its identity —
+        // and an open popover stays open — when the time pill wraps.
+        IMDatePickerPillsLayout(wraps: dynamicTypeSize.isAccessibilitySize) { pills }
     }
 
     @ViewBuilder
@@ -117,6 +111,61 @@ private struct IMDatePickerPills: View {
                 accessibilityName: showsDate ? nil : "Time Picker"
             )
         }
+    }
+}
+
+/// Lays the pills out side by side, `IMDatePickerPillMetrics.spacing` apart,
+/// at their own size, centered on the row's height — at whatever width it is
+/// offered, like a fixed-size `HStack`. With `wraps` (at accessibility text
+/// sizes), when the two don't fit the offered width the time pill goes under
+/// the date pill instead, leading-aligned, the same spacing below, and a pill
+/// wider than the width is offered that width so its text wraps. One layout
+/// for both arrangements: the pills are the same subviews either way.
+private struct IMDatePickerPillsLayout: Layout {
+    let wraps: Bool
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        frames(for: proposal, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        for (subview, frame) in zip(subviews, frames(for: proposal, subviews: subviews).frames) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(frame.size)
+            )
+        }
+    }
+
+    /// Each pill's frame in the layout's space, and the size they span.
+    private func frames(for proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
+        let spacing = IMDatePickerPillMetrics.spacing
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified) }
+        let gaps = spacing * CGFloat(max(0, ideal.count - 1))
+        let rowWidth = ideal.reduce(0) { $0 + $1.width } + gaps
+        let width = proposal.width ?? .infinity
+        if !wraps || rowWidth <= width {
+            let rowHeight = ideal.map(\.height).max() ?? 0
+            var x: CGFloat = 0
+            var frames: [CGRect] = []
+            for size in ideal {
+                frames.append(CGRect(origin: CGPoint(x: x, y: (rowHeight - size.height) / 2), size: size))
+                x += size.width + spacing
+            }
+            return (CGSize(width: rowWidth, height: rowHeight), frames)
+        }
+        var y: CGFloat = 0
+        var frames: [CGRect] = []
+        for (subview, idealSize) in zip(subviews, ideal) {
+            let size = idealSize.width > width
+                ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil))
+                : idealSize
+            frames.append(CGRect(origin: CGPoint(x: 0, y: y), size: size))
+            y += size.height + spacing
+        }
+        let columnWidth = frames.map(\.width).max() ?? 0
+        return (CGSize(width: columnWidth, height: max(0, y - spacing)), frames)
     }
 }
 
