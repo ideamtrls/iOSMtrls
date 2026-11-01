@@ -23,6 +23,7 @@ struct PhotosAlbumsView: View {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                     IMPageHeader("Albums")
+                        .frame(minHeight: photosHeaderHeight)
                     if !model.albums.isEmpty {
                         Text(albumCount(model.albums.count))
                             .font(.subheadline)
@@ -129,25 +130,42 @@ struct AlbumCover: View {
 /// The panel holds on to its album as it last resolved. Deleting the album
 /// pops the panel, and through the pop it keeps drawing the album it showed
 /// (its title, count, and photos, which stay in the library) instead of
-/// going blank or flashing the empty state.
+/// going blank or flashing the empty state. Popping with Back during select
+/// mode ends the selection in the same update, so the panel likewise keeps the
+/// selection (title and checks) it showed until it is gone.
 struct AlbumPanel: View {
     let albumID: UUID
     let model: PhotosModel
     /// The album as it last resolved, drawn once it's gone.
     @State private var lastAlbum: PhotoAlbum?
+    /// The selection as it last stood while selecting, drawn while the panel
+    /// pops after select mode ended with it.
+    @State private var lastSelection: HeldSelection?
+
+    /// The selection the panel draws: select mode's own, or, once the panel
+    /// has left the stack, the one it last showed.
+    private struct HeldSelection: Equatable {
+        var title: String
+        var ids: Set<Int>
+    }
 
     var body: some View {
         let live = model.album(albumID)
         let album = live ?? lastAlbum
         let photos = album.map(model.photos(in:)) ?? []
-        let isSelecting = model.selecting == .album(albumID)
+        let pushed = model.path.contains(.album(albumID))
+        let liveSelection: HeldSelection? = model.selecting == .album(albumID)
+            ? HeldSelection(title: model.selectionTitle, ids: model.selectedIDs)
+            : nil
+        let selection = liveSelection ?? (pushed ? nil : lastSelection)
+        let isSelecting = selection != nil
 
-        content(photos: photos, isSelecting: isSelecting)
+        content(photos: photos, selection: selection)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(IMTheme.Surface.page)
             // One chrome in both modes, so entering select mode changes the
             // title and the trailing slot but never the panel's identity.
-            .imPanelChrome(title: isSelecting ? model.selectionTitle : album?.name ?? "") {
+            .imPanelChrome(title: selection?.title ?? album?.name ?? "") {
                 if isSelecting {
                     IMToolbarButton(systemImage: "checkmark", accessibilityLabel: "Done") {
                         model.endSelecting()
@@ -157,10 +175,17 @@ struct AlbumPanel: View {
             .onChange(of: live, initial: true) { _, resolved in
                 if let resolved { lastAlbum = resolved }
             }
+            .onChange(of: liveSelection, initial: true) { _, held in
+                if let held {
+                    lastSelection = held
+                } else if pushed {
+                    lastSelection = nil
+                }
+            }
     }
 
     @ViewBuilder
-    private func content(photos: [PhotoItem], isSelecting: Bool) -> some View {
+    private func content(photos: [PhotoItem], selection: HeldSelection?) -> some View {
         if photos.isEmpty {
             IMEmptyState("No photos", systemImage: "rectangle.stack")
         } else {
@@ -169,10 +194,10 @@ struct AlbumPanel: View {
                     Text(photoCount(photos.count))
                         .font(.subheadline)
                         .foregroundStyle(IMTheme.Text.secondary)
-                    PhotoGrid(photos: photos, selectedIDs: isSelecting ? model.selectedIDs : []) { photo in
+                    PhotoGrid(photos: photos, selectedIDs: selection?.ids ?? []) { photo in
                         // Selecting, a tap checks the photo; otherwise it opens
                         // the detail paging the album.
-                        if isSelecting {
+                        if selection != nil {
                             model.toggleSelected(photo.id)
                         } else {
                             model.openDetail(photo.id, in: photos)

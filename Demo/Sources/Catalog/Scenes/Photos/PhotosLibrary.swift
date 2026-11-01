@@ -5,6 +5,11 @@ import iOSMtrls
 /// FAB: the FAB's diameter plus an `xl` gap.
 @MainActor let photosFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
 
+/// The root headers' height: the Done chip's, so entering select mode
+/// doesn't move the content, and the Albums header sits where the Library's
+/// does.
+@MainActor let photosHeaderHeight: CGFloat = 36
+
 /// The shared 3-column thumbnail grid. Each tile is a square that fills its
 /// column; a checked tile carries the selection mark and the selected trait.
 struct PhotoGrid: View {
@@ -48,12 +53,12 @@ struct PhotosLibraryView: View {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                     header
-                    if !photos.isEmpty {
-                        Text(photoCount(photos.count))
-                            .font(.subheadline)
-                            .foregroundStyle(IMTheme.Text.secondary)
-                            .libraryLoading(model.isLoading)
-                    }
+                    // Always there, so the chips hold still when a filter
+                    // comes up empty.
+                    Text(photoCount(photos.count))
+                        .font(.subheadline)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                        .libraryLoading(model.isLoading)
                 }
 
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
@@ -85,6 +90,12 @@ struct PhotosLibraryView: View {
     /// chip that ends it (no toolbar, so Done lives in the header).
     @ViewBuilder
     private var header: some View {
+        headerContent
+            .frame(minHeight: photosHeaderHeight)
+    }
+
+    @ViewBuilder
+    private var headerContent: some View {
         if model.selecting == .library {
             HStack {
                 IMPageHeader(model.selectionTitle)

@@ -58,12 +58,14 @@ struct PhotoInfoSheet: View {
                 group("Details") {
                     LabeledContent("Date", value: photo.fullDate)
                     LabeledContent("Place", value: photo.place.detail)
-                    LabeledContent("Size", value: "\(photo.pixelSize) \u{00B7} \(photo.fileSize)")
+                    LabeledContent("Dimensions", value: photo.pixelSize)
+                    LabeledContent("Size", value: photo.fileSize)
                 }
                 group("Camera") {
                     LabeledContent("Camera", value: photo.camera)
                     LabeledContent("Lens", value: photo.lens)
                     LabeledContent("Exposure", value: photo.exposure)
+                    LabeledContent("ISO", value: photo.iso)
                 }
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     IMSectionHeader("Keywords")
