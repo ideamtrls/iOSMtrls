@@ -290,7 +290,7 @@ public struct PhotosScene: View {
     }
 
     private var libraryOrderedPhotos: [PhotoItem] {
-        photosMonths.flatMap { month in photos.filter { $0.month == month } }
+        photosMonths.flatMap { month in photos.filter { $0.monthTitle == month } }
     }
 
     /// The live selection is photos on the library and whole albums on the

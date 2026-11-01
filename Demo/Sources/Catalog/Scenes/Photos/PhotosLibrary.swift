@@ -49,7 +49,7 @@ struct PhotoGrid: View {
                     .imSelectionCheck(isSelecting && selectedIDs.contains(photo.id))
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(photo.title)
+                .accessibilityLabel(photo.accessibilityName)
             }
         }
     }
@@ -89,7 +89,7 @@ struct PhotosLibraryView: View {
                     .padding(.top, IMTheme.Spacing.xxl)
                 } else {
                     ForEach(photosMonths, id: \.self) { month in
-                        let monthPhotos = photos.filter { $0.month == month }
+                        let monthPhotos = photos.filter { $0.monthTitle == month }
                         if !monthPhotos.isEmpty {
                             VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                                 IMSectionHeader(month)

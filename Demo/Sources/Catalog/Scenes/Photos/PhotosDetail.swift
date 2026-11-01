@@ -38,7 +38,7 @@ struct PhotoDetailView: View {
                 panelBody(current)
             }
         }
-        .imPanelChrome(title: current?.title ?? "")
+        .imPanelChrome(title: current?.place.title ?? "")
     }
 
     private func panelBody(_ current: PhotoItem) -> some View {
@@ -69,11 +69,11 @@ struct PhotoDetailView: View {
 
     private func metadata(_ current: PhotoItem) -> some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            Text("\(current.date) · \(current.location)")
+            Text("\(current.takenAt.formatted(date: .long, time: .omitted)) · \(current.place.detail)")
                 .font(.subheadline)
                 .foregroundStyle(IMTheme.Text.secondary)
             HStack(spacing: IMTheme.Spacing.xs) {
-                ForEach(current.tags, id: \.self) { tag in
+                ForEach(current.keywords, id: \.self) { tag in
                     IMTag(tag)
                 }
             }
