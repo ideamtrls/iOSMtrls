@@ -84,7 +84,7 @@ public struct IMTextEditor: View {
                 .frame(minHeight: minHeight, maxHeight: maxHeight)
                 .focused($isFocused)
                 // Named by its placeholder, filled or empty, like the text fields.
-                .accessibilityLabel(placeholder.isEmpty ? "" : placeholder)
+                .imNamed(placeholder)
 
             if text.isEmpty && !placeholder.isEmpty {
                 Text(placeholder)
@@ -106,6 +106,14 @@ public struct IMTextEditor: View {
         }
     }
 
+}
+
+private extension View {
+    /// Names the view for VoiceOver; an empty `label` adds none.
+    @ViewBuilder
+    func imNamed(_ label: String) -> some View {
+        if label.isEmpty { self } else { accessibilityLabel(label) }
+    }
 }
 
 // MARK: - Previews

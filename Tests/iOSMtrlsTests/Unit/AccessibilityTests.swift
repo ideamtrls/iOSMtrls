@@ -125,7 +125,10 @@ final class AccessibilityTests: XCTestCase {
     /// The drawn placeholder is hidden, so the editor is one element, named
     /// by its placeholder (the label lives on the text view, which UIKit
     /// reports only while an assistive technology runs; `axe` on the catalog
-    /// page lists the one named `TextArea`). Hostless, no stray placeholder
+    /// page lists the one named `TextArea`). The label itself is not pinned
+    /// here: hostless, SwiftUI's label on the text view is not readable (the
+    /// text view is no element and reports no label), and no other element
+    /// carries it without changing what VoiceOver hears. Hostless, no stray placeholder
     /// text is left to land on.
     func testTextEditorPlaceholderIsNotASeparateElement() {
         for text in ["", "Bring the tent"] {
