@@ -61,8 +61,9 @@ enum MusicRepeat {
 /// the scene stands (root view, Library section, pushed panels), and every
 /// overlay. Every surface reads and changes this one model.
 ///
-/// The queue is history, the current entry, then up next, so stepping back
-/// walks through what actually played, shuffle included. Playback is one
+/// The queue is history, the current entry, then up next. History is the
+/// list's songs before the one play began on, then what played after it,
+/// shuffle included, so stepping back walks it in that order. Playback is one
 /// `AVAudioPlayer` per track; a half-second tick syncs `currentTime` from it
 /// and moves on when a track ends, wherever the scene is showing.
 @MainActor @Observable
