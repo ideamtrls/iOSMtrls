@@ -15,7 +15,7 @@ import iOSMtrls
 /// Album, Delete) come from the detail panel's own trailing chip. All overlays
 /// attach on the `NavigationStack` container so they cover the pushed panels.
 public struct PhotosScene: View {
-    private enum PhotosView {
+    private enum PhotosRootView {
         case library, albums
     }
 
@@ -26,10 +26,10 @@ public struct PhotosScene: View {
         case detail(ids: [Int])
     }
 
-    @State private var photos: [PhotosPhoto] = photosSampleLibrary
-    @State private var albums: [PhotosAlbum] = photosSampleAlbums
+    @State private var photos: [PhotoItem] = photosSampleLibrary
+    @State private var albums: [PhotoAlbum] = photosSampleAlbums
     @State private var isLoading: Bool = true
-    @State private var currentView: PhotosView = .library
+    @State private var currentView: PhotosRootView = .library
     @State private var path: [PhotosRoute] = []
     @State private var detailIndex: Int = 0
     @State private var isSelecting: Bool = false
@@ -285,11 +285,11 @@ public struct PhotosScene: View {
 
     // MARK: - Derived state
 
-    private var favoritePhotos: [PhotosPhoto] {
+    private var favoritePhotos: [PhotoItem] {
         photos.filter(\.isFavorite)
     }
 
-    private var libraryOrderedPhotos: [PhotosPhoto] {
+    private var libraryOrderedPhotos: [PhotoItem] {
         photosMonths.flatMap { month in photos.filter { $0.month == month } }
     }
 
@@ -303,14 +303,14 @@ public struct PhotosScene: View {
         currentView == .albums ? selectedAlbumNames.isEmpty : selectedIDs.isEmpty
     }
 
-    private func photosInAlbum(named name: String) -> [PhotosPhoto] {
+    private func photosInAlbum(named name: String) -> [PhotoItem] {
         guard let album = albums.first(where: { $0.name == name }) else { return [] }
         return album.photoIDs.compactMap { id in photos.first { $0.id == id } }
     }
 
     // MARK: - Actions
 
-    private func handleLibraryTap(_ photo: PhotosPhoto) {
+    private func handleLibraryTap(_ photo: PhotoItem) {
         if isSelecting {
             if selectedIDs.contains(photo.id) {
                 selectedIDs.remove(photo.id)
@@ -323,7 +323,7 @@ public struct PhotosScene: View {
     }
 
     /// Pushes the detail panel paging `context`, opened on `id`.
-    private func openDetail(with context: [PhotosPhoto], at id: Int) {
+    private func openDetail(with context: [PhotoItem], at id: Int) {
         guard let idx = context.firstIndex(where: { $0.id == id }) else { return }
         detailIndex = idx
         path.append(.detail(ids: context.map(\.id)))
@@ -353,7 +353,7 @@ public struct PhotosScene: View {
     /// stack back to the root and exits select mode — all instantly through
     /// `imInstantSwitch`. The menu dismissal stays outside the wrap so the
     /// overlay still fades over the swapped view.
-    private func switchTo(_ view: PhotosView) {
+    private func switchTo(_ view: PhotosRootView) {
         imInstantSwitch {
             path.removeAll()
             exitSelectMode()

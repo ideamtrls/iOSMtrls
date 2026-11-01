@@ -2,8 +2,8 @@ import Foundation
 
 /// Value types + curated sample data for the Photos scene. Pure data — no
 /// views. Favorites is never stored: the scene derives it from
-/// `PhotosPhoto.isFavorite`.
-struct PhotosPhoto: Identifiable {
+/// `PhotoItem.isFavorite`.
+struct PhotoItem: Identifiable {
     let id: Int
     let title: String
     let month: String        // grouping key + section header, e.g. "May 2026"
@@ -18,7 +18,7 @@ struct PhotosPhoto: Identifiable {
     var fullURL: URL? { URL(string: "https://picsum.photos/seed/iosmtrls-\(id)/600/600") }
 }
 
-struct PhotosAlbum: Identifiable {
+struct PhotoAlbum: Identifiable {
     let name: String
     var photoIDs: [Int]
     var id: String { name }
@@ -29,7 +29,7 @@ struct PhotosAlbum: Identifiable {
 /// never reorder the months themselves.
 let photosMonths = ["May 2026", "April 2026", "March 2026"]
 
-let photosSampleLibrary: [PhotosPhoto] = [
+let photosSampleLibrary: [PhotoItem] = [
     // May 2026
     .init(id: 1,  title: "Morning",    month: "May 2026",   date: "May 26, 2026",   location: "Kyoto, JP",       camera: "Fujifilm X-T5",  fileSize: "3.1 MB", tags: ["travel", "film"]),
     .init(id: 2,  title: "Drift",      month: "May 2026",   date: "May 24, 2026",   location: "Lisbon, PT",      camera: "iPhone 17 Pro",  fileSize: "2.4 MB", tags: ["street"]),
@@ -67,7 +67,7 @@ let photosSampleLibrary: [PhotosPhoto] = [
 
 /// The four manual albums. Favorites is NOT here — it is derived, so it can
 /// never be added to, reordered against, or drift out of sync.
-let photosSampleAlbums: [PhotosAlbum] = [
+let photosSampleAlbums: [PhotoAlbum] = [
     .init(name: "Travel 2026", photoIDs: [1, 4, 5, 9, 12, 14, 22, 23, 27]),
     .init(name: "Family",      photoIDs: [3, 15, 18, 25]),
     .init(name: "Inspiration", photoIDs: [7, 8, 13, 17, 21, 24, 26, 30]),

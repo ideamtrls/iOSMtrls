@@ -24,10 +24,10 @@ private let photosSkeletonTileCount = 12
 /// Shared 3-column thumbnail grid. In select mode taps toggle selection and
 /// selected thumbnails carry a checkmark; otherwise taps open detail.
 struct PhotoGrid: View {
-    let photos: [PhotosPhoto]
+    let photos: [PhotoItem]
     var isSelecting: Bool = false
     var selectedIDs: Set<Int> = []
-    let onTap: (PhotosPhoto) -> Void
+    let onTap: (PhotoItem) -> Void
 
     var body: some View {
         LazyVGrid(
@@ -58,11 +58,11 @@ struct PhotoGrid: View {
 /// The Library screen: page header + photo count, month-grouped grid,
 /// shimmering loading twin, empty state when the library empties.
 struct PhotosLibraryView: View {
-    let photos: [PhotosPhoto]
+    let photos: [PhotoItem]
     let isLoading: Bool
     let isSelecting: Bool
     let selectedIDs: Set<Int>
-    let onTap: (PhotosPhoto) -> Void
+    let onTap: (PhotoItem) -> Void
     let onRefresh: () -> Void
 
     var body: some View {
@@ -131,11 +131,11 @@ struct PhotosLibraryView: View {
 /// instead of opening it; the derived Favorites card can't be deleted, so it
 /// dims and ignores taps while selecting.
 struct PhotosAlbumsView: View {
-    let favorites: [PhotosPhoto]
-    let albums: [PhotosAlbum]
+    let favorites: [PhotoItem]
+    let albums: [PhotoAlbum]
     var isSelecting: Bool = false
     var selectedNames: Set<String> = []
-    let coverPhoto: (PhotosAlbum) -> PhotosPhoto?
+    let coverPhoto: (PhotoAlbum) -> PhotoItem?
     let onOpen: (String) -> Void
     var onToggleSelect: (String) -> Void = { _ in }
 
@@ -164,7 +164,7 @@ struct PhotosAlbumsView: View {
         }
     }
 
-    private func albumCard(name: String, count: Int, cover: PhotosPhoto?, glyph: String, isFavorites: Bool) -> some View {
+    private func albumCard(name: String, count: Int, cover: PhotoItem?, glyph: String, isFavorites: Bool) -> some View {
         // Favorites is derived and cannot be deleted, so while selecting it
         // dims and its taps do nothing; manual cards toggle selection while
         // selecting and open otherwise.
@@ -202,7 +202,7 @@ struct PhotosAlbumsView: View {
     /// One `IMRemoteImage` covers both cases: a cover thumbnail when the album
     /// has one, or the muted glyph placeholder (its `nil`-url fallback) when it
     /// doesn't.
-    private func albumCover(cover: PhotosPhoto?, glyph: String) -> some View {
+    private func albumCover(cover: PhotoItem?, glyph: String) -> some View {
         IMRemoteImage(
             url: cover?.thumbURL,
             size: photosAlbumCoverSize,
@@ -215,11 +215,11 @@ struct PhotosAlbumsView: View {
 /// The grid inside an opened album panel, with a per-album empty state
 /// ("No favorites yet" for Favorites).
 struct AlbumGridView: View {
-    let photos: [PhotosPhoto]
+    let photos: [PhotoItem]
     let emptyTitle: String
     let emptyGlyph: String
     let emptyDescription: String?
-    let onTap: (PhotosPhoto) -> Void
+    let onTap: (PhotoItem) -> Void
 
     var body: some View {
         if photos.isEmpty {

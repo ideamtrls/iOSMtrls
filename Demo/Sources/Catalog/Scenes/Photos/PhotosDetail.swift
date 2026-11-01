@@ -18,15 +18,15 @@ struct PhotoDetailView: View {
     /// Photo ids the carousel pages through, captured when the panel opened.
     let ids: [Int]
     /// Live library, for resolving `ids` and reflecting favorite/delete edits.
-    let photos: [PhotosPhoto]
+    let photos: [PhotoItem]
     @Binding var index: Int
     let onToggleFavorite: (Int) -> Void
 
-    private var resolvedPhotos: [PhotosPhoto] {
+    private var resolvedPhotos: [PhotoItem] {
         ids.compactMap { id in photos.first { $0.id == id } }
     }
 
-    private var current: PhotosPhoto? {
+    private var current: PhotoItem? {
         guard !resolvedPhotos.isEmpty else { return nil }
         return resolvedPhotos[max(0, min(resolvedPhotos.count - 1, index))]
     }
@@ -41,7 +41,7 @@ struct PhotoDetailView: View {
         .imPanelChrome(title: current?.title ?? "")
     }
 
-    private func panelBody(_ current: PhotosPhoto) -> some View {
+    private func panelBody(_ current: PhotoItem) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             GeometryReader { proxy in
                 IMCarousel(resolvedPhotos, id: \.id, currentIndex: $index, sideInset: 0) { photo in
@@ -67,7 +67,7 @@ struct PhotoDetailView: View {
         .padding(.top, IMTheme.Spacing.md)
     }
 
-    private func metadata(_ current: PhotosPhoto) -> some View {
+    private func metadata(_ current: PhotoItem) -> some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
             Text("\(current.date) · \(current.location)")
                 .font(.subheadline)
@@ -99,7 +99,7 @@ struct PhotoDetailView: View {
     /// bundles the blur, the translucent page wash, the full-bleed sizing, the
     /// hit-test opt-out, and the cross-dissolve between photos — all of it, so
     /// nothing here animates by hand.
-    private func backdrop(_ current: PhotosPhoto) -> some View {
+    private func backdrop(_ current: PhotoItem) -> some View {
         // The fill image lives in an overlay of a proposal-sized base so its
         // cover size never reports upward: a bare `scaledToFill` image returns
         // its filled-out size (larger than proposed), which would widen the
