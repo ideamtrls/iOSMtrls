@@ -5,12 +5,9 @@ import iOSMtrls
 /// an IMReorderableRowList — drag to reorder, swipe to remove — scrolling
 /// under a card of the current track and its transport, pinned at the
 /// bottom. With nothing up next, IMEmptyState takes the list's place above
-/// the card.
-///
-/// The sheet's own edits toast "Queue updated"; the queue moving on at a
-/// track's end, or from the card's buttons, doesn't.
+/// the card. Edits don't toast: the list shows the change.
 struct MusicQueueSheet: View {
-    let model: MusicModel
+    @Bindable var model: MusicModel
 
     var body: some View {
         upNextList
@@ -37,22 +34,14 @@ struct MusicQueueSheet: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            IMReorderableRowList(editableUpNext, actions: { entry in
+            IMReorderableRowList($model.upNext, actions: { entry in
                 [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {
-                    edit { model.removeFromQueue(entry.id) }
+                    model.removeFromQueue(entry.id)
                 }]
             }) { entry in
                 row(entry, at: upNext.firstIndex(of: entry), of: upNext.count)
             }
         }
-    }
-
-    /// Up next, as the list's drag writes it back.
-    private var editableUpNext: Binding<[MusicQueueEntry]> {
-        Binding(
-            get: { model.upNext },
-            set: { entries in edit { model.upNext = entries } }
-        )
     }
 
     /// An entry's title over its artist, one line each, with its duration
@@ -78,18 +67,12 @@ struct MusicQueueSheet: View {
         // first for VoiceOver to offer Move Up, then Move Down.
         .accessibilityActions {
             if let index, index < count - 1 {
-                Button("Move Down") { edit { model.moveInQueue(entry.id, by: 1) } }
+                Button("Move Down") { model.moveInQueue(entry.id, by: 1) }
             }
             if let index, index > 0 {
-                Button("Move Up") { edit { model.moveInQueue(entry.id, by: -1) } }
+                Button("Move Up") { model.moveInQueue(entry.id, by: -1) }
             }
         }
-    }
-
-    /// Runs one of the sheet's own queue edits and toasts it.
-    private func edit(_ change: () -> Void) {
-        change()
-        model.toast = IMToast.Item(text: "Queue updated")
     }
 
     // MARK: - Now playing

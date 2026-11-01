@@ -36,7 +36,7 @@ public struct MusicScene: View {
         .imSheet(isPresented: $model.showingQueue, title: "Queue") {
             MusicQueueSheet(model: model)
         }
-        // Over the sheet, so its own queue edits show their toast.
+        // Over the sheet, so a toast is never hidden behind it.
         .imToast(item: $model.toast)
         .imActionsOverlay(isPresented: queueMenuPresented) {
             MusicQueueMenu(model: model)
