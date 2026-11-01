@@ -377,6 +377,65 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(box.value, ["Kyoto"])
     }
 
+    // MARK: - Card stack
+
+    /// Only the top card is an element; the peeks behind it are hidden.
+    /// An event stack names its two swipes.
+    func testCardStackShowsOnlyItsTopCard() throws {
+        let elements = accessibilityElements(of:
+            IMCardStack(["One", "Two", "Three"], id: \.self, onSwipe: { _, _ in }) { Text($0) }
+                .frame(width: 200, height: 200)
+        )
+        XCTAssertEqual(elements.map(\.label), ["One"])
+        XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Swipe Right", "Swipe Left"])
+    }
+
+    /// A bound stack shows the card at its index and offers both steps.
+    func testBoundCardStackOffersNextAndPrevious() throws {
+        let elements = accessibilityElements(of: Self.boundStack(index: .constant(1)))
+        XCTAssertEqual(elements.map(\.label), ["Two"])
+        XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Next", "Previous"])
+    }
+
+    /// A step is offered only when there's a card to move to.
+    func testBoundCardStackActionsStopAtTheEnds() throws {
+        let first = try XCTUnwrap(accessibilityElements(of: Self.boundStack(index: .constant(0))).first)
+        XCTAssertEqual(actionNames(of: first), ["Next"])
+        let last = try XCTUnwrap(accessibilityElements(of: Self.boundStack(index: .constant(3))).first)
+        XCTAssertEqual(actionNames(of: last), ["Previous"])
+        let wrapping = try XCTUnwrap(accessibilityElements(of: Self.boundStack(index: .constant(3), wraps: true)).first)
+        XCTAssertEqual(actionNames(of: wrapping), ["Next", "Previous"])
+    }
+
+    /// "Previous" takes the right-swipe path, which writes the index at once.
+    func testBoundCardStackPreviousStepsBackAtOnce() throws {
+        let box = ChoiceBox(2)
+        let elements = accessibilityElements(of:
+            Self.boundStack(index: Binding(get: { box.value }, set: { box.value = $0 }))
+        )
+        let top = try XCTUnwrap(elements.first)
+        let previous = try XCTUnwrap(top.object.accessibilityCustomActions?.first { $0.name == "Previous" })
+        XCTAssertTrue(perform(previous))
+        XCTAssertEqual(box.value, 1)
+    }
+
+    /// "Next" takes the left-swipe path: the card flings off, then the index
+    /// moves on.
+    func testBoundCardStackNextStepsAfterTheFling() throws {
+        let box = ChoiceBox(1)
+        let elements = accessibilityElements(of:
+            Self.boundStack(index: Binding(get: { box.value }, set: { box.value = $0 }))
+        )
+        let top = try XCTUnwrap(elements.first)
+        let next = try XCTUnwrap(top.object.accessibilityCustomActions?.first { $0.name == "Next" })
+        XCTAssertTrue(perform(next))
+        let stepped = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in MainActor.assumeIsolated { box.value == 2 } },
+            object: nil
+        )
+        wait(for: [stepped], timeout: 2)
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(
@@ -418,6 +477,17 @@ final class AccessibilityTests: XCTestCase {
                 .environment(\.calendar, calendar)
                 .environment(\.timeZone, timeZone)
         ).filter { $0.traits.contains(.button) }
+    }
+
+    /// "One" … "Four" as `Text` cards, bound to `index`.
+    private static func boundStack(index: Binding<Int>, wraps: Bool = false) -> some View {
+        IMCardStack(["One", "Two", "Three", "Four"], id: \.self, currentIndex: index, wraps: wraps) { Text($0) }
+            .frame(width: 200, height: 200)
+    }
+
+    /// The names of an element's custom actions.
+    private func actionNames(of element: Element) -> Set<String> {
+        Set(element.object.accessibilityCustomActions?.map(\.name) ?? [])
     }
 
     /// Runs a custom action the way VoiceOver does.

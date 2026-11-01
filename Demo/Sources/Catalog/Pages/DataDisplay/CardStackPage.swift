@@ -8,8 +8,8 @@ struct CardStackPage: View {
         title: "Card Stack",
         summary: "Swipeable deck with peeking cards",
         systemImage: "square.stack",
-        keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "visibleDepth"],
-        related: ["carousel", "card", "swipeableRow", "photosScene"]
+        keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "currentIndex", "wraps", "visibleDepth"],
+        related: ["carousel", "card", "swipeableRow", "nowPlayingScene", "socialScene"]
     ) { CardStackPage() }
 
     var body: some View {
@@ -19,6 +19,7 @@ struct CardStackPage: View {
             ExampleGroup("Variants") {
                 Example("Swipe readout") { ReadoutDeck() }
                 Example("Two cards deep") { ShallowDeck() }
+                Example("Bound to an index") { StepDeck() }
             }
         }
     }
@@ -26,19 +27,27 @@ struct CardStackPage: View {
     static let parameters: [ComponentParameter] = [
         .init(
             "items", type: "[Item]",
-            "The deck, top card first. Remove an item from your own state in `onSwipe` to advance."
+            "The deck. With `onSwipe` the first item is the top card and you remove it from your own state to advance; with `currentIndex` the deck stays whole."
         ),
         .init(
             "id", type: "KeyPath<Item, ID>",
             "Identity of each item. Omit it when `Item` is `Identifiable`."
         ),
         .init(
+            "currentIndex", type: "Binding<Int>",
+            "The top card. A left swipe moves it to the next card, a right swipe brings the previous one back; your own writes animate the same way."
+        ),
+        .init(
             "visibleDepth", type: "Int", default: "3",
             "How many cards draw at once: the top card plus peeks behind it. Clamped to at least 1."
         ),
         .init(
+            "wraps", type: "Bool", default: "false",
+            "Steps from the last card to the first and back."
+        ),
+        .init(
             "onSwipe", type: "(Item, IMCardStackSwipeDirection) -> Void",
-            "Called after a card flies off. The direction is `.left` or `.right`; you decide what each means."
+            "Called after a card flies off, in place of `currentIndex`. The direction is `.left` or `.right`; you decide what each means."
         ),
         .init(
             "content", type: "(Item) -> some View",
@@ -47,9 +56,9 @@ struct CardStackPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The top card offers “Swipe Left” and “Swipe Right” actions in the actions rotor, so the deck works without the drag gesture. Cards behind it are not reachable."),
+        .voiceOver("The top card offers “Swipe Left” and “Swipe Right” actions in the actions rotor, so the deck works without the drag gesture. Bound to `currentIndex`, it offers “Next” and “Previous” instead, each only when there's a card to move to. Cards behind it are hidden from VoiceOver."),
         .dynamicType("Cards are pinned to the stack's frame and do not resize. Give the stack enough height for your largest text size."),
-        .reduceMotion("Dragging still follows the finger. On release, the fling becomes a fade in place, and snap-back and promotion use a short fade."),
+        .reduceMotion("Dragging still follows the finger. On release, the fling becomes a fade in place, a card stepping back fades in on top, and snap-back and promotion use a short fade."),
     ]
 }
 
@@ -156,6 +165,36 @@ private struct ShallowDeck: View {
             RecipeCard(recipe: recipe)
         })
         .frame(height: 260)
+    }
+}
+// end example
+
+// example: Bound to an index
+private struct StepDeck: View {
+    @State private var index = 1
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            IMCardStack(recipes, currentIndex: $index) { recipe in
+                RecipeCard(recipe: recipe)
+            }
+            .frame(height: 280)
+
+            HStack(spacing: IMTheme.Spacing.md) {
+                Button("Previous") { index -= 1 }
+                    .buttonStyle(.imSecondary)
+                    .disabled(index == 0)
+                Text("\(index + 1) of \(recipes.count)")
+                    .font(.subheadline)
+                    .monospacedDigit()
+                    .foregroundStyle(IMTheme.Text.secondary)
+                    .frame(maxWidth: .infinity)
+                Button("Next") { index += 1 }
+                    .buttonStyle(.imSecondary)
+                    .disabled(index == recipes.count - 1)
+            }
+            .imCard(padding: .imBlock)
+        }
     }
 }
 // end example
