@@ -186,8 +186,12 @@ Layout of `Tests/iOSMtrlsTests/`:
   "Date Picker" / "Time Picker" valued with it), show the full date whatever
   today is ("Dec 31, 2027"), follow the locale ("18 Jun 2025", "09:41" in
   en_GB), and carry `.notEnabled` when disabled,
-  `.imStatusBarEdge()` adds no element, and an `IMSlider` row is the native
-  slider alone (its label text and icon/text decorations add no element) —
+  `.imStatusBarEdge()` adds no element, an `IMSlider` row is the native
+  slider alone (its label text and icon/text decorations add no element), and
+  an `IMCardStack` is its top card alone (the peeks add no element) — an event
+  stack offers "Swipe Right" / "Swipe Left", a bound stack offers Next and
+  Previous only where there is a card to move to (both when it wraps), and
+  Previous steps the index back at once while Next moves it after the fling —
   UIKit's own `UITextField` and `UISlider` accessibility loads only while an
   assistive technology runs, so for a field they read the label the bridge
   sets and the field's text, and a slider is listed with no label or value);
@@ -202,6 +206,19 @@ Layout of `Tests/iOSMtrlsTests/`:
   `UIHostingController` subclass remembers the window from `viewDidAppear`
   during one harness render and goes back in as its root, since the harness
   takes the view out of the window after rendering);
+  the bound card stack's index math (`CardStackWindowTests`: the window at an
+  index, steps stopping at the ends unless wrapping, how a change between two
+  windows reads, and the identity rule — a card coming back or going round
+  takes a fresh identity, and `testNoIdentityIsEverDrawnTwice` walks eight
+  deck shapes through 300 steps with the stack's own bookkeeping replayed
+  outside the view); the bound stack stepping in real time
+  (`CardStackMotionTests`: solid-colour cards hosted in swift-snapshot-testing's
+  off-screen window, the second hosted-window user after `FocusTests`, with
+  real-time run-loop pumping so animations and completions play out — after
+  Next then Previous at several timings, a fling then Previous, Music's
+  three-song shapes with and without wrapping, and a one-deep step right and
+  back, the stack's centre shows the top card at rest; about 30 s of suite
+  time);
   `.imStatusBarEdge()` adds no inset (`ScrollEdgeTests`: a scroll view's
   content starts at the 62 pt safe-area top with and without it, laid out in
   swift-snapshot-testing's off-screen window — the soft edge itself is drawn
@@ -215,7 +232,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   `IMTabsBuilder`
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
   compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
-  pinned by resolved generic type (`TrailingClosureSlotTests`); `IMCalendar`'s
+  pinned by resolved generic type, and `IMReorderableRowList`'s (a lone
+  trailing closure is the content, skipping the defaulted `actions:`, and a
+  trailing closure after `actions:` is the content too)
+  (`TrailingClosureSlotTests`); `IMCalendar`'s
   call shapes — `(month:selection:)`, a lone trailing closure as `markers`,
   and `(month:selection:markers:onLongPress:)` (`CalendarTests`); the row recipe
   (`RowPaddingTests`: 22 pt above and below the text of a custom row (64 pt for
