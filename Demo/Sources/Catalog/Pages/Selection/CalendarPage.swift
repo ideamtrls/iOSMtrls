@@ -74,7 +74,7 @@ struct CalendarPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Each day is a button labeled with its full date in the environment calendar and locale (“Friday, October 30, 2026”). Today, the selected day, and event dots are not announced, so surface counts in nearby text. With `onLongPress`, every day also offers a “Preview” action that calls it, in place of the hold."),
+        .voiceOver("Each day is a button labeled with its full date in the environment calendar and locale (“Friday, October 30, 2026”). The selected day carries the selected trait. The value says “Today” when it is today, then the day’s full event count (“Today, 2 events”), even past the three dots drawn; it is empty for an ordinary day with no events. With `onLongPress`, every day also offers a “Preview” action that calls it, in place of the hold."),
         .dynamicType("Day numbers and weekday symbols scale with text size up to `.xxLarge`, the largest size at which a two-digit day still sits inside its 30 pt circle with room on each side, and the whole grid stops there, so larger sizes keep it uniform. Cell height is fixed at 44 pt. In a narrow container the text can shrink to half size to stay on one line."),
         .touchTarget("Each cell is a full-width, 44 pt-tall tap target."),
         .reduceMotion("No motion: the highlight moves instantly."),

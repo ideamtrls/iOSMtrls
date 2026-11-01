@@ -20,7 +20,7 @@ import SwiftUI
 ///
 /// `month` may be any date within the month to display — the grid derives the
 /// displayed month from it. `markers` returns the event-dot count for a given
-/// day (rendered capped at three); it defaults to no dots.
+/// day (rendered capped at three, spoken in full); it defaults to no dots.
 ///
 /// ```swift
 /// IMCalendar(month: displayedMonth, selection: $selectedDay) { day in
@@ -130,13 +130,14 @@ public struct IMCalendar: View {
                     // The button is rebuilt every pass, so a tap always writes
                     // through the current `selection` binding; only its
                     // equatable label is skipped when unchanged.
+                    let events = markers(day.date)
                     Button { selection = day.date } label: {
                         DayCell(
                             date: day.date,
                             number: day.number,
                             isToday: day.number == today,
                             isSelected: day.number == selected,
-                            dotCount: min(markers(day.date), Self.maxDots),
+                            eventCount: events,
                             labelStyle: labelStyle
                         )
                         .equatable()
@@ -244,13 +245,26 @@ public struct IMCalendar: View {
         let number: Int
         let isToday: Bool
         let isSelected: Bool
-        let dotCount: Int
+        /// The day's full event count: its dots draw capped at three, VoiceOver
+        /// speaks all of it.
+        let eventCount: Int
         let labelStyle: Date.FormatStyle
 
         nonisolated static func == (lhs: DayCell, rhs: DayCell) -> Bool {
             lhs.date == rhs.date && lhs.number == rhs.number
                 && lhs.isToday == rhs.isToday && lhs.isSelected == rhs.isSelected
-                && lhs.dotCount == rhs.dotCount && lhs.labelStyle == rhs.labelStyle
+                && lhs.eventCount == rhs.eventCount && lhs.labelStyle == rhs.labelStyle
+        }
+
+        /// "Today", then the event count — "Today, 2 events"; empty when
+        /// neither applies.
+        private var spokenValue: String {
+            var parts: [String] = []
+            if isToday { parts.append("Today") }
+            if eventCount > 0 {
+                parts.append(eventCount == 1 ? "1 event" : "\(eventCount) events")
+            }
+            return parts.joined(separator: ", ")
         }
 
         var body: some View {
@@ -277,7 +291,7 @@ public struct IMCalendar: View {
                 HStack(spacing: 3) {
                     ForEach(0..<IMCalendar.maxDots, id: \.self) { index in
                         Circle()
-                            .fill(index < dotCount ? Color.accentColor : Color.clear)
+                            .fill(index < min(eventCount, IMCalendar.maxDots) ? Color.accentColor : Color.clear)
                             .frame(width: IMCalendar.dotSize, height: IMCalendar.dotSize)
                     }
                 }
@@ -286,6 +300,8 @@ public struct IMCalendar: View {
             .frame(height: IMCalendar.cellHeight)
             .contentShape(Rectangle())
             .accessibilityLabel(date.formatted(labelStyle))
+            .accessibilityValue(spokenValue)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
 }

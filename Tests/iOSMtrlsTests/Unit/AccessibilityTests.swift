@@ -124,6 +124,53 @@ final class AccessibilityTests: XCTestCase {
 
     // MARK: - Calendar
 
+    /// The selected day carries the selected trait; its neighbor doesn't.
+    func testCalendarSelectedDayIsSelected() throws {
+        let elements = accessibilityElements(of:
+            Self.calendar(selection: SnapshotClock.date(2025, 6, 18))
+        )
+        let selected = try XCTUnwrap(elements.first { $0.label == "Wednesday, June 18, 2025" })
+        let other = try XCTUnwrap(elements.first { $0.label == "Thursday, June 19, 2025" })
+        XCTAssertTrue(selected.traits.contains(.selected))
+        XCTAssertFalse(other.traits.contains(.selected))
+    }
+
+    /// A day speaks its whole event count, though only three dots draw.
+    func testCalendarDaySpeaksItsEventCount() throws {
+        let elements = accessibilityElements(of:
+            Self.calendar(markers: { day in
+                let number = SnapshotClock.calendar.component(.day, from: day)
+                return number == 18 ? 5 : number == 19 ? 1 : 0
+            })
+        )
+        let eighteenth = try XCTUnwrap(elements.first { $0.label == "Wednesday, June 18, 2025" })
+        let nineteenth = try XCTUnwrap(elements.first { $0.label == "Thursday, June 19, 2025" })
+        let twentieth = try XCTUnwrap(elements.first { $0.label == "Friday, June 20, 2025" })
+        XCTAssertEqual(eighteenth.value, "5 events")
+        XCTAssertEqual(nineteenth.value, "1 event")
+        XCTAssertTrue(twentieth.value?.isEmpty ?? true)
+    }
+
+    /// Today says so ahead of its events.
+    func testCalendarTodaySaysTodayAndItsEvents() throws {
+        let now = Date()
+        let label = now.formatted(Date.FormatStyle(
+            date: .complete, time: .omitted,
+            locale: SnapshotClock.locale, calendar: SnapshotClock.calendar,
+            timeZone: SnapshotClock.calendar.timeZone
+        ))
+        let elements = accessibilityElements(of:
+            IMCalendar(month: now, selection: .constant(now), markers: { day in
+                SnapshotClock.calendar.isDate(day, inSameDayAs: now) ? 1 : 0
+            })
+            .environment(\.calendar, SnapshotClock.calendar)
+            .environment(\.locale, SnapshotClock.locale)
+        )
+        let today = try XCTUnwrap(elements.first { $0.label == label })
+        XCTAssertEqual(today.value, "Today, 1 event")
+        XCTAssertTrue(today.traits.contains(.selected))
+    }
+
     /// With a long-press action, every day offers it to VoiceOver as a
     /// "Preview" action, which passes that day's start.
     func testCalendarDayOffersPreviewAction() throws {
@@ -196,9 +243,16 @@ final class AccessibilityTests: XCTestCase {
 
     /// June 2025 in the pinned calendar and locale, so day labels read
     /// “Wednesday, June 18, 2025”.
-    private static func calendar(onLongPress: ((Date) -> Void)?) -> some View {
+    private static func calendar(
+        selection: Date? = nil,
+        markers: @escaping (Date) -> Int = { _ in 0 },
+        onLongPress: ((Date) -> Void)? = nil
+    ) -> some View {
         let month = SnapshotClock.date(2025, 6, 10)
-        return IMCalendar(month: month, selection: .constant(month), onLongPress: onLongPress)
+        return IMCalendar(
+            month: month, selection: .constant(selection ?? month),
+            markers: markers, onLongPress: onLongPress
+        )
             .environment(\.calendar, SnapshotClock.calendar)
             .environment(\.locale, SnapshotClock.locale)
     }
