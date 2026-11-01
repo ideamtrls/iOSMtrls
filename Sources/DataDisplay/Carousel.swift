@@ -138,7 +138,7 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
         /// still scrolls an enclosing `ScrollView`.
         private var dragGesture: IMHorizontalPanGesture {
             IMHorizontalPanGesture { translation in
-                dragOffset = translation
+                dragOffset = translation.width
             } onEnded: { _, predicted in
                 guard stride > 0, count > 0 else {
                     // Degenerate geometry: no page to snap to, just settle home.
@@ -151,7 +151,7 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
                 // Negative drag (leftward) advances; positive (rightward) goes back.
                 // Use the predicted end translation so a quick flick commits even
                 // when the finger hasn't crossed the geometric threshold.
-                let pageShift = Int((-predicted / stride).rounded())
+                let pageShift = Int((-predicted.width / stride).rounded())
                 let target = imClampIndex(clampedIndex + pageShift, count: count)
 
                 if target == clampedIndex {

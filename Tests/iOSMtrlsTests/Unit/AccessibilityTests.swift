@@ -390,6 +390,44 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Swipe Right", "Swipe Left"])
     }
 
+    /// A card of several parts is read as one element, which carries the
+    /// actions.
+    func testCardStackReadsATopCardAsOneElement() throws {
+        let elements = accessibilityElements(of:
+            IMCardStack(["One", "Two"], id: \.self, onSwipe: { _, _ in }) { title in
+                VStack {
+                    Image(systemName: "star").accessibilityLabel("Star")
+                    Text(title)
+                }
+            }
+            .frame(width: 200, height: 200)
+        )
+        XCTAssertEqual(elements.map(\.label), ["Star, One"])
+        XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Swipe Right", "Swipe Left"])
+    }
+
+    /// An event stack takes its swipes' names from the caller.
+    func testCardStackNamesItsSwipes() throws {
+        let elements = accessibilityElements(of: Self.namedStack { _, _ in })
+        XCTAssertEqual(elements.map(\.label), ["One"])
+        XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Like", "Pass"])
+    }
+
+    /// A named swipe takes the drag's path: the card flings off, then
+    /// `onSwipe` hears the direction.
+    func testNamedCardStackSwipeReportsItsDirection() throws {
+        let box = ChoiceBox<IMCardStackSwipeDirection?>(nil)
+        let elements = accessibilityElements(of: Self.namedStack { _, direction in box.value = direction })
+        let top = try XCTUnwrap(elements.first)
+        let like = try XCTUnwrap(top.object.accessibilityCustomActions?.first { $0.name == "Like" })
+        XCTAssertTrue(perform(like))
+        let reported = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in MainActor.assumeIsolated { box.value == .right } },
+            object: nil
+        )
+        wait(for: [reported], timeout: 2)
+    }
+
     /// A bound stack shows the card at its index and offers both steps.
     func testBoundCardStackOffersNextAndPrevious() throws {
         let elements = accessibilityElements(of: Self.boundStack(index: .constant(1)))
@@ -522,6 +560,19 @@ final class AccessibilityTests: XCTestCase {
     /// "One" … "Four" as `Text` cards, bound to `index`.
     private static func boundStack(index: Binding<Int>, wraps: Bool = false) -> some View {
         IMCardStack(["One", "Two", "Three", "Four"], id: \.self, currentIndex: index, wraps: wraps) { Text($0) }
+            .frame(width: 200, height: 200)
+    }
+
+    /// "One", "Two", "Three" as `Text` cards in an event stack whose swipes
+    /// are named "Pass" (left) and "Like" (right).
+    private static func namedStack(
+        onSwipe: @escaping (String, IMCardStackSwipeDirection) -> Void
+    ) -> some View {
+        IMCardStack(
+            ["One", "Two", "Three"], id: \.self,
+            accessibilityLeftAction: "Pass", accessibilityRightAction: "Like",
+            onSwipe: onSwipe
+        ) { Text($0) }
             .frame(width: 200, height: 200)
     }
 

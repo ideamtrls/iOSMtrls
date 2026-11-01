@@ -308,10 +308,10 @@ public struct IMSwipeableRow<Content: View>: View {
     private var dragGesture: IMHorizontalPanGesture {
         IMHorizontalPanGesture { translation in
             if !hasRevealedTray { hasRevealedTray = true }
-            dragTranslation = translation
+            dragTranslation = translation.width
         } onEnded: { _, predictedEndTranslation in
             // Velocity-aware: a quick flick commits even on a short drag.
-            let predicted = committedOffset + predictedEndTranslation
+            let predicted = committedOffset + predictedEndTranslation.width
             let shouldOpen = predicted <= -openWidth * Self.commitFraction
             withAnimation(snapAnimation) {
                 isOpen = shouldOpen
