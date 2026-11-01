@@ -50,7 +50,7 @@ struct PanelPage: View {
         ),
         .init(
             ".imPanelChrome(title:)", type: "String",
-            "The same chrome without the presentation sugar, for your own `NavigationLink` or `navigationDestination`. Also takes a `trailing:` builder."
+            "The same chrome without the presentation sugar, for your own `NavigationLink` or `navigationDestination`. Also takes a `trailing:` builder. A scroll view in the destination starts below the bar and scrolls softly under it, blurring and fading under the bar and the status bar together."
         ),
     ]
 

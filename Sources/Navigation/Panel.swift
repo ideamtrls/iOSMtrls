@@ -7,7 +7,7 @@ import SwiftUI
 /// `tokens.titleBarInsets` so it reads identically to `IMToolbar`.
 ///
 /// Internal — callers never build this directly. It is hosted in a top
-/// `safeAreaInset` by `.imPanelChrome(title:)` (and the `.imPanel(...)`
+/// `safeAreaBar` by `.imPanelChrome(title:)` (and the `.imPanel(...)`
 /// presentation sugar), which supply the back action from the destination's
 /// `\.dismiss` so the chip pops the navigation stack.
 struct IMPanelTitleBar<Trailing: View>: View {
@@ -83,7 +83,13 @@ private struct IMPanelChromeModifier<Trailing: View>: ViewModifier {
             // substrate, the plain page surface) runs uninterrupted behind the
             // title and up behind the status bar. The destination supplies
             // whatever fill it wants.
-            .safeAreaInset(edge: .top, spacing: 0) {
+            //
+            // The bar is hosted in a top `safeAreaBar` with a soft top scroll
+            // edge (the technique `.imSheet(title:)` uses): the destination's
+            // scroll view still starts below the bar, and its content blurs and
+            // fades under the bar and the status bar together.
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .safeAreaBar(edge: .top, spacing: 0) {
                 IMPanelTitleBar(title: title, onBack: { dismiss() }) { trailing }
             }
     }
@@ -97,7 +103,9 @@ extension View {
     /// The chrome is **transparent** — it paints no fill of its own, so the
     /// app's background (a scene backdrop, a gradient, the plain page surface)
     /// runs uninterrupted behind the title bar and the status bar. The
-    /// destination supplies whatever background it wants.
+    /// destination supplies whatever background it wants. A scroll view in the
+    /// destination starts below the bar and scrolls softly under it: content
+    /// blurs and fades beneath the bar and the status bar together.
     ///
     /// This is a **styled native navigation push**, not a custom overlay. Attach
     /// it to a destination *inside an enclosing `NavigationStack`* (scenes own a
