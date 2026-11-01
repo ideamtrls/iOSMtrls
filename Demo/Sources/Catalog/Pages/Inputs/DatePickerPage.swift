@@ -6,9 +6,9 @@ struct DatePickerPage: View {
         id: "datePicker",
         category: .inputs,
         title: "Date Picker",
-        summary: "Flat row with a compact date control",
+        summary: "Flat row with date and time pills",
         systemImage: "calendar.badge.clock",
-        keywords: ["IMRowDatePickerStyle", "imRow", "datePickerStyle", "DatePicker", "date", "time", "displayedComponents"],
+        keywords: ["IMRowDatePickerStyle", "imRow", "datePickerStyle", "DatePicker", "date", "time", "displayedComponents", "pill", "popover", "calendar", "wheel"],
         related: ["calendar", "toggle", "colorPicker", "calendarScene"]
     ) { DatePickerPage() }
 
@@ -35,6 +35,17 @@ struct DatePickerPage: View {
                 }
             }
 
+            ExampleGroup("States") {
+                Example("Disabled") {
+                    // example: Disabled
+                    DatePicker("Starts", selection: .constant(Date()))
+                        .datePickerStyle(.imRow)
+                        .disabled(true)
+                        .imCard()
+                    // end example
+                }
+            }
+
             ExampleGroup("Content") {
                 Example("Date only") {
                     BirthdayPicker()
@@ -50,17 +61,18 @@ struct DatePickerPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
-        .init(".datePickerStyle(_:)", type: "IMRowDatePickerStyle", "Pass `.imRow`. Leading headline label, trailing compact picker, with 22 pt above and below the picker."),
+        .init(".datePickerStyle(_:)", type: "IMRowDatePickerStyle", "Pass `.imRow`. Leading headline label, trailing date and time pills with 22 pt above and below them. Each pill shows its part in full (“Nov 1, 2026”, “9:41 AM”) and opens the system calendar or time wheel in a popover."),
         .init("title", type: "String", "The `DatePicker`'s own title. Shown as a headline; also names the control for VoiceOver."),
         .init("selection", type: "Binding<Date>", "The chosen date."),
-        .init("in", type: "ClosedRange<Date> / PartialRangeFrom<Date> / PartialRangeThrough<Date>", default: "unbounded", "Earliest and latest selectable dates, read from the `DatePicker` itself."),
-        .init("displayedComponents", type: "DatePickerComponents", default: "[.hourAndMinute, .date]", "Which parts to show: `.date`, `.hourAndMinute`, or both."),
+        .init("in", type: "ClosedRange<Date> / PartialRangeFrom<Date> / PartialRangeThrough<Date>", default: "unbounded", "Earliest and latest selectable dates, read from the `DatePicker` itself. The calendar and wheel offer nothing outside it."),
+        .init("displayedComponents", type: "DatePickerComponents", default: "[.hourAndMinute, .date]", "Which pills to show: `.date` (opens the calendar), `.hourAndMinute` (opens the wheel), or both side by side."),
+        .init(".disabled(_:)", type: "Bool", default: "false", "SwiftUI's enabled environment. Greys the pills' text to `IMTheme.Icon.disabled`; they don't open."),
         .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row's spacing for everything below it."),
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The title and current value are read, with “adjustable”. Double-tap opens the system calendar popover, which is fully accessible."),
-        .dynamicType("The label uses the headline style and wraps; the compact control scales with text size. At accessibility sizes the control moves under the label, aligned with its leading edge."),
+        .voiceOver("The title, then each pill as a button named by its text (“Nov 1, 2026”, “9:41 AM”); a pill on its own reads “Date Picker” or “Time Picker” with its text as the value, as the system pill does. Double-tap opens the system calendar or time wheel in a popover; a disabled pill reads as dimmed."),
+        .dynamicType("The label uses the headline style and wraps; the pills use the body style and grow with text size. At accessibility sizes the pills move under the label, aligned with its leading edge, the time pill under the date pill when the two don't fit one line."),
         .reduceMotion("No motion of its own. The popover uses the system presentation."),
     ]
 }

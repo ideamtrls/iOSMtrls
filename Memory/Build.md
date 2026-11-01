@@ -8,7 +8,7 @@ globs:
   - Sources/iOSMtrls.docc/**
   - README.md
 keywords: [build, swift build, xcode, xcodegen, simulator, ios 26, tests, ci, swift 6.2, strict concurrency, demo, lint, motion-policy, no scripts, snapshot, swift-snapshot-testing, PreviewContent, record, reference images, github actions, docc, docbuild, documentation, readme, symbol links]
-updated: 2026-10-31
+updated: 2026-11-01
 ---
 
 # Build
@@ -180,7 +180,11 @@ Layout of `Tests/iOSMtrlsTests/`:
   takes no label, an `IMCalendar` day with `onLongPress` offers a "Preview"
   custom action that passes the day's start (and none without it), a
   sheet's `title:` is a heading read ahead of the sheet's content (an
-  untitled sheet adds no heading), and
+  untitled sheet adds no heading), an `.imRow` date picker's pills read as
+  the system pills do (side by side, buttons named by their text; alone,
+  "Date Picker" / "Time Picker" valued with it), show the full date whatever
+  today is ("Dec 31, 2027"), follow the locale ("18 Jun 2025", "09:41" in
+  en_GB), and carry `.notEnabled` when disabled, and
   `.imStatusBarEdge()` adds no element — UIKit's own
   `UITextField` accessibility loads only while an assistive technology runs,
   so for a field they read the label the bridge sets and the field's text);
@@ -231,16 +235,6 @@ content gets a light + dark snapshot test.
   reading `Calendar.current` agrees), Gregorian calendar, animations disabled,
   `_accessibilityReduceMotion` false (true only for the skeleton, which is the
   only clock-free shimmer path).
-- A new `UIDatePicker` starts at `SnapshotClock.reference`, not the wall
-  clock (`SnapshotProcess.pin()` replaces the private
-  `-[_UIDatePickerDataModel effectiveDate]` for an unset date — UIKit has no
-  public hook). A compact picker measures its pills for the date it holds
-  while being created, and SwiftUI's `DatePicker` keeps that width after
-  setting the selection; UIKit then shows the selection's "Jun 18, 2025" only
-  if it fits that width and otherwise falls back to "6/18/25". Unpinned, the
-  date picker references would change with the day (and minute) the suite
-  runs. `SnapshotHarnessTests.testNewDatePickerStartsAtTheReferenceDate`
-  fails if a runtime renames the hook point.
 - `OfflineURLProtocol` fails every request instantly; remote-image fixtures
   render their fallback. `Date()` in previews becomes `SnapshotClock.reference`
   (18 June 2025); calendar fixtures show past months, so the wall-clock

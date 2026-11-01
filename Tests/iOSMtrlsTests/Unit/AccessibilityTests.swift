@@ -210,6 +210,58 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(day.object.accessibilityCustomActions?.count ?? 0, 0)
     }
 
+    // MARK: - Row date picker
+
+    /// The pill is sized for its own text, so it shows the selection in full
+    /// whatever today's date is.
+    func testDatePickerShowsTheFullDateWhateverToday() throws {
+        let pills = datePickerPills(of:
+            DatePicker("Due", selection: .constant(SnapshotClock.date(2027, 12, 31)), displayedComponents: .date)
+        )
+        let pill = try XCTUnwrap(pills.first)
+        XCTAssertEqual(pills.count, 1)
+        XCTAssertEqual(pill.value, "Dec 31, 2027")
+    }
+
+    /// The pills format the selection with the environment's locale.
+    func testDatePickerFollowsTheLocale() {
+        let pills = datePickerPills(
+            of: DatePicker("Reminder", selection: .constant(SnapshotClock.reference), displayedComponents: [.date, .hourAndMinute]),
+            locale: Locale(identifier: "en_GB")
+        )
+        XCTAssertEqual(pills.map(\.label), ["18 Jun 2025", "09:41"])
+    }
+
+    /// Each pill reads the way the system's compact pill does: alone, a date
+    /// pill is "Date Picker" valued with the date and a time pill "Time
+    /// Picker" valued with the time; side by side, each is named by its text.
+    func testDatePickerPillsReadLikeTheSystemPills() {
+        let cases: [(DatePickerComponents, [String], [String])] = [
+            (.date, ["Date Picker"], ["Jun 18, 2025"]),
+            (.hourAndMinute, ["Time Picker"], ["9:41\u{202F}AM"]),
+            ([.date, .hourAndMinute], ["Jun 18, 2025", "9:41\u{202F}AM"], ["", ""]),
+        ]
+        for (components, labels, values) in cases {
+            let pills = datePickerPills(of:
+                DatePicker("Reminder", selection: .constant(SnapshotClock.reference), displayedComponents: components)
+            )
+            XCTAssertEqual(pills.map(\.label), labels, "\(components)")
+            XCTAssertEqual(pills.map { $0.value ?? "" }, values, "\(components)")
+        }
+    }
+
+    /// A disabled picker's pills are buttons VoiceOver reports as dimmed.
+    func testDisabledDatePickerIsNotAButtonThatOpens() {
+        let pills = datePickerPills(of:
+            DatePicker("Reminder", selection: .constant(SnapshotClock.reference))
+                .disabled(true)
+        )
+        XCTAssertEqual(pills.count, 2)
+        for pill in pills {
+            XCTAssertTrue(pill.traits.contains(.notEnabled), pill.label ?? "")
+        }
+    }
+
     // MARK: - Status bar edge
 
     func testStatusBarEdgeAddsNoElement() {
@@ -272,6 +324,20 @@ final class AccessibilityTests: XCTestCase {
         )
             .environment(\.calendar, SnapshotClock.calendar)
             .environment(\.locale, SnapshotClock.locale)
+    }
+
+    /// The button elements of an `.imRow` date picker, rendered in `locale`
+    /// with the pinned calendar and time zone.
+    private func datePickerPills<V: View>(of picker: V, locale: Locale = SnapshotClock.locale) -> [Element] {
+        var calendar = SnapshotClock.calendar
+        calendar.locale = locale
+        return accessibilityElements(of:
+            picker
+                .datePickerStyle(.imRow)
+                .environment(\.locale, locale)
+                .environment(\.calendar, calendar)
+                .environment(\.timeZone, SnapshotClock.timeZone)
+        ).filter { $0.traits.contains(.button) }
     }
 
     /// Runs a custom action the way VoiceOver does.
