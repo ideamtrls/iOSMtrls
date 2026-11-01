@@ -5,9 +5,9 @@ import iOSMtrls
 
 /// The event editor, in new mode (`event == nil`: a 9:00–10:00 draft on the
 /// Home calendar on `defaultDate`, the title focused, Save alone) or edit mode
-/// (Delete beside Save). A scrolling form of library pieces: the title and
-/// location fields under field labels, then row cards for the time, repeat
-/// and alert, calendar and color, and notes. The title stays put above the
+/// (Delete beside Save). A scrolling form of library pieces: row cards for
+/// the details (title and location), the time, repeat and alert, calendar
+/// and color, and notes. The title stays put above the
 /// form and the action row below it, the form softening under both. The form
 /// edits an `EventDraft`, whose setters keep its rules; the draft is seeded in
 /// init, and the sheet content is recreated on each present.
@@ -39,7 +39,7 @@ struct EventSheetView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
-                textFields
+                detailsGroup
                 timeGroup
                 repeatGroup
                 calendarGroup
@@ -62,27 +62,26 @@ struct EventSheetView: View {
 
     // MARK: Fields
 
-    /// Return on the title moves to the location; Return on the location
-    /// puts the keyboard away.
-    private var textFields: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-            LabeledEventField("Title") {
-                IMTextField(text: $draft.title, placeholder: "Title", returnKey: .next) {
-                    focus = .location
-                }
-                .imFocused($focus, equals: .title)
+    /// The title and location share one card, the sign-in card's recipe: the
+    /// placeholders are the fields' hints and their VoiceOver names. Return on
+    /// the title moves to the location; Return on the location puts the
+    /// keyboard away.
+    private var detailsGroup: some View {
+        EventFormGroup("Details") {
+            IMTextField(text: $draft.title, placeholder: "Title", returnKey: .next) {
+                focus = .location
             }
-            LabeledEventField("Location") {
-                IMTextField(
-                    text: $draft.location,
-                    placeholder: "Location or video call",
-                    autocapitalization: .words,
-                    returnKey: .done
-                ) {
-                    focus = nil
-                }
-                .imFocused($focus, equals: .location)
+            .imFocused($focus, equals: .title)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMTextField(
+                text: $draft.location,
+                placeholder: "Location",
+                autocapitalization: .words,
+                returnKey: .done
+            ) {
+                focus = nil
             }
+            .imFocused($focus, equals: .location)
         }
     }
 
@@ -167,26 +166,6 @@ private struct EventSheetTitle: View {
             .accessibilityAddTraits(.isHeader)
             .frame(maxWidth: .infinity)
             .padding(.vertical, IMTheme.Spacing.sm)
-    }
-}
-
-/// A text field in a bare card under its field label, which keeps the field
-/// named once it's filled.
-private struct LabeledEventField<Field: View>: View {
-    let label: String
-    let field: Field
-
-    init(_ label: String, @ViewBuilder field: () -> Field) {
-        self.label = label
-        self.field = field()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
-            IMFieldLabel(label)
-            field
-                .imCard()
-        }
     }
 }
 
