@@ -8,7 +8,7 @@ struct TextFieldPage: View {
         title: "Text Field",
         summary: "Single-line input with a clear button",
         systemImage: "character.cursor.ibeam",
-        keywords: ["IMTextField", "TextField", "input", "keyboard", "autofocus", "caret", "autocorrectionDisabled", "clear"],
+        keywords: ["IMTextField", "TextField", "input", "keyboard", "autofocus", "caret", "autocorrectionDisabled", "clear", "imFocused", "focus", "next field"],
         related: ["fieldLabel", "secureField", "searchField", "textEditor", "accountScene"]
     ) { TextFieldPage() }
 
@@ -77,10 +77,14 @@ struct TextFieldPage: View {
             ".autocorrectionDisabled(_:)", type: "Bool", default: "false",
             "SwiftUI's environment value, read like a stock `TextField`. `true` turns autocorrection off for the field and everything below it."
         ),
+        .init(
+            ".imFocused(_:equals:)", type: "Binding<Value?>",
+            "Ties the field's focus to a binding, like SwiftUI's `.focused(_:equals:)`. Setting the binding to the field's value focuses it and `nil` dismisses the keyboard; the field writes its value when it gains focus and `nil` when it loses it. `IMSecureField` and `IMSearchField` take it too."
+        ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("A filled field reads its placeholder as its name, then the text (“Email, ada@example.com”); an empty field reads the placeholder. The clear button is a separate control spoken as “Clear”, and it appears only while there is text."),
+        .voiceOver("A filled field reads its placeholder as its name, then the text (“Email, ada@example.com”); an empty field reads the placeholder. The clear button is a separate control spoken as “Clear”, and it appears only while there is text. In a form bound with `.imFocused`, Return moves to the next field with the keyboard still up, so the form fills in from the keyboard alone."),
         .dynamicType("Text uses the body style and scales with text size. The row keeps 22 pt above and below the text and grows with it."),
         .touchTarget("The whole row is the tap target: tapping the padding around the text focuses the field. The clear button takes taps across 44 × 44 pt around its glyph."),
         .reduceMotion("No motion."),
@@ -182,8 +186,11 @@ private struct LabeledNameField: View {
 
 // example: Return advances a form
 private struct ContactForm: View {
+    enum Field { case name, email }
+
     @State private var name = ""
     @State private var email = ""
+    @State private var focus: Field?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -191,16 +198,20 @@ private struct ContactForm: View {
                 text: $name,
                 placeholder: "Full name",
                 autocapitalization: .words,
-                returnKey: .next
+                returnKey: .next,
+                onSubmit: { focus = .email }
             )
+            .imFocused($focus, equals: .name)
             IMDivider(inset: IMTheme.Spacing.lg)
             IMTextField(
                 text: $email,
                 placeholder: "Email",
                 keyboard: .emailAddress,
                 autocapitalization: .none,
-                returnKey: .done
+                returnKey: .done,
+                onSubmit: { focus = nil }
             )
+            .imFocused($focus, equals: .email)
             .autocorrectionDisabled()
         }
         .imCard()

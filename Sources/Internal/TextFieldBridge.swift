@@ -69,6 +69,35 @@ enum IMTextFieldBridge {
     ) {
         guard newToken != lastToken else { return }
         lastToken = newToken
+        requestFocus(tf)
+    }
+
+    /// Applies an `.imFocused` binding when it changes, the way
+    /// `applyFocusToken` applies a row tap: the binding coming to name the
+    /// field focuses it, and the binding clearing while the field is focused
+    /// resigns it. Acting only on a change from `lastFocused` (the
+    /// coordinator's) leaves a field the user focused some other way alone.
+    /// The binding moving to another field leaves this one to that field's
+    /// `becomeFirstResponder()`, so the keyboard stays up between them. A
+    /// binding that already names the field when it appears focuses it.
+    static func applyFocusBinding(
+        _ tf: UITextField,
+        _ focus: IMFieldFocus?,
+        lastFocused: inout Bool
+    ) {
+        guard let focus, focus.isFocused != lastFocused else { return }
+        lastFocused = focus.isFocused
+        if focus.isFocused {
+            requestFocus(tf)
+        } else if focus.isCleared, tf.isFirstResponder {
+            Task { @MainActor in tf.resignFirstResponder() }
+        }
+    }
+
+    /// Makes `tf` first responder on the next main-actor turn: the change
+    /// reports back through the delegate (`onFocusChange`, the focus binding),
+    /// which writes SwiftUI state, so it can't run inside `updateUIView`.
+    private static func requestFocus(_ tf: UITextField) {
         guard !tf.isFirstResponder else { return }
         Task { @MainActor in tf.becomeFirstResponder() }
     }
@@ -157,9 +186,9 @@ struct IMUITextFieldConfig {
 /// public views keep their own distinct SwiftUI chrome (eye toggle, Cancel
 /// button, magnifier) and differ only in the `config` they pass and whether
 /// they supply `onFocusChange`; all three forward their public
-/// `IMTextFieldAutofocus` straight through. Shared plumbing (`configure`,
-/// `scheduleAutofocus`, `applyFocusToken`, `sizeThatFits`) lives in
-/// `IMTextFieldBridge`.
+/// `IMTextFieldAutofocus` and their `.imFocused` binding straight through.
+/// Shared plumbing (`configure`, `scheduleAutofocus`, `applyFocusToken`,
+/// `applyFocusBinding`, `sizeThatFits`) lives in `IMTextFieldBridge`.
 struct IMUITextFieldRepresentable: UIViewRepresentable {
     @Binding var text: String
     let placeholder: String
@@ -168,6 +197,10 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
     /// once, in `makeUIView`, via `IMTextFieldBridge.scheduleAutofocus`.
     let autofocus: IMTextFieldAutofocus
     let focusToken: Int
+    /// The field's `.imFocused` binding (`\.imFieldFocus`), or `nil` without
+    /// one. Applied on every `updateUIView` through
+    /// `IMTextFieldBridge.applyFocusBinding`; begin/end editing writes it back.
+    var focus: IMFieldFocus? = nil
     /// Search supplies this to mirror begin/end editing into its `isFocused`
     /// state (drives the Cancel button); `nil` for the other two inputs.
     var onFocusChange: ((Bool) -> Void)? = nil
@@ -219,6 +252,11 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
             newToken: focusToken,
             lastToken: &context.coordinator.lastFocusToken
         )
+        IMTextFieldBridge.applyFocusBinding(
+            uiView,
+            focus,
+            lastFocused: &context.coordinator.lastBoundFocus
+        )
     }
 
     func sizeThatFits(
@@ -261,6 +299,9 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
     final class Coordinator: NSObject, UITextFieldDelegate {
         var parent: IMUITextFieldRepresentable
         var lastFocusToken: Int
+        /// Whether the `.imFocused` binding named this field on the last
+        /// `updateUIView`, so the bridge acts only when it changes.
+        var lastBoundFocus = false
 
         init(_ parent: IMUITextFieldRepresentable, initialFocusToken: Int) {
             self.parent = parent
@@ -271,14 +312,17 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
             parent.text = sender.text ?? ""
         }
 
-        // Focus tracking — only Search wires `onFocusChange`, so these are
-        // no-ops for the other two inputs.
+        // Focus tracking — only Search wires `onFocusChange`, and only a
+        // field with `.imFocused` has a `focus`; without either, these are
+        // no-ops.
         func textFieldDidBeginEditing(_ textField: UITextField) {
             parent.onFocusChange?(true)
+            parent.focus?.editingChanged(true)
         }
 
         func textFieldDidEndEditing(_ textField: UITextField) {
             parent.onFocusChange?(false)
+            parent.focus?.editingChanged(false)
         }
 
         func textFieldShouldReturn(_ textField: UITextField) -> Bool {

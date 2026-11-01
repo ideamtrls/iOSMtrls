@@ -178,6 +178,14 @@ Layout of `Tests/iOSMtrlsTests/`:
   takes no label, and `.imStatusBarEdge()` adds no element — UIKit's own
   `UITextField` accessibility loads only while an assistive technology runs,
   so for a field they read the label the bridge sets and the field's text);
+  `.imFocused` (`FocusTests`: two `IMTextField`s bound to one focus value —
+  setting the binding focuses the field it names and moving it moves focus,
+  `nil` resigns, `becomeFirstResponder()`/`resignFirstResponder()` write the
+  binding, and Return's `onSubmit` advances it; the form stays in
+  swift-snapshot-testing's off-screen window for the whole test: a
+  `UIHostingController` subclass remembers the window from `viewDidAppear`
+  during one harness render and goes back in as its root, since the harness
+  takes the view out of the window after rendering);
   `.imStatusBarEdge()` adds no inset (`ScrollEdgeTests`: a scroll view's
   content starts at the 62 pt safe-area top with and without it, laid out in
   swift-snapshot-testing's off-screen window — the soft edge itself is drawn

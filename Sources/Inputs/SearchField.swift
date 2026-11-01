@@ -12,7 +12,7 @@ import UIKit
 /// `text` when tapped, matching iOS's stock search-bar idiom.
 ///
 /// As with `IMTextField`, VoiceOver names the field by its placeholder,
-/// filled or empty.
+/// filled or empty, and `.imFocused(_:equals:)` binds its focus.
 ///
 /// Shadows nothing — `IMSearchField` is not in the SwiftUI namespace.
 public struct IMSearchField: View {
@@ -27,6 +27,7 @@ public struct IMSearchField: View {
 
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.imFieldFocus) private var focus
 
     /// Creates a search field. `autofocus` decides whether the field takes
     /// focus on appear and where the caret lands (the same
@@ -107,6 +108,7 @@ public struct IMSearchField: View {
                 ),
                 autofocus: autofocus,
                 focusToken: focusToken,
+                focus: focus,
                 onFocusChange: { isFocused = $0 },
                 onSubmit: onSubmit
             )

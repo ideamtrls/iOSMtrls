@@ -81,6 +81,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMSecureField``
 - ``IMSearchField``
 - ``IMTextFieldAutofocus``
+- ``SwiftUICore/View/imFocused(_:equals:)``
 - ``IMTextEditor``
 - ``IMFieldLabel``
 - ``IMSlider``

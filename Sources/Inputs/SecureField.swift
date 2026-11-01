@@ -9,7 +9,7 @@ import UIKit
 /// users can verify what they typed before submitting.
 ///
 /// As with `IMTextField`, VoiceOver names the field by its placeholder,
-/// filled or empty.
+/// filled or empty, and `.imFocused(_:equals:)` binds its focus.
 ///
 /// The design system's counterpart to SwiftUI's `SecureField`.
 public struct IMSecureField: View {
@@ -23,6 +23,7 @@ public struct IMSecureField: View {
     @State private var focusToken: Int = 0
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.imFieldFocus) private var focus
 
     /// Creates a secure field. `autofocus` decides whether the field takes
     /// focus on appear and where the caret lands (the same
@@ -67,6 +68,7 @@ public struct IMSecureField: View {
                 ),
                 autofocus: autofocus,
                 focusToken: focusToken,
+                focus: focus,
                 onSubmit: onSubmit
             )
 

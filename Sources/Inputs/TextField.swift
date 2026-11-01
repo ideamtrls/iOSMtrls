@@ -15,7 +15,9 @@ import UIKit
 /// quietly until the user taps it — important when several fields or other
 /// controls share the screen. Pass `.caretAtEnd` or `.caretAtStart` to grab
 /// focus immediately on appear; `.caretAtStart` is the URL-editor-sheet
-/// pattern.
+/// pattern. To move focus from code — Return advancing a form to its next
+/// field — bind it with `.imFocused(_:equals:)`, this field's counterpart to
+/// SwiftUI's `.focused(_:equals:)`.
 ///
 /// Autocorrection follows SwiftUI's `.autocorrectionDisabled(_:)` modifier,
 /// read from the environment exactly as a stock `TextField` reads it. The
@@ -73,6 +75,7 @@ public struct IMTextField: View {
 
     @Environment(\.imTokens) private var tokens
     @Environment(\.autocorrectionDisabled) private var autocorrectionDisabled
+    @Environment(\.imFieldFocus) private var focus
 
     public var body: some View {
         row
@@ -99,6 +102,7 @@ public struct IMTextField: View {
                 ),
                 autofocus: autofocus,
                 focusToken: focusToken,
+                focus: focus,
                 onSubmit: onSubmit
             )
 
