@@ -162,10 +162,11 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     // The card the stack's own right swipe stepped back from, so a two-card
     // wrapping deck (where the new window reads both ways) steps back.
     @State private var swipedBackFrom: ID? = nil
-    // The lap each drawn card is on (absent is 0): a card going round between
-    // the top and the back of a deck no deeper than the window starts a new
-    // lap, which gives it a fresh identity. See `IMCardStackPass`.
+    // The lap each drawn card is on, and the next unused one. A card entering
+    // the window (or going round a deck no deeper than it) starts a new lap,
+    // so no identity is drawn twice. See `IMCardStackPass`.
     @State private var laps: [ID: Int] = [:]
+    @State private var nextLap = 0
     // The top card as of the settled window, so it can still be drawn when
     // it leaves (a forward step can take it out of the window entirely).
     @State private var settledTop: Shown? = nil
@@ -327,7 +328,9 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         return Departure(shown: top, toward: pass.leavesToward)
     }
 
-    /// A departing card's exit finished: stop drawing it.
+    /// A departing card's exit finished: stop drawing it. SwiftUI may still
+    /// fade its view out for a moment; its key is never drawn again, so a
+    /// card coming back gets a view of its own.
     private func departed(_ key: IMCardStackPass<ID>.Card) {
         departures.removeAll { $0.shown.key == key }
     }
@@ -373,14 +376,16 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     }
 
     /// Which instance of each drawn card this render draws after `step`,
-    /// and whether the old top leaves.
+    /// and whether the old top leaves. Event mode never steps: it draws its
+    /// window as it stands, every card on lap 0.
     private func pass(to windowIDs: [ID], step: IMCardStackStep?) -> IMCardStackPass<ID> {
-        IMCardStackPass(
-            from: Array(settledWindow.prefix(visibleDepth)),
-            to: Array(windowIDs.prefix(visibleDepth)),
+        let drawn = Array(windowIDs.prefix(visibleDepth))
+        return IMCardStackPass(
+            from: isBound ? Array(settledWindow.prefix(visibleDepth)) : drawn,
+            to: drawn,
             step: step,
             laps: laps,
-            departing: Set(departures.map(\.shown.key))
+            nextLap: nextLap
         )
     }
 
@@ -399,6 +404,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
             departures.append(departure)
         }
         laps = pass.laps
+        nextLap = pass.nextLap
         if let key = pass.cards.first, let index = windowIndices.first {
             settledTop = Shown(key: key, item: items[index])
         } else {
@@ -877,14 +883,17 @@ enum IMCardStackStep: Equatable {
 }
 
 /// Which instance of each card a bound stack draws after a step, and
-/// whether the old top leaves. A card keeps its identity as it moves
-/// through the window, except one going round between the top and the back
-/// of a deck no deeper than the window: it starts a new lap, which gives it
-/// a fresh identity. So on a step forward the old instance leaves the top
-/// the way any top card does (flying off to the left) while a new one fades
-/// in at the back, and on a step back the old instance fades from the back
-/// while a new one comes in on top. A card coming back while its old
-/// instance is still flying off starts a new lap too.
+/// whether the old top leaves. A card keeps its identity while it stays in
+/// the drawn window. Each time a card enters the window it starts a new lap,
+/// taken from a counter that only goes up, so **no identity is ever drawn
+/// twice**: a card coming back can never meet a view of its own that is
+/// still on its way out (a departure flying off, or one SwiftUI is still
+/// fading out after it went), which would hand it that view's `@State`. A
+/// card going round between the top and the back of a deck no deeper than
+/// the window starts a new lap too, without leaving: on a step forward its
+/// old instance leaves the top the way any top card does (flying off to the
+/// left) while the new one fades in at the back, and on a step back the old
+/// instance fades from the back while the new one comes in on top.
 struct IMCardStackPass<ID: Hashable> {
     /// A drawn card's identity: its id and the lap it's on.
     struct Card: Hashable {
@@ -900,25 +909,30 @@ struct IMCardStackPass<ID: Hashable> {
     /// Right on a step back (only a one-deep stack's old top leaves then),
     /// left otherwise.
     let leavesToward: IMCardStackSwipeDirection
-    /// The laps to carry into the next render, for the drawn cards (absent
-    /// is 0).
+    /// The laps to carry into the next render, for the drawn cards only.
     let laps: [ID: Int]
+    /// The lap the next card to enter (or go round) starts.
+    let nextLap: Int
 
     /// The pass for `step` from the drawn window `old` to `new`, given the
-    /// laps the cards were on and the cards still flying off.
-    init(from old: [ID], to new: [ID], step: IMCardStackStep?, laps: [ID: Int], departing: Set<Card> = []) {
+    /// laps the drawn cards are on and the next unused lap. A card in both
+    /// windows keeps its lap (0 when it has none, as in event mode, which
+    /// passes the same window twice); every other card in `new` takes the
+    /// next lap.
+    init(from old: [ID], to new: [ID], step: IMCardStackStep?, laps: [ID: Int], nextLap: Int) {
         let wentRound: ID? = switch step {
         case .forward?: old.first.flatMap { new.dropFirst().contains($0) ? $0 : nil }
         case .back?: new.first.flatMap { old.dropFirst().contains($0) ? $0 : nil }
         default: nil
         }
-        var carried = laps.filter { new.contains($0.key) }
-        if let wentRound {
-            carried[wentRound, default: 0] += 1
-        }
+        var carried: [ID: Int] = [:]
+        var next = nextLap
         for id in new {
-            while departing.contains(Card(id: id, lap: carried[id] ?? 0)) {
-                carried[id, default: 0] += 1
+            if old.contains(id), id != wentRound {
+                carried[id] = laps[id] ?? 0
+            } else {
+                carried[id] = next
+                next += 1
             }
         }
         let cards = new.map { Card(id: $0, lap: carried[$0] ?? 0) }
@@ -927,6 +941,7 @@ struct IMCardStackPass<ID: Hashable> {
         self.leaving = oldTop.flatMap { cards.contains($0) ? nil : $0 }
         self.leavesToward = step == .back ? .right : .left
         self.laps = carried
+        self.nextLap = next
     }
 }
 
