@@ -1,8 +1,12 @@
 import SwiftUI
 import iOSMtrls
 
+/// Bottom room the month and years views leave so their last content clears
+/// the FAB.
+@MainActor let calendarFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
+
 /// Calendar scene root: a single-month calendar (the landing view) whose day
-/// taps reveal that day's events inline beneath the grid, plus a
+/// taps show that day's agenda as a timeline beneath the grid, plus a
 /// year-sectioned months view the FAB's Years tile swaps in — two root views
 /// exchanged with `imInstantSwitch`, like Social's Feed/Alerts. Nothing
 /// pushes, so the scene owns no `NavigationStack` (the Account precedent). All
@@ -18,7 +22,7 @@ public struct CalendarScene: View {
         var defaultDate: Date
     }
 
-    /// The scene's two root views, swapped by the FAB's Years/Current tiles.
+    /// The scene's two root views, swapped by the FAB's Years/Month tiles.
     private enum SceneView {
         case month
         case months
@@ -86,7 +90,7 @@ public struct CalendarScene: View {
             month: displayedMonth,
             eventCounts: CalendarDates.eventCounts(for: events),
             selectedDate: shownDate,
-            events: eventsOnShownDate,
+            events: events,
             onSelectDay: { day in
                 shownDate = CalendarDates.startOfDay(day)
             },
@@ -98,7 +102,7 @@ public struct CalendarScene: View {
 
     // MARK: - FAB menu
 
-    /// The `[Add Event, Today]` actions row over the `[Current, Years, Exit]`
+    /// The `[Add Event, Today]` actions row over the `[Month, Years, Exit]`
     /// nav row.
     private var fabMenu: some View {
         IMActionGrid {
@@ -126,12 +130,12 @@ public struct CalendarScene: View {
         )
     }
 
-    /// The Current home tile swaps back to the month view (instant, tab-bar
-    /// style, matching the other scenes' view tiles); Years swaps in the
+    /// The Month tile swaps back to the month view (instant, tab-bar style,
+    /// matching the other scenes' view tiles); Years swaps in the
     /// year-sectioned months view; Exit dismisses the whole scene.
     private var navRow: some View {
         IMActionGridRow(
-            IMActionGridButton(systemImage: "calendar", title: "Current") {
+            IMActionGridButton(systemImage: "calendar", title: "Month") {
                 resetToMonthView()
             },
             // Swaps in the months view, opened at the displayed month's year.
@@ -152,7 +156,7 @@ public struct CalendarScene: View {
 
     /// Year-sectioned months list — the scene's second root view, not a panel
     /// (no push, no back chip). Picking a month sets the displayed month and
-    /// swaps back to the month view; the FAB's Current tile is the other way
+    /// swaps back to the month view; the FAB's Month tile is the other way
     /// back.
     private var monthsView: some View {
         CalendarMonthsPicker(
@@ -174,12 +178,6 @@ public struct CalendarScene: View {
     }
 
     // MARK: - Derived state
-
-    private var eventsOnShownDate: [EventData] {
-        events
-            .filter { CalendarDates.isSameDay($0.date, shownDate) }
-            .sorted { $0.date < $1.date }
-    }
 
     private var isShownDateToday: Bool {
         CalendarDates.calendar.isDateInToday(shownDate)
@@ -205,7 +203,7 @@ public struct CalendarScene: View {
 
     // MARK: - Actions
 
-    /// The Current home tile — swaps back to the month view, instantly
+    /// The Month tile — swaps back to the month view, instantly
     /// (tab-bar style), matching the view-tile convention in the other
     /// scenes. The menu dismissal stays outside the wrap so it still fades
     /// over the already-settled scene.

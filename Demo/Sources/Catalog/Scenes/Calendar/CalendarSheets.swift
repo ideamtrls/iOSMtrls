@@ -2,10 +2,11 @@ import SwiftUI
 import iOSMtrls
 
 /// Dual-mode event editor: edit (Save writes back, Delete removes) and new
-/// (empty draft, Save appends, no Delete button). New drafts pre-fill 9:00 on
-/// the provided default day (the selected day). Non-self-labeling inputs carry
-/// an `IMFieldLabel` micro-label; the `.imRow` DatePicker labels itself. The
-/// draft is seeded in init — the sheet content is recreated on each present.
+/// (empty draft, Save appends, no Delete button). New drafts pre-fill
+/// 9:00–10:00 on the Home calendar on the provided default day (the selected
+/// day). Non-self-labeling inputs carry an `IMFieldLabel` micro-label; the
+/// `.imRow` DatePicker labels itself. The draft is seeded in init — the sheet
+/// content is recreated on each present.
 struct EventSheetView: View {
     @State private var draft: EventData
     private let isNew: Bool
@@ -24,10 +25,12 @@ struct EventSheetView: View {
         } else {
             let day = CalendarDates.startOfDay(defaultDate)
             let at9 = CalendarDates.calendar.date(bySettingHour: 9, minute: 0, second: 0, of: day) ?? day
+            let at10 = CalendarDates.calendar.date(byAdding: .hour, value: 1, to: at9) ?? at9
             _draft = State(initialValue: EventData(
                 title: "",
-                date: at9,
-                location: ""
+                start: at9,
+                end: at10,
+                calendar: .home
             ))
             isNew = true
         }
@@ -51,7 +54,7 @@ struct EventSheetView: View {
                 IMTextField(text: $draft.title, placeholder: "Title")
             }
 
-            DatePicker("When", selection: $draft.date, displayedComponents: [.date, .hourAndMinute])
+            DatePicker("When", selection: $draft.start, displayedComponents: [.date, .hourAndMinute])
                 .datePickerStyle(.imRow)
 
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {

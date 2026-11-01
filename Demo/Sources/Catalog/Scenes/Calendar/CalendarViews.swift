@@ -1,29 +1,32 @@
 import SwiftUI
 import iOSMtrls
 
-/// Calendar landing view: one month at a time with the selected day's events
-/// listed inline below. An `IMPageHeader` month title sits over a flat,
-/// full-bleed `IMTheme.Surface.primary` band holding the `IMCalendar`, so
-/// the grid reads as the same kind of surface as the event rows below rather
-/// than sitting bare on the page; under the band, an `IMSectionHeader` names
-/// the selected day and its events render as a bare stack of flat full-width
-/// `IMListRow`s. Each event row carries the event title with the
-/// location as its subtitle and trails a mono-digit time label (an
-/// `IMEmptyState` stands in for a clear day). The
-/// whole view is one `ScrollView` so small screens and large Dynamic Type stay
-/// reachable. Content clears the top safe area — no title band, no pinned
-/// chrome, no cards. Tapping a day hands it back through `onSelectDay`, which
-/// re-points the highlight and this list; tapping an event calls
-/// `onSelectEvent`. Pure — the scene root owns the displayed month, the
-/// selected day, and the events.
+/// Gap between an agenda entry's title and its detail line — the library
+/// rows' title/subtitle gap, so an entry reads as one block of text.
+private let agendaTitleDetailSpacing: CGFloat = 2
+
+/// The now rule's thickness: twice a hairline, so the red line reads at a
+/// glance without competing with the rail.
+private let nowRuleWidth: CGFloat = IMTheme.hairlineWidth * 2
+
+// MARK: - Month view
+
+/// Calendar landing view: one month at a time with the selected day's agenda
+/// below. An `IMPageHeader` month title sits over a flat, full-bleed
+/// `IMTheme.Surface.primary` band holding the `IMCalendar`; under the band,
+/// `DayAgenda` names the selected day and draws its agenda as a timeline. The
+/// whole view is one `ScrollView`, softened under the status bar, so small
+/// screens and large text stay reachable. Tapping a day hands it back
+/// through `onSelectDay`; tapping an event calls `onSelectEvent`. Pure — the
+/// scene root owns the displayed month, the selected day, and the events.
 struct CalendarLandingView: View {
     /// The month on screen — a month-start date owned by the scene root.
     let month: Date
     let eventCounts: [Date: Int]
     /// The selected day (start-of-day) — highlighted in the grid and headlined
-    /// over the inline events list.
+    /// over the agenda.
     let selectedDate: Date
-    /// The selected day's events, pre-sorted by time by the scene root.
+    /// Every event; the agenda picks out the selected day's.
     let events: [EventData]
     let onSelectDay: (Date) -> Void
     let onSelectEvent: (EventData) -> Void
@@ -33,77 +36,165 @@ struct CalendarLandingView: View {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
                 IMPageHeader(CalendarDates.monthTitle(month))
                     .padding(.horizontal, IMTheme.Spacing.lg)
-                IMCalendar(
-                    month: month,
-                    selection: Binding(
-                        get: { selectedDate },
-                        set: { onSelectDay($0) }
-                    ),
-                    markers: { eventCounts[CalendarDates.startOfDay($0)] ?? 0 }
-                )
-                .frame(maxWidth: .infinity)
-                .background(IMTheme.Surface.primary)
-                eventsSection
+                monthGrid
+                DayAgenda(day: selectedDate, events: events, onSelectEvent: onSelectEvent)
+                    .padding(.horizontal, IMTheme.Spacing.lg)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, IMTheme.Spacing.xxl * 2)
+            .padding(.bottom, calendarFabClearance)
         }
+        .imStatusBarEdge()
     }
 
-    /// The selected day's heading over its time-sorted events — a bare stack of
-    /// flat rows, each a title, location subtitle, and trailing mono-digit
-    /// time, or an empty state when the day is clear.
-    private var eventsSection: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            IMSectionHeader(CalendarDates.dayHeading(for: selectedDate))
-                .padding(.horizontal, IMTheme.Spacing.lg)
+    /// The month grid on a flat, full-bleed band. The calendar pads itself,
+    /// so the band adds nothing but the surface.
+    private var monthGrid: some View {
+        IMCalendar(
+            month: month,
+            selection: Binding(
+                get: { selectedDate },
+                set: { onSelectDay($0) }
+            ),
+            markers: { eventCounts[CalendarDates.startOfDay($0)] ?? 0 }
+        )
+        .frame(maxWidth: .infinity)
+        .background(IMTheme.Surface.primary)
+    }
+}
 
-            if events.isEmpty {
-                IMEmptyState(
-                    "Nothing scheduled",
-                    systemImage: "calendar",
-                    description: "No events on this day."
-                )
-                .frame(maxWidth: .infinity)
-                .padding(.top, IMTheme.Spacing.lg)
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(events) { event in
-                        Button {
-                            onSelectEvent(event)
-                        } label: {
-                            IMListRow(
-                                title: event.title,
-                                subtitle: event.location.isEmpty ? nil : event.location,
-                                trailing: {
-                                    Text(event.timeLabel)
-                                        .font(.caption.monospacedDigit())
-                                        .foregroundStyle(IMTheme.Text.secondary)
-                                }
-                            )
-                        }
-                        .buttonStyle(.plain)
-                    }
+// MARK: - Day agenda
+
+/// The selected day's heading over its agenda: a timeline card of the day's
+/// events (all-day first, then by start), with the now marker placed among
+/// them on today — or an empty state on a clear day. The agenda refreshes
+/// each minute, so the now marker keeps up with the clock.
+struct DayAgenda: View {
+    let day: Date
+    let events: [EventData]
+    let onSelectEvent: (EventData) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            IMSectionHeader(CalendarDates.dayHeading(for: day))
+
+            TimelineView(.everyMinute) { context in
+                let entries = AgendaEntry.agenda(for: day, events: events, now: context.date)
+                if entries.isEmpty {
+                    IMEmptyState(
+                        "Nothing scheduled",
+                        systemImage: "calendar",
+                        description: "No events on this day."
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.top, IMTheme.Spacing.lg)
+                } else {
+                    AgendaTimeline(entries: entries, onSelectEvent: onSelectEvent)
+                        .imCard(padding: .imBlock)
                 }
             }
         }
     }
 }
 
+/// A day's agenda entries on an `IMTimeline` rail: each event a dot in its
+/// color beside its title and time line (tapping it calls `onSelectEvent`),
+/// and the now entry a red dot beside the current time.
+struct AgendaTimeline: View {
+    let entries: [AgendaEntry]
+    let onSelectEvent: (EventData) -> Void
+
+    var body: some View {
+        IMTimeline(entries) { entry in
+            switch entry {
+            case .event(let event):
+                IMTimelineDot(tint: event.tint)
+            case .now:
+                IMTimelineDot(tint: IMTheme.Semantic.destructive)
+            }
+        } content: { entry in
+            switch entry {
+            case .event(let event):
+                Button {
+                    onSelectEvent(event)
+                } label: {
+                    AgendaEventLabel(event: event)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            case .now(let now):
+                AgendaNowLabel(now: now)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// An event's agenda text: the title over "9:00 – 9:45 AM · Room 4B" (or
+/// "All day · …").
+struct AgendaEventLabel: View {
+    let event: EventData
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: agendaTitleDetailSpacing) {
+            Text(event.title)
+                .font(IMTheme.Typography.rowTitle)
+                .foregroundStyle(IMTheme.Text.primary)
+            Text(event.agendaDetail)
+                .font(IMTheme.Typography.caption.monospacedDigit())
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
+    }
+}
+
+/// The now entry's text: "Now · 2:41 PM" in red, with a red rule running to
+/// the trailing edge the way a day view draws the current time. It takes a
+/// row title's line height, so it centers on its rail marker the way an
+/// event's title does.
+struct AgendaNowLabel: View {
+    let now: Date
+
+    private var time: String {
+        now.formatted(date: .omitted, time: .shortened)
+    }
+
+    var body: some View {
+        ZStack {
+            // A row title's line height, so the label centers on the marker.
+            Text(verbatim: " ")
+                .font(IMTheme.Typography.rowTitle)
+                .hidden()
+            HStack(spacing: IMTheme.Spacing.sm) {
+                Text("Now · \(time)")
+                    .font(IMTheme.Typography.caption.weight(.semibold).monospacedDigit())
+                    // The time keeps its one line; the rule takes what's left.
+                    .layoutPriority(1)
+                Rectangle()
+                    .frame(height: nowRuleWidth)
+            }
+            .foregroundStyle(IMTheme.Semantic.destructive)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Now, \(time)")
+    }
+}
+
+// MARK: - Years view
+
 /// Months picker — the scene's second root view (NOT a panel: no push, no
-/// back chip; the FAB's Years/Current tiles swap it in and out). Deliberately
+/// back chip; the FAB's Years/Month tiles swap it in and out). Deliberately
 /// headerless — the `IMSectionHeader` year sections are its only titling: a
 /// flat list of years, each an `IMSectionHeader` with the year over that
 /// year's twelve months as a bare stack of full-width `IMListRow`s — no
 /// cards. Years run three back through three forward of the current year.
-/// The row for the displayed month carries the selection ring; tapping a
-/// month hands its start date to `onPickMonth`. The list opens scrolled to
-/// the displayed month's year. Pure — the scene owns the displayed month and
-/// the view swap.
+/// The displayed month carries a trailing checkmark; tapping a month hands
+/// its start date to `onPickMonth`. The list opens scrolled to the displayed
+/// month's year, below the status bar, and softens content scrolled under
+/// it. Pure — the scene owns the displayed month and the view swap.
 struct CalendarMonthsPicker: View {
     /// The month currently on screen — its year seeds the scroll and its
-    /// month marks the selected row.
+    /// month carries the checkmark.
     let displayedMonth: Date
     let onPickMonth: (Date) -> Void
 
@@ -119,37 +210,60 @@ struct CalendarMonthsPicker: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
+            LazyVStack(alignment: .leading, spacing: 0) {
                 ForEach(CalendarDates.pickerYears, id: \.self) { year in
+                    // The gap above each year is part of its scroll target,
+                    // so a year scrolled to the top rests a section's space
+                    // below the status bar, with the year before it tucked
+                    // under the status bar's soft edge.
                     yearSection(year)
+                        .padding(.top, IMTheme.Spacing.xl)
                 }
             }
             .scrollTargetLayout()
-            .padding(.top, IMTheme.Spacing.md)
-            .padding(.bottom, IMTheme.Spacing.xxl)
+            .padding(.bottom, calendarFabClearance)
         }
         .scrollPosition(id: $scrolledYear, anchor: .top)
+        .imStatusBarEdge()
     }
 
     /// One year: an `IMSectionHeader` over its twelve flat month rows.
     private func yearSection(_ year: Int) -> some View {
-        let months = CalendarDates.monthsInYear(year)
-        return VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
             IMSectionHeader(String(year))
                 .padding(.horizontal, IMTheme.Spacing.lg)
             VStack(spacing: 0) {
-                ForEach(months, id: \.self) { month in
-                    Button {
-                        onPickMonth(month)
-                    } label: {
-                        IMListRow(
-                            title: CalendarDates.monthName(month),
-                            isSelected: CalendarDates.isSameMonth(month, displayedMonth)
-                        )
-                    }
-                    .buttonStyle(.plain)
+                ForEach(CalendarDates.monthsInYear(year), id: \.self) { month in
+                    MonthRow(
+                        month: month,
+                        isDisplayed: CalendarDates.isSameMonth(month, displayedMonth),
+                        onPick: { onPickMonth(month) }
+                    )
                 }
             }
         }
+    }
+}
+
+/// One month in the years view: the month's name, with a trailing checkmark
+/// when it is the displayed month.
+private struct MonthRow: View {
+    let month: Date
+    let isDisplayed: Bool
+    let onPick: () -> Void
+
+    var body: some View {
+        Button(action: onPick) {
+            IMListRow(title: CalendarDates.monthName(month)) {
+                if isDisplayed {
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.tint)
+                        .accessibilityHidden(true)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(isDisplayed ? .isSelected : [])
     }
 }
