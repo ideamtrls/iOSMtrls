@@ -62,7 +62,7 @@ struct TextEditorPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads the current text as a text editor. The placeholder is drawn over the editor but ignores touches and isn't a separate element, so pair the editor with an `IMFieldLabel` when its purpose isn't obvious."),
+        .voiceOver("Reads the current text as a text editor, named by its placeholder whether the editor is empty or filled. The placeholder is drawn over the editor but ignores touches and is hidden from VoiceOver, so it is one element, not two. With no placeholder the editor has no name, so pair it with an `IMFieldLabel`."),
         .dynamicType("Text uses the body style and scales with text size. The editor's height range is in fixed points, so very large text scrolls sooner."),
         .touchTarget("Tapping anywhere in the block, including its padding and the placeholder, focuses the editor."),
         .reduceMotion("No motion."),

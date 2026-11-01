@@ -83,6 +83,8 @@ public struct IMTextEditor: View {
                 .padding(.vertical, editorVerticalInset)
                 .frame(minHeight: minHeight, maxHeight: maxHeight)
                 .focused($isFocused)
+                // Named by its placeholder, filled or empty, like the text fields.
+                .accessibilityLabel(placeholder.isEmpty ? "" : placeholder)
 
             if text.isEmpty && !placeholder.isEmpty {
                 Text(placeholder)
@@ -98,6 +100,8 @@ public struct IMTextEditor: View {
                     // that intrinsic top explicitly.
                     .padding(.vertical, editorVerticalInset + editorInternalTopInset)
                     .allowsHitTesting(false)
+                    // The editor's label already says it: one element, not two.
+                    .accessibilityHidden(true)
             }
         }
     }

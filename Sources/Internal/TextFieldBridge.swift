@@ -341,15 +341,24 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
         // field with `.imFocused` has a `focus`; without either, these are
         // no-ops.
         func textFieldDidBeginEditing(_ textField: UITextField) {
-            parent.onFocusChange?(true)
+            notifyFocusChange(true)
             guard let focus = parent.focus else { return }
             lastBoundFocus = true
             focus.editingChanged(true)
         }
 
         func textFieldDidEndEditing(_ textField: UITextField) {
-            parent.onFocusChange?(false)
+            notifyFocusChange(false)
             releaseFocus(of: textField)
+        }
+
+        /// Reports focus to `onFocusChange` one main-actor turn later, the
+        /// deferral the binding writes use: a field removed during a SwiftUI
+        /// update stops editing inside it, where a state write isn't allowed.
+        /// Turns run in order, so a begin and end keep their order.
+        private func notifyFocusChange(_ isFocused: Bool) {
+            guard parent.onFocusChange != nil else { return }
+            Task { @MainActor [weak self] in self?.parent.onFocusChange?(isFocused) }
         }
 
         /// Clears the `.imFocused` binding for a field that stopped editing —
