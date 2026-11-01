@@ -54,7 +54,7 @@ public struct CalendarScene: View {
     public var body: some View {
         rootContent
             .imToast(item: $toast)
-            .imSheet(isPresented: eventSheetPresented, title: eventSheetTitle) {
+            .imSheet(isPresented: eventSheetPresented, title: eventSheetTitle, surface: .page) {
                 if let context = eventSheet {
                     EventSheetView(
                         event: context.event,
