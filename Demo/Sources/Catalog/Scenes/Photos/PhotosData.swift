@@ -50,6 +50,20 @@ struct PhotoItem: Identifiable, Hashable {
         takenAt.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "en_US")))
     }
 
+    /// The detail's caption, e.g. "Saturday, October 10 \u{00B7} 7:42 AM", in a fixed
+    /// en_US format like the rest of the scene's dates.
+    var captionDate: String {
+        let en = Locale(identifier: "en_US")
+        let day = takenAt.formatted(.dateTime.weekday(.wide).month(.wide).day().locale(en))
+        let time = takenAt.formatted(.dateTime.hour().minute().locale(en))
+        return "\(day) \u{00B7} \(time)"
+    }
+
+    /// The Info sheet's date row, e.g. "October 10, 2026".
+    var fullDate: String {
+        takenAt.formatted(.dateTime.month(.wide).day().year().locale(Locale(identifier: "en_US")))
+    }
+
     /// VoiceOver name: place and date, e.g. "Kyoto, October 10, 2026".
     var accessibilityName: String {
         let date = takenAt.formatted(.dateTime.month(.wide).day().year().locale(Locale(identifier: "en_US")))

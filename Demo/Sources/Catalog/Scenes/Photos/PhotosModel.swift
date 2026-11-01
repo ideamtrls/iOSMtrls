@@ -55,6 +55,10 @@ enum PhotosMenuContext: Equatable {
     /// The open detail, carrying the photo it shows.
     case detail(Int)
     case selecting
+
+    var isDetail: Bool {
+        if case .detail = self { true } else { false }
+    }
 }
 
 /// What the FAB menu draws, captured when it opens so its rows hold still
@@ -164,7 +168,7 @@ final class PhotosModel {
         return PhotosMenuState(
             context: context,
             hasSelection: !selectedIDs.isEmpty,
-            allFavorites: selectionIsAllFavorites,
+            allFavorites: context.isDetail ? detailPhoto?.isFavorite == true : selectionIsAllFavorites,
             allSelected: isAllShownSelected,
             hasShownPhotos: !photosOnScreen(for: context).isEmpty,
             hasAlbums: !albums.isEmpty

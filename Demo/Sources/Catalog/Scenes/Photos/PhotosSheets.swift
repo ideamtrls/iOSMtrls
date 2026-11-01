@@ -45,3 +45,52 @@ struct PhotosAlbumSheet: View {
         AlbumCover(photo: model.cover(of: album), size: 44, cornerRadius: IMTheme.Radius.sm)
     }
 }
+
+/// The Info sheet's content: three groups, each a section header over a bare
+/// card of stacked rows (the library's row-card recipe). The title comes from
+/// `.imSheet(title:)`.
+struct PhotoInfoSheet: View {
+    let photo: PhotoItem
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
+                group("Details") {
+                    LabeledContent("Date", value: photo.fullDate)
+                    LabeledContent("Place", value: photo.place.detail)
+                    LabeledContent("Size", value: "\(photo.pixelSize) \u{00B7} \(photo.fileSize)")
+                }
+                group("Camera") {
+                    LabeledContent("Camera", value: photo.camera)
+                    LabeledContent("Lens", value: photo.lens)
+                    LabeledContent("Exposure", value: photo.exposure)
+                }
+                VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                    IMSectionHeader("Keywords")
+                    IMFlowLayout {
+                        ForEach(photo.keywords, id: \.self) { word in
+                            IMTag(word)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("Keywords")
+                    .accessibilityValue(photo.keywords.formatted(.list(type: .and)))
+                }
+            }
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .padding(.bottom, IMTheme.Spacing.lg)
+        }
+    }
+
+    private func group<Rows: View>(_ title: String, @ViewBuilder rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            IMSectionHeader(title)
+            VStack(spacing: 0) {
+                rows()
+            }
+            .imCard()
+            .labeledContentStyle(.imRow)
+        }
+    }
+}

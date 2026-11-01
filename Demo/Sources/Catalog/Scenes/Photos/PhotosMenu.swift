@@ -4,8 +4,8 @@ import iOSMtrls
 /// The FAB's actions grid, contextual to where the scene stood when it
 /// opened (`model.menuState` is frozen at that moment, so the rows hold still
 /// while the menu fades out under the action it ran). Select mode gets the
-/// batch rows; the open detail gets `[Add to Album, Delete]` for the photo it
-/// shows; an open album gets `[Select, Delete Album]`; the Library root leads
+/// batch rows; the open detail gets `[Info, Favorite]` over `[Add to Album,
+/// Delete]` for the photo it shows; an open album gets `[Select, Delete Album]`; the Library root leads
 /// its nav row with Select; every context ends in the `[Library, Albums,
 /// Exit]` nav row.
 struct PhotosMenu: View {
@@ -20,9 +20,22 @@ struct PhotosMenu: View {
             switch state.context {
             case .detail(let id):
                 IMActionGridRow(
+                    IMActionGridButton(systemImage: "info.circle", title: "Info") {
+                        model.showInfo(id)
+                    },
+                    IMActionGridButton(
+                        systemImage: state.allFavorites ? "heart.fill" : "heart",
+                        title: "Favorite",
+                        active: state.allFavorites
+                    ) {
+                        model.toggleFavorite([id])
+                    }
+                )
+                IMActionGridRow(
                     IMActionGridButton(systemImage: "rectangle.stack.badge.plus", title: "Add to Album") {
                         model.presentAddToAlbum([id])
-                    },
+                    }
+                    .disabled(!state.hasAlbums),
                     IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) {
                         model.confirmDelete([id])
                     }

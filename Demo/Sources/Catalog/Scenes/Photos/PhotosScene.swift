@@ -35,6 +35,9 @@ public struct PhotosScene: View {
         .imSheet(isPresented: $model.showingAlbumSheet, height: .content, title: "Add to Album") {
             PhotosAlbumSheet(model: model)
         }
+        .imSheet(item: $model.infoPhoto, height: .content, title: "Info") { photo in
+            PhotoInfoSheet(photo: photo)
+        }
         // After the sheets, so the alert covers them.
         .imAlert(item: $model.alert)
         .imFloatingActions(
@@ -76,12 +79,7 @@ public struct PhotosScene: View {
         case .detail(let ids):
             // The detail supplies its own panel chrome, so its title follows
             // the carousel and its backdrop runs behind the bar.
-            PhotoDetailView(
-                ids: ids,
-                photos: model.photos,
-                index: $model.detailIndex,
-                onToggleFavorite: { model.toggleFavorite([$0]) }
-            )
+            PhotoDetailView(ids: ids, model: model)
         }
     }
 }
