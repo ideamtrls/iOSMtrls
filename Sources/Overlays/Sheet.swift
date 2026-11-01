@@ -3,9 +3,9 @@ import SwiftUI
 // `.imSheet(isPresented:height:title:content:)` /
 // `.imSheet(item:height:title:content:)` — modal companion to `IMPanel`. A
 // content card with a drag handle that slides up from the bottom, optionally
-// titled under the handle; downward
-// drag-to-dismiss shares `.imActionsOverlay`'s dismiss-threshold token. Tap
-// outside the card also dismisses.
+// titled under the handle; downward drag-to-dismiss shares
+// `.imActionsOverlay`'s dismiss-threshold token. Tap outside the card also
+// dismisses.
 //
 // Attach `.imSheet(...)` to your scene-root view so the card rides the bottom
 // edge of the screen and the tap-catcher covers the full surface — attaching
@@ -49,7 +49,9 @@ extension View {
     /// content starts below it and scrolls under it, softening and fading
     /// out as it reaches the title, so content never reads through it. Pass
     /// the content without a title of its own. `nil` (the default) leaves the
-    /// sheet untitled.
+    /// sheet untitled. Keep a presented sheet's title either nil or non-nil
+    /// for its whole presentation; switching rebuilds the content and resets
+    /// its state.
     ///
     /// ```swift
     /// .imSheet(isPresented: $showsHelp, height: .content, title: "Help") {
