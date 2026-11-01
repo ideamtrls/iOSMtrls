@@ -3,7 +3,7 @@ scope: The XcodeGen-driven demo catalog app — the split-view browser, CatalogC
 globs:
   - Demo/**
 keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, ActionsPages, ShowcasePages, ComponentPage, ExampleGroup, Example, ExamplePair, StagePair, flat and card pair, Surfaces group, example region, "// example:", "// end example", SourceRegions, "#filePath", folder reference, CodeBlock, Playground, PlaygroundRow, CodeBuilder, imRowPadding, hand-built rows, FoundationsRowTable, swiftLiteral, ComponentParameter, ParameterTable, AccessibilityNote, RelatedLinks, openEntry, Stage, StageLayout, floating, fullBleed, wide, fill, pageGutter, flat code region, leading icon column, no stage box, PageSection, OverlayDemoLauncher, catalogAutoPresent, catalogTarget, IMOverlayActivePreferenceKey, InspectionMenu, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogPresent, catalogShowsCode, Showcase, URLCache, XcodeGen, project.yml, app icon, adding a component page]
-updated: 2026-10-31
+updated: 2026-11-01
 ---
 
 # Demo
@@ -38,7 +38,7 @@ Category folders: `Foundations`, `Actions`, `Inputs`, `Selection`, `Navigation`,
 
 - **`CatalogCategory`** (`Scaffold/CatalogCategory.swift`): `foundations, actions, inputs, selection, navigation, layout, lists, feedback, overlays, dataDisplay, showcase` — case order is sidebar order. Each has `title` ("Data display" — sentence case, like the section headers) and `systemImage`. `entries` switches to the category's `<Category>Pages.entries`.
 - **`ComponentEntry`** (`Scaffold/ComponentEntry.swift`): `id`, `category`, `title` (full component name, no abbreviations — also the nav title), `summary` (one line), `systemImage`, `keywords`, `related` (entry ids), and a `@ViewBuilder page:` builder (stored type-erased; `entry.page()` builds it). `Identifiable, Hashable` on `id`.
-- **Id convention**: lowerCamelCase of the title — "Button Styles" → `buttonStyles`, "Floating Action Button" → `floatingActionButton`, Showcase scenes take a `Scene` suffix so they never collide with a component ("Calendar" scene → `calendarScene`, "Now Playing" → `nowPlayingScene`). Pages link to related ids before those pages exist; unregistered ids are skipped by the Related section.
+- **Id convention**: lowerCamelCase of the title — "Button Styles" → `buttonStyles`, "Floating Action Button" → `floatingActionButton`, Showcase scenes take a `Scene` suffix so they never collide with a component ("Calendar" scene → `calendarScene`, "Photos" → `photosScene`, "Now Playing" → `nowPlayingScene`). Pages link to related ids before those pages exist; unregistered ids are skipped by the Related section.
 - **`CatalogRegistry`** (`@MainActor enum`): `all` (every category's entries in order) and `entry(id:)`. Debug asserts catch an entry listed under the wrong category and duplicate ids.
 
 ## The page scaffold — `ComponentPage`
