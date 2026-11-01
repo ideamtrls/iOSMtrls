@@ -365,10 +365,11 @@ final class MusicModel {
         }
     }
 
-    /// Repeat One plays the track again; otherwise playback moves on, or
+    /// Repeat One plays the track again, and so does Repeat All on a
+    /// one-entry queue, which never steps; otherwise playback moves on, or
     /// parks paused at 0:00 when nothing follows.
     private func trackEnded() {
-        if repeatMode == .one {
+        if repeatMode == .one || (wraps && queue.count == 1) {
             seek(to: 0)
             player?.play()
         } else if canGoForward {
