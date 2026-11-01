@@ -53,11 +53,13 @@ struct PhotosLibraryView: View {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                     header
-                    // Always there, so the chips hold still when a filter
-                    // comes up empty.
-                    Text(photoCount(photos.count))
+                    // Always laid out, so the chips hold still when a filter
+                    // comes up empty: at zero the line keeps its font and
+                    // height but shows nothing and is hidden from VoiceOver.
+                    Text(photos.isEmpty ? " " : photoCount(photos.count))
                         .font(.subheadline)
                         .foregroundStyle(IMTheme.Text.secondary)
+                        .accessibilityHidden(photos.isEmpty)
                         .libraryLoading(model.isLoading)
                 }
 

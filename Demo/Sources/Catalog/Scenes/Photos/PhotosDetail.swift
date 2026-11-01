@@ -79,6 +79,7 @@ struct PhotoDetailView: View {
                         url: photo.fullURL,
                         size: proxy.size.width,
                         cornerRadius: 0,
+                        accessibilityLabel: photo.accessibilityName,
                         fallback: {
                             IMSkeleton.rect(width: proxy.size.width, height: proxy.size.width, cornerRadius: 0)
                         }

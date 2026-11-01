@@ -324,13 +324,14 @@ final class PhotosModel {
         let indices = photos.indices.filter { targets.contains(photos[$0].id) }
         guard !indices.isEmpty else { return }
         let favorite = !indices.allSatisfy { photos[$0].isFavorite }
+        let changed = indices.filter { photos[$0].isFavorite != favorite }.count
         for index in indices {
             photos[index].isFavorite = favorite
         }
         showingMenu = false
         guard selecting != nil else { return }
         endSelecting()
-        let count = photoCount(indices.count)
+        let count = photoCount(changed)
         toast = favorite
             ? IMToast.Item(text: "Added \(count) to Favorites", systemImage: "heart.fill")
             : IMToast.Item(text: "Removed \(count) from Favorites", systemImage: "heart.slash.fill")
