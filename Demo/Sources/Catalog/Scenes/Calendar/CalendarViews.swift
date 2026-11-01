@@ -1,10 +1,6 @@
 import SwiftUI
 import iOSMtrls
 
-/// Gap between an agenda entry's title and its detail line — the library
-/// rows' title/subtitle gap, so an entry reads as one block of text.
-private let agendaTitleDetailSpacing: CGFloat = 2
-
 /// The now rule's thickness: twice a hairline, so the red line reads at a
 /// glance without competing with the rail.
 private let nowRuleWidth: CGFloat = IMTheme.hairlineWidth * 2
@@ -103,10 +99,11 @@ struct DayAgenda: View {
 }
 
 /// A day's agenda entries on an `IMTimeline` rail: each event a dot in its
-/// color beside its title and time line, the now entry a red dot beside the
-/// current time, and a compact agenda's closing count a quiet gray dot beside
-/// "+2 more". With `onSelectEvent`, tapping an event calls it; without, the
-/// events are read-only text, as in the day peek.
+/// color beside its title over "9:00 – 9:45 AM · Room 4B" (or "All day · …")
+/// in the library's `IMTimelineLabel`, with tabular digits; the now entry a
+/// red dot beside the current time, and a compact agenda's closing count a
+/// quiet gray dot beside "+2 more". With `onSelectEvent`, tapping an event
+/// calls it; without, the events are read-only text, as in the day peek.
 struct AgendaTimeline: View {
     let entries: [AgendaEntry]
     let onSelectEvent: ((EventData) -> Void)?
@@ -128,13 +125,15 @@ struct AgendaTimeline: View {
                     Button {
                         onSelectEvent(event)
                     } label: {
-                        AgendaEventLabel(event: event)
+                        IMTimelineLabel(title: event.title, subtitle: event.agendaDetail)
+                            .monospacedDigit()
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .contentShape(.rect)
                     }
                     .buttonStyle(.plain)
                 } else {
-                    AgendaEventLabel(event: event)
+                    IMTimelineLabel(title: event.title, subtitle: event.agendaDetail)
+                        .monospacedDigit()
                         .accessibilityElement(children: .combine)
                 }
             case .now(let now):
@@ -147,27 +146,9 @@ struct AgendaTimeline: View {
     }
 }
 
-/// An event's agenda text: the title over "9:00 – 9:45 AM · Room 4B" (or
-/// "All day · …").
-struct AgendaEventLabel: View {
-    let event: EventData
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: agendaTitleDetailSpacing) {
-            Text(event.title)
-                .font(IMTheme.Typography.rowTitle)
-                .foregroundStyle(IMTheme.Text.primary)
-            Text(event.agendaDetail)
-                .font(IMTheme.Typography.caption.monospacedDigit())
-                .foregroundStyle(IMTheme.Text.secondary)
-        }
-    }
-}
-
 /// The now entry's text: "Now · 2:41 PM" in red, with a red rule running to
-/// the trailing edge the way a day view draws the current time. It takes a
-/// row title's line height, so it centers on its rail marker the way an
-/// event's title does.
+/// the trailing edge the way a day view draws the current time. It declares
+/// its caption first line, so the row centers the red dot on it.
 struct AgendaNowLabel: View {
     let now: Date
 
@@ -176,51 +157,34 @@ struct AgendaNowLabel: View {
     }
 
     var body: some View {
-        AgendaRailLine {
-            HStack(spacing: IMTheme.Spacing.sm) {
-                Text("Now · \(time)")
-                    .font(IMTheme.Typography.caption.weight(.semibold).monospacedDigit())
-                    // The time keeps its one line; the rule takes what's left.
-                    .layoutPriority(1)
-                Rectangle()
-                    .frame(height: nowRuleWidth)
-            }
-            .foregroundStyle(IMTheme.Semantic.destructive)
+        HStack(spacing: IMTheme.Spacing.sm) {
+            Text("Now · \(time)")
+                .font(IMTheme.Typography.caption.weight(.semibold).monospacedDigit())
+                // The time keeps its one line; the rule takes what's left.
+                .layoutPriority(1)
+            Rectangle()
+                .frame(height: nowRuleWidth)
         }
+        .foregroundStyle(IMTheme.Semantic.destructive)
+        .imTimelineFirstLine(IMTheme.Typography.caption)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Now, \(time)")
     }
 }
 
-/// A compact agenda's closing entry: "+2 more" in quiet secondary text, on a
-/// row title's line so it centers on its gray rail dot. VoiceOver speaks the
-/// same words without the plus sign ("2 more").
+/// A compact agenda's closing entry: "+2 more" in quiet secondary text. It
+/// declares its caption first line, so the row centers the gray dot on it.
+/// VoiceOver speaks the same words without the plus sign ("2 more").
 struct AgendaMoreLabel: View {
     let count: Int
 
     var body: some View {
-        AgendaRailLine {
-            Text("+\(count) more")
-                .font(IMTheme.Typography.caption.weight(.semibold).monospacedDigit())
-                .foregroundStyle(IMTheme.Text.secondary)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(count) more")
-    }
-}
-
-/// Holds caption-sized rail text in a row title's line height, so it centers
-/// on its timeline marker the way an event's title does.
-private struct AgendaRailLine<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        ZStack(alignment: .leading) {
-            Text(verbatim: " ")
-                .font(IMTheme.Typography.rowTitle)
-                .hidden()
-            content
-        }
+        Text("+\(count) more")
+            .font(IMTheme.Typography.caption.weight(.semibold).monospacedDigit())
+            .foregroundStyle(IMTheme.Text.secondary)
+            .imTimelineFirstLine(IMTheme.Typography.caption)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(count) more")
     }
 }
 
