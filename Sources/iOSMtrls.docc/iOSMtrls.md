@@ -187,7 +187,8 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMTimeline``
 - ``IMTimelineRow``
 - ``IMTimelineDot``
-- ``IMTimelineRowStringLabel``
+- ``IMTimelineLabel``
+- ``SwiftUICore/View/imTimelineFirstLine(_:)``
 - ``IMTimelinePosition``
 - ``IMCardStack``
 - ``IMCardStackSwipeDirection``

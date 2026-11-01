@@ -121,7 +121,7 @@ text style, so every role scales with Dynamic Type.
 | --- | --- | --- |
 | `pageTitle` | `.title`, bold | ``IMPageHeader`` |
 | `sectionHeader` | `.callout`, semibold (16 pt at the default size) | ``IMSectionHeader``, and through it ``IMFieldLabel`` |
-| `rowTitle` | `.headline` | ``IMListRow`` titles, `.imRow` labeled content, picker and toggle row labels, ``IMSlider`` labels, the `.imBar` progress label, the `.imCard` disclosure header, ``IMTimelineRow`` titles, ``IMBanner`` titles |
+| `rowTitle` | `.headline` | ``IMListRow`` titles, `.imRow` labeled content, picker and toggle row labels, ``IMSlider`` labels, the `.imBar` progress label, the `.imCard` disclosure header, ``IMTimelineLabel`` titles, ``IMBanner`` titles |
 | `body` | `.body` | `.imRow` labeled-content values, `.imPrimary`, `.imSecondary`, and `.imGhost` button labels (each at its own weight) |
 | `caption` | `.caption` | List-row and timeline subtitles, banner messages, ``IMCardButton``, ``IMActionGridButton``, ``IMTag`` and ``IMChipGroup`` labels (semibold), the `.imSpinner` label, ``IMSlider`` text decorations |
 | `code` | `.footnote`, monospaced | Code and identifiers in your own views |

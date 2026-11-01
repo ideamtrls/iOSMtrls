@@ -154,13 +154,13 @@ iOS 26 draws its soft scroll-edge effect (a blur and fade of scrolled content) o
 
 ## Typography roles — `IMTokens.Typography`
 
-Six `Font` roles (`Sendable, Hashable`), each defaulting to its `IMTheme.Typography` static. Fonts are style tokens; **text colors are not** — they stay the locked `IMTheme.Text` colors, so an override re-fonts a site and leaves its color alone. Every library text site that renders one of these roles reads it from `@Environment(\.imTokens)` (string-label views like `IMListRowStringLabel`, `IMTimelineRowStringLabel`, `IMSliderDecorationView`, `IMActionGridButtonStringLabel` carry their own `tokens` read), so `.imTokens { $0.typography.<role> = … }` reaches each one:
+Six `Font` roles (`Sendable, Hashable`), each defaulting to its `IMTheme.Typography` static. Fonts are style tokens; **text colors are not** — they stay the locked `IMTheme.Text` colors, so an override re-fonts a site and leaves its color alone. Every library text site that renders one of these roles reads it from `@Environment(\.imTokens)` (string-label views like `IMListRowStringLabel`, `IMTimelineLabel`, `IMSliderDecorationView`, `IMActionGridButtonStringLabel` carry their own `tokens` read), so `.imTokens { $0.typography.<role> = … }` reaches each one:
 
 | Role | Read by |
 |---|---|
 | `pageTitle` | `IMPageHeader` (via `imHeaderTreatment`) |
 | `sectionHeader` | `IMSectionHeader` (via `imHeaderTreatment`), so also `IMFieldLabel`, `IMSection`'s header, and the catalog's page/group/sidebar headers |
-| `rowTitle` | `IMListRowStringLabel` title + `IMListRow`'s hidden two-line height placeholder (so the row height tracks the role), `IMRowLabeledContentStyle` label, `imPickerRowLabel()` (stepper, toggle, color/menu/date pickers), `IMSlider` label, `IMCardDisclosureGroupStyle` header, `IMTimelineRowStringLabel` title, banner title, `IMBarProgressViewStyle` label |
+| `rowTitle` | `IMListRowStringLabel` title + `IMListRow`'s hidden two-line height placeholder (so the row height tracks the role), `IMRowLabeledContentStyle` label, `imPickerRowLabel()` (stepper, toggle, color/menu/date pickers), `IMSlider` label, `IMCardDisclosureGroupStyle` header, `IMTimelineLabel` title, banner title, `IMBarProgressViewStyle` label |
 | `body` | `IMRowLabeledContentStyle` value; filled (`.imPrimary` semibold / `.imSecondary` regular) and `.imGhost` (medium) labels as `body.weight(…)` |
 | `caption` | list-row + timeline subtitles (and the row placeholder's second line), banner message, `IMCardButton` label, `IMActionGridButtonStringLabel` title, `IMTagStringLabel` glyph + text and `IMChipGroup` chip label (`caption.weight(.semibold)`), `IMSpinnerProgressViewStyle` label, `IMSliderDecorationView` text (`caption.monospacedDigit()`) |
 | `code` | no library site; the catalog's `CodeBlock` reads it |

@@ -8,7 +8,7 @@ struct TimelinePage: View {
         title: "Timeline",
         summary: "Vertical activity rail with markers",
         systemImage: "point.bottomleft.forward.to.point.topright.scurvepath",
-        keywords: ["IMTimeline", "IMTimelineRow", "IMTimelineDot", "IMTimelinePosition", "activity", "history", "steps", "rail"],
+        keywords: ["IMTimeline", "IMTimelineRow", "IMTimelineDot", "IMTimelineLabel", "IMTimelinePosition", "imTimelineFirstLine", "activity", "history", "steps", "rail", "agenda"],
         related: ["avatar", "listRow", "card", "socialScene"]
     ) { TimelinePage() }
 
@@ -151,6 +151,52 @@ struct TimelinePage: View {
                     .imCard(padding: .imBlock)
                     // end example
                 }
+                ExamplePair("Caption first line") {
+                    // example: Caption first line / Flat
+                    VStack(spacing: 0) {
+                        IMTimelineRow(title: "Design review", subtitle: "10:00 – 11:00 AM", position: .first)
+                        IMTimelineRow(position: .middle, tint: IMTheme.Semantic.destructive) {
+                            Text("Now · 2:41 PM")
+                                .font(IMTheme.Typography.caption.weight(.semibold))
+                                .foregroundStyle(IMTheme.Semantic.destructive)
+                                .imTimelineFirstLine(IMTheme.Typography.caption)
+                        }
+                        IMTimelineRow(position: .last) {
+                            Button(action: openLunch) {
+                                IMTimelineLabel(title: "Lunch with Maya", subtitle: "12:30 – 1:30 PM")
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Caption first line / Card
+                    VStack(spacing: 0) {
+                        IMTimelineRow(title: "Design review", subtitle: "10:00 – 11:00 AM", position: .first)
+                        IMTimelineRow(position: .middle, tint: IMTheme.Semantic.destructive) {
+                            Text("Now · 2:41 PM")
+                                .font(IMTheme.Typography.caption.weight(.semibold))
+                                .foregroundStyle(IMTheme.Semantic.destructive)
+                                .imTimelineFirstLine(IMTheme.Typography.caption)
+                        }
+                        IMTimelineRow(position: .last) {
+                            Button(action: openLunch) {
+                                IMTimelineLabel(title: "Lunch with Maya", subtitle: "12:30 – 1:30 PM")
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                                    .contentShape(.rect)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
+                    // end example
+                }
             }
         }
     }
@@ -178,20 +224,26 @@ struct TimelinePage: View {
         ),
         .init(
             "title / subtitle", type: "String, String?", default: "subtitle: nil",
-            "`IMTimelineRow` string form: headline text with an optional caption line."
+            "`IMTimelineRow` string form and `IMTimelineLabel`: headline text with an optional caption line. Build `IMTimelineLabel` yourself to wrap the standard text in custom content, such as a `Button`."
         ),
         .init(
             "tint", type: "Color", default: "IMTheme.selectionRing",
             "`IMTimelineRow` and `IMTimelineDot`: the dot color. Pass `IMTheme.Semantic.*` for status rows."
         ),
+        .init(
+            ".imTimelineFirstLine(_:)", type: "Font",
+            "On custom content: the font of its first line, so the row centers the marker on that line. Without it, the marker centers on a headline line."
+        ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Rows read in order as their content. The dots and connector line are hidden from VoiceOver, so put the status in the row's text, not only in its tint."),
-        .dynamicType("Content text scales with text size and rows grow taller, with the connector stretching to meet the next marker. Avatar markers keep their fixed size."),
+        .dynamicType("Content text scales with text size and rows grow taller, with the connector stretching to meet the next marker. A first line declared with `.imTimelineFirstLine(_:)` is measured at the current size, so its marker stays centered on it; other rows keep the marker where it centers on a headline line at the default size. Avatar markers keep their fixed size."),
         .reduceMotion("No motion."),
     ]
 }
+
+private func openLunch() {}
 
 private struct OrderStep: Identifiable {
     let id: Int

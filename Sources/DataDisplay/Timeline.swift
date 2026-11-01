@@ -6,10 +6,12 @@ import SwiftUI
 private let timelineDotSize: CGFloat = 10
 /// Connector width — heavier than hairline so the rail reads at a glance.
 private let timelineLineWidth: CGFloat = 2
-/// Target y for a marker's vertical center — half a `.headline` first line
-/// (~22pt). Small markers (the dot) center on the first text line; markers
-/// taller than the line (avatars) clamp to the row top instead of sagging
-/// below the text.
+/// Target y for a marker's vertical center when the entry declares no first
+/// line — half a `.headline` first line (~22pt) at the default text size.
+/// Small markers (the dot) center on the first text line; markers taller than
+/// the line (avatars) clamp to the row top instead of sagging below the text.
+/// An entry that declares its first line (`imTimelineFirstLine(_:)`) is
+/// measured instead.
 private let timelineFirstLineCenter: CGFloat = 11
 /// Breathing room between connector ends and the marker.
 private let timelineMarkerGap: CGFloat = 2
@@ -69,22 +71,47 @@ public struct IMTimelineDot: View {
     }
 }
 
-// MARK: - String label
+// MARK: - Standard label
 
-/// Standard title + optional subtitle label for a timeline row.
+/// The standard timeline entry label: a title over an optional subtitle.
 ///
-/// Title renders at `.headline` / `IMTheme.Text.primary`; subtitle at
-/// `.caption` / `IMTheme.Text.secondary`. The pair is a `VStack` with the
-/// same tight spacing used by `IMListRow`.
-public struct IMTimelineRowStringLabel: View {
-    let title: String
-    let subtitle: String?
+/// The title renders in `typography.rowTitle` / `IMTheme.Text.primary`; the
+/// subtitle in `typography.caption` / `IMTheme.Text.secondary`, 2 pt below —
+/// the same tight pair `IMListRow` uses. It is what
+/// `IMTimelineRow(title:subtitle:position:tint:)` shows, and it is built
+/// directly wherever an entry wraps the standard text in custom content —
+/// a `Button` that opens the entry, say:
+///
+/// ```swift
+/// IMTimeline(events) { event in
+///     IMTimelineDot(tint: event.tint)
+/// } content: { event in
+///     Button {
+///         open(event)
+///     } label: {
+///         IMTimelineLabel(title: event.title, subtitle: event.time)
+///             .frame(maxWidth: .infinity, alignment: .leading)
+///             .contentShape(.rect)
+///     }
+///     .buttonStyle(.plain)
+/// }
+/// ```
+///
+/// An entry whose first line is the title needs nothing else: the row
+/// centers its marker on a `rowTitle` first line by default.
+public struct IMTimelineLabel: View {
+    /// The entry's primary text.
+    public let title: String
+    /// Supporting text under the title; `nil` or empty shows the title alone.
+    public let subtitle: String?
+
     @Environment(\.imTokens) private var tokens
 
-    /// Creates the standard title/subtitle label. Not for direct construction
-    /// — reach for `IMTimelineRow(title:subtitle:position:tint:)`, which builds
-    /// it for you.
-    init(title: String, subtitle: String? = nil) {
+    /// Creates the standard title/subtitle label.
+    /// - Parameters:
+    ///   - title: Primary text, in `typography.rowTitle`.
+    ///   - subtitle: Optional supporting text, in `typography.caption`.
+    nonisolated public init(title: String, subtitle: String? = nil) {
         self.title = title
         self.subtitle = subtitle
     }
@@ -115,9 +142,13 @@ public struct IMTimelineRowStringLabel: View {
 /// ## Marker alignment
 /// The rail column derives its top inset from the marker's measured height so
 /// the marker center lands on the first text line; markers taller than the
-/// line (avatars) clamp to the row top so they never sag below the text. All
-/// markers in one timeline should share the same width so the line stays
-/// centered; custom markers wider than `timelineDotSize` will shift the
+/// line (avatars) clamp to the row top so they never sag below the text. The
+/// first line is a `typography.rowTitle` line — an ``IMTimelineLabel`` title
+/// — unless the content declares another font with
+/// ``SwiftUICore/View/imTimelineFirstLine(_:)``; the row then measures one
+/// line of that font at the current Dynamic Type size and centers the marker
+/// on it. All markers in one timeline should share the same width so the line
+/// stays centered; custom markers wider than `timelineDotSize` will shift the
 /// content column rightward but keep the rail straight.
 ///
 /// ## Row spacing
@@ -137,6 +168,15 @@ public struct IMTimelineRow<Marker: View, Content: View>: View {
     /// marker center lands on the first text line. Defaults to the dot size
     /// so the default marker is positioned correctly on the first frame.
     @State private var markerHeight: CGFloat = timelineDotSize
+
+    /// The font the content declared for its first line with
+    /// `imTimelineFirstLine(_:)`; `nil` centers the marker on the default
+    /// `rowTitle` line.
+    @State private var firstLineFont: Font?
+
+    /// Measured height of one line of `firstLineFont` at the current Dynamic
+    /// Type size. Read only while a font is declared.
+    @State private var firstLineHeight: CGFloat = timelineFirstLineCenter * 2
 
     // MARK: Designated init
 
@@ -176,12 +216,23 @@ public struct IMTimelineRow<Marker: View, Content: View>: View {
                 connector(visible: position.hasLineBelow)
                     .frame(maxHeight: .infinity)
             }
+            .background(alignment: .top) {
+                if let firstLineFont {
+                    firstLineProbe(firstLineFont)
+                }
+            }
 
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // Bottom padding only when there is a row below; the connecting
                 // line fills this space to bridge into the next row.
                 .padding(.bottom, position.hasLineBelow ? tokens.spacing.lg : 0)
+                .onPreferenceChange(IMTimelineFirstLineFontKey.self) {
+                    firstLineFont = $0
+                }
+                // The declaration belongs to this row; an enclosing row never
+                // sees it.
+                .transformPreference(IMTimelineFirstLineFontKey.self) { $0 = nil }
         }
         // Constrain to the content's ideal height so the flexible connector
         // fills rather than expands the row unbounded.
@@ -194,7 +245,27 @@ public struct IMTimelineRow<Marker: View, Content: View>: View {
     /// line, clamped at zero so markers taller than the line (avatars) sit
     /// flush with the row top instead of sagging below the text.
     private var markerTopInset: CGFloat {
-        max(0, timelineFirstLineCenter - markerHeight / 2 - timelineMarkerGap)
+        max(0, firstLineCenter - markerHeight / 2 - timelineMarkerGap)
+    }
+
+    /// Where the marker's center goes: halfway down the declared first line,
+    /// or the fixed `rowTitle` line center when the content declares none.
+    private var firstLineCenter: CGFloat {
+        firstLineFont == nil ? timelineFirstLineCenter : firstLineHeight / 2
+    }
+
+    /// One hidden line of the declared font, measured so the marker centers
+    /// on the content's first line at the current Dynamic Type size.
+    private func firstLineProbe(_ font: Font) -> some View {
+        Text(verbatim: " ")
+            .font(font)
+            .lineLimit(1)
+            .fixedSize()
+            .hidden()
+            .accessibilityHidden(true)
+            .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) {
+                firstLineHeight = $0
+            }
     }
 
     /// A vertical bar that is `IMTheme.separator`-colored when visible, clear
@@ -231,7 +302,7 @@ extension IMTimelineRow where Marker == IMTimelineDot {
 
 // MARK: - String convenience init
 
-extension IMTimelineRow where Marker == IMTimelineDot, Content == IMTimelineRowStringLabel {
+extension IMTimelineRow where Marker == IMTimelineDot, Content == IMTimelineLabel {
     /// Creates a timeline row with the default dot marker and a standard
     /// title/subtitle label. Content parameters lead; configuration follows.
     ///
@@ -249,8 +320,50 @@ extension IMTimelineRow where Marker == IMTimelineDot, Content == IMTimelineRowS
         self.init(
             position: position,
             marker: { IMTimelineDot(tint: tint) },
-            content: { IMTimelineRowStringLabel(title: title, subtitle: subtitle) }
+            content: { IMTimelineLabel(title: title, subtitle: subtitle) }
         )
+    }
+}
+
+// MARK: - Declared first line
+
+/// Carries the font an entry declares for its first line up to its row.
+private struct IMTimelineFirstLineFontKey: PreferenceKey {
+    static let defaultValue: Font? = nil
+
+    /// The first declaration in the content wins.
+    static func reduce(value: inout Font?, nextValue: () -> Font?) {
+        value = value ?? nextValue()
+    }
+}
+
+extension View {
+    /// Declares the font of a timeline entry's first line, so the row centers
+    /// its marker on that line.
+    ///
+    /// A row centers its marker on a `typography.rowTitle` first line — the
+    /// title of an ``IMTimelineLabel``. Custom content that opens with a
+    /// different line, such as a caption-sized status, declares that line's
+    /// font, and the row measures one line of it at the current Dynamic Type
+    /// size:
+    ///
+    /// ```swift
+    /// IMTimelineRow(tint: IMTheme.Semantic.destructive) {
+    ///     Text("Now · 2:41 PM")
+    ///         .font(IMTheme.Typography.caption.weight(.semibold))
+    ///         .imTimelineFirstLine(IMTheme.Typography.caption)
+    /// }
+    /// ```
+    ///
+    /// Weight and digit variants keep a text style's line height, so the
+    /// plain style is enough. Apply it once, anywhere inside the entry's
+    /// content; the nearest enclosing ``IMTimelineRow`` (or ``IMTimeline``
+    /// row) reads it. Markers taller than the line still sit flush with the
+    /// row top.
+    ///
+    /// - Parameter font: The font of the content's first line of text.
+    public func imTimelineFirstLine(_ font: Font) -> some View {
+        preference(key: IMTimelineFirstLineFontKey.self, value: font)
     }
 }
 
@@ -433,7 +546,7 @@ struct TimelinePreviewContent: View {
                 IMTimeline(events) { event in
                     IMTimelineDot(tint: event.tint)
                 } content: { event in
-                    IMTimelineRowStringLabel(title: event.title, subtitle: event.subtitle)
+                    IMTimelineLabel(title: event.title, subtitle: event.subtitle)
                 }
                 .imCard(padding: .imBlock)
 
@@ -441,7 +554,7 @@ struct TimelinePreviewContent: View {
                 IMTimeline(people) { person in
                     IMAvatar(url: nil, name: person.initials, size: .sm)
                 } content: { person in
-                    IMTimelineRowStringLabel(title: person.name, subtitle: person.detail)
+                    IMTimelineLabel(title: person.name, subtitle: person.detail)
                 }
                 .imCard(padding: .imBlock)
             }
