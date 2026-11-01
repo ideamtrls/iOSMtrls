@@ -52,14 +52,24 @@ struct PhotosAlbumsView: View {
         .accessibilityLabel("\(album.name), \(photoCount(album.photoIDs.count))")
     }
 
-    /// One `IMRemoteImage` covers both cases: a cover thumbnail when the album
-    /// has one, or the muted glyph placeholder (its `nil`-url fallback) when it
-    /// doesn't.
     private func albumCover(cover: PhotoItem?) -> some View {
+        AlbumCover(photo: cover, size: photosAlbumCoverSize, cornerRadius: IMTheme.Radius.md)
+    }
+}
+
+/// An album's cover: its first photo, or the muted glyph when it's empty. The
+/// Albums cards and the Add to Album sheet share it, so one album reads the
+/// same on both.
+struct AlbumCover: View {
+    let photo: PhotoItem?
+    let size: CGFloat
+    let cornerRadius: CGFloat
+
+    var body: some View {
         IMRemoteImage(
-            url: cover?.thumbURL,
-            size: photosAlbumCoverSize,
-            cornerRadius: IMTheme.Radius.md,
+            url: photo?.thumbURL,
+            size: size,
+            cornerRadius: cornerRadius,
             fallbackSystemImage: "rectangle.stack"
         )
     }

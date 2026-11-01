@@ -52,7 +52,7 @@ struct PhotosMenu: View {
 
     @ViewBuilder
     private func batchRows(_ state: PhotosMenuState) -> some View {
-        let ids = Array(model.selectedIDs)
+        let ids = model.orderedSelection
         IMActionGridRow(
             IMActionGridButton(systemImage: "rectangle.stack.badge.plus", title: "Add to Album") {
                 model.presentAddToAlbum(ids)

@@ -196,6 +196,12 @@ final class PhotosModel {
         }
     }
 
+    /// The selected ids in the order the photos appear on screen, so every
+    /// batch action (Add to Album, Favorite, Delete) acts in one stable order.
+    var orderedSelection: [Int] {
+        shownPhotos.map(\.id).filter { selectedIDs.contains($0) }
+    }
+
     var selectionTitle: String {
         selectedIDs.isEmpty ? "Select Photos" : "\(selectedIDs.count) Selected"
     }

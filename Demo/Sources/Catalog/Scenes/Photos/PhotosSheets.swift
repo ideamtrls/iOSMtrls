@@ -42,9 +42,6 @@ struct PhotosAlbumSheet: View {
     }
 
     private func cover(of album: PhotoAlbum) -> some View {
-        IMRemoteImage(url: model.cover(of: album)?.thumbURL, cornerRadius: IMTheme.Radius.sm) {
-            IMTheme.Surface.page
-        }
-        .frame(width: 44, height: 44)
+        AlbumCover(photo: model.cover(of: album), size: 44, cornerRadius: IMTheme.Radius.sm)
     }
 }
