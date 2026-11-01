@@ -68,10 +68,10 @@ enum EventAlert: String, CaseIterable, Identifiable {
 
 // MARK: - Events
 
-/// One calendar event. A timed event runs from `start` to `end`. An all-day
-/// event covers every day from `start`'s day through `end`'s day, inclusive —
-/// the times of day are kept but not shown, so turning All-day off can bring
-/// them back.
+/// One calendar event, running from `start` to `end` and covering every day
+/// from `start`'s day through the day it ends — or the day before, when it
+/// ends exactly at midnight. An all-day event keeps its times of day but
+/// doesn't show them, so turning All-day off can bring them back.
 struct EventData: Identifiable, Equatable {
     let id: UUID
     var title: String
@@ -118,11 +118,10 @@ struct EventData: Identifiable, Equatable {
     /// The first day the event touches (start of day).
     var firstDay: Date { CalendarDates.startOfDay(start) }
 
-    /// The last day the event touches (start of day). A timed event that ends
+    /// The last day the event touches (start of day). An event that ends
     /// exactly at midnight doesn't spill into the next day.
     var lastDay: Date {
-        let lastMoment = isAllDay ? end : end.addingTimeInterval(-1)
-        return max(firstDay, CalendarDates.startOfDay(lastMoment))
+        max(firstDay, CalendarDates.startOfDay(end.addingTimeInterval(-1)))
     }
 
     /// True when the event falls on `day`.
@@ -130,10 +129,20 @@ struct EventData: Identifiable, Equatable {
         (firstDay...lastDay).contains(CalendarDates.startOfDay(day))
     }
 
-    /// "9:00 – 9:45 AM" (localized), or "All day".
+    /// "9:00 – 9:45 AM" (localized), or "All day". An event that ends at
+    /// midnight stays on its day, so it shows its times alone ("9:30 PM –
+    /// 12:00 AM"); the interval style would add both dates, since the end
+    /// falls on the next day.
     var timeLabel: String {
         if isAllDay { return "All day" }
-        return (start..<max(start, end)).formatted(date: .omitted, time: .shortened)
+        let end = max(start, end)
+        guard lastDay == firstDay, !CalendarDates.isSameDay(start, end) else {
+            return (start..<end).formatted(date: .omitted, time: .shortened)
+        }
+        let startTime = start.formatted(date: .omitted, time: .shortened)
+        let endTime = end.formatted(date: .omitted, time: .shortened)
+        // The interval style's own separator: an en dash between thin spaces.
+        return "\(startTime)\u{2009}–\u{2009}\(endTime)"
     }
 
     /// The agenda's detail line: "9:00 – 9:45 AM · Room 4B", or the time
@@ -346,72 +355,153 @@ private func allDayEvent(
     )
 }
 
-/// Twenty-six events across the Home, Work, and Family calendars: a full
-/// today (an all-day birthday plus a morning-to-night spread of timed events,
-/// so the now marker lands between them at most hours), clusters on
-/// tomorrow and the rest of the week, and a scattering across ±2 months so
-/// paging months shows dots.
+/// Twenty-eight events across the Home, Work, and Family calendars: a full
+/// today, a plan for each of the next six days, and a scattering across ±2
+/// months so paging months shows dots. Work happens on weekdays only;
+/// Saturdays and Sundays get weekend plans, so the calendar reads true
+/// whichever day today is.
 func calendarSampleEvents() -> [EventData] {
-    [
-        // Today
-        allDayEvent("Dad's birthday", dayOffset: 0, calendar: .family,
-                    notes: "Call before 10 — he's out on the course after that."),
-        timedEvent("Morning run", dayOffset: 0, hour: 7, minutes: 45,
+    todayEvents() + comingWeekEvents() + scatteredEvents()
+}
+
+/// Today, morning to night, so the now marker lands between events at most
+/// hours: an all-day birthday over a workday or a weekend day.
+private func todayEvents() -> [EventData] {
+    let birthday = allDayEvent("Dad's birthday", dayOffset: 0, calendar: .family,
+                               notes: "Call before 10 — he's out on the course after that.")
+    let dinner = timedEvent("Birthday dinner for Dad", dayOffset: 0, hour: 19, minutes: 90,
+                            location: "Rosa's Trattoria", calendar: .family,
+                            notes: "Table for six. The cake is picked up at 6:30.", alert: .oneHour)
+    guard isWeekend(dayOffset: 0) else {
+        return [
+            birthday,
+            timedEvent("Morning run", dayOffset: 0, hour: 7, minutes: 45,
+                       location: "Riverside loop", calendar: .home),
+            timedEvent("Stand-up", dayOffset: 0, hour: 9, minute: 30, minutes: 30,
+                       location: "Video call", calendar: .work, alert: .fiveMinutes),
+            timedEvent("Design review", dayOffset: 0, hour: 11, minutes: 60,
+                       location: "Room 4B", calendar: .work,
+                       notes: "Walk through the new sign-up flow. Bring the onboarding numbers.",
+                       alert: .fifteenMinutes),
+            timedEvent("Lunch with Priya", dayOffset: 0, hour: 12, minute: 30, minutes: 60,
+                       location: "Juniper Café", calendar: .home),
+            timedEvent("Pick up Leo from soccer", dayOffset: 0, hour: 17, minute: 15, minutes: 30,
+                       location: "Riverside Fields", calendar: .family),
+            dinner,
+            timedEvent("Call with the Tokyo team", dayOffset: 0, hour: 21, minute: 30, minutes: 30,
+                       location: "Video call", calendar: .work),
+        ]
+    }
+    return [
+        birthday,
+        timedEvent("Morning run", dayOffset: 0, hour: 8, minutes: 45,
                    location: "Riverside loop", calendar: .home),
-        timedEvent("Stand-up", dayOffset: 0, hour: 9, minute: 30, minutes: 30,
-                   location: "Video call", calendar: .work, alert: .fiveMinutes),
-        timedEvent("Design review", dayOffset: 0, hour: 11, minutes: 60,
-                   location: "Room 4B", calendar: .work,
-                   notes: "Walk through the new sign-up flow. Bring the onboarding numbers.",
-                   alert: .fifteenMinutes),
-        timedEvent("Lunch with Priya", dayOffset: 0, hour: 12, minute: 30, minutes: 60,
+        timedEvent("Farmers market", dayOffset: 0, hour: 9, minute: 30, minutes: 60,
+                   location: "Market Square", calendar: .home,
+                   notes: "Peaches, sourdough, and flowers for Dad."),
+        timedEvent("Brunch with Priya", dayOffset: 0, hour: 11, minute: 30, minutes: 60,
                    location: "Juniper Café", calendar: .home),
-        timedEvent("Pick up Leo from soccer", dayOffset: 0, hour: 17, minute: 15, minutes: 30,
-                   location: "Riverside Fields", calendar: .family),
-        timedEvent("Birthday dinner for Dad", dayOffset: 0, hour: 19, minutes: 90,
-                   location: "Rosa's Trattoria", calendar: .family,
-                   notes: "Table for six. The cake is picked up at 6:30.", alert: .oneHour),
-        timedEvent("Call with the Tokyo team", dayOffset: 0, hour: 21, minute: 30, minutes: 30,
-                   location: "Video call", calendar: .work),
-        // Tomorrow
-        timedEvent("Farmers market", dayOffset: 1, hour: 9, minutes: 60,
-                   location: "Market Square", calendar: .home),
-        timedEvent("Roadmap planning", dayOffset: 1, hour: 13, minutes: 90,
-                   location: "Room 2A", calendar: .work, alert: .fifteenMinutes),
-        timedEvent("Dinner with Hannah and Theo", dayOffset: 1, hour: 18, minute: 30, minutes: 90,
-                   location: "Lark & Vine", calendar: .home),
-        // This week
-        timedEvent("Customer interview", dayOffset: 2, hour: 10, minutes: 45,
-                   location: "Video call", calendar: .work,
-                   notes: "Ask how they export reports today.", alert: .fifteenMinutes),
-        timedEvent("Parent–teacher conference", dayOffset: 2, hour: 16, minutes: 30,
-                   location: "Lincoln Elementary", calendar: .family),
-        allDayEvent("Day trip to Half Moon Bay", dayOffset: 3, calendar: .home,
-                    notes: "Leave by 8. Pack lunch and jackets."),
-        timedEvent("Car service", dayOffset: 4, hour: 8, minutes: 60,
-                   location: "Bayside Auto", calendar: .home,
-                   notes: "Ask about the rattle in the rear door.", alert: .oneHour),
-        timedEvent("Team lunch", dayOffset: 5, hour: 12, minutes: 60,
-                   location: "Noodle Bar", calendar: .work),
-        timedEvent("Leo's piano recital", dayOffset: 5, hour: 18, minute: 30, minutes: 60,
-                   location: "Community Music Center", calendar: .family),
-        // Scattered back
-        timedEvent("Annual checkup", dayOffset: -45, hour: 10, minutes: 45,
+        timedEvent("Leo's soccer game", dayOffset: 0, hour: 14, minutes: 60,
+                   location: "Riverside Fields", calendar: .family, alert: .fifteenMinutes),
+        timedEvent("Bike ride with Leo", dayOffset: 0, hour: 16, minutes: 60,
+                   location: "Bayshore Trail", calendar: .family),
+        dinner,
+        timedEvent("Movie night", dayOffset: 0, hour: 21, minute: 30, minutes: 90,
+                   calendar: .home),
+    ]
+}
+
+/// The next six days, one plan a day — workday plans on weekdays and weekend
+/// plans on Saturdays and Sundays, each list taken in order. Six days hold at
+/// most five weekdays and two weekend days, so neither list runs out.
+private func comingWeekEvents() -> [EventData] {
+    var workdayPlans: ArraySlice<(Int) -> [EventData]> = [
+        { day in [
+            timedEvent("Roadmap planning", dayOffset: day, hour: 13, minutes: 90,
+                       location: "Room 2A", calendar: .work, alert: .fifteenMinutes),
+            timedEvent("Dinner with Hannah and Theo", dayOffset: day, hour: 18, minute: 30, minutes: 90,
+                       location: "Lark & Vine", calendar: .home),
+        ] },
+        { day in [
+            timedEvent("Customer interview", dayOffset: day, hour: 10, minutes: 45,
+                       location: "Video call", calendar: .work,
+                       notes: "Ask how they export reports today.", alert: .fifteenMinutes),
+            timedEvent("Parent–teacher conference", dayOffset: day, hour: 16, minutes: 30,
+                       location: "Lincoln Elementary", calendar: .family),
+        ] },
+        { day in [
+            timedEvent("Car service", dayOffset: day, hour: 8, minutes: 60,
+                       location: "Bayside Auto", calendar: .home,
+                       notes: "Ask about the rattle in the rear door.", alert: .oneHour),
+            timedEvent("Sprint demo", dayOffset: day, hour: 15, minutes: 60,
+                       location: "Room 4B", calendar: .work),
+        ] },
+        { day in [
+            timedEvent("Team lunch", dayOffset: day, hour: 12, minutes: 60,
+                       location: "Noodle Bar", calendar: .work),
+            timedEvent("Leo's piano recital", dayOffset: day, hour: 18, minute: 30, minutes: 60,
+                       location: "Community Music Center", calendar: .family),
+        ] },
+        { day in [
+            timedEvent("Dentist", dayOffset: day, hour: 8, minute: 30, minutes: 45,
+                       location: "Elm Street Dental", calendar: .home, alert: .oneHour),
+            timedEvent("Book club", dayOffset: day, hour: 19, minute: 30, minutes: 90,
+                       location: "Maya's place", calendar: .home,
+                       notes: "Finish the last three chapters."),
+        ] },
+    ]
+    var weekendPlans: ArraySlice<(Int) -> [EventData]> = [
+        { day in [
+            allDayEvent("Day trip to Half Moon Bay", dayOffset: day, calendar: .home,
+                        notes: "Leave by 8. Pack lunch and jackets."),
+        ] },
+        { day in [
+            timedEvent("Leo's swim lesson", dayOffset: day, hour: 9, minutes: 45,
+                       location: "Community Pool", calendar: .family),
+            timedEvent("Barbecue at Sam and Ji-woo's", dayOffset: day, hour: 16, minutes: 90,
+                       location: "Sam and Ji-woo's", calendar: .home),
+        ] },
+    ]
+    return (1...6).flatMap { day in
+        let plan = isWeekend(dayOffset: day) ? weekendPlans.popFirst() : workdayPlans.popFirst()
+        return plan?(day) ?? []
+    }
+}
+
+/// A few events across the months either side, work ones moved off weekends.
+private func scatteredEvents() -> [EventData] {
+    [
+        timedEvent("Annual checkup", dayOffset: workday(near: -45), hour: 10, minutes: 45,
                    location: "Dr. Patel's office", calendar: .home),
-        timedEvent("Quarterly review", dayOffset: -30, hour: 14, minute: 30, minutes: 60,
+        timedEvent("Quarterly review", dayOffset: workday(near: -30), hour: 14, minute: 30, minutes: 60,
                    location: "Board room", calendar: .work),
         allDayEvent("Emma's birthday", dayOffset: -20, calendar: .family),
         timedEvent("Flu shot", dayOffset: -12, hour: 9, minutes: 30,
                    location: "Corner Pharmacy", calendar: .home),
-        // Scattered forward
-        timedEvent("Conference keynote", dayOffset: 10, hour: 9, minute: 30, minutes: 60,
+        timedEvent("Conference keynote", dayOffset: workday(near: 10), hour: 9, minute: 30, minutes: 60,
                    location: "Convention Center, Hall B", calendar: .work),
         allDayEvent("Grandma's birthday", dayOffset: 14, calendar: .family),
-        timedEvent("School open house", dayOffset: 21, hour: 15, minutes: 60,
+        timedEvent("School open house", dayOffset: workday(near: 21), hour: 15, minutes: 60,
                    location: "Lincoln Elementary", calendar: .family),
-        timedEvent("Performance reviews", dayOffset: 40, hour: 11, minutes: 60,
+        timedEvent("Performance reviews", dayOffset: workday(near: 40), hour: 11, minutes: 60,
                    location: "Room 4B", calendar: .work),
         timedEvent("Anniversary dinner", dayOffset: 55, hour: 19, minutes: 90,
                    location: "Lark & Vine", calendar: .home, colorOverride: .pink),
     ]
+}
+
+/// True when the day `dayOffset` days from today falls on a weekend.
+private func isWeekend(dayOffset: Int) -> Bool {
+    CalendarDates.calendar.isDateInWeekend(CalendarDates.date(dayOffset: dayOffset, hour: 12))
+}
+
+/// `dayOffset`, moved to the nearest weekday when it falls on a weekend:
+/// Saturday to Friday, Sunday to Monday.
+private func workday(near dayOffset: Int) -> Int {
+    for distance in 0...3 {
+        for day in [dayOffset - distance, dayOffset + distance] where !isWeekend(dayOffset: day) {
+            return day
+        }
+    }
+    return dayOffset
 }

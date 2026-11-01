@@ -193,7 +193,8 @@ struct AgendaNowLabel: View {
 }
 
 /// A compact agenda's closing entry: "+2 more" in quiet secondary text, on a
-/// row title's line so it centers on its gray rail dot.
+/// row title's line so it centers on its gray rail dot. VoiceOver speaks the
+/// same words without the plus sign ("2 more").
 struct AgendaMoreLabel: View {
     let count: Int
 
@@ -204,7 +205,7 @@ struct AgendaMoreLabel: View {
                 .foregroundStyle(IMTheme.Text.secondary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(count == 1 ? "1 more event" : "\(count) more events")
+        .accessibilityLabel("\(count) more")
     }
 }
 

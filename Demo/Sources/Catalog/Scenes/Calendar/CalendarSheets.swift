@@ -4,14 +4,14 @@ import iOSMtrls
 // MARK: - Event sheet
 
 /// The event editor, in new mode (`event == nil`: a 9:00–10:00 draft on the
-/// Home calendar on `defaultDate`, the title focused, Save alone) or edit mode
-/// (Delete beside Save). A scrolling form of library pieces: row cards for
-/// the details (title and location), the time, repeat and alert, calendar
-/// and color, and notes. The sheet carries the title ("New Event" / "Edit
-/// Event") above the form, and the action row stays put below it, the form
+/// Home calendar on `defaultDate`, the title focused, Save alone) or edit
+/// mode (Delete beside Save). A scrolling form of library pieces: row cards
+/// for the details (title and location), the time, repeat and alert,
+/// calendar and color, and notes. The sheet's title ("New Event" or "Edit
+/// Event") stays above the form and the action row below it, the form
 /// softening under both. The form edits an `EventDraft`, whose setters keep
-/// its rules; the draft is seeded in init, and the sheet content is recreated
-/// on each present.
+/// its rules; the draft is seeded in init, and the sheet content is
+/// recreated on each present.
 struct EventSheetView: View {
     private enum Field: Hashable {
         case title, location
@@ -180,8 +180,9 @@ private struct EventFormGroup<Rows: View>: View {
 ///   days while all-day).
 /// - Ends can't be set before Starts.
 /// - All-day on keeps the times of day; All-day off brings them back — the
-///   event's own, or 9:00–10:00 when it has none (a new event, or an all-day
-///   event that never had times).
+///   event's own (one that ends at midnight keeps its length), or 9:00–10:00
+///   when it has none (a new event, or an all-day event that never had
+///   times).
 /// - The color follows the calendar until one is picked; a picked color is
 ///   this event's alone.
 ///
@@ -196,22 +197,25 @@ private struct EventDraft {
     init(newOn day: Date) {
         let day = CalendarDates.startOfDay(day)
         times = .defaultTimes
-        event = EventData(title: "", start: times.start(on: day), end: times.end(on: day), calendar: .home)
+        event = EventData(
+            title: "",
+            start: times.start(onFirstDay: day),
+            end: times.end(onLastDay: day),
+            calendar: .home
+        )
     }
 
     init(editing event: EventData) {
         self.event = event
+        times = EventTimes(of: event)
         if event.isAllDay {
-            let start = CalendarDates.startOfDay(event.start)
-            let end = CalendarDates.startOfDay(event.end)
             // An all-day event saved here keeps its times; one that runs
             // midnight to midnight (the sample events) has none.
-            let keepsTimes = event.start != start || event.end != end
-            times = keepsTimes ? EventTimes(from: event.start, to: event.end) : .defaultTimes
-            self.event.start = start
-            self.event.end = end
-        } else {
-            times = EventTimes(from: event.start, to: event.end)
+            let keepsTimes = event.start != event.firstDay
+                || event.end != CalendarDates.startOfDay(event.end)
+            if !keepsTimes { times = .defaultTimes }
+            self.event.start = event.firstDay
+            self.event.end = event.lastDay
         }
     }
 
@@ -287,13 +291,12 @@ private struct EventDraft {
         set {
             guard newValue != event.isAllDay else { return }
             if newValue {
-                times = EventTimes(from: event.start, to: event.end)
-                let lastDay = event.lastDay
-                event.start = CalendarDates.startOfDay(event.start)
-                event.end = lastDay
+                times = EventTimes(of: event)
+                event.start = event.firstDay
+                event.end = event.lastDay
             } else {
-                let start = times.start(on: event.start)
-                let end = times.end(on: event.end)
+                let start = times.start(onFirstDay: event.start)
+                let end = times.end(onLastDay: event.end)
                 event.start = start
                 event.end = end > start ? end : start.addingTimeInterval(EventTimes.defaultLength)
             }
@@ -313,8 +316,8 @@ private struct EventDraft {
         saved.title = event.title.trimmingCharacters(in: .whitespacesAndNewlines)
         saved.location = event.location.trimmingCharacters(in: .whitespacesAndNewlines)
         if saved.isAllDay {
-            saved.start = times.start(on: event.start)
-            saved.end = times.end(on: event.end)
+            saved.start = times.start(onFirstDay: event.start)
+            saved.end = times.end(onLastDay: event.end)
         }
         saved.end = max(saved.end, saved.start)
         return saved
@@ -326,33 +329,46 @@ private struct EventDraft {
 private struct EventTimes {
     let startTime: DateComponents
     let endTime: DateComponents
+    /// How many days after the event's last day it ends: 1 for an event that
+    /// ends exactly at midnight (10 PM to midnight ends on the next day but
+    /// touches only the first), else 0.
+    let endDayOffset: Int
 
     /// 9:00–10:00, a new event's times.
     static let defaultTimes = EventTimes(
         startTime: DateComponents(hour: 9, minute: 0),
-        endTime: DateComponents(hour: 10, minute: 0)
+        endTime: DateComponents(hour: 10, minute: 0),
+        endDayOffset: 0
     )
 
     /// One hour, the length an event gets when its kept times don't fit its
     /// days.
     static let defaultLength: TimeInterval = 60 * 60
 
-    init(startTime: DateComponents, endTime: DateComponents) {
+    init(startTime: DateComponents, endTime: DateComponents, endDayOffset: Int) {
         self.startTime = startTime
         self.endTime = endTime
+        self.endDayOffset = endDayOffset
     }
 
-    init(from start: Date, to end: Date) {
-        startTime = CalendarDates.calendar.dateComponents([.hour, .minute], from: start)
-        endTime = CalendarDates.calendar.dateComponents([.hour, .minute], from: end)
+    init(of event: EventData) {
+        let calendar = CalendarDates.calendar
+        startTime = calendar.dateComponents([.hour, .minute], from: event.start)
+        endTime = calendar.dateComponents([.hour, .minute], from: event.end)
+        let endDay = CalendarDates.startOfDay(event.end)
+        endDayOffset = calendar.dateComponents([.day], from: event.lastDay, to: endDay).day ?? 0
     }
 
-    func start(on day: Date) -> Date {
-        Self.time(startTime, on: day)
+    /// The start time on the event's first day.
+    func start(onFirstDay firstDay: Date) -> Date {
+        Self.time(startTime, on: firstDay)
     }
 
-    func end(on day: Date) -> Date {
-        Self.time(endTime, on: day)
+    /// The end time on the event's last day, or the day after it for an
+    /// event that ends at midnight.
+    func end(onLastDay lastDay: Date) -> Date {
+        let endDay = CalendarDates.calendar.date(byAdding: .day, value: endDayOffset, to: lastDay) ?? lastDay
+        return Self.time(endTime, on: endDay)
     }
 
     private static func time(_ time: DateComponents, on day: Date) -> Date {
