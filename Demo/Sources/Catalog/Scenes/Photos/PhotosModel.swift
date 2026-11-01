@@ -57,6 +57,17 @@ enum PhotosMenuContext: Equatable {
     case selecting
 }
 
+/// What the FAB menu draws, captured when it opens so its rows hold still
+/// while it fades out (the actions it runs change the scene underneath).
+struct PhotosMenuState: Equatable {
+    var context: PhotosMenuContext = .library
+    var hasSelection = false
+    var allFavorites = false
+    var allSelected = false
+    var hasShownPhotos = false
+    var hasAlbums = false
+}
+
 /// One Library section: a month's photos, newest first.
 struct PhotoMonth: Identifiable {
     /// The section header, e.g. "October 2026".
@@ -107,7 +118,13 @@ final class PhotosModel {
     var infoPhoto: PhotoItem?
     var alert: IMAlert.Item?
     var toast: IMToast.Item?
-    var showingMenu = false
+    var showingMenu = false {
+        didSet {
+            if showingMenu && !oldValue { menuState = currentMenuState }
+        }
+    }
+    /// The menu's rows and tile states, frozen at the moment it opens.
+    private(set) var menuState = PhotosMenuState()
 
     init() {
         photos = photosSampleLibrary
@@ -140,6 +157,17 @@ final class PhotosModel {
             photosByMonth[title, default: []].append(photo)
         }
         return titles.map { PhotoMonth(id: $0, photos: photosByMonth[$0] ?? []) }
+    }
+
+    private var currentMenuState: PhotosMenuState {
+        PhotosMenuState(
+            context: menuContext,
+            hasSelection: !selectedIDs.isEmpty,
+            allFavorites: selectionIsAllFavorites,
+            allSelected: isAllShownSelected,
+            hasShownPhotos: selecting == nil ? !libraryPhotos.isEmpty : !shownPhotos.isEmpty,
+            hasAlbums: !albums.isEmpty
+        )
     }
 
     var menuContext: PhotosMenuContext {

@@ -47,7 +47,7 @@ struct PhotosLibraryView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
-                    IMPageHeader("Library")
+                    header
                     if !photos.isEmpty {
                         Text(photoCount(photos.count))
                             .font(.subheadline)
@@ -79,6 +79,23 @@ struct PhotosLibraryView: View {
             .padding(.bottom, photosFabClearance)
         }
         .imStatusBarEdge()
+    }
+
+    /// The page title, or in select mode the selection's title with the Done
+    /// chip that ends it (no toolbar, so Done lives in the header).
+    @ViewBuilder
+    private var header: some View {
+        if model.selecting == .library {
+            HStack {
+                IMPageHeader(model.selectionTitle)
+                Spacer()
+                IMToolbarButton(systemImage: "checkmark", accessibilityLabel: "Done") {
+                    model.endSelecting()
+                }
+            }
+        } else {
+            IMPageHeader("Library")
+        }
     }
 
     private var emptyState: some View {
