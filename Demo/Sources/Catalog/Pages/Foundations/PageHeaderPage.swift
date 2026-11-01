@@ -8,8 +8,8 @@ struct PageHeaderPage: View {
         title: "Page Header",
         summary: "Large screen title with a legibility shadow",
         systemImage: "textformat.size.larger",
-        keywords: ["IMPageHeader", "title", "heading", "screen title", "imElevation"],
-        related: ["sectionHeader", "typography", "elevation", "socialScene"]
+        keywords: ["IMPageHeader", "title", "heading", "screen title", "imElevation", "imStatusBarEdge", "status bar", "scroll edge"],
+        related: ["sectionHeader", "typography", "elevation", "socialScene", "accountScene"]
     ) { PageHeaderPage() }
 
     var body: some View {
@@ -69,6 +69,14 @@ struct PageHeaderPage: View {
                     .background(IMTheme.Surface.primary)
                     // end example
                 }
+                Example("On a bar-less screen") {
+                    // The demo screen starts below the launcher's Close Demo
+                    // button.
+                    OverlayDemoLauncher {
+                        ReadingListScreen()
+                            .safeAreaPadding(.top, 44)
+                    }
+                }
             }
         }
     }
@@ -85,6 +93,28 @@ struct PageHeaderPage: View {
         .reduceMotion("No motion."),
     ]
 }
+
+// example: On a bar-less screen
+private struct ReadingListScreen: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
+                IMPageHeader("Reading list")
+                VStack(spacing: 0) {
+                    ForEach(1...12, id: \.self) { number in
+                        IMListRow(title: "Article \(number)", subtitle: "\(number + 3) min")
+                    }
+                }
+                .imCard()
+            }
+            .padding(IMTheme.Spacing.lg)
+        }
+        // The header scrolls away with the rows, so there is no bar above
+        // them: soften what scrolls under the status bar.
+        .imStatusBarEdge()
+    }
+}
+// end example
 
 /// Title and an optional leading symbol, live.
 private struct PageHeaderPlayground: View {

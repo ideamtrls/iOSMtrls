@@ -2,13 +2,13 @@
 scope: Design tokens (IMTheme statics + overridable IMTokens, including the typography roles), the inverted-layering signature aesthetic, and the IMPageHeader/IMSectionHeader typographic headers
 globs:
   - Sources/Foundations/**
-keywords: [row recipe, rowVerticalPadding, rowInsets, titleBarInsets, IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+keywords: [imStatusBarEdge, ScrollEdge.swift, status bar, scroll edge effect, soft edge, safeAreaBar, scrollEdgeEffectStyle, bar-less screen, row recipe, rowVerticalPadding, rowInsets, titleBarInsets, IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
 updated: 2026-10-31
 ---
 
 # Foundations
 
-Design tokens and the signature inverted-layering aesthetic for iOSMtrls. Nine files, all under `Sources/Foundations/`: `Theme.swift`, `Tokens.swift`, `Elevation.swift`, `Hairline.swift`, `SurfaceStyle.swift`, `Semantic.swift`, `Motion.swift`, and the two typographic headers `PageHeader.swift` and `SectionHeader.swift`.
+Design tokens and the signature inverted-layering aesthetic for iOSMtrls. Ten files, all under `Sources/Foundations/`: `Theme.swift`, `Tokens.swift`, `Elevation.swift`, `Hairline.swift`, `SurfaceStyle.swift`, `Semantic.swift`, `Motion.swift`, `ScrollEdge.swift` (the status-bar scroll edge), and the two typographic headers `PageHeader.swift` and `SectionHeader.swift`.
 
 ## Two-tier token system (the central architecture)
 
@@ -138,6 +138,15 @@ The `Motion` *token* group above (springs, `dismissThreshold`) is what package c
 - **`resolvedOrNil(_ full: Animation, reduceMotion: Bool) -> Animation?`** — returns `full` when RM is off, `nil` when RM is on, for sites that should animate to *nothing* under RM (the Tabs underline slide, the FAB layer fade, `imCrossfade`, the paused-backdrop substrate crossfade).
 
 So a component passes its own full-motion spring and the resolver applies the system policy; the RM decision is not re-written per site. (`imInstantSwitch` and overlays that are already `overlayFade` + `.opacity` — actions/loading — read correctly under RM without a resolver.)
+
+## Status-bar scroll edge — `.imStatusBarEdge()` (`ScrollEdge.swift`)
+
+iOS 26 draws its soft scroll-edge effect (a blur and fade of scrolled content) only under a bar. A screen with no top bar — the usual iOSMtrls screen, whose `IMPageHeader` scrolls away with its content, in a hidden-bar `NavigationStack` or none — gets none, so content scrolled to the top runs under the clock. **`.imStatusBarEdge()`** (public, on the screen's scrolling root) gives it the system's own effect under the status bar: `scrollEdgeEffectStyle(.soft, for: .top)` plus a `safeAreaBar(edge: .top, spacing: 0)` holding the private `IMStatusBarEdgeModifier`'s one element, `Text(verbatim: " ")` in a zero-height `.frame(height: 0, alignment: .bottom)`, `.clipped()`, not hit-testable, hidden from VoiceOver.
+- **Why that element:** the system softens content only beneath a bar's elements. It skips a bar that draws nothing (`Color.clear`, `EmptyView`, verified on the iOS 26.5 simulator) and a zero-height shape; a bar with height pushes content down. The clipped blank text is an element that draws nothing and adds no inset (`ScrollEdgeTests` pins content at the 62 pt safe-area top with and without it).
+- **Why `.bottom` alignment:** the text hangs above the bar's bottom edge, inside the status bar, so the effect ends at the safe-area line. Centered, the text reaches below it and the edge reaches the top of a page header resting there (`IMPageHeader` at 16 pt below the safe area dims slightly at rest).
+- At rest nothing shows (Settings at rest is pixel-identical with and without it); the effect appears as content scrolls under the status bar and follows light and dark mode as the system does. The snapshot renderer doesn't draw it, so it is checked on the simulator.
+- **A screen with its own top bar doesn't use it:** host the bar in `safeAreaBar(edge: .top, spacing: 0)` over the scroll view (an `IMToolbar` there is an element), and the system softens content under the bar and the status bar together.
+- Catalog: the Page Header page's Composition group, "On a bar-less screen" (an `OverlayDemoLauncher` screen).
 
 ## Typography roles — `IMTokens.Typography`
 

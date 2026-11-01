@@ -98,6 +98,7 @@ scene-root view, not to a sub-component.
 | | `IMSurfaceStyle`, `.imSurfaceStyle(_:)` | Elevated or flat surface treatment, so nested surfaces never stack shadows. |
 | | `IMSemantic` | The shared info, success, warning, and destructive axis. |
 | | `IMPageHeader`, `IMSectionHeader` | Screen titles and sentence-case section headers that stay legible over blur. |
+| | `.imStatusBarEdge()` | The system's soft scroll edge under the status bar, for a screen with no top bar. |
 | | `imInstantSwitch(_:)`, `.imCrossfade(value:)` | The two app-facing motion primitives: an instant root swap and a Reduce Motion-aware crossfade. |
 | Actions | `.imPrimary`, `.imSecondary`, `.imGhost` | Button styles: filled surface buttons and a label-only ghost. |
 | | `IMIconButton` | Bare SF Symbol button with a full-size tap target and an optional badge. |

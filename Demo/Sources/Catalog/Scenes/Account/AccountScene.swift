@@ -139,31 +139,34 @@ public struct AccountScene: View {
 // MARK: - Step page
 
 /// The page every phase after the intro sits on: a toolbar with the Back
-/// chip over a scrolling column inset by the page gutter.
+/// chip over a scrolling column inset by the page gutter. The toolbar is the
+/// scroll view's top bar, so scrolled content softens under it and the
+/// status bar.
 struct AccountStepPage<Content: View>: View {
     let onBack: () -> Void
     @ViewBuilder let content: Content
 
     var body: some View {
-        VStack(spacing: 0) {
+        ScrollView {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.top, IMTheme.Spacing.sm)
+                .padding(.bottom, accountFabClearance)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
+        .safeAreaBar(edge: .top, spacing: 0) {
             IMToolbar(leading: {
                 IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: onBack)
             })
-            ScrollView {
-                content
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-                    .padding(.top, IMTheme.Spacing.sm)
-                    .padding(.bottom, accountFabClearance)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
         }
     }
 }
 
 /// The page each signed-in view sits on: a scrolling column inset by the
 /// page gutter, its blocks a section apart, ending clear of the FAB.
+/// Scrolled content softens under the status bar.
 struct AccountPage<Content: View>: View {
     @ViewBuilder let content: Content
 
@@ -178,6 +181,7 @@ struct AccountPage<Content: View>: View {
             .padding(.bottom, accountFabClearance)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .imStatusBarEdge()
     }
 }
 

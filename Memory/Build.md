@@ -161,6 +161,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   defaults, and an override reaching `IMSectionHeader`/`IMFieldLabel`/
   `IMPageHeader`/`IMListRow`/`IMTag` layout), Reduce-Motion resolvers, `IMSemantic`,
   `controlForeground` precedence, `IMOverlayActivePreferenceKey` OR-reduce;
+  `.imStatusBarEdge()` adds no inset (`ScrollEdgeTests`: a scroll view's
+  content starts at the 62 pt safe-area top with and without it, laid out in
+  swift-snapshot-testing's off-screen window — the soft edge itself is drawn
+  by the system, which the snapshot renderer doesn't capture);
   `IMReorderableCardList.Coordinator` diffable id rebuild; `IMTabsBuilder`
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
   compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
