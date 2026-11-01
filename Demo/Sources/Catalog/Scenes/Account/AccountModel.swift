@@ -60,6 +60,10 @@ final class AccountModel {
     var privateAccount = false
     var showActivity = true
 
+    // Two-factor
+    /// Seconds until Resend code is available again; zero when it is.
+    private(set) var resendSecondsLeft = 0
+
     // Overlays
     var banner: IMBanner.Item?
     var toast: IMToast.Item?
@@ -75,20 +79,21 @@ final class AccountModel {
     /// differently for a new account (profile setup) than for a sign-in.
     private(set) var mode: CredentialsMode = .signIn
 
-    /// Bumped by `cancelPendingWork()`. A request that wakes to a different
-    /// value was abandoned while it waited, so it leaves the flow alone.
+    /// Bumped by `cancelPendingWork()`. A request, code delivery, or
+    /// countdown tick that wakes to a different value was abandoned while it
+    /// waited, so it leaves the flow alone.
     private var workGeneration = 0
 
-    // MARK: Derived
+    /// The code the stand-in text message carries.
+    private static let sentCode = "482913"
+    /// How long a code takes to arrive after it's sent.
+    private static let codeDeliveryDelay: Duration = .seconds(1.5)
+    /// How long the code banner stays up.
+    private static let codeBannerDuration: Duration = .seconds(8)
+    /// How long Resend code waits after each code.
+    private static let resendWaitSeconds = 30
 
-    /// "AL" for Ada Lovelace: the first letters of the first and last names.
-    /// The avatar shows and speaks exactly these letters.
-    var initials: String {
-        let words = name.split(separator: " ")
-        let first = words.first?.first
-        let last = words.count > 1 ? words.last?.first : nil
-        return String([first, last].compactMap { $0 }).uppercased()
-    }
+    // MARK: Derived
 
     var firstName: String {
         name.split(separator: " ").first.map(String.init) ?? name
@@ -128,42 +133,59 @@ final class AccountModel {
         // nothing to offer to save.
         password = ""
         phase = .twoFactor
+        sendCode()
     }
 
-    /// Steps back one phase. Leaving two-factor cancels its pending work.
+    /// Steps back one phase, abandoning anything still running. Setup steps
+    /// back to the account details: its code is already used, so returning
+    /// to two-factor would only text another.
     func goBack() {
         switch phase {
         case .intro:
             break
         case .credentials:
+            cancelPendingWork()
             password = ""
             phase = .intro
-        case .twoFactor:
+        case .twoFactor, .setup:
             cancelPendingWork()
             code = ""
             phase = .credentials(mode)
-        case .setup:
-            code = ""
-            phase = .twoFactor
         }
+    }
+
+    // MARK: Two-factor
+
+    /// Texts another code once the countdown has run out.
+    func resendCode() {
+        guard phase == .twoFactor, !isLoading, resendSecondsLeft == 0 else { return }
+        sendCode()
+    }
+
+    /// Keeps the code to six digits, whatever is typed or pasted.
+    func trimCode() {
+        let digits = String(code.filter(\.isWholeNumber).prefix(6))
+        if digits != code { code = digits }
     }
 
     /// Fills in the code the banner shows.
     func fillCode() {
-        code = "482913"
+        code = Self.sentCode
     }
 
     /// Checks the code behind the loading overlay. A sign-in lands on
-    /// Profile; a new account goes on to profile setup. Ignored while a
-    /// request is running or the code is incomplete.
+    /// Profile; a new account goes on to profile setup. Ignored off the
+    /// two-factor step, while a request is running (so a double tap advances
+    /// once), or while the code is incomplete.
     func verify() async {
-        guard !isLoading, isCodeComplete else { return }
+        guard !isSignedIn, phase == .twoFactor, !isLoading, isCodeComplete else { return }
         let generation = workGeneration
         loadingMessage = "Verifying…"
         isLoading = true
         try? await Task.sleep(for: .seconds(0.8))
         guard generation == workGeneration else { return }
-        isLoading = false
+        // The code is used: stop the countdown and any code still on its way.
+        cancelPendingWork()
         code = ""
         switch mode {
         case .signIn:
@@ -174,8 +196,10 @@ final class AccountModel {
         }
     }
 
-    /// Completes profile setup and signs the new account in.
+    /// Completes profile setup and signs the new account in. A second tap
+    /// after signing in does nothing.
     func finishSetup() {
+        guard !isSignedIn, phase == .setup else { return }
         signIn()
         toast = IMToast.Item(text: "Welcome, \(firstName)", systemImage: "hand.wave.fill")
     }
@@ -210,8 +234,9 @@ final class AccountModel {
         toast = IMToast.Item(text: "Signed out")
     }
 
-    /// Abandons any request in flight and clears the banner. Runs when the
-    /// scene goes away and when the flow leaves two-factor.
+    /// Abandons any request in flight, stops the resend countdown and any
+    /// code still on its way, and clears the banner. Runs when the scene goes
+    /// away, when Back leaves a step, and once a code is verified.
     func cancelPendingWork() {
         workGeneration += 1
         isLoading = false
@@ -221,5 +246,31 @@ final class AccountModel {
     private func signIn() {
         currentView = .profile
         isSignedIn = true
+    }
+
+    /// Texts a code to the phone: Resend code starts counting down, and a
+    /// moment later the code arrives as a banner the scene root shows. Both
+    /// stop when `cancelPendingWork()` moves the generation on.
+    private func sendCode() {
+        let generation = workGeneration
+        resendSecondsLeft = Self.resendWaitSeconds
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.codeDeliveryDelay)
+            guard let self, generation == self.workGeneration else { return }
+            self.banner = IMBanner.Item(
+                title: "Your code is \(Self.sentCode.prefix(3)) \(Self.sentCode.suffix(3))",
+                message: "Tap to fill it in",
+                style: .info,
+                duration: Self.codeBannerDuration
+            )
+        }
+        Task { [weak self] in
+            while true {
+                try? await Task.sleep(for: .seconds(1))
+                guard let self, generation == self.workGeneration else { return }
+                self.resendSecondsLeft -= 1
+                if self.resendSecondsLeft == 0 { return }
+            }
+        }
     }
 }

@@ -31,7 +31,12 @@ public struct AccountScene: View {
                 signedOutContent
             }
         }
-        .imBanner(item: $model.banner)
+        // The only banner is the texted sign-in code: a tap fills it in and
+        // verifies.
+        .imBanner(item: $model.banner, onTap: { _ in
+            model.fillCode()
+            Task { await model.verify() }
+        })
         .imToast(item: $model.toast)
         .imLoadingOverlay(isPresented: $model.isLoading, message: model.loadingMessage)
         .imSheet(isPresented: $model.showsHelp, height: .content) {
@@ -68,14 +73,11 @@ public struct AccountScene: View {
                 }
             case .twoFactor:
                 AccountStepPage(onBack: { model.goBack() }) {
-                    AccountStepHeader(
-                        "Two-factor",
-                        subtitle: "We sent a six-digit code to your phone ending in 42."
-                    )
+                    AccountTwoFactor(model: model)
                 }
             case .setup:
                 AccountStepPage(onBack: { model.goBack() }) {
-                    IMPageHeader("Set up your profile")
+                    AccountSetup(model: model)
                 }
             }
         }
