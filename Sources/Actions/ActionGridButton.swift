@@ -9,6 +9,15 @@ private let actionGridTileHeight: CGFloat = 76
 /// at one scale across grids and icon rows.
 private let actionGridIconSize: CGFloat = 22
 
+/// Height of the box the glyph centers in, so every caption in a row sits on
+/// one line whichever symbol each tile shows. Symbols at the 22 pt glyph size
+/// measure anywhere from `calendar`'s 24.3 pt to `doc.on.doc`'s 31.3 pt; the
+/// box holds a full-height badged symbol (`calendar.badge.plus`,
+/// `person.crop.circle.badge.plus`, 27.7–28 pt), and a taller one overhangs it
+/// evenly into the icon-to-label gap. Fixed, like the glyph it holds: neither
+/// scales with Dynamic Type.
+private let actionGridGlyphBoxHeight: CGFloat = 28
+
 /// Icon-to-label gap. Off-grid by design — `spacing.xs` (4) crowds the
 /// caption, `sm` (8) breaks the tile's compact read.
 private let actionGridIconLabelSpacing: CGFloat = 6
@@ -117,6 +126,7 @@ public struct IMActionGridButtonStringLabel: View {
         VStack(spacing: actionGridIconLabelSpacing) {
             Image(systemName: systemImage)
                 .font(.system(size: actionGridIconSize, weight: .medium))
+                .frame(height: actionGridGlyphBoxHeight)
             Text(title)
                 .font(tokens.typography.caption)
                 .lineLimit(1)
@@ -126,11 +136,13 @@ public struct IMActionGridButtonStringLabel: View {
 
 extension IMActionGridButton where Label == IMActionGridButtonStringLabel {
     /// Creates an action-grid button with an SF Symbol above a text title —
-    /// the standard icon-over-text layout. `accessibilityLabel` defaults to
-    /// `title` (the visible text already reads well); pass an explicit one when
-    /// the tile needs a richer spoken description. Pass `active: true` to mark a
-    /// selected filter tile, or `elevation: .none` for shadowless grids where
-    /// per-tile shadows would stack into visual noise.
+    /// the standard icon-over-text layout. The symbol centers in a fixed-height
+    /// box, so the titles of tiles in one row line up whichever symbols they
+    /// show. `accessibilityLabel` defaults to `title` (the visible text already
+    /// reads well); pass an explicit one when the tile needs a richer spoken
+    /// description. Pass `active: true` to mark a selected filter tile, or
+    /// `elevation: .none` for shadowless grids where per-tile shadows would
+    /// stack into visual noise.
     public init(
         systemImage: String,
         title: String,
