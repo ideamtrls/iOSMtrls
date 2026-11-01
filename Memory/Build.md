@@ -161,7 +161,9 @@ Layout of `Tests/iOSMtrlsTests/`:
   week row); avatar initials + djb2 hue; the badge number's luminance
   rule (`BadgeTests`); the `.imBanner(item:onTap:)` call shapes (`BannerTests`: the
   one-argument form through the defaulted `onTap`, a trailing closure as the
-  tap action, the labeled `onTap:`); `IMTokens` defaults, `.imTokens`
+  tap action, the labeled `onTap:`); the `.imSheet` `title:` call shapes
+  (`SheetTests`: both forms take `title:` after `height:` and before the
+  builder, and an omitted or `nil` title still resolves); `IMTokens` defaults, `.imTokens`
   override/composition, derived insets, typography roles (`IMTheme.Typography`
   defaults, and an override reaching `IMSectionHeader`/`IMFieldLabel`/
   `IMPageHeader`/`IMListRow`/`IMTag` layout), Reduce-Motion resolvers, `IMSemantic`,
@@ -176,7 +178,9 @@ Layout of `Tests/iOSMtrlsTests/`:
   banner keeps it (the banner dismisses before the action runs), the three
   bridged fields are named by their placeholder once filled and an empty one
   takes no label, an `IMCalendar` day with `onLongPress` offers a "Preview"
-  custom action that passes the day's start (and none without it), and
+  custom action that passes the day's start (and none without it), a
+  sheet's `title:` is a heading read ahead of the sheet's content (an
+  untitled sheet adds no heading), and
   `.imStatusBarEdge()` adds no element — UIKit's own
   `UITextField` accessibility loads only while an assistive technology runs,
   so for a field they read the label the bridge sets and the field's text);

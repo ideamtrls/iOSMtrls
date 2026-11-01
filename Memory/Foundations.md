@@ -148,6 +148,7 @@ iOS 26 draws its soft scroll-edge effect (a blur and fade of scrolled content) o
 - **Why `.bottom` alignment:** the text hangs above the bar's bottom edge, inside the status bar, so the effect ends at the safe-area line. Centered, the text reaches below it and the edge reaches the top of a page header resting there (`IMPageHeader` at 16 pt below the safe area dims slightly at rest).
 - At rest nothing shows (Settings at rest is pixel-identical with and without it); the effect appears as content scrolls under the status bar and follows light and dark mode as the system does. The snapshot renderer doesn't draw it, so it is checked on the simulator.
 - **A screen with its own top bar doesn't use it:** host the bar in `safeAreaBar(edge: .top, spacing: 0)` over the scroll view (an `IMToolbar` there is an element), and the system softens content under the bar and the status bar together.
+- `.imSheet(…, title:)` hosts its title in a top `safeAreaBar` the same way; under a bar the system's soft edge is only a light blur that a title in the middle of the bar doesn't escape, so the sheet backs its title with the card surface, fading over the bar's bottom padding (`Overlays.md`).
 - Catalog: the Page Header page's Composition group, "On a bar-less screen" (an `OverlayDemoLauncher` screen).
 
 ## Typography roles — `IMTokens.Typography`

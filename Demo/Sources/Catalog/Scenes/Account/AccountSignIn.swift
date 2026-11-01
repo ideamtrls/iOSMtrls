@@ -90,7 +90,8 @@ private extension CredentialsMode {
 
 // MARK: - Forgot password
 
-/// Sends a password reset link to the email on the account.
+/// Sends a password reset link to the email on the account. The sheet
+/// carries the "Reset Password" title.
 struct AccountForgotPasswordSheet: View {
     @Bindable var model: AccountModel
 
@@ -100,17 +101,10 @@ struct AccountForgotPasswordSheet: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
-            VStack(spacing: IMTheme.Spacing.sm) {
-                Text("Reset Password")
-                    .font(.headline)
-                    .foregroundStyle(IMTheme.Text.primary)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Enter the email on your account and we'll send a link to choose a new password.")
-                    .font(.subheadline)
-                    .foregroundStyle(IMTheme.Text.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(.top, IMTheme.Spacing.sm)
+            Text("Enter the email on your account and we'll send a link to choose a new password.")
+                .font(.subheadline)
+                .foregroundStyle(IMTheme.Text.secondary)
+                .multilineTextAlignment(.center)
 
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                 IMFieldLabel("Email")

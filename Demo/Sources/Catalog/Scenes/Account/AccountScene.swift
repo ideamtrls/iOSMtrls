@@ -39,13 +39,13 @@ public struct AccountScene: View {
         })
         .imToast(item: $model.toast)
         .imLoadingOverlay(isPresented: $model.isLoading, message: model.loadingMessage)
-        .imSheet(isPresented: $model.showsHelp, height: .content) {
+        .imSheet(isPresented: $model.showsHelp, height: .content, title: "Help") {
             AccountHelpSheet()
         }
-        .imSheet(isPresented: $model.showsForgotPassword, height: .content) {
+        .imSheet(isPresented: $model.showsForgotPassword, height: .content, title: "Reset Password") {
             AccountForgotPasswordSheet(model: model)
         }
-        .imSheet(isPresented: $model.showsEditProfile, height: .content) {
+        .imSheet(isPresented: $model.showsEditProfile, height: .content, title: "Edit Profile") {
             AccountEditProfileSheet(model: model)
         }
         .imAlert(item: $model.alert)

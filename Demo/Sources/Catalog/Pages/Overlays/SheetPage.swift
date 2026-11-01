@@ -8,7 +8,7 @@ struct SheetPage: View {
         title: "Sheet",
         summary: "Bottom sheet over unblurred content",
         systemImage: "rectangle.bottomthird.inset.filled",
-        keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber"],
+        keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber", "title"],
         related: ["alert", "actionsOverlay", "banner", "panel", "socialScene"]
     ) { SheetPage() }
 
@@ -22,6 +22,12 @@ struct SheetPage: View {
                 }
                 Example("Content height") {
                     OverlayDemoLauncher { ContentHeightSheetScreen() }
+                }
+            }
+
+            ExampleGroup("Content") {
+                Example("Title") {
+                    OverlayDemoLauncher { TitledSheetScreen() }
                 }
             }
 
@@ -47,13 +53,17 @@ struct SheetPage: View {
             "`.full` fills the screen below the top safe area; `.content` hugs its content. Either way the card never exceeds the screen height."
         ),
         .init(
+            "title", type: "String?", default: "nil",
+            "A centered title under the grabber, read by VoiceOver as a heading. A `ScrollView` in the content starts below it and scrolls under it, fading out as it reaches the title. `nil` leaves the sheet untitled."
+        ),
+        .init(
             "content", type: "() -> some View",
             "The sheet body. For the `item:` form the builder receives the item. Put anything that can overflow in its own `ScrollView`."
         ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Tap-outside carries the VoiceOver escape action (two-finger scrub), so the sheet is never a dead end. The sheet doesn't hide the content beneath it from VoiceOver, so give it a clear title."),
+        .voiceOver("Tap-outside carries the VoiceOver escape action (two-finger scrub), so the sheet is never a dead end. The sheet doesn't hide the content beneath it from VoiceOver, so give it a `title`: VoiceOver reads it as a heading, ahead of the sheet's content."),
         .dynamicType("The card is a layout container: `.full` fills the screen and `.content` grows with its content up to the screen height. Taller content is clipped, so host long content in a `ScrollView`."),
         .reduceMotion("The slide-up presentation becomes a fade and the present spring softens to the gentle overlay fade. Drag-to-dismiss still tracks your finger 1:1."),
     ]
@@ -116,6 +126,55 @@ private struct ContentHeightSheetScreen: View {
             .padding(.top, IMTheme.Spacing.lg)
         }
     }
+}
+// end example
+
+// example: Title
+private struct TitledSheetScreen: View {
+    @State private var showsShortcuts = false
+
+    var body: some View {
+        VStack {
+            Button("Keyboard Shortcuts") { showsShortcuts = true }
+                .buttonStyle(.imPrimary)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imSheet(isPresented: $showsShortcuts, title: "Keyboard Shortcuts") {
+            ScrollView {
+                VStack(spacing: 0) {
+                    ForEach(Shortcut.all, id: \.action) { shortcut in
+                        LabeledContent(shortcut.action, value: shortcut.keys)
+                    }
+                }
+                .labeledContentStyle(.imRow)
+                .imCard()
+                .padding(IMTheme.Spacing.lg)
+            }
+        }
+    }
+}
+
+private struct Shortcut {
+    let action: String
+    let keys: String
+
+    static let all = [
+        Shortcut(action: "New note", keys: "⌘N"),
+        Shortcut(action: "New folder", keys: "⇧⌘N"),
+        Shortcut(action: "Search", keys: "⌘F"),
+        Shortcut(action: "Search all notes", keys: "⌥⌘F"),
+        Shortcut(action: "Pin note", keys: "⌘P"),
+        Shortcut(action: "Duplicate note", keys: "⌘D"),
+        Shortcut(action: "Checklist", keys: "⇧⌘L"),
+        Shortcut(action: "Table", keys: "⌥⌘T"),
+        Shortcut(action: "Bold", keys: "⌘B"),
+        Shortcut(action: "Italic", keys: "⌘I"),
+        Shortcut(action: "Heading", keys: "⇧⌘H"),
+        Shortcut(action: "Insert link", keys: "⌘K"),
+        Shortcut(action: "Show attachments", keys: "⌘1"),
+        Shortcut(action: "Delete note", keys: "⌘⌫"),
+    ]
 }
 // end example
 

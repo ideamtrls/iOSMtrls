@@ -7,10 +7,11 @@ import iOSMtrls
 /// Home calendar on `defaultDate`, the title focused, Save alone) or edit mode
 /// (Delete beside Save). A scrolling form of library pieces: row cards for
 /// the details (title and location), the time, repeat and alert, calendar
-/// and color, and notes. The title stays put above the
-/// form and the action row below it, the form softening under both. The form
-/// edits an `EventDraft`, whose setters keep its rules; the draft is seeded in
-/// init, and the sheet content is recreated on each present.
+/// and color, and notes. The sheet carries the title ("New Event" / "Edit
+/// Event") above the form, and the action row stays put below it, the form
+/// softening under both. The form edits an `EventDraft`, whose setters keep
+/// its rules; the draft is seeded in init, and the sheet content is recreated
+/// on each present.
 struct EventSheetView: View {
     private enum Field: Hashable {
         case title, location
@@ -51,9 +52,6 @@ struct EventSheetView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaBar(edge: .top, spacing: 0) {
-            EventSheetTitle(isNew ? "New Event" : "Edit Event")
-        }
         .safeAreaBar(edge: .bottom, spacing: 0) {
             formActions
                 .padding(.horizontal, IMTheme.Spacing.lg)
@@ -150,24 +148,6 @@ struct EventSheetView: View {
 }
 
 // MARK: - Pieces
-
-/// The sheet's centered title, a VoiceOver heading.
-private struct EventSheetTitle: View {
-    let title: String
-
-    init(_ title: String) {
-        self.title = title
-    }
-
-    var body: some View {
-        Text(title)
-            .font(.headline)
-            .foregroundStyle(IMTheme.Text.primary)
-            .accessibilityAddTraits(.isHeader)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, IMTheme.Spacing.sm)
-    }
-}
 
 /// A titled group of rows, the library's row-card recipe: a section header
 /// over the rows stacked bare in a bare card. The rows pad themselves, so the

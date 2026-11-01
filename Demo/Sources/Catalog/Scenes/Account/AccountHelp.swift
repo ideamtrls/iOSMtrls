@@ -2,33 +2,25 @@ import SwiftUI
 import iOSMtrls
 
 /// Margin's help sheet: common account questions, each a card that opens to
-/// its answer.
+/// its answer. The sheet carries the "Help" title.
 struct AccountHelpSheet: View {
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            Text("Help")
-                .font(.headline)
-                .foregroundStyle(IMTheme.Text.primary)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, IMTheme.Spacing.sm)
-
-            ScrollView {
-                VStack(spacing: IMTheme.Spacing.md) {
-                    ForEach(AccountQuestion.all, id: \.question) { entry in
-                        DisclosureGroup(entry.question) {
-                            Text(entry.answer)
-                                .font(.subheadline)
-                                .foregroundStyle(IMTheme.Text.secondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        .disclosureGroupStyle(.imCard)
+        ScrollView {
+            VStack(spacing: IMTheme.Spacing.md) {
+                ForEach(AccountQuestion.all, id: \.question) { entry in
+                    DisclosureGroup(entry.question) {
+                        Text(entry.answer)
+                            .font(.subheadline)
+                            .foregroundStyle(IMTheme.Text.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .disclosureGroupStyle(.imCard)
                 }
-                // Room for the cards' shadows inside the scroll view's clip.
-                .padding(IMTheme.Spacing.lg)
             }
-            .scrollBounceBehavior(.basedOnSize)
+            // Room for the cards' shadows inside the scroll view's clip.
+            .padding(IMTheme.Spacing.lg)
         }
+        .scrollBounceBehavior(.basedOnSize)
     }
 }
 

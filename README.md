@@ -134,7 +134,7 @@ scene-root view, not to a sub-component.
 | | `IMEmptyState` | Icon, title, description, and an optional call to action. |
 | | `IMSkeleton`, `.imShimmer()` | Shimmering loading placeholders. |
 | | `.progressViewStyle(.imSpinner)`, `.imBar` | Spinner and linear progress styles. |
-| Overlays | `.imSheet(isPresented:)`, `.imSheet(item:)` | Bottom sheet card, full height or sized to its content. |
+| Overlays | `.imSheet(isPresented:)`, `.imSheet(item:)` | Bottom sheet card, full height or sized to its content, with an optional title that content scrolls under. |
 | | `.imAlert(item:)` | Blocking confirmation dialog. |
 | | `.imActionsOverlay(isPresented:)` | Blurred full-screen layer for a menu of actions. |
 | | `IMBackdropBlur`, `.imPausedBackdrop` | Gaussian backdrop blur and the paused-world blur-plus-scrim. |

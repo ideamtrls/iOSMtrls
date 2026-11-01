@@ -50,7 +50,7 @@ public struct CalendarScene: View {
     public var body: some View {
         rootContent
             .imToast(item: $toast)
-            .imSheet(isPresented: eventSheetPresented) {
+            .imSheet(isPresented: eventSheetPresented, title: eventSheetTitle) {
                 if let context = eventSheet {
                     EventSheetView(
                         event: context.event,
@@ -196,6 +196,11 @@ public struct CalendarScene: View {
     /// is the selected day — greys out the FAB's Today tile.
     private var isViewingToday: Bool {
         isDisplayedMonthCurrent && isShownDateToday
+    }
+
+    /// "New Event" or "Edit Event" while the sheet is up.
+    private var eventSheetTitle: String? {
+        eventSheet.map { $0.event == nil ? "New Event" : "Edit Event" }
     }
 
     private var eventSheetPresented: Binding<Bool> {

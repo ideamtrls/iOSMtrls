@@ -1,8 +1,9 @@
 import SwiftUI
 
-// `.imSheet(isPresented:height:content:)` / `.imSheet(item:height:content:)` —
-// modal companion to `IMPanel`. A content
-// card with a drag handle that slides up from the bottom; downward
+// `.imSheet(isPresented:height:title:content:)` /
+// `.imSheet(item:height:title:content:)` — modal companion to `IMPanel`. A
+// content card with a drag handle that slides up from the bottom, optionally
+// titled under the handle; downward
 // drag-to-dismiss shares `.imActionsOverlay`'s dismiss-threshold token. Tap
 // outside the card also dismisses.
 //
@@ -43,6 +44,19 @@ extension View {
     /// handle). Attach to your scene-root view so the card spans the full
     /// screen edge-to-edge.
     ///
+    /// `title` puts a centered title under the grabber, read by VoiceOver as
+    /// a heading. It stays put above the content: a `ScrollView` in the
+    /// content starts below it and scrolls under it, softening and fading
+    /// out as it reaches the title, so content never reads through it. Pass
+    /// the content without a title of its own. `nil` (the default) leaves the
+    /// sheet untitled.
+    ///
+    /// ```swift
+    /// .imSheet(isPresented: $showsHelp, height: .content, title: "Help") {
+    ///     ScrollView { … }
+    /// }
+    /// ```
+    ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
     /// hub fades its button out of the sheet's way — overlays take the user's
@@ -50,19 +64,20 @@ extension View {
     public func imSheet<C: View>(
         isPresented: Binding<Bool>,
         height: IMSheetHeight = .full,
+        title: String? = nil,
         @ViewBuilder content: @escaping () -> C
     ) -> some View {
-        modifier(IMSheetPresentedModifier(isPresented: isPresented, height: height, sheetContent: content))
+        modifier(IMSheetPresentedModifier(isPresented: isPresented, height: height, title: title, sheetContent: content))
     }
 
     /// Present a iOSMtrls sheet built from `item` whenever `item.wrappedValue`
     /// is non-nil — the `.sheet(item:)` counterpart of
-    /// `imSheet(isPresented:height:content:)`, with the same card, `height`
-    /// behavior, and dismissal. Tap-outside or downward drag sets the item
-    /// back to `nil`. Replacing the item with one of a different `id` while
-    /// the sheet is up swaps its content in place with fresh view state, so
-    /// per-item `@State` never carries over. Attach to your scene-root view
-    /// so the card spans the full screen edge-to-edge.
+    /// `imSheet(isPresented:height:title:content:)`, with the same card,
+    /// `height` behavior, `title`, and dismissal. Tap-outside or downward
+    /// drag sets the item back to `nil`. Replacing the item with one of a
+    /// different `id` while the sheet is up swaps its content in place with
+    /// fresh view state, so per-item `@State` never carries over. Attach to
+    /// your scene-root view so the card spans the full screen edge-to-edge.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
@@ -71,9 +86,10 @@ extension View {
     public func imSheet<Item: Identifiable, C: View>(
         item: Binding<Item?>,
         height: IMSheetHeight = .full,
+        title: String? = nil,
         @ViewBuilder content: @escaping (Item) -> C
     ) -> some View {
-        modifier(IMItemSheetModifier(item: item, height: height, sheetContent: content))
+        modifier(IMItemSheetModifier(item: item, height: height, title: title, sheetContent: content))
     }
 }
 
@@ -82,6 +98,7 @@ extension View {
 private struct IMSheetPresentedModifier<C: View>: ViewModifier {
     @Binding var isPresented: Bool
     let height: IMSheetHeight
+    let title: String?
     let sheetContent: () -> C
 
     func body(content: Content) -> some View {
@@ -89,6 +106,7 @@ private struct IMSheetPresentedModifier<C: View>: ViewModifier {
             IMSheetPresenter(
                 isPresented: isPresented,
                 height: height,
+                title: title,
                 onDismiss: { isPresented = false },
                 sheetContent: sheetContent
             )
@@ -102,6 +120,7 @@ private struct IMSheetPresentedModifier<C: View>: ViewModifier {
 private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
     @Binding var item: Item?
     let height: IMSheetHeight
+    let title: String?
     let sheetContent: (Item) -> C
 
     func body(content: Content) -> some View {
@@ -109,6 +128,7 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
             IMSheetPresenter(
                 isPresented: item != nil,
                 height: height,
+                title: title,
                 onDismiss: { item = nil },
                 sheetContent: { item.map { sheetContent($0).id($0.id) } }
             )
@@ -121,6 +141,7 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
 private struct IMSheetPresenter<C: View>: ViewModifier {
     let isPresented: Bool
     let height: IMSheetHeight
+    let title: String?
     let onDismiss: () -> Void
     let sheetContent: () -> C
     @Environment(\.imTokens) private var tokens
@@ -212,7 +233,12 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
                 .frame(width: dragHandleWidth, height: dragHandleHeight)
                 .padding(.top, tokens.spacing.sm)
 
-            sheetContent()
+            if let title {
+                sheetContent()
+                    .modifier(IMSheetTitleBar(title: title))
+            } else {
+                sheetContent()
+            }
         }
         // Content clears the keyboard when it's up (bottomInset == keyboard
         // height), the home indicator when it's not — while the card fill below
@@ -251,6 +277,53 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
             .padding(.top, height == .full ? topInset : 0)
     }
 
+}
+
+/// The sheet's title bar: the title centered under the grabber, hosted in a
+/// top `safeAreaBar` over the sheet content. A scroll view in the content
+/// starts below the title and scrolls under it, softened by the system's soft
+/// top scroll edge. That edge alone is a light blur that fades out toward the
+/// bar's bottom, so content scrolled under a title in the middle of the bar
+/// stays legible through it. The bar therefore backs the title with the
+/// sheet's own surface, fading out over the bar's bottom padding: content
+/// blurs and fades as it reaches the title, never reads through it, and
+/// isn't cut at a hard line. At rest the backing matches the card and shows
+/// nothing, and it stays inside the bar, so content laid out below the bar
+/// (a sheet that doesn't scroll) is never covered.
+private struct IMSheetTitleBar: ViewModifier {
+    let title: String
+    @Environment(\.imTokens) private var tokens
+
+    func body(content: Content) -> some View {
+        content
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .safeAreaBar(edge: .top, spacing: 0) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, tokens.spacing.lg)
+                    .padding(.top, tokens.spacing.sm)
+                    .padding(.bottom, tokens.spacing.md)
+                    .background { backing }
+            }
+    }
+
+    /// The card's surface behind the title, opaque down to the title's bottom
+    /// and fading out over the bar's bottom padding.
+    private var backing: some View {
+        VStack(spacing: 0) {
+            IMTheme.Surface.primary
+            LinearGradient(
+                colors: [IMTheme.Surface.primary, IMTheme.Surface.primary.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: tokens.spacing.md)
+        }
+    }
 }
 
 /// Sizes the sheet card for its `IMSheetHeight`: `.full` passes the proposal
@@ -317,5 +390,43 @@ struct SheetPreviewContent: View {
 
 #Preview("IMSheet · Dark") {
     SheetPreviewContent()
+        .preferredColorScheme(.dark)
+}
+
+/// A titled sheet over a scrolling list. `listOffset` shifts the list up
+/// under the title, where scrolling that far puts it: the snapshot renderer
+/// draws no scrolled scroll view, so the scrolled reference uses it.
+struct TitledSheetPreviewContent: View {
+    var listOffset: CGFloat = 0
+    @State private var presented = true
+
+    var body: some View {
+        Color.clear
+            .background(IMTheme.Surface.page)
+            .imSheet(isPresented: $presented, title: "Reading List") {
+                ScrollView {
+                    VStack(spacing: IMTheme.Spacing.md) {
+                        ForEach(0..<12, id: \.self) { i in
+                            Text("Saved article \(i + 1)")
+                                .font(.subheadline)
+                                .foregroundStyle(IMTheme.Text.primary)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                                .padding(IMTheme.Spacing.lg)
+                                .imCard()
+                        }
+                    }
+                    .padding(IMTheme.Spacing.lg)
+                    .offset(y: -listOffset)
+                }
+            }
+    }
+}
+
+#Preview("IMSheet · Title") {
+    TitledSheetPreviewContent()
+}
+
+#Preview("IMSheet · Title · Dark") {
+    TitledSheetPreviewContent()
         .preferredColorScheme(.dark)
 }

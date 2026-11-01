@@ -114,8 +114,9 @@ private struct AccountProfileCard: View {
 
 // MARK: - Edit profile
 
-/// Edits a copy of the profile in the setup form. Save commits it; closing
-/// the sheet any other way leaves the profile as it was.
+/// Edits a copy of the profile in the setup form, under the sheet's "Edit
+/// Profile" title. Save commits it; closing the sheet any other way leaves
+/// the profile as it was.
 struct AccountEditProfileSheet: View {
     let model: AccountModel
     @State private var name: String
@@ -128,25 +129,17 @@ struct AccountEditProfileSheet: View {
     }
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            Text("Edit Profile")
-                .font(.headline)
-                .foregroundStyle(IMTheme.Text.primary)
-                .accessibilityAddTraits(.isHeader)
-                .padding(.top, IMTheme.Spacing.sm)
-
-            ScrollView {
-                AccountSetupForm(
-                    name: $name,
-                    interests: $interests,
-                    actionTitle: "Save",
-                    onSave: { model.saveProfile(name: name, interests: interests) }
-                )
-                // Room for the cards' shadows inside the scroll view's clip.
-                .padding(IMTheme.Spacing.lg)
-            }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollDismissesKeyboard(.interactively)
+        ScrollView {
+            AccountSetupForm(
+                name: $name,
+                interests: $interests,
+                actionTitle: "Save",
+                onSave: { model.saveProfile(name: name, interests: interests) }
+            )
+            // Room for the cards' shadows inside the scroll view's clip.
+            .padding(IMTheme.Spacing.lg)
         }
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollDismissesKeyboard(.interactively)
     }
 }

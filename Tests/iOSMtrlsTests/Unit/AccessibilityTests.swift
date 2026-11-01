@@ -156,6 +156,36 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(elements.map(\.label), ["Settings"])
     }
 
+    // MARK: - Sheet title
+
+    /// A sheet's title is a heading, read ahead of the sheet's content.
+    func testSheetTitleIsAHeadingAheadOfTheContent() {
+        let elements = accessibilityElements(of:
+            Color.clear.imSheet(isPresented: .constant(true), height: .content, title: "Help") {
+                Text("Where's my sign-in code?")
+            }
+        )
+        let labels = elements.map(\.label)
+        let title = labels.firstIndex(of: "Help")
+        let body = labels.firstIndex(of: "Where's my sign-in code?")
+        XCTAssertNotNil(title)
+        XCTAssertNotNil(body)
+        if let title, let body {
+            XCTAssertLessThan(title, body)
+            XCTAssertTrue(elements[title].traits.contains(.header))
+        }
+    }
+
+    /// An untitled sheet adds no heading.
+    func testUntitledSheetHasNoHeading() {
+        let elements = accessibilityElements(of:
+            Color.clear.imSheet(isPresented: .constant(true), height: .content) {
+                Text("Where's my sign-in code?")
+            }
+        )
+        XCTAssertFalse(elements.contains { $0.traits.contains(.header) })
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(
