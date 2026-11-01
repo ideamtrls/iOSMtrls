@@ -35,13 +35,61 @@ final class FocusTests: XCTestCase {
         XCTAssertTrue(form.email.becomeFirstResponder())
         XCTAssertEqual(form.model.focus, .email)
 
-        // The email field ends editing as the name field begins, so the
-        // binding moves to the name field rather than clearing.
+        XCTAssertTrue(form.email.resignFirstResponder())
+        XCTAssertTrue(form.waitUntil { form.model.focus == nil }, "binding cleared")
+    }
+
+    /// Beginning writes at once; ending writes on the next main-actor turn,
+    /// since UIKit also ends editing when a field leaves its window — as a
+    /// sheet or an `if` removes it during a SwiftUI update, where a state
+    /// write isn't allowed.
+    func testEndingEditingWritesOnTheNextTurn() throws {
+        let form = try HostedForm()
         XCTAssertTrue(form.name.becomeFirstResponder())
         XCTAssertEqual(form.model.focus, .name)
 
         XCTAssertTrue(form.name.resignFirstResponder())
-        XCTAssertNil(form.model.focus)
+        XCTAssertEqual(form.model.focus, .name, "not written during the resign")
+        XCTAssertTrue(form.waitUntil { form.model.focus == nil }, "binding cleared")
+    }
+
+    /// The email field ends editing as the name field begins, so once the
+    /// deferred end-editing write runs the binding still names the name field.
+    func testHandoffEndsOnTheNewField() throws {
+        let form = try HostedForm()
+        XCTAssertTrue(form.email.becomeFirstResponder())
+        XCTAssertEqual(form.model.focus, .email)
+
+        XCTAssertTrue(form.name.becomeFirstResponder())
+        XCTAssertEqual(form.model.focus, .name)
+        form.settle()
+        XCTAssertEqual(form.model.focus, .name)
+        XCTAssertTrue(form.name.isFirstResponder)
+    }
+
+    /// A field that begins editing again before the deferred write runs keeps
+    /// the binding — and its focus.
+    func testRefocusingBeforeTheDeferredWriteKeepsTheBinding() throws {
+        let form = try HostedForm()
+        XCTAssertTrue(form.name.becomeFirstResponder())
+
+        XCTAssertTrue(form.name.resignFirstResponder())
+        XCTAssertTrue(form.name.becomeFirstResponder())
+        form.settle()
+        XCTAssertEqual(form.model.focus, .name)
+        XCTAssertTrue(form.name.isFirstResponder)
+    }
+
+    /// Removing the focused field ends its editing; the binding clears once
+    /// the deferred write runs, though the field is gone.
+    func testRemovingTheFocusedFieldClearsTheBinding() throws {
+        let form = try HostedForm()
+        form.model.focus = .email
+        XCTAssertTrue(form.waitUntil { form.email.isFirstResponder }, "email focused")
+
+        form.model.showsEmail = false
+        XCTAssertTrue(form.waitUntil { form.email.window == nil }, "email removed")
+        XCTAssertTrue(form.waitUntil { form.model.focus == nil }, "binding cleared")
     }
 
     /// Clearing the binding resigns the focused field, which dismisses the
@@ -79,6 +127,7 @@ private enum Field: Hashable {
 private final class FormModel {
     var name = ""
     var email = ""
+    var showsEmail = true
     var focus: Field?
 }
 
@@ -94,8 +143,10 @@ private struct FormView: View {
             }
             .imFocused($model.focus, equals: .name)
 
-            IMTextField(text: $model.email, placeholder: "Email", returnKey: .done)
-                .imFocused($model.focus, equals: .email)
+            if model.showsEmail {
+                IMTextField(text: $model.email, placeholder: "Email", returnKey: .done)
+                    .imFocused($model.focus, equals: .email)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
@@ -133,6 +184,13 @@ private final class HostedForm {
         let fields = host.view.subviews(of: UITextField.self)
         name = try XCTUnwrap(fields.first { $0.placeholder == "Full name" }, "name field")
         email = try XCTUnwrap(fields.first { $0.placeholder == "Email" }, "email field")
+    }
+
+    /// Pumps the run loop for a tenth of a second, so pending updates and the
+    /// bridge's main-actor hops run.
+    func settle() {
+        RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.1))
+        host.view.layoutIfNeeded()
     }
 
     /// Pumps the run loop — SwiftUI's update, then the bridge's hop to

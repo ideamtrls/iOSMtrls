@@ -259,6 +259,15 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
         )
     }
 
+    /// SwiftUI releases the coordinator — the field's delegate — as it
+    /// removes the field, before UIKit resigns it, so a focused field being
+    /// removed never reports ending editing. Release its focus binding here
+    /// instead, deferred the same way.
+    static func dismantleUIView(_ uiView: UITextField, coordinator: Coordinator) {
+        guard uiView.isFirstResponder else { return }
+        coordinator.releaseFocus(of: uiView)
+    }
+
     func sizeThatFits(
         _ proposal: ProposedViewSize,
         uiView: UITextField,
@@ -299,8 +308,10 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
     final class Coordinator: NSObject, UITextFieldDelegate {
         var parent: IMUITextFieldRepresentable
         var lastFocusToken: Int
-        /// Whether the `.imFocused` binding named this field on the last
-        /// `updateUIView`, so the bridge acts only when it changes.
+        /// Whether the `.imFocused` binding names this field as far as the
+        /// field knows: what the last `updateUIView` saw, or what the field
+        /// itself last wrote. The bridge acts only when the binding differs
+        /// from it, so the field's own writes never read as requests.
         var lastBoundFocus = false
 
         init(_ parent: IMUITextFieldRepresentable, initialFocusToken: Int) {
@@ -317,12 +328,32 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
         // no-ops.
         func textFieldDidBeginEditing(_ textField: UITextField) {
             parent.onFocusChange?(true)
-            parent.focus?.editingChanged(true)
+            guard let focus = parent.focus else { return }
+            lastBoundFocus = true
+            focus.editingChanged(true)
         }
 
         func textFieldDidEndEditing(_ textField: UITextField) {
             parent.onFocusChange?(false)
-            parent.focus?.editingChanged(false)
+            releaseFocus(of: textField)
+        }
+
+        /// Clears the `.imFocused` binding for a field that stopped editing —
+        /// one main-actor turn later, never at once: a field removed by a
+        /// sheet or an `if` stops editing during a SwiftUI update, where a
+        /// state write isn't allowed. Beginning editing writes at once, so by
+        /// the time this runs a handoff has already moved the binding to the
+        /// next field and the still-names-this-field check leaves it alone; a
+        /// field that began editing again in between keeps it. Until it runs,
+        /// `lastBoundFocus` stays `true`, so an update that still sees the
+        /// binding naming this field doesn't focus it again.
+        func releaseFocus(of textField: UITextField) {
+            guard let focus = parent.focus else { return }
+            Task { @MainActor [weak self, weak textField] in
+                guard textField?.isFirstResponder != true else { return }
+                self?.lastBoundFocus = false
+                focus.editingChanged(false)
+            }
         }
 
         func textFieldShouldReturn(_ textField: UITextField) -> Bool {

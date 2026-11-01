@@ -182,8 +182,11 @@ Layout of `Tests/iOSMtrlsTests/`:
   so for a field they read the label the bridge sets and the field's text);
   `.imFocused` (`FocusTests`: two `IMTextField`s bound to one focus value —
   setting the binding focuses the field it names and moving it moves focus,
-  `nil` resigns, `becomeFirstResponder()`/`resignFirstResponder()` write the
-  binding, and Return's `onSubmit` advances it; the form stays in
+  `nil` resigns, `becomeFirstResponder()` writes the binding at once and
+  `resignFirstResponder()` clears it on the next main-actor turn, a handoff
+  ends on the new field after that deferred write, a field re-focused before
+  it keeps the binding, removing the focused field clears it, and Return's
+  `onSubmit` advances it; the form stays in
   swift-snapshot-testing's off-screen window for the whole test: a
   `UIHostingController` subclass remembers the window from `viewDidAppear`
   during one harness render and goes back in as its root, since the harness
