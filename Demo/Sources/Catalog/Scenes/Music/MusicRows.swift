@@ -110,7 +110,7 @@ struct MusicAlbumGrid: View {
 /// this track.
 struct MusicTrackRow: View {
     let track: MusicTrack
-    let subtitle: String
+    var subtitle: String? = nil
     /// The track's place in its album, shown in place of the cover.
     var number: Int? = nil
     let context: [MusicTrack]

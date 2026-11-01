@@ -77,36 +77,15 @@ public struct MusicScene: View {
 
     // MARK: - Pushed panels
 
-    /// The artist's albums or an album's tracks, each dressed with
-    /// `.imPanelChrome`. Routes are only pushed once the scan has landed.
+    /// The artist and album panels; each dresses itself with
+    /// `.imPanelChrome`.
     @ViewBuilder
     private func destination(_ route: MusicRoute) -> some View {
-        if let catalog = model.catalog {
-            switch route {
-            case .artist(let id):
-                if let artist = catalog.artist(id) {
-                    MusicArtistPanelContent(
-                        catalog: catalog,
-                        onOpenAlbum: { model.path.append(.album($0.id)) },
-                        onLongPress: { model.queueMenuTarget = $0 }
-                    )
-                    .imPanelChrome(title: artist.name)
-                }
-            case .album(let id):
-                if let album = catalog.album(id) {
-                    MusicAlbumPanelContent(
-                        catalog: catalog,
-                        album: album,
-                        currentTrackID: model.currentTrack?.id,
-                        onPlayTrack: { track in
-                            let tracks = catalog.tracks(in: album)
-                            model.play(tracks, from: tracks.firstIndex(of: track) ?? 0)
-                        },
-                        onLongPress: { model.queueMenuTarget = $0 }
-                    )
-                    .imPanelChrome(title: album.title)
-                }
-            }
+        switch route {
+        case .artist(let id):
+            MusicArtistPanel(artistID: id, model: model)
+        case .album(let id):
+            MusicAlbumPanel(albumID: id, model: model)
         }
     }
 }
