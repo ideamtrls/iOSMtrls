@@ -185,10 +185,12 @@ Layout of `Tests/iOSMtrlsTests/`:
   the system pills do (side by side, buttons named by their text; alone,
   "Date Picker" / "Time Picker" valued with it), show the full date whatever
   today is ("Dec 31, 2027"), follow the locale ("18 Jun 2025", "09:41" in
-  en_GB), and carry `.notEnabled` when disabled, and
-  `.imStatusBarEdge()` adds no element — UIKit's own
-  `UITextField` accessibility loads only while an assistive technology runs,
-  so for a field they read the label the bridge sets and the field's text);
+  en_GB), and carry `.notEnabled` when disabled,
+  `.imStatusBarEdge()` adds no element, and an `IMSlider` row is the native
+  slider alone (its label text and icon/text decorations add no element) —
+  UIKit's own `UITextField` and `UISlider` accessibility loads only while an
+  assistive technology runs, so for a field they read the label the bridge
+  sets and the field's text, and a slider is listed with no label or value);
   `.imFocused` (`FocusTests`: two `IMTextField`s bound to one focus value —
   setting the binding focuses the field it names and moving it moves focus,
   `nil` resigns, `becomeFirstResponder()` writes the binding at once and

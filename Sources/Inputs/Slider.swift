@@ -15,6 +15,13 @@ import SwiftUI
 /// (`.icon(_)` or `.text(_)`) — it applies the fixed styling and makes the
 /// "both icon and text on one side" state unrepresentable.
 ///
+/// VoiceOver reads the row as one element, the native slider, named
+/// `accessibilityLabel ?? label`. The visible label and both decorations are
+/// hidden; the slider speaks for them. So a slider with no visible label
+/// takes an `accessibilityLabel`, and one whose readouts carry its value
+/// (a media scrubber's elapsed and remaining times) takes an
+/// `accessibilityValue`, spoken in place of the percentage.
+///
 /// ```swift
 /// IMSlider(
 ///     value: $volume,
@@ -32,6 +39,8 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
     @Binding public var value: Double
     public let range: ClosedRange<Double>
     public let label: String?
+    public let accessibilityValue: String?
+    public let accessibilityLabel: String?
     public let leading: Leading
     public let trailing: Trailing
 
@@ -39,17 +48,23 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
 
     /// Creates a slider with custom leading and trailing decoration views
     /// flanking the track. `label`, when non-nil, renders as a headline above
-    /// the track row.
+    /// the track row. `accessibilityLabel` names the slider for VoiceOver in
+    /// place of `label`; `accessibilityValue` is spoken in place of the
+    /// percentage.
     public init(
         value: Binding<Double>,
         in range: ClosedRange<Double>,
         label: String? = nil,
+        accessibilityValue: String? = nil,
+        accessibilityLabel: String? = nil,
         @ViewBuilder leading: () -> Leading,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self._value = value
         self.range = range
         self.label = label
+        self.accessibilityValue = accessibilityValue
+        self.accessibilityLabel = accessibilityLabel
         self.leading = leading()
         self.trailing = trailing()
     }
@@ -57,31 +72,34 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: tokens.spacing.sm) {
             // Bespoke above-track label — headline, no leading-frame — since it
-            // lives in the VStack rather than the row's leading slot.
+            // lives in the VStack rather than the row's leading slot. The
+            // slider speaks it, so it is not read again on its own.
             if let label {
                 Text(label)
                     .font(tokens.typography.rowTitle)
                     .foregroundStyle(IMTheme.Text.primary)
+                    .accessibilityHidden(true)
             }
             HStack(spacing: tokens.spacing.sm) {
                 leading
+                    .accessibilityHidden(true)
                 slider
                 trailing
+                    .accessibilityHidden(true)
             }
         }
         .imPickerRow()
     }
 
-    /// The native slider — when a headline label exists, it names the control
-    /// for VoiceOver so it reads "Volume, 50%, adjustable" rather than a bare
-    /// "50%". Skipped when `label` is nil so the announcement isn't blanked.
-    @ViewBuilder private var slider: some View {
-        if let label {
-            SwiftUI.Slider(value: $value, in: range)
-                .accessibilityLabel(label)
-        } else {
-            SwiftUI.Slider(value: $value, in: range)
-        }
+    /// The native slider, the row's one VoiceOver element. It is named
+    /// `accessibilityLabel ?? label` ("Volume, 50%, adjustable") and stays
+    /// unnamed when both are nil, so the announcement isn't blanked; a
+    /// non-nil `accessibilityValue` is spoken in place of the percentage.
+    private var slider: some View {
+        let name = accessibilityLabel ?? label
+        return SwiftUI.Slider(value: $value, in: range)
+            .accessibilityLabel(name ?? "", isEnabled: name != nil)
+            .accessibilityValue(accessibilityValue ?? "", isEnabled: accessibilityValue != nil)
     }
 }
 
@@ -92,12 +110,16 @@ extension IMSlider where Leading == EmptyView, Trailing == EmptyView {
     public init(
         value: Binding<Double>,
         in range: ClosedRange<Double>,
-        label: String? = nil
+        label: String? = nil,
+        accessibilityValue: String? = nil,
+        accessibilityLabel: String? = nil
     ) {
         self.init(
             value: value,
             in: range,
             label: label,
+            accessibilityValue: accessibilityValue,
+            accessibilityLabel: accessibilityLabel,
             leading: { EmptyView() },
             trailing: { EmptyView() }
         )
@@ -110,12 +132,16 @@ extension IMSlider where Trailing == EmptyView {
         value: Binding<Double>,
         in range: ClosedRange<Double>,
         label: String? = nil,
+        accessibilityValue: String? = nil,
+        accessibilityLabel: String? = nil,
         @ViewBuilder leading: () -> Leading
     ) {
         self.init(
             value: value,
             in: range,
             label: label,
+            accessibilityValue: accessibilityValue,
+            accessibilityLabel: accessibilityLabel,
             leading: leading,
             trailing: { EmptyView() }
         )
@@ -128,12 +154,16 @@ extension IMSlider where Leading == EmptyView {
         value: Binding<Double>,
         in range: ClosedRange<Double>,
         label: String? = nil,
+        accessibilityValue: String? = nil,
+        accessibilityLabel: String? = nil,
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.init(
             value: value,
             in: range,
             label: label,
+            accessibilityValue: accessibilityValue,
+            accessibilityLabel: accessibilityLabel,
             leading: { EmptyView() },
             trailing: trailing
         )
@@ -159,7 +189,8 @@ public enum IMSliderDecoration: Sendable, Hashable {
 ///
 /// Public only so `IMSlider`'s icon/text initializer can name it in its
 /// `where` clause; it has no public initializer. Pass an `IMSliderDecoration`
-/// to `IMSlider(value:in:label:leading:trailing:)` instead of building one.
+/// to `IMSlider(value:in:label:leading:trailing:accessibilityValue:accessibilityLabel:)`
+/// instead of building one.
 public struct IMSliderDecorationView: View {
     let decoration: IMSliderDecoration?
     @Environment(\.imTokens) private var tokens
@@ -191,12 +222,16 @@ extension IMSlider where Leading == IMSliderDecorationView, Trailing == IMSlider
         in range: ClosedRange<Double>,
         label: String? = nil,
         leading: IMSliderDecoration? = nil,
-        trailing: IMSliderDecoration? = nil
+        trailing: IMSliderDecoration? = nil,
+        accessibilityValue: String? = nil,
+        accessibilityLabel: String? = nil
     ) {
         self.init(
             value: value,
             in: range,
             label: label,
+            accessibilityValue: accessibilityValue,
+            accessibilityLabel: accessibilityLabel,
             leading: { IMSliderDecorationView(decoration: leading) },
             trailing: { IMSliderDecorationView(decoration: trailing) }
         )
@@ -217,7 +252,8 @@ struct SliderPreviewContent: View {
                     value: $volume,
                     in: 0...1,
                     leading: .icon("speaker.fill"),
-                    trailing: .icon("speaker.wave.3.fill")
+                    trailing: .icon("speaker.wave.3.fill"),
+                    accessibilityLabel: "Volume"
                 )
                 IMSlider(
                     value: $brightness,

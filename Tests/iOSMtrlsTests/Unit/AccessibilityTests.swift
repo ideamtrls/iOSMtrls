@@ -436,6 +436,46 @@ final class AccessibilityTests: XCTestCase {
         wait(for: [stepped], timeout: 2)
     }
 
+    // MARK: - Slider
+
+    // The native slider is a UIKit `UISlider`, which reports its name and
+    // value only while an assistive technology runs, so hostless it is one
+    // element with neither. These pin what the row adds around it: nothing.
+
+    /// Text readouts flanking the track are not elements; the row is the
+    /// slider alone.
+    func testSliderTextDecorationsAreNotElements() {
+        let elements = accessibilityElements(of:
+            IMSlider(
+                value: .constant(62), in: 0...223,
+                leading: .text("1:02"), trailing: .text("−2:41"),
+                accessibilityValue: "1:02 of 3:43", accessibilityLabel: "Track position"
+            )
+        )
+        XCTAssertEqual(elements.map { $0.object is UISlider }, [true], "\(elements.map(\.label))")
+    }
+
+    /// Icon decorations are not elements; the row is the slider alone.
+    func testSliderIconDecorationsAreNotElements() {
+        let elements = accessibilityElements(of:
+            IMSlider(
+                value: .constant(0.5), in: 0...1,
+                leading: .icon("speaker.fill"), trailing: .icon("speaker.wave.3.fill"),
+                accessibilityLabel: "Volume"
+            )
+        )
+        XCTAssertEqual(elements.map { $0.object is UISlider }, [true], "\(elements.map(\.label))")
+    }
+
+    /// The label drawn above the track is not an element of its own; the
+    /// slider speaks it.
+    func testSliderLabelIsNotASeparateElement() {
+        let elements = accessibilityElements(of:
+            IMSlider(value: .constant(0.5), in: 0...1, label: "Volume")
+        )
+        XCTAssertEqual(elements.map { $0.object is UISlider }, [true], "\(elements.map(\.label))")
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(
@@ -547,7 +587,10 @@ final class AccessibilityTests: XCTestCase {
                 ))
                 return
             }
-            if object.isAccessibilityElement {
+            // UIKit's slider accessibility loads only under an assistive
+            // technology too, so a hostless slider is listed with no label
+            // or value.
+            if object.isAccessibilityElement || object is UISlider {
                 elements.append(Element(
                     label: object.accessibilityLabel,
                     value: object.accessibilityValue,

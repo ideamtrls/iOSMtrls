@@ -8,7 +8,7 @@ struct SliderPage: View {
         title: "Slider",
         summary: "Flat row slider with icon or text ends",
         systemImage: "slider.horizontal.3",
-        keywords: ["IMSlider", "IMSliderDecoration", "Slider", "range", "volume", "brightness"],
+        keywords: ["IMSlider", "IMSliderDecoration", "Slider", "range", "volume", "brightness", "scrubber"],
         related: ["stepper", "toggle", "nowPlayingScene"]
     ) { SliderPage() }
 
@@ -49,6 +49,9 @@ struct SliderPage: View {
                 Example("Custom decoration") {
                     CustomDecorationSlider()
                 }
+                Example("Media scrubber") {
+                    MediaScrubberSlider()
+                }
             }
         }
     }
@@ -56,7 +59,7 @@ struct SliderPage: View {
     static let parameters: [ComponentParameter] = [
         .init("value", type: "Binding<Double>", "The current value."),
         .init("range", type: "ClosedRange<Double>", "The `in:` argument. Lowest and highest value of the track."),
-        .init("label", type: "String?", default: "nil", "Headline above the track. Also names the slider for VoiceOver."),
+        .init("label", type: "String?", default: "nil", "Headline above the track. Also names the slider for VoiceOver, unless `accessibilityLabel` is set."),
         .init(
             "leading", type: "IMSliderDecoration?", default: "nil",
             "Decoration left of the track: `.icon(_)` (muted SF Symbol) or `.text(_)` (caption, monospaced digits). One per side, never both."
@@ -67,13 +70,21 @@ struct SliderPage: View {
             "The generic form. Any view flanks the track; each builder runs once in `init`. Omit a side for no decoration."
         ),
         .init(
+            "accessibilityValue", type: "String?", default: "nil",
+            "What VoiceOver reads as the value, in place of the percentage. Use it when the decorations carry the value, as a scrubber's times do."
+        ),
+        .init(
+            "accessibilityLabel", type: "String?", default: "nil",
+            "What VoiceOver names the slider, in place of `label`. Pass it when no visible label names the slider."
+        ),
+        .init(
             ".imTokens(_:)", type: "IMTokens", default: ".standard",
             "Re-tunes the row's spacing for everything below it."
         ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("With a label, reads “Volume, 50%, adjustable”. Without one, only the percentage is read, so pass a label whenever the surrounding row doesn't name the slider. Decoration icons are not hidden from VoiceOver."),
+        .voiceOver("One element: the slider, read “Volume, 50%, adjustable”; swipe up or down to change it. It is named by `accessibilityLabel`, else by the label. The drawn label and both decorations are hidden from VoiceOver, so a slider with no label needs an `accessibilityLabel`. An `accessibilityValue` is read in place of the percentage: the media scrubber reads “Track position, 1:02 of 3:43”."),
         .dynamicType("The label uses the headline style and the row grows with it. Text decorations use caption and scale too; the track keeps its width."),
         .reduceMotion("No motion. The thumb is the system slider."),
     ]
@@ -118,7 +129,8 @@ private struct FlatIconSlider: View {
             value: $brightness,
             in: 0...1,
             leading: .icon("sun.min"),
-            trailing: .icon("sun.max.fill")
+            trailing: .icon("sun.max.fill"),
+            accessibilityLabel: "Brightness"
         )
         .background(IMTheme.Surface.primary)
     }
@@ -134,7 +146,8 @@ private struct CardIconSlider: View {
             value: $brightness,
             in: 0...1,
             leading: .icon("sun.min"),
-            trailing: .icon("sun.max.fill")
+            trailing: .icon("sun.max.fill"),
+            accessibilityLabel: "Brightness"
         )
         .imCard()
     }
@@ -218,7 +231,12 @@ private struct CustomDecorationSlider: View {
     @State private var temperature = 21.0
 
     var body: some View {
-        IMSlider(value: $temperature, in: 16...30, label: "Thermostat") {
+        IMSlider(
+            value: $temperature,
+            in: 16...30,
+            label: "Thermostat",
+            accessibilityValue: "\(Int(temperature))°"
+        ) {
             Image(systemName: "snowflake")
                 .foregroundStyle(IMTheme.Semantic.info)
         } trailing: {
@@ -226,6 +244,30 @@ private struct CustomDecorationSlider: View {
                 .font(.headline.monospacedDigit())
         }
         .imCard()
+    }
+}
+// end example
+
+// example: Media scrubber
+private struct MediaScrubberSlider: View {
+    private let duration = 223
+    @State private var position = 62.0
+
+    var body: some View {
+        let elapsed = Int(position.rounded())
+        IMSlider(
+            value: $position,
+            in: 0...Double(duration),
+            leading: .text(time(elapsed)),
+            trailing: .text("−" + time(duration - elapsed)),
+            accessibilityValue: "\(time(elapsed)) of \(time(duration))",
+            accessibilityLabel: "Track position"
+        )
+        .imCard()
+    }
+
+    private func time(_ seconds: Int) -> String {
+        Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
     }
 }
 // end example
