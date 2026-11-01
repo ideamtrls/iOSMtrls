@@ -61,7 +61,10 @@ private struct IMStatusBarEdgeModifier: ViewModifier {
                     .frame(height: 0, alignment: .bottom)
                     .clipped()
                     .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+                    // `accessibilityHidden` alone leaves a " " text element in
+                    // the tree that `axe` lists; the empty, hidden
+                    // representation leaves none, with the same soft edge.
+                    .accessibilityRepresentation { Color.clear.accessibilityHidden(true) }
             }
     }
 }
