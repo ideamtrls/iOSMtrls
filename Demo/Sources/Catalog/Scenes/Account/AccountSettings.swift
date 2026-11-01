@@ -2,52 +2,48 @@ import SwiftUI
 import iOSMtrls
 
 /// Margin's settings: the account, notifications, theme, privacy, storage,
-/// and version, each a titled section of bare rows, then Sign Out.
+/// and version, each a section header over a card of bare rows, then Sign
+/// Out.
 struct AccountSettings: View {
     @Bindable var model: AccountModel
 
     var body: some View {
         AccountPage {
             IMPageHeader("Settings")
-            accountSection
-            notificationsSection
-            appearanceSection
-            privacySection
-            storageSection
-            aboutSection
+            accountGroup
+            notificationsGroup
+            appearanceGroup
+            privacyGroup
+            storageGroup
+            aboutGroup
             Button("Sign Out", role: .destructive) { model.confirmSignOut() }
                 .buttonStyle(.imGhost)
                 .frame(maxWidth: .infinity)
         }
     }
 
-    private var accountSection: some View {
-        IMSection("Account", inset: false) {
-            VStack(spacing: 0) {
-                LabeledContent("Email", value: model.email)
-                LabeledContent("Plan", value: "Free")
-            }
-            .labeledContentStyle(.imRow)
+    private var accountGroup: some View {
+        AccountSettingsGroup("Account") {
+            LabeledContent("Email", value: model.email)
+            LabeledContent("Plan", value: "Free")
         }
+        .labeledContentStyle(.imRow)
     }
 
-    private var notificationsSection: some View {
-        IMSection(
+    private var notificationsGroup: some View {
+        AccountSettingsGroup(
             "Notifications",
-            footer: "Mentions only keeps alerts to replies and mentions of you.",
-            inset: false
+            footer: "Mentions only keeps alerts to replies and mentions of you."
         ) {
-            VStack(spacing: 0) {
-                Toggle("Push alerts", isOn: $model.pushAlerts)
-                Toggle("Email digest", isOn: $model.emailDigest)
-                Toggle("Mentions only", isOn: $model.mentionsOnly)
-            }
-            .toggleStyle(.imRow)
+            Toggle("Push alerts", isOn: $model.pushAlerts)
+            Toggle("Email digest", isOn: $model.emailDigest)
+            Toggle("Mentions only", isOn: $model.mentionsOnly)
         }
+        .toggleStyle(.imRow)
     }
 
-    private var appearanceSection: some View {
-        IMSection("Appearance", inset: false) {
+    private var appearanceGroup: some View {
+        AccountSettingsGroup("Appearance") {
             IMMenuPicker(
                 "Theme",
                 selection: $model.appearance,
@@ -57,24 +53,21 @@ struct AccountSettings: View {
         }
     }
 
-    private var privacySection: some View {
-        IMSection(
+    private var privacyGroup: some View {
+        AccountSettingsGroup(
             "Privacy",
-            footer: "A private account shares your highlights only with friends you approve.",
-            inset: false
+            footer: "A private account shares your highlights only with friends you approve."
         ) {
-            VStack(spacing: 0) {
-                Toggle("Private account", isOn: $model.privateAccount)
-                Toggle("Show activity", isOn: $model.showActivity)
-            }
-            .toggleStyle(.imRow)
+            Toggle("Private account", isOn: $model.privateAccount)
+            Toggle("Show activity", isOn: $model.showActivity)
         }
+        .toggleStyle(.imRow)
     }
 
     /// The bar's label and readout are the storage row: what's used, of how
     /// much.
-    private var storageSection: some View {
-        IMSection("Storage", inset: false) {
+    private var storageGroup: some View {
+        AccountSettingsGroup("Storage") {
             ProgressView(value: 0.42) {
                 Text("Used")
             } currentValueLabel: {
@@ -84,10 +77,40 @@ struct AccountSettings: View {
         }
     }
 
-    private var aboutSection: some View {
-        IMSection("About", inset: false) {
+    private var aboutGroup: some View {
+        AccountSettingsGroup("About") {
             LabeledContent("Version", value: "1.0 (42)")
-                .labeledContentStyle(.imRow)
+        }
+        .labeledContentStyle(.imRow)
+    }
+}
+
+/// One settings group: a section header over its rows, stacked bare in a
+/// bare card, with an optional footnote under the card. The rows pad
+/// themselves with the row recipe, so the card adds no padding of its own.
+private struct AccountSettingsGroup<Rows: View>: View {
+    let title: String
+    let footer: String?
+    let rows: Rows
+
+    init(_ title: String, footer: String? = nil, @ViewBuilder rows: () -> Rows) {
+        self.title = title
+        self.footer = footer
+        self.rows = rows()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            IMSectionHeader(title)
+            VStack(spacing: 0) {
+                rows
+            }
+            .imCard()
+            if let footer {
+                Text(footer)
+                    .font(.footnote)
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
         }
     }
 }
