@@ -129,7 +129,7 @@ struct AccountEditProfileSheet: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            Text("Edit profile")
+            Text("Edit Profile")
                 .font(.headline)
                 .foregroundStyle(IMTheme.Text.primary)
                 .accessibilityAddTraits(.isHeader)

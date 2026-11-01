@@ -8,7 +8,7 @@ struct AccountSetup: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
-            IMPageHeader("Set up your profile")
+            IMPageHeader("Set Up Your Profile")
             AccountSetupProgress()
             AccountSetupForm(
                 name: $model.name,

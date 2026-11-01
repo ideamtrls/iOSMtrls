@@ -25,26 +25,17 @@ enum AccountView: Hashable {
     case settings
 }
 
-/// The theme the Settings Appearance picker applies to the scene.
-enum AccountAppearance: String, CaseIterable {
-    case system
-    case light
-    case dark
+/// The typeface the Settings Reader font picker offers.
+enum AccountReaderFont: String, CaseIterable {
+    case serif
+    case sans
+    case mono
 
     var title: String {
         switch self {
-        case .system: "System"
-        case .light: "Light"
-        case .dark: "Dark"
-        }
-    }
-
-    /// The scheme the scene asks for; `nil` follows the device.
-    var colorScheme: ColorScheme? {
-        switch self {
-        case .system: nil
-        case .light: .light
-        case .dark: .dark
+        case .serif: "Serif"
+        case .sans: "Sans"
+        case .mono: "Mono"
         }
     }
 }
@@ -73,7 +64,7 @@ final class AccountModel {
     var pushAlerts = true
     var emailDigest = false
     var mentionsOnly = false
-    var appearance: AccountAppearance = .system
+    var readerFont: AccountReaderFont = .serif
     var privateAccount = false
     var showActivity = true
 

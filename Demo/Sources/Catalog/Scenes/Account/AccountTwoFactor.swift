@@ -10,7 +10,7 @@ struct AccountTwoFactor: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.xl) {
             AccountStepHeader(
-                "Two-factor",
+                "Two-Factor",
                 subtitle: "We sent a six-digit code to your phone ending in 42."
             )
 

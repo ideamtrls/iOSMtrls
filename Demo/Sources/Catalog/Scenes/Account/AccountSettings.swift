@@ -12,7 +12,7 @@ struct AccountSettings: View {
             IMPageHeader("Settings")
             accountGroup
             notificationsGroup
-            appearanceGroup
+            readingGroup
             privacyGroup
             storageGroup
             aboutGroup
@@ -42,12 +42,12 @@ struct AccountSettings: View {
         .toggleStyle(.imRow)
     }
 
-    private var appearanceGroup: some View {
-        AccountRowGroup("Appearance") {
+    private var readingGroup: some View {
+        AccountRowGroup("Reading") {
             IMMenuPicker(
-                "Theme",
-                selection: $model.appearance,
-                options: AccountAppearance.allCases,
+                "Reader font",
+                selection: $model.readerFont,
+                options: AccountReaderFont.allCases,
                 display: \.title
             )
         }

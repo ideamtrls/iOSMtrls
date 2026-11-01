@@ -58,9 +58,6 @@ public struct AccountScene: View {
         ) {
             fabMenu
         }
-        // Settings' Theme, for the whole scene: overlays and the status bar
-        // too. System (`nil`) leaves it to the device.
-        .preferredColorScheme(model.appearance.colorScheme)
         .onDisappear { model.cancelPendingWork() }
     }
 

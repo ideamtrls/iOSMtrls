@@ -61,8 +61,8 @@ struct AccountSignIn: View {
 private extension CredentialsMode {
     var title: String {
         switch self {
-        case .signIn: "Sign in"
-        case .createAccount: "Create account"
+        case .signIn: "Sign In"
+        case .createAccount: "Create Account"
         }
     }
 
@@ -101,7 +101,7 @@ struct AccountForgotPasswordSheet: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             VStack(spacing: IMTheme.Spacing.sm) {
-                Text("Reset password")
+                Text("Reset Password")
                     .font(.headline)
                     .foregroundStyle(IMTheme.Text.primary)
                     .accessibilityAddTraits(.isHeader)

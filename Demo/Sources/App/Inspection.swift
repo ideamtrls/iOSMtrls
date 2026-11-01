@@ -117,25 +117,13 @@ enum InspectionLayoutDirection: String, CaseIterable, Identifiable {
 
 /// Applies the stored inspection settings to everything below it.
 private struct InspectionModifier: ViewModifier {
-    /// What Appearance System resolves to; `nil` leaves it to the device.
-    let systemScheme: ColorScheme?
     @AppStorage(InspectionKey.appearance) private var appearance = InspectionAppearance.system
     @AppStorage(InspectionKey.textSize) private var textSize = InspectionTextSize.system
     @AppStorage(InspectionKey.layoutDirection) private var direction = InspectionLayoutDirection.leftToRight
 
     func body(content: Content) -> some View {
         content
-            // In an overlay rather than around the content: like the device
-            // setting it stands in for, it gives way to a scheme the content
-            // asks for (a scene's own Theme setting). Around the content,
-            // `.preferredColorScheme` replaces whatever the content asks for;
-            // beside it, the first scheme in view order wins, and an overlay
-            // comes after its content (a background comes before it).
-            .overlay {
-                Color.clear
-                    .preferredColorScheme(appearance.colorScheme ?? systemScheme)
-                    .allowsHitTesting(false)
-            }
+            .preferredColorScheme(appearance.colorScheme)
             .dynamicTypeSize(textSize.range)
             .environment(\.layoutDirection, direction.layoutDirection)
     }
@@ -144,14 +132,8 @@ private struct InspectionModifier: ViewModifier {
 extension View {
     /// Applies the app-wide inspection settings. Attach once at the root and
     /// once on any full-screen presentation.
-    ///
-    /// A presentation whose content picks its own scheme passes `presenter`,
-    /// the scheme the catalog shows behind it. SwiftUI keeps a presentation's
-    /// last explicit scheme once its preference goes back to `nil`, so a scene
-    /// switching its Theme from Dark back to System would stay dark; with
-    /// `presenter`, System always resolves to a concrete scheme.
-    func catalogInspection(presenter: ColorScheme? = nil) -> some View {
-        modifier(InspectionModifier(systemScheme: presenter))
+    func catalogInspection() -> some View {
+        modifier(InspectionModifier())
     }
 }
 
