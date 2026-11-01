@@ -126,12 +126,12 @@ struct EventSheetView: View {
     @ViewBuilder
     private var formActions: some View {
         if isNew {
-            IMFormActions {
+            IMFormActions(elevation: .none) {
                 Button("Save", action: save)
                     .disabled(!draft.canSave)
             }
         } else {
-            IMFormActions {
+            IMFormActions(elevation: .none) {
                 Button("Save", action: save)
                     .disabled(!draft.canSave)
             } destructive: {
