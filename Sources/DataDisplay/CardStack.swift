@@ -154,13 +154,24 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     // step back from a step forward, and `settle(on:)` advances it right
     // after, so the comparison holds for exactly one render.
     @State private var settledWindow: [ID] = []
-    // The zIndex floor: up one per step back, down one per step forward, so a
-    // card leaving the top (which keeps the zIndex of its last render) stays
-    // above the card taking its place, and an arriving card lands above it.
+    // The zIndex floor: up one per step back, down one per step forward. A
+    // card removed from the window keeps the zIndex of its last render, so
+    // on a step back the peek fading out at the back stays under the card
+    // taking its place.
     @State private var stackFloor = 0
     // The card the stack's own right swipe stepped back from, so a two-card
     // wrapping deck (where the new window reads both ways) steps back.
     @State private var swipedBackFrom: ID? = nil
+    // The lap each drawn card is on (absent is 0): a card going round between
+    // the top and the back of a deck no deeper than the window starts a new
+    // lap, which gives it a fresh identity. See `IMCardStackPass`.
+    @State private var laps: [ID: Int] = [:]
+    // The top card as of the settled window, so it can still be drawn when
+    // it leaves (a forward step can take it out of the window entirely).
+    @State private var settledTop: Shown? = nil
+    // Top cards that have left the window, still drawn while they fly off.
+    // Each goes when its own exit animation completes.
+    @State private var departures: [Departure] = []
 
     /// Creates a card stack that hands each swipe to `onSwipe`; the first
     /// item is the top card. `visibleDepth` is how many cards render at once
@@ -196,11 +207,17 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         // Drag state lives in each card's `CardDrag`, so this body (and the
         // window arrays it builds) runs on window/size changes only — never
         // per drag frame.
-        let entries = visibleEntries
-        let windowIDs = entries.map(\.id)
+        let window = windowIndices
+        let windowIDs = window.map { items[$0][keyPath: idKeyPath] }
         let step = step(to: windowIDs)
+        let pass = pass(to: windowIDs, step: step)
+        let cards = cards(in: window, pass: pass)
         let floor = isBound ? stackFloor + (step.map { $0 == .back ? 1 : -1 } ?? 0) : 0
-        let top = topCard(of: entries)
+        // A card stepping back comes in from the left over the old top — or,
+        // when the old top isn't drawn any more (one deep), fades in as it
+        // leaves to the right.
+        let entersFromLeft = step == .back && pass.leaving == nil
+        let top = topCard(of: window)
         let releases = releases(from: top)
 
         GeometryReader { proxy in
@@ -208,10 +225,10 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
             let height = proxy.size.height
 
             ZStack {
-                ForEach(entries, id: \.id) { entry in
+                ForEach(cards, id: \.key) { card in
                     cardView(
-                        for: entry,
-                        arrives: entry.depth == 0 && step == .back,
+                        for: card,
+                        arrives: card.isTop && entersFromLeft,
                         zFloor: floor,
                         releases: releases,
                         width: width,
@@ -223,15 +240,15 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
             // Depth promotion, insertions and removals when the window moves.
             // Softened to the gentle `overlayFade` ease under Reduce Motion.
             //
-            // Keyed off the rendered window only, not the full deck: a
-            // 500-card stack would otherwise map every id on each body pass
-            // though only `visibleDepth` cards can move. A change inside the
-            // window changes these ids and animates; one beyond it leaves the
-            // window ids untouched, so nothing animates — correct, since no
-            // rendered card moved.
+            // Keyed off the drawn cards only, not the full deck: a 500-card
+            // stack would otherwise map every id on each body pass though
+            // only `visibleDepth` cards can move. A change inside the window
+            // changes these keys and animates; one beyond it leaves them
+            // untouched, so nothing animates — correct, since no drawn card
+            // moved.
             .animation(
                 tokens.motion.resolved(Self.stackSettleSpring, reduceMotion: reduceMotion),
-                value: windowIDs
+                value: cards.map(\.key)
             )
         }
         .onChange(of: top, initial: true) { _, top in
@@ -248,29 +265,71 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
 
     // MARK: - Window
 
-    private struct Entry {
-        let depth: Int
+    /// A drawn card's identity (the item's id plus the lap it's on) and item.
+    private struct Shown {
+        let key: IMCardStackPass<ID>.Card
         let item: Item
-        let id: ID
     }
 
-    /// The cards to draw, top first: `items.prefix(visibleDepth)` in event
-    /// mode; from the clamped `currentIndex` (wrapping round to the start
-    /// when `wraps`) in bound mode. When the deck is smaller than the window
-    /// this is the whole deck, so it still reflects insertions/removals that
-    /// bring a new peek into view; once the deck exceeds the window, edits
-    /// beyond it don't touch it (and don't animate).
-    private var visibleEntries: [Entry] {
-        let indices = switch mode {
+    /// A top card that has left the window, drawn while it flies off.
+    private struct Departure {
+        let shown: Shown
+        let toward: SwipeDirection
+    }
+
+    /// One card the stack draws.
+    private struct Entry {
+        let key: IMCardStackPass<ID>.Card
+        let depth: Int
+        let item: Item
+        /// Set on a top card that has left the window: the side it flies
+        /// off to. It keeps its top pose (depth 0) as it goes.
+        let leaving: SwipeDirection?
+
+        var id: ID { key.id }
+        var isTop: Bool { depth == 0 && leaving == nil }
+    }
+
+    /// The window's indices, top first: `items.prefix(visibleDepth)` in
+    /// event mode; from the clamped `currentIndex` (wrapping round to the
+    /// start when `wraps`) in bound mode. When the deck is smaller than the
+    /// window this is the whole deck, so it still reflects
+    /// insertions/removals that bring a new peek into view; once the deck
+    /// exceeds the window, edits beyond it don't touch it (and don't
+    /// animate). A bound window reads at least two cards, so a one-deep
+    /// stack can still tell a step back from a step forward; only
+    /// `visibleDepth` of them draw.
+    private var windowIndices: [Int] {
+        switch mode {
         case .event:
             IMCardStackWindow.indices(count: items.count, currentIndex: 0, visibleDepth: visibleDepth, wraps: false)
         case .bound(let wraps):
-            IMCardStackWindow.indices(count: items.count, currentIndex: currentIndex, visibleDepth: visibleDepth, wraps: wraps)
+            IMCardStackWindow.indices(count: items.count, currentIndex: currentIndex, visibleDepth: max(2, visibleDepth), wraps: wraps)
         }
-        return indices.enumerated().map { depth, index in
-            let item = items[index]
-            return Entry(depth: depth, item: item, id: item[keyPath: idKeyPath])
+    }
+
+    /// The cards to draw from `window`: its first `visibleDepth`, keyed as
+    /// `pass` says, then the top cards flying off — the ones already going,
+    /// and the old top if this render is the one it leaves in.
+    private func cards(in window: [Int], pass: IMCardStackPass<ID>) -> [Entry] {
+        var cards = zip(pass.cards, window).enumerated().map { depth, card in
+            Entry(key: card.0, depth: depth, item: items[card.1], leaving: nil)
         }
+        for departure in departures + [departure(in: pass)].compactMap({ $0 }) {
+            cards.append(Entry(key: departure.shown.key, depth: 0, item: departure.shown.item, leaving: departure.toward))
+        }
+        return cards
+    }
+
+    /// The old top, set to fly off, when `pass` leaves it out of the window.
+    private func departure(in pass: IMCardStackPass<ID>) -> Departure? {
+        guard let leaving = pass.leaving, let top = settledTop, top.key == leaving else { return nil }
+        return Departure(shown: top, toward: pass.leavesToward)
+    }
+
+    /// A departing card's exit finished: stop drawing it.
+    private func departed(_ key: IMCardStackPass<ID>.Card) {
+        departures.removeAll { $0.shown.key == key }
     }
 
     /// The top card's id and, bound, the indices a step from it writes.
@@ -280,14 +339,14 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         let previous: Int?
     }
 
-    private func topCard(of entries: [Entry]) -> TopCard? {
-        guard let top = entries.first else { return nil }
+    private func topCard(of window: [Int]) -> TopCard? {
+        guard let top = window.first.map({ items[$0][keyPath: idKeyPath] }) else { return nil }
         guard case .bound(let wraps) = mode else {
-            return TopCard(id: top.id, next: nil, previous: nil)
+            return TopCard(id: top, next: nil, previous: nil)
         }
         let index = imClampIndex(currentIndex, count: items.count)
         return TopCard(
-            id: top.id,
+            id: top,
             next: IMCardStackWindow.next(after: index, count: items.count, wraps: wraps),
             previous: IMCardStackWindow.previous(before: index, count: items.count, wraps: wraps)
         )
@@ -305,20 +364,45 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         )
     }
 
-    /// Bound mode: how the window being drawn moved from the settled one, or
-    /// `nil` when it didn't move (or there was nothing before it).
+    /// Bound mode: how the window moved from the settled one, or `nil` when
+    /// the drawn cards didn't move (or there was nothing before them).
     private func step(to windowIDs: [ID]) -> IMCardStackStep? {
-        guard isBound, let settledTop = settledWindow.first, settledWindow != windowIDs else { return nil }
+        guard isBound, let settledTop = settledWindow.first,
+              settledWindow.prefix(visibleDepth) != windowIDs.prefix(visibleDepth) else { return nil }
         return IMCardStackStep.between(settledWindow, windowIDs, preferBack: settledTop == swipedBackFrom)
+    }
+
+    /// Which instance of each drawn card this render draws after `step`,
+    /// and whether the old top leaves.
+    private func pass(to windowIDs: [ID], step: IMCardStackStep?) -> IMCardStackPass<ID> {
+        IMCardStackPass(
+            from: Array(settledWindow.prefix(visibleDepth)),
+            to: Array(windowIDs.prefix(visibleDepth)),
+            step: step,
+            laps: laps,
+            departing: Set(departures.map(\.shown.key))
+        )
     }
 
     /// Bound mode: catches the bookkeeping up with a window the stack just
     /// drew, which ends the arriving card's jump to its entry pose (it now
-    /// settles to rest) and keeps its zIndex.
+    /// settles to rest), keeps its zIndex and its lap, and keeps a top card
+    /// that left drawn until it has flown off.
     private func settle(on windowIDs: [ID]) {
         guard isBound else { return }
-        if let step = step(to: windowIDs) {
+        let step = step(to: windowIDs)
+        let pass = pass(to: windowIDs, step: step)
+        if let step {
             stackFloor += step == .back ? 1 : -1
+        }
+        if let departure = departure(in: pass) {
+            departures.append(departure)
+        }
+        laps = pass.laps
+        if let key = pass.cards.first, let index = windowIndices.first {
+            settledTop = Shown(key: key, item: items[index])
+        } else {
+            settledTop = nil
         }
         settledWindow = windowIDs
         swipedBackFrom = nil
@@ -338,7 +422,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         width: CGFloat,
         height: CGFloat
     ) -> some View {
-        let isTop = (entry.depth == 0)
+        let isTop = entry.isTop
         return content(entry.item)
             .frame(width: width, height: height)
             .scaleEffect(pow(Self.depthScaleFactor, Double(entry.depth)))
@@ -350,30 +434,37 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
                 releases: releases,
                 stepsThroughDeck: isBound,
                 arrives: arrives,
-                onRelease: { direction in report(direction: direction, item: entry.item, id: entry.id) }
+                leaving: entry.leaving,
+                onRelease: { direction in report(direction: direction, item: entry.item, id: entry.id) },
+                onGone: { departed(entry.key) }
             ))
             // Only the top card can act, so only the top card is read.
             .accessibilityHidden(!isTop)
-            .zIndex(Double(zFloor - entry.depth))
+            // A top card flying off stays above the cards left in the window.
+            .zIndex(Double(entry.leaving == nil ? zFloor - entry.depth : zFloor + 1))
             .allowsHitTesting(isTop)
-            .transition(transition(isTop: isTop, arrives: arrives, width: width))
+            // A card stepping back arrives by `CardDrag`'s entry pose instead
+            // of a fade.
+            .transition(isBound && arrives ? .asymmetric(insertion: .identity, removal: .opacity) : .opacity)
     }
 
-    /// Every card comes and goes with `.opacity`, except the bound top: it
-    /// leaves to the left (`.opacity` under Reduce Motion), so a forward
-    /// write sends it off the way a swipe would, and a card stepping back
-    /// arrives by `CardDrag`'s entry pose instead of a fade. A removal is
-    /// fixed at the card's last render, before the stack knows why it left,
-    /// so any jump that drops the top sends it off to the left.
-    private func transition(isTop: Bool, arrives: Bool, width: CGFloat) -> AnyTransition {
-        guard isBound, isTop else { return .opacity }
-        let departure = AnyTransition(CardDeparture(
-            distance: width * Self.flingDistanceFraction,
-            tilt: .degrees(-Self.maxTiltDegrees)
-        ))
-        return .asymmetric(
-            insertion: arrives ? .identity : .opacity,
-            removal: reduceMotion ? .opacity : departure
+    // Every card leaves the window with `.opacity`, which only ever shows on
+    // a peek: a top card that leaves (a step forward, a jump, a one-deep step
+    // back) stays drawn as a departure and flies off by `CardDrag`'s exit,
+    // going only once it's off. A removal transition can't send it: SwiftUI
+    // removes a view with the transition it was inserted with, and a card
+    // promoted to the top was inserted as a peek.
+
+    /// The pose a fling toward `side` leaves the card at: tilted
+    /// `maxTiltDegrees` toward that side about its center, then moved
+    /// `flingDistanceFraction` of `width` off it. A top card leaving flies
+    /// off to it, and a card stepping back comes in from the left one.
+    private static func flingPose(toward side: SwipeDirection, width: CGFloat) -> FlingPose {
+        let sign: Double = side == .left ? -1 : 1
+        return FlingPose(
+            progress: 1,
+            offset: CGFloat(sign) * width * flingDistanceFraction,
+            tilt: .degrees(sign * maxTiltDegrees)
         )
     }
 
@@ -388,21 +479,31 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     /// never handed a stale card as the "swiped" item, and the bound index
     /// never steps from a card that's gone. A bound step writes the index
     /// the live top computed, so it's always inside `0..<items.count`.
-    private func report(direction: SwipeDirection, item: Item, id cardID: ID) {
-        guard let top = liveTop, top.id == cardID else { return }
+    ///
+    /// Returns whether the card leaves the top: true when a bound step's
+    /// write took (the binding now reads it back), so the card's departure
+    /// carries it on from where the release left it. False when the report
+    /// was dropped, the binding refused the write, or in event mode, where
+    /// the caller decides what a swipe does; the card then returns to rest.
+    @discardableResult
+    private func report(direction: SwipeDirection, item: Item, id cardID: ID) -> Bool {
+        guard let top = liveTop, top.id == cardID else { return false }
         switch mode {
         case .event(let onSwipe):
             onSwipe(item, direction)
+            return false
         case .bound:
             switch direction {
             case .left:
-                guard let next = top.next else { return }
+                guard let next = top.next else { return false }
                 swipedBackFrom = nil
                 currentIndex = next
+                return currentIndex == next
             case .right:
-                guard let previous = top.previous else { return }
+                guard let previous = top.previous else { return false }
                 swipedBackFrom = cardID
                 currentIndex = previous
+                return currentIndex == previous
             }
         }
     }
@@ -410,12 +511,13 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     // MARK: - Gesture
 
     /// Owns one card's drag: offset, tilt, the Reduce Motion fade-out, the
-    /// entry pose of a card stepping back, the gesture and the VoiceOver
-    /// actions. Its `@State` re-runs only this `body(content:)`, so a drag
-    /// frame re-renders the dragged card alone — the caller's `content(item)`
-    /// and the peeks behind it are left alone. The state belongs to the
-    /// card's identity: once the swiped item leaves the window it goes with
-    /// it, and a promoted card arrives at rest.
+    /// entry pose of a card stepping back, the exit of a top card that left,
+    /// the gesture and the VoiceOver actions. Its `@State` re-runs only this
+    /// `body(content:)`, so a drag frame re-renders the dragged card alone —
+    /// the caller's `content(item)` and the peeks behind it are left alone.
+    /// The state belongs to the card's identity: a top card that leaves
+    /// flies on from where its release left it, and a promoted card arrives
+    /// at rest.
     private struct CardDrag: ViewModifier {
         let isTop: Bool
         let width: CGFloat
@@ -429,7 +531,13 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         /// top: it jumps to the pose a left fling leaves at (transparent, at
         /// rest, under Reduce Motion), then settles from there.
         let arrives: Bool
-        let onRelease: (SwipeDirection) -> Void
+        /// Set once this top card has left the window: it flies off to that
+        /// side (fades out in place under Reduce Motion), then calls
+        /// `onGone`.
+        let leaving: SwipeDirection?
+        /// Hands a release to the stack; true when the card leaves the top.
+        let onRelease: (SwipeDirection) -> Bool
+        let onGone: () -> Void
 
         @Environment(\.imTokens) private var tokens
         @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -438,6 +546,8 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         // Under Reduce Motion a committed card is dismissed by fading in
         // place rather than flinging across the screen.
         @State private var isFadingOut = false
+        // 0 → 1 as a top card that left the window flies off.
+        @State private var exitProgress: Double = 0
 
         // `Self.Content`: the stack's generic `Content` shadows
         // `ViewModifier.Content` inside this nested type.
@@ -452,12 +562,20 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
                 // tracking and the release motion above are untouched.
                 .animation(arrives ? nil : tokens.motion.resolved(IMCardStack.stackSettleSpring, reduceMotion: reduceMotion)) { card in
                     card
-                        .modifier(EntryPose(
-                            progress: arrives && !reduceMotion ? 1 : 0,
-                            distance: width * IMCardStack.flingDistanceFraction,
-                            tilt: .degrees(-IMCardStack.maxTiltDegrees)
-                        ))
+                        .modifier(IMCardStack.flingPose(toward: .left, width: width).at(arrives && !reduceMotion ? 1 : 0))
                         .opacity(arrives && reduceMotion ? 0 : 1)
+                }
+                // The exit, driven by `exitProgress` from wherever the card
+                // is: off the side it leaves to, or a fade under RM.
+                .modifier(IMCardStack.flingPose(toward: leaving ?? .left, width: width).at(reduceMotion ? 0 : exitProgress))
+                .opacity(reduceMotion ? 1 - exitProgress : 1)
+                .onChange(of: leaving != nil, initial: true) { _, isLeaving in
+                    guard isLeaving else { return }
+                    withAnimation(tokens.motion.resolved(IMCardStack.stackSettleSpring, reduceMotion: reduceMotion)) {
+                        exitProgress = 1
+                    } completion: {
+                        onGone()
+                    }
                 }
                 // Peeks keep the gesture in the chain, masked off.
                 .gesture(dragGesture, including: isTop ? .all : .subviews)
@@ -520,10 +638,13 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
             case .fling:
                 flingOff(direction: direction, predictedY: predictedY)
             case .settle:
-                // The card springs home as it drops behind the card stepping
-                // back in, which the report brings in at once.
+                // A step back, which the report makes at once. The card
+                // springs home — on the stack's settle spring, which the
+                // step's window change brings — as it drops behind the card
+                // stepping back in, or, one deep, as it flies off to the
+                // right.
                 snapHome()
-                onRelease(direction)
+                _ = onRelease(direction)
             case .reject:
                 snapHome()
             }
@@ -568,19 +689,18 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
             }
         }
 
-        /// Hands the release up, then clears this card's drag/fade state.
-        /// When the report was dropped or the card stays in the window, it
-        /// returns to rest (riding the settle spring to its new depth if the
-        /// window moved). When the card leaves, the reset lands on it as it
-        /// goes: a bound top's departure to the left cancels it, so the card
-        /// stays off-screen; under an event card's removal fade it shows as
-        /// a faint drift back while the card fades out.
+        /// Hands the release up. A bound card that leaves the top stays
+        /// where the fling left it (off-screen, or faded under RM) and its
+        /// exit carries it on. Otherwise — the report was dropped, the
+        /// binding refused the step, or event mode — its drag/fade state is
+        /// cleared and it returns to rest (riding the settle spring to its
+        /// new depth if the window moved). In event mode a card the caller
+        /// removes takes that reset with it as it goes, which shows under
+        /// its removal fade as a faint drift back.
         private func finish(_ direction: SwipeDirection) {
-            defer {
-                dragOffset = .zero
-                isFadingOut = false
-            }
-            onRelease(direction)
+            guard !onRelease(direction) else { return }
+            dragOffset = .zero
+            isFadingOut = false
         }
     }
 }
@@ -592,14 +712,21 @@ extension IMCardStack {
     /// card home and moves `currentIndex` back at once, while the previous
     /// card comes in from the left, over it. A direction with no card to
     /// move to snaps back. Writes from outside animate the same way: a step
-    /// back brings the previous card in from the left, a step forward sends
-    /// the top card off to the left, and anything else cross-fades.
+    /// forward sends the top card off to the left, and a step back brings
+    /// the previous card in from the left. Any other change moves the cards
+    /// that stay to their new places and fades the rest in and out, except
+    /// that a top card leaving the window goes off to the left.
     ///
     /// The stack only writes indices inside `0..<items.count`, and draws an
     /// out-of-range index clamped. `wraps` steps from the last card to the
     /// first and back, and draws the start of the deck behind the last card
-    /// (never one card twice); a single card never steps. `visibleDepth`
-    /// behaves as in `init(_:id:visibleDepth:onSwipe:content:)`.
+    /// (never one card twice); a single card never steps. In a wrapping deck
+    /// no deeper than the window, the card going round from the top to the
+    /// back still leaves to the left while a fresh copy fades in behind, and
+    /// stepping back, the card coming round to the top comes in from the
+    /// left. `visibleDepth` behaves as in
+    /// `init(_:id:visibleDepth:onSwipe:content:)`; at 1, a step back sends
+    /// the top card off to the right while the previous one fades in.
     public init(
         _ items: [Item],
         id: KeyPath<Item, ID>,
@@ -657,16 +784,17 @@ private struct CardReleases {
     let right: CardRelease
 }
 
-/// The entry pose of a card stepping back, as one transform driven by one
-/// animatable progress: 1 at the pose a left fling leaves at (tilted about
-/// the card's center, then `distance` to the left), 0 at rest. A single
+/// The pose a fling leaves a card at, as one transform driven by one
+/// animatable progress: 1 tilted by `tilt` about the card's center, then
+/// moved `offset` sideways; 0 at rest. A card stepping back comes in from
+/// the left one, and a top card that left flies off to either. A single
 /// projection, not `.rotationEffect` + `.offset`: a separate offset effect
-/// here loses its per-frame value to the card's own offset when that one is
-/// animating too (a peek rising to the top), and the card would tilt in
-/// place instead of coming in from the left.
-private struct EntryPose: GeometryEffect {
+/// loses its per-frame value to the card's own offset when that one is
+/// animating too (a peek rising to the top, a dragged card springing home
+/// as it goes), and the card would tilt in place instead of moving.
+private struct FlingPose: GeometryEffect {
     nonisolated var progress: Double
-    let distance: CGFloat
+    let offset: CGFloat
     let tilt: Angle
 
     nonisolated var animatableData: Double {
@@ -674,26 +802,18 @@ private struct EntryPose: GeometryEffect {
         set { progress = newValue }
     }
 
+    /// The same pose at `progress`.
+    nonisolated func at(_ progress: Double) -> FlingPose {
+        FlingPose(progress: progress, offset: offset, tilt: tilt)
+    }
+
     nonisolated func effectValue(size: CGSize) -> ProjectionTransform {
         let center = CGAffineTransform(translationX: size.width / 2, y: size.height / 2)
         let pose = center
             .rotated(by: CGFloat(tilt.radians * progress))
             .translatedBy(x: -size.width / 2, y: -size.height / 2)
-            .concatenating(CGAffineTransform(translationX: -distance * progress, y: 0))
+            .concatenating(CGAffineTransform(translationX: offset * progress, y: 0))
         return ProjectionTransform(pose)
-    }
-}
-
-/// A bound top card's removal: the pose a left fling leaves at, so a card
-/// that leaves the top goes off to the left.
-private struct CardDeparture: Transition {
-    let distance: CGFloat
-    let tilt: Angle
-
-    func body(content: Content, phase: TransitionPhase) -> some View {
-        content
-            .rotationEffect(phase.isIdentity ? .zero : tilt)
-            .offset(x: phase.isIdentity ? 0 : -distance)
     }
 }
 
@@ -753,6 +873,60 @@ enum IMCardStackStep: Equatable {
         case (false, true): return .forward
         case (false, false): return .other
         }
+    }
+}
+
+/// Which instance of each card a bound stack draws after a step, and
+/// whether the old top leaves. A card keeps its identity as it moves
+/// through the window, except one going round between the top and the back
+/// of a deck no deeper than the window: it starts a new lap, which gives it
+/// a fresh identity. So on a step forward the old instance leaves the top
+/// the way any top card does (flying off to the left) while a new one fades
+/// in at the back, and on a step back the old instance fades from the back
+/// while a new one comes in on top. A card coming back while its old
+/// instance is still flying off starts a new lap too.
+struct IMCardStackPass<ID: Hashable> {
+    /// A drawn card's identity: its id and the lap it's on.
+    struct Card: Hashable {
+        let id: ID
+        let lap: Int
+    }
+
+    /// The drawn window, top first.
+    let cards: [Card]
+    /// The old top, when it isn't among `cards` any more: the stack flies it
+    /// off toward `leavesToward`. `nil` when it stays drawn.
+    let leaving: Card?
+    /// Right on a step back (only a one-deep stack's old top leaves then),
+    /// left otherwise.
+    let leavesToward: IMCardStackSwipeDirection
+    /// The laps to carry into the next render, for the drawn cards (absent
+    /// is 0).
+    let laps: [ID: Int]
+
+    /// The pass for `step` from the drawn window `old` to `new`, given the
+    /// laps the cards were on and the cards still flying off.
+    init(from old: [ID], to new: [ID], step: IMCardStackStep?, laps: [ID: Int], departing: Set<Card> = []) {
+        let wentRound: ID? = switch step {
+        case .forward?: old.first.flatMap { new.dropFirst().contains($0) ? $0 : nil }
+        case .back?: new.first.flatMap { old.dropFirst().contains($0) ? $0 : nil }
+        default: nil
+        }
+        var carried = laps.filter { new.contains($0.key) }
+        if let wentRound {
+            carried[wentRound, default: 0] += 1
+        }
+        for id in new {
+            while departing.contains(Card(id: id, lap: carried[id] ?? 0)) {
+                carried[id, default: 0] += 1
+            }
+        }
+        let cards = new.map { Card(id: $0, lap: carried[$0] ?? 0) }
+        let oldTop = old.first.map { Card(id: $0, lap: laps[$0] ?? 0) }
+        self.cards = cards
+        self.leaving = oldTop.flatMap { cards.contains($0) ? nil : $0 }
+        self.leavesToward = step == .back ? .right : .left
+        self.laps = carried
     }
 }
 
