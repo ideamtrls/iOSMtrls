@@ -104,6 +104,39 @@ final class FocusTests: XCTestCase {
         XCTAssertFalse(form.name.isFirstResponder)
     }
 
+    /// A binding that names the field and then clears before the deferred
+    /// focus runs wins: the field is not focused after all, and the binding
+    /// stays clear.
+    func testRequestThenClearBeforeTheDeferredFocusLeavesTheFieldAlone() throws {
+        let form = try HostedForm()
+        let binding = Bindable(form.model).focus
+        let focus = IMFieldFocus(binding, equals: .name)
+        form.model.focus = .name
+        var lastFocused = false
+        IMTextFieldBridge.applyFocusBinding(form.name, IMFieldFocus(binding, equals: .name), lastFocused: &lastFocused)
+
+        form.model.focus = nil
+        XCTAssertTrue(focus.namesNoField())
+        form.settle()
+        XCTAssertFalse(form.name.isFirstResponder)
+        XCTAssertNil(form.model.focus)
+    }
+
+    /// A focus request that hasn't taken is not recorded as focused, so the
+    /// next update can make it again.
+    func testRequestIsNotRecordedUntilTheFieldBeginsEditing() throws {
+        let form = try HostedForm()
+        form.model.focus = .name
+        var lastFocused = false
+        IMTextFieldBridge.applyFocusBinding(
+            form.name,
+            IMFieldFocus(Bindable(form.model).focus, equals: .name),
+            lastFocused: &lastFocused
+        )
+        XCTAssertFalse(lastFocused, "not recorded by the request")
+        XCTAssertTrue(form.waitUntil { form.name.isFirstResponder }, "name focused")
+    }
+
     /// Return on the first field can hand focus to the second through
     /// `onSubmit`, with the keyboard staying up.
     func testSubmitCanAdvanceFocus() throws {

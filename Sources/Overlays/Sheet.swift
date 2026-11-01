@@ -301,7 +301,7 @@ private struct IMSheetTitleBar: ViewModifier {
             .scrollEdgeEffectStyle(.soft, for: .top)
             .safeAreaBar(edge: .top, spacing: 0) {
                 Text(title)
-                    .font(.headline)
+                    .font(tokens.typography.rowTitle)
                     .foregroundStyle(IMTheme.Text.primary)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)

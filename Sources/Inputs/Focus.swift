@@ -61,12 +61,21 @@ struct IMFieldFocus {
     let isFocused: Bool
     /// The binding names no field, so a focused field resigns.
     let isCleared: Bool
+    /// Whether the binding names this field right now — read live, unlike
+    /// `isFocused`, which is what it named when this value was made. A
+    /// deferred focus change checks it so a binding that has since moved on
+    /// isn't overridden.
+    let namesField: () -> Bool
+    /// Whether the binding names no field right now (read live).
+    let namesNoField: () -> Bool
     private let write: (_ isEditing: Bool) -> Void
 
     init<Value: Hashable>(_ focus: Binding<Value?>, equals value: Value) {
         let current = focus.wrappedValue
         isFocused = current == value
         isCleared = current == nil
+        namesField = { focus.wrappedValue == value }
+        namesNoField = { focus.wrappedValue == nil }
         write = { isEditing in
             if isEditing {
                 if focus.wrappedValue != value { focus.wrappedValue = value }

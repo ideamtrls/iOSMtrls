@@ -80,17 +80,31 @@ enum IMTextFieldBridge {
     /// The binding moving to another field leaves this one to that field's
     /// `becomeFirstResponder()`, so the keyboard stays up between them. A
     /// binding that already names the field when it appears focuses it.
+    ///
+    /// A request doesn't record `lastFocused`: the field does, when it
+    /// begins editing. A request that didn't take (the field not yet in its
+    /// window) is made again by the next update. The deferred change checks
+    /// the binding again, so one that has moved on in between wins.
     static func applyFocusBinding(
         _ tf: UITextField,
         _ focus: IMFieldFocus?,
         lastFocused: inout Bool
     ) {
         guard let focus, focus.isFocused != lastFocused else { return }
-        lastFocused = focus.isFocused
         if focus.isFocused {
-            requestFocus(tf)
-        } else if focus.isCleared, tf.isFirstResponder {
-            Task { @MainActor in tf.resignFirstResponder() }
+            guard !tf.isFirstResponder else { return }
+            Task { @MainActor in
+                guard focus.namesField() else { return }
+                tf.becomeFirstResponder()
+            }
+        } else {
+            lastFocused = false
+            if focus.isCleared, tf.isFirstResponder {
+                Task { @MainActor in
+                    guard focus.namesNoField() else { return }
+                    tf.resignFirstResponder()
+                }
+            }
         }
     }
 
