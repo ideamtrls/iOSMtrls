@@ -35,7 +35,7 @@ Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 - `IMSectionHeader(title)` on top, content block, optional footer in `.footnote` / `IMTheme.Text.secondary`.
 - `style: .card` (default) wraps content in `.imCard(padding: tokens.blockInsets)`. `style: .flat` puts it on a full-bleed `IMTheme.Surface.primary` fill, no corners/elevation — matches `IMListRow` for prose/reading blocks, including the nesting contract (no fill inside a card, via `imFlatRowSurface()`).
 - `inset: true` pads header/footer (and the card) by `tokens.spacing.lg` horizontally; `.flat` extends to screen edges. `inset: false` opts out for full-bleed hosts.
-- **Block content only.** The `.card` block pads its content by `blockInsets`, and every row primitive brings the row recipe, so rows inside an `IMSection` sit `spacing.lg` twice inside the card. A group of rows is an `IMSectionHeader` over a bare `.imCard()` (no `padding:`) holding the rows — the `.imRowPadding()` canonical use above; the Account scene's Settings groups are the living example (`DemoScenes.md`).
+- **Block content only.** The `.card` block pads its content by `blockInsets`, and every row primitive brings the row recipe, so rows inside an `IMSection` sit `spacing.lg` twice inside the card. A group of rows is an `IMSectionHeader` over a bare `.imCard()` (no `padding:`) holding the rows — the `.imRowPadding()` canonical use above; the Account scene's `AccountRowGroup` (every Settings group, and Profile's This month and Recently read) is the living example (`DemoScenes.md`).
 
 ## Disclosure — `.imCard` on `DisclosureGroupStyle`
 
