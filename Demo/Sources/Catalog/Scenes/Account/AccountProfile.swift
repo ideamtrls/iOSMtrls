@@ -100,7 +100,7 @@ private struct AccountProfileCard: View {
                 .foregroundStyle(IMTheme.Text.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
-            AccountTagFlow(spacing: IMTheme.Spacing.sm) {
+            IMFlowLayout {
                 ForEach(interests, id: \.name) { interest in
                     IMTag(interest.name, systemImage: interest.systemImage)
                 }
@@ -109,46 +109,6 @@ private struct AccountProfileCard: View {
             .accessibilityLabel("Interests")
             .accessibilityValue(interests.map(\.name).formatted(.list(type: .and)))
         }
-    }
-}
-
-/// Lays tags out left to right, starting a new line when the next tag
-/// doesn't fit.
-private struct AccountTagFlow: Layout {
-    let spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(subviews, in: proposal.width ?? .infinity).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let frames = arrange(subviews, in: bounds.width).frames
-        for (subview, frame) in zip(subviews, frames) {
-            subview.place(
-                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
-                proposal: ProposedViewSize(frame.size)
-            )
-        }
-    }
-
-    /// Each tag's frame at its ideal size, and the size of the whole flow.
-    private func arrange(_ subviews: Subviews, in width: CGFloat) -> (frames: [CGRect], size: CGSize) {
-        var frames: [CGRect] = []
-        var origin = CGPoint.zero
-        var lineHeight: CGFloat = 0
-        var widest: CGFloat = 0
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if origin.x > 0, origin.x + size.width > width {
-                origin = CGPoint(x: 0, y: origin.y + lineHeight + spacing)
-                lineHeight = 0
-            }
-            frames.append(CGRect(origin: origin, size: size))
-            widest = max(widest, origin.x + size.width)
-            lineHeight = max(lineHeight, size.height)
-            origin.x += size.width + spacing
-        }
-        return (frames, CGSize(width: widest, height: origin.y + lineHeight))
     }
 }
 

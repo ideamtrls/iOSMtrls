@@ -2,13 +2,61 @@ import SwiftUI
 import XCTest
 @testable import iOSMtrls
 
-/// `IMChipGroup`'s private greedy `FlowLayout`, exercised through the public
-/// chip group with fixed-size custom labels so every chip's size is known
-/// exactly: chip = label + (2 × `spacing.md`, 2 × (`spacing.xs` + 2)) =
-/// label + (24, 12) at standard tokens.
+/// The greedy `IMFlowLayout`, laid out directly over fixed-size boxes and
+/// through `IMChipGroup`, which wraps its chips with it. The chip tests use
+/// fixed-size custom labels so every chip's size is known exactly: chip =
+/// label + (2 × `spacing.md`, 2 × (`spacing.xs` + 2)) = label + (24, 12) at
+/// standard tokens.
 @MainActor
 final class FlowLayoutTests: XCTestCase {
     private static let chipPadding = CGSize(width: 24, height: 12)
+
+    // MARK: IMFlowLayout
+
+    func testFlowLayoutDefaultsToTheSmallSpacingToken() {
+        // Two 50pt boxes share a line 8pt apart; the third wraps 8pt below.
+        let result = layOutFlow(IMFlowLayout(), boxes: [(50, 20), (50, 20), (50, 20)], width: 120)
+        XCTAssertEqual(result.origins, [
+            CGPoint(x: 0, y: 0),
+            CGPoint(x: 50 + IMTheme.Spacing.sm, y: 0),
+            CGPoint(x: 0, y: 20 + IMTheme.Spacing.sm),
+        ])
+        XCTAssertEqual(result.size, CGSize(width: 108, height: 48))
+    }
+
+    func testFlowLayoutSpacingSetsBothGaps() {
+        let result = layOutFlow(IMFlowLayout(spacing: 10), boxes: [(50, 20), (50, 20), (50, 20)], width: 120)
+        XCTAssertEqual(result.origins, [CGPoint(x: 0, y: 0), CGPoint(x: 60, y: 0), CGPoint(x: 0, y: 30)])
+        XCTAssertEqual(result.size, CGSize(width: 110, height: 50))
+    }
+
+    func testFlowLayoutLineSpacingSetsTheGapBetweenLines() {
+        let result = layOutFlow(IMFlowLayout(spacing: 10, lineSpacing: 4), boxes: [(50, 20), (50, 20), (50, 20)], width: 120)
+        XCTAssertEqual(result.origins, [CGPoint(x: 0, y: 0), CGPoint(x: 60, y: 0), CGPoint(x: 0, y: 24)])
+        XCTAssertEqual(result.size, CGSize(width: 110, height: 44))
+    }
+
+    func testFlowLayoutLinesAreAsTallAsTheirTallestItem() {
+        // Line 1 holds a 20pt and a 40pt box, top-aligned; line 2 a 20pt box.
+        let result = layOutFlow(IMFlowLayout(spacing: 10), boxes: [(50, 20), (50, 40), (150, 20)], width: 120)
+        XCTAssertEqual(result.origins, [CGPoint(x: 0, y: 0), CGPoint(x: 60, y: 0), CGPoint(x: 0, y: 50)])
+        XCTAssertEqual(result.size, CGSize(width: 150, height: 70))
+    }
+
+    func testFlowLayoutClampsAnOversizedItemToTheContainer() {
+        // A flexible 400pt box in a 300pt container is offered 300 and takes it.
+        let result = layOutFlow(IMFlowLayout(spacing: 10), boxes: [(50, 20), (400, 20), (50, 20)], width: 300, flexible: true)
+        XCTAssertEqual(result.origins, [CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 30), CGPoint(x: 0, y: 60)])
+        XCTAssertEqual(result.widths, [50, 300, 50])
+        XCTAssertEqual(result.size, CGSize(width: 300, height: 80))
+    }
+
+    func testFlowLayoutWithNoSubviewsHasZeroSize() {
+        let result = layOutFlow(IMFlowLayout(), boxes: [], width: 300)
+        XCTAssertEqual(result.size, .zero)
+    }
+
+    // MARK: IMChipGroup
 
     func testItemsThatFitShareOneRow() {
         // Chips 50, 60, 70 wide with 10pt gaps → 200pt row.
@@ -77,6 +125,57 @@ final class FlowLayoutTests: XCTestCase {
     private struct Box: Identifiable {
         let id: Int
         let size: CGSize
+    }
+
+    private struct FlowResult {
+        var size: CGSize
+        var origins: [CGPoint]
+        var widths: [CGFloat]
+    }
+
+    /// Lays `boxes` (width, height) out in `layout` at `width`. `flexible`
+    /// makes each box's width ideal rather than fixed, so a narrower
+    /// proposal can shrink it.
+    private func layOutFlow(
+        _ layout: IMFlowLayout,
+        boxes sizes: [(CGFloat, CGFloat)],
+        width: CGFloat,
+        flexible: Bool = false,
+        file: StaticString = #filePath,
+        line: UInt = #line
+    ) -> FlowResult {
+        let boxes = sizes.enumerated().map { Box(id: $0.offset, size: CGSize(width: $0.element.0, height: $0.element.1)) }
+        let recorder = GeometryRecorder()
+        let space = NamedCoordinateSpace.named("flow")
+        let flow = layout {
+            ForEach(boxes) { box in
+                Color.clear
+                    .frame(
+                        minWidth: flexible ? nil : box.size.width,
+                        idealWidth: box.size.width,
+                        maxWidth: box.size.width
+                    )
+                    .frame(height: box.size.height)
+                    .recordFrame(into: recorder, id: box.id, in: space)
+            }
+        }
+        .coordinateSpace(space)
+        .recordSize(into: recorder)
+
+        performLayout(of: flow.frame(width: width, alignment: .topLeading), width: width)
+
+        let frames = boxes.map { box -> CGRect in
+            guard let frame = recorder.frames[box.id] else {
+                XCTFail("box \(box.id) was never laid out", file: file, line: line)
+                return .zero
+            }
+            return frame
+        }
+        return FlowResult(
+            size: recorder.size ?? CGSize(width: -1, height: -1),
+            origins: frames.map(\.origin),
+            widths: frames.map(\.width)
+        )
     }
 
     private struct Result {

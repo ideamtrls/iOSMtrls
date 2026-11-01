@@ -112,6 +112,7 @@ scene-root view, not to a sub-component.
 | | `.toggleStyle(.imRow)`, `.datePickerStyle(.imRow)` | Row styles for stock `Toggle` and `DatePicker`. |
 | Selection | `IMSegmentedControl`, `IMMenuPicker` | Single choice from a segmented strip or a menu. |
 | | `IMChipGroup` | Wrapping flow of multi-select chips. |
+| | `IMFlowLayout` | Wrapping row layout for tags, chips, and other pills. |
 | | `IMCalendar` | Month grid with today, selection, and event markers. |
 | | `IMSelectionMark`, `.imSelectionCheck(_:)` | Corner checkmark for a selectable photo or album tile. |
 | Navigation | `.imPanel`, `.imPanelChrome` | Styled native navigation pushes with a floating title bar. |

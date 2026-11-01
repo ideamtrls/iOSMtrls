@@ -98,6 +98,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMSegmentedControl``
 - ``IMMenuPicker``
 - ``IMChipGroup``
+- ``IMFlowLayout``
 - ``IMCalendar``
 - ``IMSelectionMark``
 - ``SwiftUICore/View/imSelectionCheck(_:)``

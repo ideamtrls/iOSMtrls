@@ -8,7 +8,7 @@ struct TagPage: View {
         title: "Tag",
         summary: "Capsule pill for status and category",
         systemImage: "tag",
-        keywords: ["IMTag", "IMTagTint", "pill", "status", "label", "chip", "semantic"],
+        keywords: ["IMTag", "IMTagTint", "IMFlowLayout", "pill", "status", "label", "chip", "semantic", "wrap", "flow layout"],
         related: ["badge", "chipGroup", "banner", "listRow"]
     ) { TagPage() }
 
@@ -176,6 +176,32 @@ struct TagPage: View {
                     .imCard()
                     // end example
                 }
+                ExamplePair("Wrapping") {
+                    // example: Wrapping / Flat
+                    let topics = ["Science", "History", "Books", "Design", "Travel", "Food", "Technology"]
+                    // A new line whenever the next tag doesn't fit.
+                    IMFlowLayout {
+                        ForEach(topics, id: \.self) { topic in
+                            IMTag(topic)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.imBlock)
+                    .background(IMTheme.Surface.primary)
+                    // end example
+                } card: {
+                    // example: Wrapping / Card
+                    let topics = ["Science", "History", "Books", "Design", "Travel", "Food", "Technology"]
+                    // A new line whenever the next tag doesn't fit.
+                    IMFlowLayout {
+                        ForEach(topics, id: \.self) { topic in
+                            IMTag(topic)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .imCard(padding: .imBlock)
+                    // end example
+                }
             }
         }
     }
@@ -201,11 +227,15 @@ struct TagPage: View {
             ".imTokens(_:)", type: "IMTokens", default: ".standard",
             "Re-tunes the capsule padding and the semantic colors for everything below it."
         ),
+        .init(
+            "IMFlowLayout(spacing:lineSpacing:)", type: "Layout",
+            "Wraps a run of tags to the width it's given: `spacing` between neighbors (default `IMTheme.Spacing.sm`), `lineSpacing` between lines (default: `spacing`)."
+        ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads the label text, preceded by the symbol's own description when one is set. A tag is not interactive. Color alone carries the tint, so make the text say the status (“Blocked”, not just red)."),
-        .dynamicType("Text uses the caption style and scales with text size; padding stays fixed, so the capsule grows with its label. The pill stays on one line and never wraps, so a row of tags should wrap itself at large sizes, as these examples do with `ViewThatFits`."),
+        .dynamicType("Text uses the caption style and scales with text size; padding stays fixed, so the capsule grows with its label. The pill stays on one line and never wraps, so a row of tags should wrap itself: `IMFlowLayout` starts a new line when the next tag doesn't fit, and the other examples switch to a column with `ViewThatFits`."),
         .contrast("Charged tints draw the role color as text over a faint wash of the same color. Neutral uses primary text on the neutral fill."),
         .reduceMotion("No motion."),
     ]

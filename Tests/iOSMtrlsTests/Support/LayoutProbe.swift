@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// Records sizes and frames reported from inside a laid-out view, so tests can
-/// assert on geometry produced by private layout code (`FlowLayout`, the
-/// calendar month grid) through the public components that use it.
+/// assert on geometry produced by layout code (`IMFlowLayout`, and the
+/// calendar's private month grid through the public component that uses it).
 @MainActor
 final class GeometryRecorder {
     private(set) var size: CGSize?

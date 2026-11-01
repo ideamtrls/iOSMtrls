@@ -51,8 +51,8 @@ public enum IMTagTint: Sendable, Hashable {
 ///
 /// The pill is always one line at its ideal width — it never wraps or
 /// compresses, at any text size. A row holding several tags should wrap
-/// itself at large sizes (a `ViewThatFits` falling back to a vertical stack,
-/// or a flow layout) rather than rely on the tags to shrink.
+/// itself at large sizes (an ``IMFlowLayout``, or a `ViewThatFits` falling
+/// back to a vertical stack) rather than rely on the tags to shrink.
 ///
 /// Use the `@ViewBuilder label` init for custom content:
 /// ```swift

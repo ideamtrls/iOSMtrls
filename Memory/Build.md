@@ -153,8 +153,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   `Lists`, `Content`, `Collections`) plus `AdaptiveLayoutSnapshotTests`.
   References live in `Snapshots/__Snapshots__/<TestFile>/<test>.<variant>.png`
   (excluded from the target in `Package.swift`).
-- `Unit/` — `imClampIndex`; `FlowLayout` (via `IMChipGroup` with fixed-size
-  labels); calendar month-cell math (via `IMCalendar`'s laid-out height per
+- `Unit/` — `imClampIndex`; `IMFlowLayout` (`FlowLayoutTests`: laid out
+  directly over fixed-size boxes — default `spacing.sm`, `spacing`,
+  `lineSpacing`, line height, the oversize clamp — and through `IMChipGroup`
+  with fixed-size labels); calendar month-cell math (via `IMCalendar`'s laid-out height per
   week row); avatar initials + djb2 hue; the badge number's luminance
   rule (`BadgeTests`); `IMTokens` defaults, `.imTokens`
   override/composition, derived insets, typography roles (`IMTheme.Typography`

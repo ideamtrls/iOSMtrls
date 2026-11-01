@@ -2,7 +2,7 @@ import SwiftUI
 
 /// Wrapping flow of selectable chip buttons. Renders a chip per item, tap to
 /// toggle membership in the `selection` set. Wraps to the next line when a
-/// row's chips overflow the container width.
+/// row's chips overflow the container width (an ``IMFlowLayout``).
 ///
 /// Visual mechanics + selection — the primitive owns the layout and the
 /// tap-to-toggle plumbing, and writes through `selection`. The label per item
@@ -61,7 +61,7 @@ public struct IMChipGroup<Item, ID, Label: View>: View where ID: Hashable {
     }
 
     public var body: some View {
-        FlowLayout(spacing: spacing ?? tokens.spacing.sm) {
+        IMFlowLayout(spacing: spacing ?? tokens.spacing.sm) {
             ForEach(items, id: idKeyPath) { item in
                 let id = item[keyPath: idKeyPath]
                 ChipLabelView(
@@ -189,105 +189,6 @@ private struct ChipLabelView<Label: View>: View {
         // Fill crossfade, routed through the Reduce-Motion resolver: under RM
         // it softens to the package's `overlayFade` ease.
         .animation(tokens.motion.resolved(tokens.motion.selectionFade, reduceMotion: reduceMotion), value: isSelected)
-    }
-}
-
-// MARK: - Flow layout
-
-/// Greedy left-to-right wrapping layout. Each row fills until the next item
-/// won't fit, then breaks. Row height matches the tallest item in the row.
-/// An item wider than the container is clamped to it — re-measured at the
-/// container width so its label wraps instead of overflowing.
-///
-/// Caches each subview's ideal size once per `updateCache` (SwiftUI calls it
-/// when subviews change), plus the computed rows keyed by container width so
-/// `placeSubviews` can reuse the work `sizeThatFits` did earlier in the same
-/// layout cycle — a new width redoes only the row breaking.
-private struct FlowLayout: Layout {
-    let spacing: CGFloat
-
-    struct CacheData {
-        var sizes: [CGSize] = []
-        var width: CGFloat = .nan
-        var rows: [Row] = []
-    }
-
-    func makeCache(subviews: Subviews) -> CacheData {
-        CacheData(sizes: subviews.map { $0.sizeThatFits(.unspecified) })
-    }
-
-    func updateCache(_ cache: inout CacheData, subviews: Subviews) {
-        cache = makeCache(subviews: subviews)
-    }
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout CacheData) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        let rows = rows(for: maxWidth, subviews: subviews, cache: &cache)
-        let height = rows.reduce(CGFloat(0)) { $0 + $1.height }
-                   + CGFloat(max(0, rows.count - 1)) * spacing
-        let width = rows.map(\.width).max() ?? 0
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout CacheData) {
-        let rows = rows(for: bounds.width, subviews: subviews, cache: &cache)
-        var y = bounds.minY
-        for row in rows {
-            var x = bounds.minX
-            for (index, size) in row.items {
-                subviews[index].place(
-                    at: CGPoint(x: x, y: y),
-                    anchor: .topLeading,
-                    proposal: ProposedViewSize(size)
-                )
-                x += size.width + spacing
-            }
-            y += row.height + spacing
-        }
-    }
-
-    /// Returns cached rows when the requested width matches the cache,
-    /// otherwise recomputes and stores. The first call in a layout cycle
-    /// pays the full cost; the second call (typically `placeSubviews` after
-    /// `sizeThatFits`) hits the cache.
-    private func rows(for maxWidth: CGFloat, subviews: Subviews, cache: inout CacheData) -> [Row] {
-        if cache.width == maxWidth, !cache.rows.isEmpty {
-            return cache.rows
-        }
-        let computed = layoutRows(maxWidth: maxWidth, sizes: cache.sizes, subviews: subviews)
-        cache.width = maxWidth
-        cache.rows = computed
-        return computed
-    }
-
-    private func layoutRows(maxWidth: CGFloat, sizes: [CGSize], subviews: Subviews) -> [Row] {
-        var rows: [Row] = []
-        var current = Row()
-        for (index, ideal) in sizes.enumerated() {
-            let size = ideal.width > maxWidth
-                ? subviews[index].sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
-                : ideal
-            let projectedWidth = current.items.isEmpty ? size.width : current.width + spacing + size.width
-            if projectedWidth > maxWidth, !current.items.isEmpty {
-                rows.append(current)
-                current = Row()
-            }
-            if current.items.isEmpty {
-                current.width = size.width
-            } else {
-                current.width += spacing + size.width
-            }
-            current.items.append((index, size))
-            current.height = max(current.height, size.height)
-        }
-        if !current.items.isEmpty { rows.append(current) }
-        return rows
-    }
-
-    struct Row {
-        var items: [(Int, CGSize)] = []
-        var width: CGFloat = 0
-        var height: CGFloat = 0
     }
 }
 
