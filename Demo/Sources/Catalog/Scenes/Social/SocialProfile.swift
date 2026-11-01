@@ -1,58 +1,64 @@
 import SwiftUI
 import iOSMtrls
 
-/// Content for the profile panel: identity header with follow button, then
-/// Posts / About tabs. Opens from any avatar tap (feed, detail, alerts).
+/// The profile panel's content: the header card (avatar, name, bio, stats,
+/// and Follow for anyone but you) over the Posts / About tabs. Opens from any
+/// avatar, a follow alert, or the FAB's Profile tile.
 struct SocialProfileView: View {
     let userID: String
     let model: SocialModel
-    @State private var tab: String = "posts"
+    @State private var tab: Tab = .posts
+
+    private enum Tab: Hashable { case posts, about }
 
     private var user: SocialUser { model.user(userID) }
 
     var body: some View {
         ScrollView {
             VStack(spacing: IMTheme.Spacing.md) {
-                headerBlock(user)
+                header
                 IMTabs(selection: $tab) {
-                    IMTab(id: "posts", label: "Posts") { postsTab(user) }
-                    IMTab(id: "about", label: "About") { aboutTab(user) }
+                    IMTab(id: .posts, label: "Posts") { postsTab }
+                    IMTab(id: .about, label: "About") { aboutTab }
                 }
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
-            .padding(.vertical, IMTheme.Spacing.md)
+            .padding(.top, IMTheme.Spacing.md)
+            .padding(.bottom, socialFabClearance)
         }
-        // Panel chrome is transparent — the panel supplies its own page fill.
+        // The panel chrome is transparent, so the panel supplies its own fill.
         .background(IMTheme.Surface.page)
     }
 
-    private func headerBlock(_ user: SocialUser) -> some View {
+    // MARK: Header
+
+    private var header: some View {
         VStack(spacing: IMTheme.Spacing.sm) {
             IMAvatar(url: user.avatarURL, name: user.name, size: .lg)
+                .accessibilityHidden(true)
             Text(user.name)
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(IMTheme.Text.primary)
+                .lineLimit(1)
             Text(user.handle)
                 .font(.subheadline)
                 .foregroundStyle(IMTheme.Text.secondary)
+                .lineLimit(1)
             Text(user.bio)
-                .font(.footnote)
+                .font(.subheadline)
                 .foregroundStyle(IMTheme.Text.primary)
                 .multilineTextAlignment(.center)
 
             HStack(spacing: IMTheme.Spacing.xl) {
-                stat("\(user.followers)", "Followers")
-                stat("\(user.following)", "Following")
-                stat("\(model.posts(by: user.id).count)", "Posts")
+                stat(user.followerCount, "Followers")
+                stat(user.following, "Following")
+                stat(model.posts(by: userID).count, "Posts")
             }
             .padding(.top, IMTheme.Spacing.xs)
 
             if !user.isSelf {
-                Button(user.isFollowed ? "Following" : "Follow") {
-                    model.toggleFollow(user.id)
-                }
-                .buttonStyle(.imPrimary)
-                .padding(.top, IMTheme.Spacing.xs)
+                followButton
+                    .padding(.top, IMTheme.Spacing.xs)
             }
         }
         .padding(IMTheme.Spacing.lg)
@@ -61,61 +67,67 @@ struct SocialProfileView: View {
         .padding(.horizontal, IMTheme.Spacing.lg)
     }
 
-    private func stat(_ value: String, _ label: String) -> some View {
+    /// One VoiceOver element: "842 Followers".
+    private func stat(_ value: Int, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value)
+            Text(value.formatted())
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(IMTheme.Text.primary)
             Text(label)
-                .font(.caption2)
+                .font(.caption)
                 .foregroundStyle(IMTheme.Text.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(value.formatted()) \(label)")
+    }
+
+    @ViewBuilder
+    private var followButton: some View {
+        if user.isFollowed {
+            Button("Following") { model.toggleFollow(userID) }
+                .buttonStyle(.imSecondary)
+        } else {
+            Button("Follow") { model.toggleFollow(userID) }
+                .buttonStyle(.imPrimary)
         }
     }
 
-    private func postsTab(_ user: SocialUser) -> some View {
-        let userPosts = model.posts(by: user.id)
-        return VStack(spacing: 0) {
-            if userPosts.isEmpty {
+    // MARK: Tabs
+
+    @ViewBuilder
+    private var postsTab: some View {
+        let posts = model.posts(by: userID)
+        Group {
+            if posts.isEmpty {
                 IMEmptyState(
                     "No posts yet",
                     systemImage: "text.bubble",
-                    description: "When \(user.name) posts, it'll show up here."
+                    description: user.isSelf
+                        ? "Posts you share show up here."
+                        : "When \(user.firstName) posts, it shows up here."
                 )
             } else {
-                ForEach(userPosts, id: \.id) { post in
-                    Button {
-                        // Replace the stack with the detail: pop this profile
-                        // and push the post in one native step.
-                        model.path = [.postDetail(post.id)]
-                    } label: {
-                        IMListRow(showsChevron: true, content: {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(post.text)
-                                    .font(.footnote)
-                                    .foregroundStyle(IMTheme.Text.primary)
-                                    .lineLimit(2)
-                                Text(post.timestamp)
-                                    .font(.caption2)
-                                    .foregroundStyle(IMTheme.Text.secondary)
-                            }
-                        })
+                VStack(spacing: 0) {
+                    ForEach(posts) { post in
+                        SocialPostRow(post: post, showsAuthor: false, model: model) {
+                            model.openPost(post.id)
+                        }
                     }
-                    .buttonStyle(.plain)
                 }
+                .imCard()
             }
         }
-        .padding(.top, IMTheme.Spacing.sm)
+        .padding(.top, IMTheme.Spacing.md)
     }
 
-    private func aboutTab(_ user: SocialUser) -> some View {
+    private var aboutTab: some View {
         VStack(spacing: 0) {
-            LabeledContent("Joined") { Text(user.joined) }
-            LabeledContent("Location") { Text(user.location) }
-            LabeledContent("Website") {
-                Text(user.website).foregroundStyle(IMTheme.Semantic.info)
-            }
+            LabeledContent("Joined", value: user.joined)
+            LabeledContent("Location", value: user.location)
+            LabeledContent("Website", value: user.website)
         }
         .labeledContentStyle(.imRow)
-        .padding(.top, IMTheme.Spacing.sm)
+        .imCard()
+        .padding(.top, IMTheme.Spacing.md)
     }
 }
