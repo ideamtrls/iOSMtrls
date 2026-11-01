@@ -1,47 +1,29 @@
 import SwiftUI
 import iOSMtrls
 
-/// Content for the post-detail panel: the full post on a flat, full-bleed
-/// white band with a working reply/repost/like row, then the flat reply
-/// thread below. Tapping Reply opens the compose sheet in reply mode.
+/// The post-detail panel: the post on a flat, full-bleed band with its topic
+/// and a Reply / Repost / Like row, then the flat reply thread, all over the
+/// scene's pastel backdrop. Reply opens the compose sheet in reply mode.
 struct SocialPostDetailView: View {
-    /// The shown post's id, captured at destination construction by
-    /// `navigationDestination(for:)`. Looked up live so likes/replies update;
-    /// the captured id means the panel never blanks while the pop runs.
+    /// Captured when `navigationDestination(for:)` builds the panel and looked
+    /// up live, so likes and replies update and the panel never blanks while
+    /// the pop runs.
     let postID: UUID
     let model: SocialModel
 
-    private var post: SocialPost? {
-        model.post(postID)
-    }
-
     var body: some View {
-        if let post = post {
+        if let post = model.post(postID) {
             ScrollView {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                    postBlock(post)
+                    postBand(post)
                     IMSectionHeader("Replies")
                         .padding(.horizontal, IMTheme.Spacing.lg)
-                    if model.replies(for: post.id).isEmpty {
-                        // Intentionally a tight inline caption, not IMEmptyState:
-                        // this sits directly under the post as a one-line nudge,
-                        // where a full centered empty-state block would be too
-                        // heavy.
-                        Text("No replies yet — add the first one.")
-                            .font(.caption)
-                            .foregroundStyle(IMTheme.Text.secondary)
-                            .padding(.horizontal, IMTheme.Spacing.lg)
-                    } else {
-                        replyList(post)
-                    }
+                    replyThread(post)
                 }
-                .padding(.bottom, IMTheme.Spacing.md)
+                .padding(.bottom, socialFabClearance)
             }
-            // Same pastel substrate as the feed, so the post detail reads as
-            // part of the scene rather than a plain gray panel. Full-bleed —
-            // the panel chrome is transparent, so the backdrop runs up behind
-            // the Back chip and the status bar. Decorative, so it never
-            // captures taps.
+            // The panel chrome is transparent, so the backdrop runs up behind
+            // the Back chip and the status bar.
             .background {
                 SocialBackdrop()
                     .ignoresSafeArea()
@@ -50,17 +32,20 @@ struct SocialPostDetailView: View {
         }
     }
 
-    private func postBlock(_ post: SocialPost) -> some View {
+    private func postBand(_ post: SocialPost) -> some View {
         let author = model.user(post.authorID)
         return VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
             HStack(spacing: IMTheme.Spacing.sm) {
                 SocialAvatarButton(user: author, model: model)
-
                 PostIdentityHeader(author: author, timestamp: post.timestamp, style: .detail)
                 Spacer()
             }
 
             postBodyContent(post, textFont: .body)
+
+            if let topic = post.topic {
+                IMTag(topic.title)
+            }
 
             IMCardActionRow {
                 IMCardButton(
@@ -92,35 +77,48 @@ struct SocialPostDetailView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, IMTheme.Spacing.lg)
-        .padding(.vertical, IMTheme.Spacing.lg)
+        .padding(IMTheme.Spacing.lg)
         .background(IMTheme.Surface.primary)
     }
 
-    private func replyList(_ post: SocialPost) -> some View {
+    @ViewBuilder
+    private func replyThread(_ post: SocialPost) -> some View {
         let replies = model.replies(for: post.id)
-        return VStack(spacing: 0) {
-            ForEach(replies, id: \.id) { reply in
-                let author = model.user(reply.authorID)
-                IMListRow(leading: {
-                    SocialAvatarButton(user: author, size: .sm, model: model)
-                }, content: {
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .firstTextBaseline, spacing: IMTheme.Spacing.xs) {
-                            Text(author.name)
-                                .font(.footnote.weight(.semibold))
-                                .foregroundStyle(IMTheme.Text.primary)
-                            Text(reply.timestamp)
-                                .font(.caption2)
-                                .foregroundStyle(IMTheme.Text.secondary)
-                        }
-                        Text(reply.text)
-                            .font(.footnote)
-                            .foregroundStyle(IMTheme.Text.primary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                })
+        if replies.isEmpty {
+            Text("No replies yet.")
+                .font(.caption)
+                .foregroundStyle(IMTheme.Text.secondary)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+        } else {
+            VStack(spacing: 0) {
+                ForEach(replies) { reply in
+                    replyRow(reply)
+                }
             }
         }
+    }
+
+    private func replyRow(_ reply: SocialReply) -> some View {
+        let author = model.user(reply.authorID)
+        return IMListRow(leading: {
+            SocialAvatarButton(user: author, size: .sm, model: model)
+        }, content: {
+            VStack(alignment: .leading, spacing: 2) {
+                HStack(alignment: .firstTextBaseline, spacing: IMTheme.Spacing.xs) {
+                    Text(author.name)
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(IMTheme.Text.primary)
+                        .lineLimit(1)
+                    Text(reply.timestamp)
+                        .font(.caption2)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                        .lineLimit(1)
+                }
+                Text(reply.text)
+                    .font(.footnote)
+                    .foregroundStyle(IMTheme.Text.primary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        })
     }
 }
