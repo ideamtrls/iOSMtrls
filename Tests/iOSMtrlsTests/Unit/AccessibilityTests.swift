@@ -1,0 +1,160 @@
+import SnapshotTesting
+import SwiftUI
+import UIKit
+import XCTest
+@testable import iOSMtrls
+
+/// What VoiceOver reads: the accessibility elements a hosted view exposes,
+/// each label spoken once.
+@MainActor
+final class AccessibilityTests: XCTestCase {
+    // MARK: - Row toggle
+
+    func testRowToggleSpeaksItsLabelOnce() {
+        let elements = accessibilityElements(of:
+            Toggle("Push alerts", isOn: .constant(true))
+                .toggleStyle(.imRow)
+        )
+        XCTAssertEqual(elements.map(\.label), ["Push alerts"])
+        XCTAssertEqual(elements.first?.value, "1")
+    }
+
+    func testRowToggleSpeaksAMultiLineLabelOnce() {
+        let elements = accessibilityElements(of:
+            Toggle(isOn: .constant(false)) {
+                VStack(alignment: .leading) {
+                    Text("Background refresh")
+                    Text("Update content when on Wi-Fi")
+                }
+            }
+            .toggleStyle(.imRow)
+        )
+        XCTAssertEqual(elements.map(\.label), ["Background refresh, Update content when on Wi-Fi"])
+    }
+
+    // MARK: - Banner
+
+    func testBannerIsOneElement() {
+        let elements = accessibilityElements(of:
+            Color.clear.imBanner(item: .constant(Self.banner))
+        )
+        XCTAssertEqual(elements.map(\.label), ["Your code is 482 913, Tap to fill it in"])
+        XCTAssertFalse(elements.first?.traits.contains(.button) ?? true)
+    }
+
+    func testTappableBannerIsOneButton() {
+        var tapped: [IMBanner.Item] = []
+        let elements = accessibilityElements(of:
+            Color.clear.imBanner(item: .constant(Self.banner), onTap: { tapped.append($0) })
+        )
+        XCTAssertEqual(elements.map(\.label), ["Your code is 482 913, Tap to fill it in"])
+        XCTAssertTrue(elements.first?.traits.contains(.button) ?? false)
+        // VoiceOver's double tap runs the banner's tap action.
+        XCTAssertEqual(elements.first?.object.accessibilityActivate(), true)
+        XCTAssertEqual(tapped, [Self.banner])
+    }
+
+    // MARK: - Text fields
+
+    func testTextFieldIsNamedByItsPlaceholder() {
+        let field = accessibilityElements(of:
+            IMTextField(text: .constant("ada@example.com"), placeholder: "Email")
+        ).first { $0.value == "ada@example.com" }
+        XCTAssertEqual(field?.label, "Email")
+    }
+
+    func testSecureFieldIsNamedByItsPlaceholder() {
+        let labels = accessibilityElements(of:
+            IMSecureField(text: .constant("lovelace1843"), placeholder: "Password")
+        ).map(\.label)
+        XCTAssertEqual(labels, ["Password", "Show password"])
+    }
+
+    func testSearchFieldIsNamedByItsPlaceholder() {
+        let field = accessibilityElements(of:
+            IMSearchField(text: .constant("design tokens"))
+        ).first { $0.value == "design tokens" }
+        XCTAssertEqual(field?.label, "Search")
+    }
+
+    /// An empty field needs no label: UIKit reports its placeholder as the
+    /// value, and VoiceOver names the field by that.
+    func testEmptyTextFieldTakesNoLabel() {
+        let labels = accessibilityElements(of:
+            IMTextField(text: .constant(""), placeholder: "Email")
+        ).map(\.label)
+        XCTAssertEqual(labels, [nil])
+    }
+
+    // MARK: - Status bar edge
+
+    func testStatusBarEdgeAddsNoElement() {
+        let elements = accessibilityElements(of:
+            Text("Settings")
+                .imStatusBarEdge()
+        )
+        XCTAssertEqual(elements.map(\.label), ["Settings"])
+    }
+
+    // MARK: - Support
+
+    private static let banner = IMBanner.Item(
+        title: "Your code is 482 913",
+        message: "Tap to fill it in",
+        duration: .seconds(60)
+    )
+
+    private struct Element {
+        let label: String?
+        let value: String?
+        let traits: UIAccessibilityTraits
+        let object: NSObject
+    }
+
+    /// Hosts `view` in the snapshot harness's off-screen window — the tests
+    /// run hostless, and the text fields' UIKit bridge needs a window — and
+    /// collects every element VoiceOver can land on, in order.
+    private func accessibilityElements<V: View>(of view: V) -> [Element] {
+        let host = UIHostingController(rootView:
+            view.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        )
+        let rendered = expectation(description: "rendered")
+        Snapshotting<UIViewController, UIImage>
+            .image(on: SnapshotDevice.config)
+            .snapshot(host)
+            .run { _ in rendered.fulfill() }
+        wait(for: [rendered], timeout: 10)
+
+        var elements: [Element] = []
+        func collect(_ object: NSObject) {
+            // UIKit's own text-field accessibility loads only while an
+            // assistive technology runs, so a hostless test sees the label
+            // the bridge sets and the field's text, not a live element.
+            if let field = object as? UITextField {
+                elements.append(Element(
+                    label: field.accessibilityLabel,
+                    value: field.text,
+                    traits: field.accessibilityTraits,
+                    object: field
+                ))
+                return
+            }
+            if object.isAccessibilityElement {
+                elements.append(Element(
+                    label: object.accessibilityLabel,
+                    value: object.accessibilityValue,
+                    traits: object.accessibilityTraits,
+                    object: object
+                ))
+                return
+            }
+            if let children = object.accessibilityElements as? [NSObject] {
+                children.forEach(collect)
+            } else if let view = object as? UIView {
+                view.subviews.forEach(collect)
+            }
+        }
+        collect(host.view)
+        return elements
+    }
+}

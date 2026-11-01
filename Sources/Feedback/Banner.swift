@@ -98,11 +98,11 @@ private struct BannerModifier: ViewModifier {
                                 threshold: tokens.motion.dismissThresholdCompact,
                                 onDismiss: { self.item = nil }
                             )
-                            .onTapGesture {
-                                onTap?(item)
-                                self.item = nil
-                            }
-                            .accessibilityAddTraits(onTap == nil ? [] : .isButton)
+                            .onTapGesture { tap(item) }
+                            // The banner is one element (see `BannerView`);
+                            // with a tap action, that element is a button
+                            // whose VoiceOver activate runs the same tap.
+                            .modifier(BannerButtonAccessibility(isButton: onTap != nil) { tap(item) })
                             // Slides in from the top under normal motion; straight
                             // cross-dissolve under Reduce Motion.
                             .transition(.imPresentationEdge(.top, reduceMotion: reduceMotion))
@@ -114,6 +114,30 @@ private struct BannerModifier: ViewModifier {
                 .animation(tokens.motion.resolved(tokens.motion.presentSpring, reduceMotion: reduceMotion), value: item?.id)
             }
             .imAutoDismiss($item)
+    }
+
+    /// A tap (or VoiceOver's activate): the caller's action, then dismiss.
+    private func tap(_ presented: IMBanner.Item) {
+        onTap?(presented)
+        item = nil
+    }
+}
+
+/// An actionable banner reads as one button, and VoiceOver's activate runs
+/// its tap. Without a tap action it stays a plain element: an accessibility
+/// action alone would make it a button.
+private struct BannerButtonAccessibility: ViewModifier {
+    let isButton: Bool
+    let activate: () -> Void
+
+    func body(content: Content) -> some View {
+        if isButton {
+            content
+                .accessibilityAddTraits(.isButton)
+                .accessibilityAction(.default, activate)
+        } else {
+            content
+        }
     }
 }
 
@@ -130,6 +154,7 @@ private struct BannerView: View {
             Image(systemName: item.style.systemImage)
                 .font(.title3)
                 .foregroundStyle(item.style.color(tokens.semantic))
+                .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: textSpacing) {
                 Text(item.title)
@@ -149,6 +174,9 @@ private struct BannerView: View {
         // top border and the Selected List Item's ring, so all transient
         // floating surfaces read with the same definition over the page.
         .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
+        // One VoiceOver element that reads the title, then the message. The
+        // style glyph stays silent; the title says what happened.
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -159,9 +187,12 @@ extension View {
     /// `.sheet(item:)`. Attach to your scene-root view so the banner overlays
     /// the full screen.
     ///
+    /// VoiceOver reads the banner as one element: the title, then the
+    /// message.
+    ///
     /// Pass `onTap` to make the banner actionable: a tap calls it with the
     /// presented item, then dismisses. Swiping up and the auto-dismiss timer
-    /// never call it. With an `onTap`, VoiceOver announces the banner as a
+    /// never call it. With an `onTap`, VoiceOver announces the banner as one
     /// button.
     ///
     /// While presented it reports `true` through

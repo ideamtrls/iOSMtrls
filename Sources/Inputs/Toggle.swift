@@ -15,7 +15,10 @@ public struct IMRowToggleStyle: ToggleStyle {
         // The switch is a small fixed-size control: it stays trailing at
         // every text size, as the system's own toggle rows do.
         IMPickerRowStack(controlAtAccessibilitySizes: .trailing) {
+            // Drawn here, spoken by the switch below: hidden from VoiceOver
+            // so the row reads its label once.
             configuration.label
+                .accessibilityHidden(true)
         } control: {
             // Name the switch for VoiceOver by handing it the real label, then
             // hide it — the leading label carries the on-screen text.

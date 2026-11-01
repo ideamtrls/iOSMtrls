@@ -161,6 +161,16 @@ Layout of `Tests/iOSMtrlsTests/`:
   defaults, and an override reaching `IMSectionHeader`/`IMFieldLabel`/
   `IMPageHeader`/`IMListRow`/`IMTag` layout), Reduce-Motion resolvers, `IMSemantic`,
   `controlForeground` precedence, `IMOverlayActivePreferenceKey` OR-reduce;
+  what VoiceOver reads (`AccessibilityTests`: a view hosted in
+  swift-snapshot-testing's off-screen window exposes SwiftUI's accessibility
+  nodes through the hosting view's `accessibilityElements`; the tests collect
+  the elements and check an `.imRow` toggle and a banner each read as one
+  element with the label once, a tappable banner is a button whose
+  `accessibilityActivate()` runs its `onTap`, the three
+  bridged fields are named by their placeholder once filled and an empty one
+  takes no label, and `.imStatusBarEdge()` adds no element — UIKit's own
+  `UITextField` accessibility loads only while an assistive technology runs,
+  so for a field they read the label the bridge sets and the field's text);
   `.imStatusBarEdge()` adds no inset (`ScrollEdgeTests`: a scroll view's
   content starts at the 62 pt safe-area top with and without it, laid out in
   swift-snapshot-testing's off-screen window — the soft edge itself is drawn

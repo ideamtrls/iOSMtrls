@@ -8,6 +8,9 @@ import UIKit
 /// Adds an optional trailing eye button that toggles secure entry on/off so
 /// users can verify what they typed before submitting.
 ///
+/// As with `IMTextField`, VoiceOver names the field by its placeholder,
+/// filled or empty.
+///
 /// The design system's counterpart to SwiftUI's `SecureField`.
 public struct IMSecureField: View {
     @Binding public var text: String

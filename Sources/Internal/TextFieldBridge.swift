@@ -21,6 +21,7 @@ enum IMTextFieldBridge {
         placeholder: String
     ) {
         tf.placeholder = placeholder
+        tf.accessibilityLabel = accessibilityLabel(text: text, placeholder: placeholder)
         tf.text = text
         tf.font = .preferredFont(forTextStyle: .body)
         tf.adjustsFontForContentSizeCategory = true
@@ -31,6 +32,14 @@ enum IMTextFieldBridge {
         // Without these, a long string blows the field past the HStack edge.
         tf.setContentHuggingPriority(.defaultLow, for: .horizontal)
         tf.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    }
+
+    /// The field's VoiceOver label: its placeholder once it holds text, so a
+    /// filled field is named by its purpose ("Email, ada@example.com"), not
+    /// by its text alone. An empty field takes none: UIKit already reports
+    /// the placeholder as its value, and a label would repeat it.
+    static func accessibilityLabel(text: String, placeholder: String) -> String? {
+        text.isEmpty ? nil : placeholder
     }
 
     /// Applies an `IMTextFieldAutofocus` on first appearance: `.off` does
@@ -187,6 +196,8 @@ struct IMUITextFieldRepresentable: UIViewRepresentable {
         context.coordinator.parent = self
         if uiView.text != text { uiView.text = text }
         if (uiView.placeholder ?? "") != placeholder { uiView.placeholder = placeholder }
+        let accessibilityLabel = IMTextFieldBridge.accessibilityLabel(text: text, placeholder: placeholder)
+        if uiView.accessibilityLabel != accessibilityLabel { uiView.accessibilityLabel = accessibilityLabel }
         // A live keyboard doesn't pick up trait changes until it reloads.
         if syncKeyboardTraits(uiView), uiView.isFirstResponder {
             uiView.reloadInputViews()

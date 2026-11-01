@@ -6,6 +6,11 @@ import UIKit
 /// land at the *start* of pre-filled text on first appearance — SwiftUI's
 /// `TextField` always parks it at the end with no public override.
 ///
+/// VoiceOver names the field by its placeholder, filled or empty: an empty
+/// field reads its placeholder, and a filled one reads it as the label
+/// before the text ("Email, ada@example.com"). Write placeholders that name
+/// the field.
+///
 /// Focus is opt-in via `autofocus:`. The default (`.off`) lets the field sit
 /// quietly until the user taps it — important when several fields or other
 /// controls share the screen. Pass `.caretAtEnd` or `.caretAtStart` to grab

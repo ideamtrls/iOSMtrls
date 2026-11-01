@@ -11,6 +11,9 @@ import UIKit
 /// via the `onSubmit` / `onCancel` callbacks. The Cancel button also clears
 /// `text` when tapped, matching iOS's stock search-bar idiom.
 ///
+/// As with `IMTextField`, VoiceOver names the field by its placeholder,
+/// filled or empty.
+///
 /// Shadows nothing — `IMSearchField` is not in the SwiftUI namespace.
 public struct IMSearchField: View {
     @Binding public var text: String
