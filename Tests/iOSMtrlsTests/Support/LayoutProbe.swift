@@ -6,10 +6,13 @@ import SwiftUI
 @MainActor
 final class GeometryRecorder {
     private(set) var size: CGSize?
+    /// Every size recorded, in order — one per layout pass that reached it.
+    private(set) var sizes: [CGSize] = []
     private(set) var frames: [Int: CGRect] = [:]
 
     func record(size: CGSize) {
         self.size = size
+        sizes.append(size)
     }
 
     func record(frame: CGRect, for id: Int) {

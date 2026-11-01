@@ -147,9 +147,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   `assertComponentSnapshots(_ variants:reduceMotion:of:)`, the one assertion
   every snapshot test calls. `Support/Fixtures.swift` — shared scaffolding
   (`PlaceholderScene`, `SampleItem`, `SampleCard`). `Support/LayoutProbe.swift`
-  — `GeometryRecorder` + `performLayout(of:width:)` (an `ImageRenderer` pass)
-  for asserting on geometry from layout code (`IMFlowLayout`, the calendar's
-  private month grid).
+  — `GeometryRecorder` (the latest size, every size in order as `sizes`, and
+  frames by id) + `performLayout(of:width:)` (an `ImageRenderer` pass) for
+  asserting on geometry from layout code (`IMFlowLayout`, the calendar's
+  private month grid, the card list's sizing).
 - `Snapshots/` — one file per area (`Foundations`, `Surfaces`, `Controls`,
   `Lists`, `Content`, `Collections`) plus `AdaptiveLayoutSnapshotTests`.
   References live in `Snapshots/__Snapshots__/<TestFile>/<test>.<variant>.png`
@@ -206,8 +207,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   `IMReorderableCardList.Coordinator` diffable id rebuild, and the list's
   size in a `ScrollView` (`ReorderableCardListTests`, hosted in
   swift-snapshot-testing's off-screen window and re-rendered in place: with
-  `.scrollDisabled(true)` its cards' height, following a removal; otherwise
-  its frame); `IMTabsBuilder`
+  `.scrollDisabled(true)` its cards' height, following a removal, and at an
+  accessibility text size the realized content height on every layout pass;
+  otherwise its frame);
+  `IMTabsBuilder`
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
   compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
   pinned by resolved generic type (`TrailingClosureSlotTests`); `IMCalendar`'s

@@ -79,8 +79,37 @@ final class ReorderableCardListTests: XCTestCase {
         XCTAssertTrue(collectionView.isScrollEnabled)
     }
 
+    /// At a large text size the list is as tall as its cards are laid out —
+    /// on its first layout pass too, before the collection view has realized
+    /// a cell — so its measuring runs at the list's text size, not the
+    /// sizing cell's own.
+    func testScrollDisabledListMeasuresAtItsTextSize() throws {
+        let cards = [
+            card(1, "Write the release notes for the beta"),
+            card(2, "Review the design tokens with the team"),
+            card(3, "Profile the launch path"),
+        ]
+        let hosted = HostedList(cards, scrollDisabled: true, textSize: .accessibility2)
+        let collectionView = try XCTUnwrap(hosted.collectionView, "no hosted collection view")
+        XCTAssertEqual(collectionView.traitCollection.preferredContentSizeCategory, .accessibilityLarge)
+        let contentHeight = collectionView.contentSize.height
+        let height = try XCTUnwrap(hosted.height, "the list was never laid out")
+        XCTAssertEqual(height, contentHeight, accuracy: 0.5)
+        for laidOut in hosted.heights {
+            XCTAssertEqual(laidOut, contentHeight, accuracy: 0.5, "a layout pass at a height the cards don't have")
+        }
+        // The larger text really reached the cards: the same list at the
+        // default size is shorter.
+        let regularHeight = try XCTUnwrap(HostedList(cards, scrollDisabled: true).height, "the list was never laid out")
+        XCTAssertGreaterThan(height, regularHeight)
+    }
+
     private func block(_ id: Int, _ height: CGFloat) -> Block {
         Block(id: id, height: height)
+    }
+
+    private func card(_ id: Int, _ text: String) -> Block {
+        Block(id: id, height: 0, text: text)
     }
 
     // MARK: Harness
@@ -110,10 +139,12 @@ final class ReorderableCardListTests: XCTestCase {
     }
 }
 
-/// A card of a fixed height, so the list's own height is plain arithmetic.
+/// A card of a fixed height, so the list's own height is plain arithmetic —
+/// or, given `text`, a headline that wraps and grows with the text size.
 private struct Block: Identifiable {
     let id: Int
     let height: CGFloat
+    var text: String?
 }
 
 /// The list in a `ScrollView`, as a page holds it, with its laid-out size
@@ -122,9 +153,18 @@ private struct ListPage: View {
     let blocks: [Block]
     let scrollDisabled: Bool
     let frameHeight: CGFloat?
+    let textSize: DynamicTypeSize?
     let recorder: GeometryRecorder
 
     var body: some View {
+        if let textSize {
+            page.dynamicTypeSize(textSize)
+        } else {
+            page
+        }
+    }
+
+    private var page: some View {
         ScrollView {
             if let frameHeight {
                 list.recordSize(into: recorder).frame(height: frameHeight)
@@ -137,7 +177,13 @@ private struct ListPage: View {
     @ViewBuilder
     private var list: some View {
         let cards = IMReorderableCardList(.constant(blocks)) { block in
-            Color.clear.frame(height: block.height)
+            if let text = block.text {
+                Text(text)
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                Color.clear.frame(height: block.height)
+            }
         }
         if scrollDisabled {
             cards.scrollDisabled(true)
@@ -156,13 +202,15 @@ private final class HostedList {
     private let recorder = GeometryRecorder()
     private let scrollDisabled: Bool
     private let frameHeight: CGFloat?
+    private let textSize: DynamicTypeSize?
     private let host: UIHostingController<ListPage>
 
-    init(_ blocks: [Block], scrollDisabled: Bool, frameHeight: CGFloat? = nil) {
+    init(_ blocks: [Block], scrollDisabled: Bool, frameHeight: CGFloat? = nil, textSize: DynamicTypeSize? = nil) {
         self.scrollDisabled = scrollDisabled
         self.frameHeight = frameHeight
+        self.textSize = textSize
         host = UIHostingController(rootView: ListPage(
-            blocks: blocks, scrollDisabled: scrollDisabled, frameHeight: frameHeight, recorder: recorder
+            blocks: blocks, scrollDisabled: scrollDisabled, frameHeight: frameHeight, textSize: textSize, recorder: recorder
         ))
         render()
     }
@@ -170,11 +218,14 @@ private final class HostedList {
     /// The list's laid-out height.
     var height: CGFloat? { recorder.size?.height }
 
+    /// Every height the list was laid out at, first pass first.
+    var heights: [CGFloat] { recorder.sizes.map(\.height) }
+
     var collectionView: UICollectionView? { host.view.firstSubview(of: UICollectionView.self) }
 
     func show(_ blocks: [Block]) {
         host.rootView = ListPage(
-            blocks: blocks, scrollDisabled: scrollDisabled, frameHeight: frameHeight, recorder: recorder
+            blocks: blocks, scrollDisabled: scrollDisabled, frameHeight: frameHeight, textSize: textSize, recorder: recorder
         )
         render()
     }
