@@ -57,11 +57,7 @@ public struct PhotosScene: View {
             case .library:
                 PhotosLibraryView(model: model)
             case .albums:
-                PhotosAlbumsView(
-                    albums: model.albums,
-                    coverPhoto: model.cover(of:),
-                    onOpen: model.openAlbum
-                )
+                PhotosAlbumsView(model: model)
             }
         }
     }
@@ -74,7 +70,9 @@ public struct PhotosScene: View {
 
         switch route {
         case .album(let id):
-            albumPanel(id)
+            // The panel supplies its own chrome, so its title follows select
+            // mode, and it keeps its album while it pops after a delete.
+            AlbumPanel(albumID: id, model: model)
         case .detail(let ids):
             // The detail supplies its own panel chrome, so its title follows
             // the carousel and its backdrop runs behind the bar.
@@ -85,22 +83,6 @@ public struct PhotosScene: View {
                 onToggleFavorite: { model.toggleFavorite([$0]) }
             )
         }
-    }
-
-    /// An album's grid. The panel chrome is transparent, so the panel brings
-    /// its own page fill.
-    private func albumPanel(_ id: UUID) -> some View {
-        let album = model.album(id)
-        let photos = album.map(model.photos(in:)) ?? []
-        return AlbumGridView(
-            photos: photos,
-            emptyTitle: "No photos",
-            emptyGlyph: "rectangle.stack",
-            emptyDescription: nil,
-            onTap: { photo in model.openDetail(photo.id, in: photos) }
-        )
-        .background(IMTheme.Surface.page)
-        .imPanelChrome(title: album?.name ?? "")
     }
 }
 

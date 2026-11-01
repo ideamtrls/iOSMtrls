@@ -5,8 +5,9 @@ import iOSMtrls
 /// opened (`model.menuState` is frozen at that moment, so the rows hold still
 /// while the menu fades out under the action it ran). Select mode gets the
 /// batch rows; the open detail gets `[Add to Album, Delete]` for the photo it
-/// shows; the Library root leads its nav row with Select; every context ends
-/// in the `[Library, Albums, Exit]` nav row.
+/// shows; an open album gets `[Select, Delete Album]`; the Library root leads
+/// its nav row with Select; every context ends in the `[Library, Albums,
+/// Exit]` nav row.
 struct PhotosMenu: View {
     let model: PhotosModel
     /// Dismisses the whole scene; the root reads `\.dismiss` once.
@@ -44,7 +45,18 @@ struct PhotosMenu: View {
                     },
                     exitButton
                 )
-            case .albums, .album:
+            case .album(let id):
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "checkmark.circle", title: "Select") {
+                        model.beginSelecting(.album(id))
+                    }
+                    .disabled(!state.hasShownPhotos),
+                    IMActionGridButton(systemImage: "trash", title: "Delete Album", role: .destructive) {
+                        model.confirmDeleteAlbum(id)
+                    }
+                )
+                navRow
+            case .albums:
                 navRow
             }
         }

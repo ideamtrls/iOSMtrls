@@ -160,14 +160,26 @@ final class PhotosModel {
     }
 
     private var currentMenuState: PhotosMenuState {
-        PhotosMenuState(
-            context: menuContext,
+        let context = menuContext
+        return PhotosMenuState(
+            context: context,
             hasSelection: !selectedIDs.isEmpty,
             allFavorites: selectionIsAllFavorites,
             allSelected: isAllShownSelected,
-            hasShownPhotos: selecting == nil ? !libraryPhotos.isEmpty : !shownPhotos.isEmpty,
+            hasShownPhotos: !photosOnScreen(for: context).isEmpty,
             hasAlbums: !albums.isEmpty
         )
+    }
+
+    /// The photos the menu's context puts on screen, for the tiles that grey
+    /// with nothing shown: the selecting surface's, the open album's, or the
+    /// Library's.
+    private func photosOnScreen(for context: PhotosMenuContext) -> [PhotoItem] {
+        switch context {
+        case .selecting: shownPhotos
+        case .album(let id): album(id).map(photos(in:)) ?? []
+        case .library, .albums, .detail: libraryPhotos
+        }
     }
 
     var menuContext: PhotosMenuContext {
