@@ -181,6 +181,37 @@ struct AccountPage<Content: View>: View {
     }
 }
 
+/// A titled group of rows, the library's row-card recipe: a section header
+/// over the rows stacked bare in a bare card, with an optional footnote under
+/// the card. The rows pad themselves, so the card adds no padding of its own.
+/// Profile's and Settings' groups are all built with it.
+struct AccountRowGroup<Rows: View>: View {
+    let title: String
+    let footer: String?
+    let rows: Rows
+
+    init(_ title: String, footer: String? = nil, @ViewBuilder rows: () -> Rows) {
+        self.title = title
+        self.footer = footer
+        self.rows = rows()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            IMSectionHeader(title)
+            VStack(spacing: 0) {
+                rows
+            }
+            .imCard()
+            if let footer {
+                Text(footer)
+                    .font(.footnote)
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
+        }
+    }
+}
+
 /// A step's page title with a one-line subtitle under it.
 struct AccountStepHeader: View {
     let title: String

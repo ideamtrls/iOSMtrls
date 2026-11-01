@@ -131,7 +131,11 @@ private struct InspectionModifier: ViewModifier {
             // `.preferredColorScheme` replaces whatever the content asks for;
             // beside it, the first scheme in view order wins, and an overlay
             // comes after its content (a background comes before it).
-            .overlay { Color.clear.preferredColorScheme(appearance.colorScheme ?? systemScheme) }
+            .overlay {
+                Color.clear
+                    .preferredColorScheme(appearance.colorScheme ?? systemScheme)
+                    .allowsHitTesting(false)
+            }
             .dynamicTypeSize(textSize.range)
             .environment(\.layoutDirection, direction.layoutDirection)
     }

@@ -9,6 +9,7 @@ struct AccountHelpSheet: View {
             Text("Help")
                 .font(.headline)
                 .foregroundStyle(IMTheme.Text.primary)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.top, IMTheme.Spacing.sm)
 
             ScrollView {

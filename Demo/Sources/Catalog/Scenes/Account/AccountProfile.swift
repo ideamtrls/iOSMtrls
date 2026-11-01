@@ -2,7 +2,8 @@ import SwiftUI
 import iOSMtrls
 
 /// The signed-in home: who is signed in — avatar, name, email, and the topics
-/// they follow — with Edit Profile under the card.
+/// they follow — with Edit Profile under the card, then this month's reading
+/// and what was read last.
 struct AccountProfile: View {
     let model: AccountModel
 
@@ -16,8 +17,45 @@ struct AccountProfile: View {
             )
             Button("Edit Profile") { model.showsEditProfile = true }
                 .buttonStyle(.imSecondary)
+            thisMonth
+            recentlyRead
         }
     }
+
+    private var thisMonth: some View {
+        AccountRowGroup("This month") {
+            LabeledContent("Saved", value: "128")
+            LabeledContent("Read", value: "42")
+            LabeledContent("Highlights", value: "17")
+        }
+        .labeledContentStyle(.imRow)
+    }
+
+    private var recentlyRead: some View {
+        AccountRowGroup("Recently read") {
+            ForEach(AccountArticle.recent, id: \.title) { article in
+                IMListRow(title: article.title, subtitle: article.byline)
+            }
+        }
+    }
+}
+
+/// An article in the reading list.
+private struct AccountArticle: Hashable {
+    let title: String
+    let source: String
+    let minutes: Int
+
+    /// "The Quiet Web · 6 min"
+    var byline: String { "\(source) · \(minutes) min" }
+
+    /// The last four articles read, newest first.
+    static let recent: [AccountArticle] = [
+        AccountArticle(title: "A Field Guide to Reading Slowly", source: "The Quiet Web", minutes: 6),
+        AccountArticle(title: "What the Deep Sea Sounds Like", source: "Field & Tide", minutes: 9),
+        AccountArticle(title: "The Islands That Were Never There", source: "Paper Atlas", minutes: 12),
+        AccountArticle(title: "Notes on Keeping a Commonplace Book", source: "Longhand", minutes: 5),
+    ]
 }
 
 /// The profile as one card: the avatar beside the name and email, then the
@@ -131,9 +169,10 @@ struct AccountEditProfileSheet: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            Text("Edit profile")
+            Text("Edit Profile")
                 .font(.headline)
                 .foregroundStyle(IMTheme.Text.primary)
+                .accessibilityAddTraits(.isHeader)
                 .padding(.top, IMTheme.Spacing.sm)
 
             ScrollView {

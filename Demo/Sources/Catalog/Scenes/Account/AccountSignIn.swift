@@ -104,6 +104,7 @@ struct AccountForgotPasswordSheet: View {
                 Text("Reset password")
                     .font(.headline)
                     .foregroundStyle(IMTheme.Text.primary)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Enter the email on your account and we'll send a link to choose a new password.")
                     .font(.subheadline)
                     .foregroundStyle(IMTheme.Text.secondary)
