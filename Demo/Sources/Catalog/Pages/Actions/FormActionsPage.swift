@@ -60,6 +60,7 @@ struct FormActionsPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
+        .init("elevation", type: "IMElevation", default: ".low", "The shadow under both buttons. `.none` draws them flat, for a sheet or page that carries no shadows."),
         .init("primary", type: "@ViewBuilder () -> some View", "The commit button. Styled `.imPrimary` and placed trailing, or alone across the row."),
         .init("destructive", type: "@ViewBuilder () -> some View", "Optional second button for edit sheets. Styled `.imSecondary` and placed leading at equal width. Give it `role: .destructive` to tint the label."),
         .init(".disabled(_:)", type: "Bool", default: "false", "On a button, disables just that one. On the row, disables both."),

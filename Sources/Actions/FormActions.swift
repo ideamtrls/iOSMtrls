@@ -33,29 +33,32 @@ import SwiftUI
 public struct IMFormActions<Primary: View, Destructive: View>: View {
     private let primary: Primary
     private let destructive: Destructive?
+    private let elevation: IMElevation
 
     @Environment(\.imTokens) private var tokens
 
     /// A destructive-plus-primary action row — the edit-sheet case. The
     /// `destructive` button (a `Button(role: .destructive)`) renders on the
     /// leading side; the `primary` commit button trails it. Both are equal
-    /// width.
+    /// width. `elevation` sets both buttons' shadow (`.none` for flat buttons).
     public init(
+        elevation: IMElevation = .low,
         @ViewBuilder primary: () -> Primary,
         @ViewBuilder destructive: () -> Destructive
     ) {
         self.primary = primary()
         self.destructive = destructive()
+        self.elevation = elevation
     }
 
     public var body: some View {
         HStack(spacing: tokens.spacing.md) {
             if let destructive {
                 destructive
-                    .buttonStyle(.imSecondary)
+                    .buttonStyle(.imSecondary(elevation: elevation))
             }
             primary
-                .buttonStyle(.imPrimary)
+                .buttonStyle(.imPrimary(elevation: elevation))
         }
         .padding(.top, tokens.spacing.sm)
     }
@@ -64,9 +67,14 @@ public struct IMFormActions<Primary: View, Destructive: View>: View {
 extension IMFormActions where Destructive == EmptyView {
     /// A primary-only action row — the new/create-sheet case, with no
     /// destructive button. The single `primary` commit button spans the row.
-    public init(@ViewBuilder primary: () -> Primary) {
+    /// `elevation` sets the button's shadow (`.none` for a flat button).
+    public init(
+        elevation: IMElevation = .low,
+        @ViewBuilder primary: () -> Primary
+    ) {
         self.primary = primary()
         self.destructive = nil
+        self.elevation = elevation
     }
 }
 

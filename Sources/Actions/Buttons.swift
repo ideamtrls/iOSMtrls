@@ -9,6 +9,7 @@ import SwiftUI
 private struct IMFilledButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let weight: Font.Weight
+    let elevation: IMElevation
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.imTokens) private var tokens
 
@@ -32,7 +33,7 @@ private struct IMFilledButtonBody: View {
                     .fill(IMTheme.press)
                     .opacity(configuration.isPressed ? 1 : 0)
             )
-            .imElevatedSurface(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
+            .imElevatedSurface(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous), elevation: elevation)
             .contentShape(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
             // Fade the press visuals (label dim + press overlay) instead of
             // snapping, so the filled family matches the icon/card buttons'
@@ -47,11 +48,16 @@ private struct IMFilledButtonBody: View {
 /// Honors `role:` (foreground switches to the overridable `semantic.destructive`
 /// token when `role == .destructive`) and `.disabled()` (drops to `IMTheme.Icon.disabled`).
 public struct IMPrimaryButtonStyle: ButtonStyle {
-    /// Creates the primary button style.
-    nonisolated public init() {}
+    private let elevation: IMElevation
+
+    /// Creates the primary button style. `elevation` sets the surface card's
+    /// shadow (`.none` draws a flat card).
+    nonisolated public init(elevation: IMElevation = .low) {
+        self.elevation = elevation
+    }
 
     public func makeBody(configuration: Configuration) -> some View {
-        IMFilledButtonBody(configuration: configuration, weight: .semibold)
+        IMFilledButtonBody(configuration: configuration, weight: .semibold, elevation: elevation)
     }
 }
 
@@ -60,11 +66,16 @@ public struct IMPrimaryButtonStyle: ButtonStyle {
 /// Same surface treatment as primary, regular-weight label. Use when the action
 /// is non-critical but you still want the card affordance.
 public struct IMSecondaryButtonStyle: ButtonStyle {
-    /// Creates the secondary button style.
-    nonisolated public init() {}
+    private let elevation: IMElevation
+
+    /// Creates the secondary button style. `elevation` sets the surface
+    /// card's shadow (`.none` draws a flat card).
+    nonisolated public init(elevation: IMElevation = .low) {
+        self.elevation = elevation
+    }
 
     public func makeBody(configuration: Configuration) -> some View {
-        IMFilledButtonBody(configuration: configuration, weight: .regular)
+        IMFilledButtonBody(configuration: configuration, weight: .regular, elevation: elevation)
     }
 }
 
@@ -100,11 +111,23 @@ public struct IMGhostButtonStyle: ButtonStyle {
 extension ButtonStyle where Self == IMPrimaryButtonStyle {
     /// The default iOSMtrls button: filled surface card with a bold label.
     public static var imPrimary: IMPrimaryButtonStyle { .init() }
+
+    /// The primary button with the surface card's shadow set to `elevation`
+    /// (`.none` for a flat card).
+    public static func imPrimary(elevation: IMElevation) -> IMPrimaryButtonStyle {
+        .init(elevation: elevation)
+    }
 }
 
 extension ButtonStyle where Self == IMSecondaryButtonStyle {
     /// Same surface card, regular-weight label. Secondary actions next to a primary.
     public static var imSecondary: IMSecondaryButtonStyle { .init() }
+
+    /// The secondary button with the surface card's shadow set to `elevation`
+    /// (`.none` for a flat card).
+    public static func imSecondary(elevation: IMElevation) -> IMSecondaryButtonStyle {
+        .init(elevation: elevation)
+    }
 }
 
 extension ButtonStyle where Self == IMGhostButtonStyle {

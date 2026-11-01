@@ -88,6 +88,10 @@ struct ButtonStylesPage: View {
             "Picks the weight: `.imPrimary` (filled, semibold label), `.imSecondary` (filled, regular label), or `.imGhost` (label only). Applies to every `Button` below it."
         ),
         .init(
+            ".imPrimary(elevation:) / .imSecondary(elevation:)", type: "IMElevation", default: ".low",
+            "The shadow of the filled surface card. `.none` draws a flat card for a page that carries no shadows; the dark-mode hairline stays."
+        ),
+        .init(
             "role", type: "ButtonRole?", default: "nil",
             "The `Button`'s own role. `.destructive` switches the label to the destructive tint; other roles look the same as `nil`."
         ),
