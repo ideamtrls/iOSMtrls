@@ -145,27 +145,31 @@ struct EventData: Identifiable, Equatable {
 
 // MARK: - Agenda
 
-/// One entry in a day's agenda: an event, or the marker for the current time.
+/// One entry in a day's agenda: an event, the marker for the current time,
+/// or — closing a compact agenda — the count of events it leaves out.
 enum AgendaEntry: Identifiable {
     case event(EventData)
     case now(Date)
+    case more(Int)
 
     enum ID: Hashable {
         case event(UUID)
         case now
+        case more
     }
 
     var id: ID {
         switch self {
         case .event(let event): .event(event.id)
         case .now: .now
+        case .more: .more
         }
     }
 
     /// The agenda for `day`: all-day events first, then timed events by
     /// start. When `day` is today and has at least one timed event, a `.now`
     /// entry sits at the current time — after the events that have started,
-    /// before the ones still to come.
+    /// before the ones still to come. It never holds a `.more` entry.
     static func agenda(for day: Date, events: [EventData], now: Date) -> [AgendaEntry] {
         let onDay = events.filter { $0.occurs(on: day) }
         let allDay = onDay.filter(\.isAllDay).sorted(by: startsFirst)
@@ -180,6 +184,25 @@ enum AgendaEntry: Identifiable {
         entries.append(.now(now))
         entries += timed.dropFirst(started.count).map(AgendaEntry.event)
         return entries
+    }
+
+    /// The agenda for `day` cut short after its first `limit` events, then a
+    /// `.more` entry counting the events left out. The now marker stays when
+    /// it comes before the cut — among the kept events, or right after the
+    /// last of them. A day with `limit` events or fewer is its whole agenda.
+    static func compactAgenda(
+        for day: Date,
+        events: [EventData],
+        now: Date,
+        limit: Int
+    ) -> [AgendaEntry] {
+        let entries = agenda(for: day, events: events, now: now)
+        let eventIndices = entries.indices.filter { index in
+            if case .event = entries[index] { true } else { false }
+        }
+        guard eventIndices.count > limit else { return entries }
+        let cut = eventIndices[limit]
+        return Array(entries[..<cut]) + [.more(eventIndices.count - limit)]
     }
 
     /// Start order, then end, then title — so equal starts list stably.

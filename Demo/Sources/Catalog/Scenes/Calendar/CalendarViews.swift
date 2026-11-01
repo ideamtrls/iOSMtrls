@@ -17,7 +17,8 @@ private let nowRuleWidth: CGFloat = IMTheme.hairlineWidth * 2
 /// `DayAgenda` names the selected day and draws its agenda as a timeline. The
 /// whole view is one `ScrollView`, softened under the status bar, so small
 /// screens and large text stay reachable. Tapping a day hands it back
-/// through `onSelectDay`; tapping an event calls `onSelectEvent`. Pure — the
+/// through `onSelectDay`; pressing and holding one hands it to `onPeekDay`
+/// without selecting it; tapping an event calls `onSelectEvent`. Pure — the
 /// scene root owns the displayed month, the selected day, and the events.
 struct CalendarLandingView: View {
     /// The month on screen — a month-start date owned by the scene root.
@@ -29,6 +30,8 @@ struct CalendarLandingView: View {
     /// Every event; the agenda picks out the selected day's.
     let events: [EventData]
     let onSelectDay: (Date) -> Void
+    /// Called with a day's start of day when it is pressed and held.
+    let onPeekDay: (Date) -> Void
     let onSelectEvent: (EventData) -> Void
 
     var body: some View {
@@ -48,7 +51,8 @@ struct CalendarLandingView: View {
     }
 
     /// The month grid on a flat, full-bleed band. The calendar pads itself,
-    /// so the band adds nothing but the surface.
+    /// so the band adds nothing but the surface. A held day is peeked, not
+    /// selected.
     private var monthGrid: some View {
         IMCalendar(
             month: month,
@@ -56,7 +60,8 @@ struct CalendarLandingView: View {
                 get: { selectedDate },
                 set: { onSelectDay($0) }
             ),
-            markers: { eventCounts[CalendarDates.startOfDay($0)] ?? 0 }
+            markers: { eventCounts[CalendarDates.startOfDay($0)] ?? 0 },
+            onLongPress: onPeekDay
         )
         .frame(maxWidth: .infinity)
         .background(IMTheme.Surface.primary)
@@ -98,11 +103,13 @@ struct DayAgenda: View {
 }
 
 /// A day's agenda entries on an `IMTimeline` rail: each event a dot in its
-/// color beside its title and time line (tapping it calls `onSelectEvent`),
-/// and the now entry a red dot beside the current time.
+/// color beside its title and time line, the now entry a red dot beside the
+/// current time, and a compact agenda's closing count a quiet gray dot beside
+/// "+2 more". With `onSelectEvent`, tapping an event calls it; without, the
+/// events are read-only text, as in the day peek.
 struct AgendaTimeline: View {
     let entries: [AgendaEntry]
-    let onSelectEvent: (EventData) -> Void
+    let onSelectEvent: ((EventData) -> Void)?
 
     var body: some View {
         IMTimeline(entries) { entry in
@@ -111,20 +118,29 @@ struct AgendaTimeline: View {
                 IMTimelineDot(tint: event.tint)
             case .now:
                 IMTimelineDot(tint: IMTheme.Semantic.destructive)
+            case .more:
+                IMTimelineDot()
             }
         } content: { entry in
             switch entry {
             case .event(let event):
-                Button {
-                    onSelectEvent(event)
-                } label: {
+                if let onSelectEvent {
+                    Button {
+                        onSelectEvent(event)
+                    } label: {
+                        AgendaEventLabel(event: event)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                } else {
                     AgendaEventLabel(event: event)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(.rect)
+                        .accessibilityElement(children: .combine)
                 }
-                .buttonStyle(.plain)
             case .now(let now):
                 AgendaNowLabel(now: now)
+            case .more(let count):
+                AgendaMoreLabel(count: count)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -160,11 +176,7 @@ struct AgendaNowLabel: View {
     }
 
     var body: some View {
-        ZStack {
-            // A row title's line height, so the label centers on the marker.
-            Text(verbatim: " ")
-                .font(IMTheme.Typography.rowTitle)
-                .hidden()
+        AgendaRailLine {
             HStack(spacing: IMTheme.Spacing.sm) {
                 Text("Now · \(time)")
                     .font(IMTheme.Typography.caption.weight(.semibold).monospacedDigit())
@@ -177,6 +189,119 @@ struct AgendaNowLabel: View {
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Now, \(time)")
+    }
+}
+
+/// A compact agenda's closing entry: "+2 more" in quiet secondary text, on a
+/// row title's line so it centers on its gray rail dot.
+struct AgendaMoreLabel: View {
+    let count: Int
+
+    var body: some View {
+        AgendaRailLine {
+            Text("+\(count) more")
+                .font(IMTheme.Typography.caption.weight(.semibold).monospacedDigit())
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(count == 1 ? "1 more event" : "\(count) more events")
+    }
+}
+
+/// Holds caption-sized rail text in a row title's line height, so it centers
+/// on its timeline marker the way an event's title does.
+private struct AgendaRailLine<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            Text(verbatim: " ")
+                .font(IMTheme.Typography.rowTitle)
+                .hidden()
+            content
+        }
+    }
+}
+
+// MARK: - Day peek
+
+/// How many events a day peek lists before folding the rest into "+2 more".
+private let peekEventLimit = 4
+
+/// The day peek — what pressing and holding a day shows over the blurred
+/// scene, like a context-menu preview: the day's heading over a compact
+/// agenda card (its first four events, the now marker among them on today,
+/// then "+2 more"; "Nothing scheduled" on a clear day), above an
+/// `[Add Event, Open Day]` row. The row sits where the FAB menu's rows sit
+/// (the `IMActionGrid` insets), and the preview rides just above it; when
+/// large text makes the preview taller than the room above the row, it
+/// scrolls. Pure — the scene owns the held day and what the tiles do.
+struct DayPeek: View {
+    let day: Date
+    let events: [EventData]
+    let onAddEvent: () -> Void
+    let onOpenDay: () -> Void
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: IMTheme.Spacing.xxl)
+            VStack(spacing: IMTheme.Spacing.md) {
+                ViewThatFits(in: .vertical) {
+                    preview
+                    ScrollView {
+                        preview
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                }
+                actionRow
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+            }
+            .padding(.bottom, IMTheme.Spacing.xxl)
+            // Ahead of the spacer, so the preview gets the whole height above
+            // the row before the spacer takes what's left.
+            .layoutPriority(1)
+        }
+    }
+
+    /// The day's heading over its compact agenda in a card — the same
+    /// heading and timeline the month view lists under the grid. Inset
+    /// inside the scroll fallback, so the card's shadow isn't clipped at
+    /// the sides.
+    private var preview: some View {
+        IMSection(CalendarDates.dayHeading(for: day), inset: false) {
+            TimelineView(.everyMinute) { context in
+                let entries = AgendaEntry.compactAgenda(
+                    for: day,
+                    events: events,
+                    now: context.date,
+                    limit: peekEventLimit
+                )
+                if entries.isEmpty {
+                    IMEmptyState(
+                        "Nothing scheduled",
+                        systemImage: "calendar",
+                        description: "No events on this day."
+                    )
+                    .frame(maxWidth: .infinity)
+                } else {
+                    AgendaTimeline(entries: entries, onSelectEvent: nil)
+                }
+            }
+        }
+        // Its own height, not the room offered.
+        .fixedSize(horizontal: false, vertical: true)
+        .padding(.horizontal, IMTheme.Spacing.lg)
+    }
+
+    private var actionRow: some View {
+        IMActionGridRow(
+            IMActionGridButton(systemImage: "calendar.badge.plus", title: "Add Event") {
+                onAddEvent()
+            },
+            IMActionGridButton(systemImage: "calendar.badge.checkmark", title: "Open Day") {
+                onOpenDay()
+            }
+        )
     }
 }
 

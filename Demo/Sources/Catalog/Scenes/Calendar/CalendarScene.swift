@@ -6,14 +6,16 @@ import iOSMtrls
 @MainActor let calendarFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
 
 /// Calendar scene root: a single-month calendar (the landing view) whose day
-/// taps show that day's agenda as a timeline beneath the grid, plus a
-/// year-sectioned months view the FAB's Years tile swaps in — two root views
-/// exchanged with `imInstantSwitch`, like Social's Feed/Alerts. Nothing
+/// taps show that day's agenda as a timeline beneath the grid, and whose
+/// press-and-hold peeks at a day's agenda without leaving the selected one,
+/// plus a year-sectioned months view the FAB's Years tile swaps in — two root
+/// views exchanged with `imInstantSwitch`, like Social's Feed/Alerts. Nothing
 /// pushes, so the scene owns no `NavigationStack` (the Account precedent). All
 /// state lives here as plain `@State` (Gallery precedent); sub-views are
-/// pure. The toast, the event sheet, and the delete confirmation above it
-/// attach on the root content, and the `.imFloatingActions` hub wraps the
-/// scene, fading out of the way while any of them, or its own menu, is up.
+/// pure. The toast, the event sheet, the delete confirmation above it, and
+/// the day peek attach on the root content, and the `.imFloatingActions` hub
+/// wraps the scene, fading out of the way while any of them, or its own menu,
+/// is up.
 public struct CalendarScene: View {
     /// Event-sheet context: `event == nil` presents the sheet in new mode,
     /// pre-filled to `defaultDate` (the selected day).
@@ -36,6 +38,8 @@ public struct CalendarScene: View {
     @State private var displayedMonth: Date = CalendarDates.startOfMonth(Date())
 
     @State private var currentView: SceneView = .month
+    /// The day pressed and held — its peek is up while it's set.
+    @State private var peekDay: Date?
     @State private var eventSheet: EventSheetContext?
     @State private var showingActionMenu = false
     @State private var toast: IMToast.Item?
@@ -62,9 +66,21 @@ public struct CalendarScene: View {
             }
             // After the sheet, so Delete's confirmation covers it.
             .imAlert(item: $alert)
+            // The day peek: a held day's agenda over the blurred scene, above
+            // its Add Event / Open Day row.
+            .imActionsOverlay(isPresented: peekPresented) {
+                if let day = peekDay {
+                    DayPeek(
+                        day: day,
+                        events: events,
+                        onAddEvent: { addEvent(on: day) },
+                        onOpenDay: { openDay(day) }
+                    )
+                }
+            }
             // The floating hub guarantees the FAB rule: the button fades out
-            // of the way while the sheet, the alert, the toast, or its own
-            // menu is up.
+            // of the way while the sheet, the alert, the toast, the day peek,
+            // or its own menu is up.
             .imFloatingActions(
                 isPresented: $showingActionMenu,
                 offset: $fabOffset,
@@ -97,6 +113,9 @@ public struct CalendarScene: View {
             events: events,
             onSelectDay: { day in
                 shownDate = CalendarDates.startOfDay(day)
+            },
+            onPeekDay: { day in
+                peekDay = CalendarDates.startOfDay(day)
             },
             onSelectEvent: { event in
                 eventSheet = EventSheetContext(event: event, defaultDate: shownDate)
@@ -203,6 +222,13 @@ public struct CalendarScene: View {
         eventSheet.map { $0.event == nil ? "New Event" : "Edit Event" }
     }
 
+    private var peekPresented: Binding<Bool> {
+        Binding(
+            get: { peekDay != nil },
+            set: { if !$0 { peekDay = nil } }
+        )
+    }
+
     private var eventSheetPresented: Binding<Bool> {
         Binding(
             get: { eventSheet != nil },
@@ -221,6 +247,22 @@ public struct CalendarScene: View {
             currentView = .month
         }
         showingActionMenu = false
+    }
+
+    /// The peek's Add Event: closes the peek and opens the new-event sheet
+    /// on the held day. The selection stays put until Save, which moves it
+    /// to the new event's day.
+    private func addEvent(on day: Date) {
+        peekDay = nil
+        eventSheet = EventSheetContext(event: nil, defaultDate: day)
+    }
+
+    /// The peek's Open Day: selects the held day and shows its month — the
+    /// two move together — and closes the peek.
+    private func openDay(_ day: Date) {
+        displayedMonth = CalendarDates.startOfMonth(day)
+        shownDate = CalendarDates.startOfDay(day)
+        peekDay = nil
     }
 
     /// Event-sheet save: edit mode writes back over the matching id; new mode
