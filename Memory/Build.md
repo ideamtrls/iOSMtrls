@@ -181,7 +181,8 @@ Layout of `Tests/iOSMtrlsTests/`:
   takes no label, an `IMCalendar` day with `onLongPress` offers a "Preview"
   custom action that passes the day's start (and none without it), a
   sheet's `title:` is a heading read ahead of the sheet's content (an
-  untitled sheet adds no heading), an `.imRow` date picker's pills read as
+  untitled sheet adds no heading), an `.imArtPanelChrome` back chip reads
+  "Back" and its title is a heading, an `.imRow` date picker's pills read as
   the system pills do (side by side, buttons named by their text; alone,
   "Date Picker" / "Time Picker" valued with it), show the full date whatever
   today is ("Dec 31, 2027"), follow the locale ("18 Jun 2025", "09:41" in
