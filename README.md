@@ -196,9 +196,9 @@ Each component has a documentation page:
 
 An inspection menu on every page switches the whole app's appearance (light or dark), text size
 (including the accessibility sizes), and layout direction (right-to-left), so any page can be
-checked under each setting. The sidebar's **Showcase** section presents five realistic scenes
-built entirely from the library, each full screen: a social feed, a sign-in flow, a photo
-gallery, a calendar planner, and a music player.
+checked under each setting. The sidebar's **Showcase** section presents six realistic scenes
+built entirely from the library, each full screen: a social feed, a music player, a photo
+gallery, a calendar planner, a coffee shop, and a sign-in flow.
 
 The Xcode project is generated from `Demo/project.yml` with
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) and is not checked in:
