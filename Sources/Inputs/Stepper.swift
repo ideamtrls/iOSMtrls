@@ -17,31 +17,48 @@ import SwiftUI
 /// ```swift
 /// IMStepper("Guests", value: $guests, in: 1...12)
 /// ```
+///
+/// The string form names the −/+ control for VoiceOver by its title. A custom
+/// label names it with `accessibilityLabel`, and the label is then usually
+/// hidden from VoiceOver so the row reads once:
+///
+/// ```swift
+/// IMStepper(value: $cups, in: 0...10, accessibilityLabel: "Coffee") {
+///     Label("Coffee", systemImage: "cup.and.saucer")
+///         .accessibilityHidden(true)
+/// }
+/// ```
 public struct IMStepper<Label: View>: View {
     @Binding public var value: Int
     public let range: ClosedRange<Int>
     public let step: Int
     public let label: Label
 
-    /// Spoken name for the native stepper, taken from the string convenience's
-    /// label so VoiceOver announces "Guests" alongside the value. `nil` for the
-    /// custom-`@ViewBuilder` init — that caller owns the control's a11y.
+    /// Spoken name for the native stepper, so VoiceOver announces "Guests"
+    /// alongside the value: the string convenience's title, or the custom
+    /// init's `accessibilityLabel`. `nil` leaves the control unnamed.
     private let accessibilityLabelText: String?
 
     /// Creates a stepper with a custom leading label. `value` is clamped to
     /// `range` and moves by `step` per tap. The `label` builder runs once,
     /// here; the stepper stores the built view.
+    ///
+    /// A non-nil `accessibilityLabel` names the native −/+ control for
+    /// VoiceOver, as the string init's title does. Hide the label from
+    /// VoiceOver (`.accessibilityHidden(true)`) once the control carries the
+    /// name, so the row reads once. `nil` leaves the control unnamed.
     public init(
         value: Binding<Int>,
         in range: ClosedRange<Int>,
         step: Int = 1,
+        accessibilityLabel: String? = nil,
         @ViewBuilder label: () -> Label
     ) {
         self._value = value
         self.range = range
         self.step = step
         self.label = label()
-        self.accessibilityLabelText = nil
+        self.accessibilityLabelText = accessibilityLabel
     }
 
     public var body: some View {
@@ -55,8 +72,9 @@ public struct IMStepper<Label: View>: View {
     }
 
     /// The native stepper — its value readout fills the label slot, and the
-    /// leading label's text (when the string convenience supplied one) names it
-    /// for VoiceOver so the control reads as "Guests, 2" rather than a bare "2".
+    /// spoken name (the string convenience's title or the custom init's
+    /// `accessibilityLabel`) names it for VoiceOver so the control reads as
+    /// "Guests, 2" rather than a bare "2".
     @ViewBuilder private var nativeStepper: some View {
         let stepper = SwiftUI.Stepper(
             value: $value,

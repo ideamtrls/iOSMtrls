@@ -569,6 +569,39 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(elements.map { $0.object is UISlider }, [true], "\(elements.map(\.label))")
     }
 
+    // MARK: - Stepper
+
+    // The native stepper is a UIKit `UIStepper` that, like the slider,
+    // reports its name, value and adjustable trait only while an assistive
+    // technology runs, so hostless it is one element with none of them.
+    // These pin what the row adds around it, and that a custom label takes
+    // `accessibilityLabel:`.
+
+    /// A custom label hidden from VoiceOver adds no element: the row is the
+    /// stepper alone, which `accessibilityLabel` names.
+    func testHiddenCustomLabelLeavesTheStepperAlone() {
+        let elements = accessibilityElements(of:
+            IMStepper(value: .constant(2), in: 1...9, accessibilityLabel: "Kenya Gatomboya, 500 g") {
+                HStack {
+                    Image(systemName: "bag")
+                    Text("Kenya Gatomboya")
+                }
+                .accessibilityHidden(true)
+            }
+        )
+        XCTAssertEqual(elements.map { $0.object is UIStepper }, [true], "\(elements.map(\.label))")
+    }
+
+    /// The string form's title stays a text element ahead of the stepper,
+    /// which the title also names.
+    func testStringStepperListsItsTitleThenTheStepper() {
+        let elements = accessibilityElements(of:
+            IMStepper("Guests", value: .constant(2), in: 1...12)
+        )
+        XCTAssertEqual(elements.map { $0.object is UIStepper }, [false, true], "\(elements.map(\.label))")
+        XCTAssertEqual(elements.first?.label, "Guests")
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(
@@ -743,10 +776,10 @@ final class AccessibilityTests: XCTestCase {
                 ))
                 return
             }
-            // UIKit's slider accessibility loads only under an assistive
-            // technology too, so a hostless slider is listed with no label
-            // or value.
-            if object.isAccessibilityElement || object is UISlider {
+            // UIKit's slider and stepper accessibility loads only under an
+            // assistive technology too, so a hostless slider or stepper is
+            // listed with no label or value.
+            if object.isAccessibilityElement || object is UISlider || object is UIStepper {
                 elements.append(Element(
                     label: object.accessibilityLabel,
                     value: object.accessibilityValue,
