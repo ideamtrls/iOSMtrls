@@ -9,7 +9,7 @@ struct ActionGridPage: View {
         summary: "Bottom-anchored rows of two to four tiles",
         systemImage: "square.grid.2x2",
         keywords: ["IMActionGrid", "IMActionGridRow", "IMActionGridButton", "menu", "tiles", "imActionsOverlay", "FAB menu", "arity"],
-        related: ["actionGridButton", "floatingActionButton", "actionsOverlay", "photosScene"]
+        related: ["actionGridButton", "floatingActionButton", "actionsOverlay", "photosScene", "musicScene"]
     ) { ActionGridPage() }
 
     var body: some View {

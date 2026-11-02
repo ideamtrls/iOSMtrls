@@ -39,9 +39,14 @@ public enum IMTheme {
     /// over the blur, and outlines itself with `edge`; its shadow falls
     /// outside the shape only.
     public enum Frosted {
-        /// The glass tint over the blur: `Surface.primary` at half opacity —
-        /// white in light mode, black in dark mode.
-        public static let fill = Surface.primary.opacity(0.5)
+        /// The glass tint over the blur: `Surface.primary`, translucent —
+        /// white at 0.6 in light mode, black at 0.5 in dark mode. The light
+        /// fill keeps `Text.primary`, `secondaryText` and dark accents on
+        /// `highlight` at 4.5:1 or better even over near-black art.
+        public static let fill = Color(uiColor: UIColor { trait in
+            UIColor.systemBackground.resolvedColor(with: trait)
+                .withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.5 : 0.6)
+        })
 
         /// The hairline outlining a frosted surface, in both modes: white at
         /// 0.6 in light mode, white at 0.15 in dark mode. It takes the place

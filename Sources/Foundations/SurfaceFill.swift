@@ -9,8 +9,8 @@ import SwiftUI
 /// - **Frosted**: glass over whatever sits behind the surface, for surfaces
 ///   over artwork or photos. The shape blurs what's behind it
 ///   (`IMBackdropBlur` at `IMTheme.Frosted.blurRadius`, with no tint or
-///   saturation boost), lays `IMTheme.Frosted.fill` (`Surface.primary` at
-///   half opacity) over the blur, and outlines itself with the light
+///   saturation boost), lays `IMTheme.Frosted.fill` (`Surface.primary`,
+///   translucent) over the blur, and outlines itself with the light
 ///   `IMTheme.Frosted.edge` hairline in both modes. The elevation shadow
 ///   falls outside the shape only, so it never darkens the glass. Text on
 ///   it uses `IMTheme.Text.primary` and `IMTheme.Frosted.secondaryText`; a
@@ -22,7 +22,7 @@ import SwiftUI
 public enum IMSurfaceFill: Sendable, Hashable {
     /// The opaque `IMTheme.Surface.primary` fill.
     case solid
-    /// Backdrop blur under a half-opacity `Surface.primary` fill, with a
+    /// Backdrop blur under a translucent `Surface.primary` fill, with a
     /// light edge.
     case frosted
 }

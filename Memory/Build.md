@@ -8,7 +8,7 @@ globs:
   - Sources/iOSMtrls.docc/**
   - README.md
 keywords: [build, swift build, xcode, xcodegen, simulator, ios 26, tests, ci, swift 6.2, strict concurrency, demo, lint, motion-policy, no scripts, snapshot, swift-snapshot-testing, PreviewContent, record, reference images, github actions, docc, docbuild, documentation, readme, symbol links]
-updated: 2026-11-01
+updated: 2026-11-02
 ---
 
 # Build
@@ -76,6 +76,8 @@ group), so the built app carries a real `Demo.app/Audio/` directory of MP3s that
 the catalog's Music scene scans at launch — drop a file into
 `Demo/Resources/Audio` and it appears next launch, no `xcodegen generate`
 needed since folder references sync at build time; ships
+`Demo/Resources/Artists` the same way, so `Demo.app/Artists/` carries the
+Music scene's artist photos, one `<artist id>.jpg` per artist; ships
 `Demo/Sources/Catalog/Pages` a second time as a blue-folder resources
 reference, so the page sources `Sources` compiles also land verbatim in
 `Demo.app/Pages/` for the catalog's example-code regions (`Demo.md`); universal

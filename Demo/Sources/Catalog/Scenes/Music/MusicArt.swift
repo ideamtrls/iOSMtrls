@@ -46,11 +46,13 @@ struct MusicThumb: View {
 
 /// The now-playing tint: the now-playing title, the speaker mark, and the
 /// Shuffle and Repeat on-states on frosted surfaces, where the stock accent
-/// fails contrast. `#0058B8` in light mode, `#6CB0FF` in dark.
+/// fails contrast. `#004A99` in light mode, `#6CB0FF` in dark: over the
+/// darkest cover, the light tint holds 4.5:1 as a title on the frosted
+/// highlight and 3:1 as a glyph on the frosted fill.
 let musicNowPlayingTint = Color(uiColor: UIColor { trait in
     trait.userInterfaceStyle == .dark
         ? UIColor(red: 0x6C / 255, green: 0xB0 / 255, blue: 0xFF / 255, alpha: 1)
-        : UIColor(red: 0x00 / 255, green: 0x58 / 255, blue: 0xB8 / 255, alpha: 1)
+        : UIColor(red: 0x00 / 255, green: 0x4A / 255, blue: 0x99 / 255, alpha: 1)
 })
 
 /// The now-playing mark: `speaker.wave.2.fill` at `size` points, in the

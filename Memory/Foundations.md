@@ -3,7 +3,7 @@ scope: Design tokens (IMTheme statics + overridable IMTokens, including the typo
 globs:
   - Sources/Foundations/**
 keywords: [IMSurfaceFill, solid, frosted, IMTheme.Frosted, frosted edge, frosted highlight, frosted secondaryText, blurRadius, FrostedShadow, IMTheme.ActionGrid, tileHeight, severityLabel, imStatusBarEdge, ScrollEdge.swift, status bar, scroll edge effect, soft edge, safeAreaBar, scrollEdgeEffectStyle, bar-less screen, row recipe, rowVerticalPadding, rowInsets, titleBarInsets, IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
-updated: 2026-11-01
+updated: 2026-11-02
 ---
 
 # Foundations
@@ -84,13 +84,13 @@ Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this
 `IMSurfaceFill` (`.solid` / `.frosted`; `Sendable, Hashable`) is how an elevated surface paints its shape. It is a parameter, not an environment value: `.imCard(fill:)` and the filled button styles (`IMPrimaryButtonStyle(elevation:fill:)`, `.imPrimary(elevation:fill:)`, and the secondary forms) take it, default `.solid`, and pass it to `imElevatedSurface`, so cards and filled buttons draw frosted identically. `SurfaceFill.swift` holds only the enum (no preview).
 
 - `.solid` — the standard opaque `Surface.primary` surface with the dark-mode `selectionRing` hairline.
-- `.frosted` — glass for surfaces over artwork or photos: pure Gaussian blur (no tint, no saturation boost) under a half-opacity fill, a light edge in both modes, and the shadow outside the shape only (recipe above). Size, radius, padding, and press feedback are unchanged; a `.flat` (nested) card still draws nothing whatever its fill.
+- `.frosted` — glass for surfaces over artwork or photos: pure Gaussian blur (no tint, no saturation boost) under a translucent fill, a light edge in both modes, and the shadow outside the shape only (recipe above). Size, radius, padding, and press feedback are unchanged; a `.flat` (nested) card still draws nothing whatever its fill.
 
 `IMTheme.Frosted` (signature-locked, `Theme.swift`) holds the recipe and the colors content on the glass uses:
 
 | Member | Value |
 |---|---|
-| `fill` | `Surface.primary.opacity(0.5)` — white 0.5 light / black 0.5 dark |
+| `fill` | `Surface.primary`, translucent — white 0.6 light / black 0.5 dark (a dynamic `UIColor` over the resolved `systemBackground`). At 0.6 the light glass stays light enough over near-black art that `Text.primary`, `secondaryText`, and a dark accent on `highlight` hold 4.5:1 |
 | `edge` | white 0.6 light / white 0.15 dark (private `adaptiveWhite(dark:light:)`) |
 | `highlight` | white 0.5 light / white 0.12 dark — a lifted row (the playing track) |
 | `secondaryText` | `#2C2C2E` light / `#D1D1D6` dark — darker/lighter than `Text.secondary` so it holds contrast on the glass |

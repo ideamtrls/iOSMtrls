@@ -9,7 +9,7 @@ struct PanelPage: View {
         summary: "Styled native push with an iOSMtrls title bar",
         systemImage: "rectangle.portrait.and.arrow.right",
         keywords: ["imPanel", "imPanelChrome", "imArtPanelChrome", "navigationDestination", "push", "NavigationStack", "detail", "back", "art", "album"],
-        related: ["toolbar", "toolbarButton", "sheet", "artBackdrop", "socialScene", "musicScene"]
+        related: ["toolbarButton", "sheet", "artBackdrop", "socialScene", "musicScene"]
     ) { PanelPage() }
 
     var body: some View {

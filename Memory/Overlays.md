@@ -6,7 +6,7 @@ globs:
   - Sources/Internal/ModalBackdrop.swift
   - Sources/Internal/PresentationContext.swift
 keywords: [imSheet, IMSheetSurface, sheet surface, imSheet(item:), IMSheetPresenter, IMSheetHeight, IMSheetTitleBar, sheet title, title backing, imAlert, IMAlert, imActionsOverlay, IMModalBackdrop, IMModalDismissMode, IMBackdropBlur, IMDarkScrim, imPausedBackdrop, IMPausedScrim, imDragDismiss, imTapCatcher, imAutoDismiss, IMTransientItem, imPresentationEdge, accessibilityAction escape, dismissThreshold, scene-root, IMOverlayActivePreferenceKey, transformPreference, overlays beat the FAB, imFloatingActions, Reduce Motion, backdrop-knob policy]
-updated: 2026-11-01
+updated: 2026-11-02
 ---
 
 # Overlays
@@ -74,7 +74,7 @@ The public "paused world" treatment — blur + scrim bundled into one modifier s
 
 GOTCHA — the substrate must be **layout-neutral**: the modifier's internal `ZStack` unions its children's sizes, so a substrate that reports larger than the proposal inflates the caller's whole view tree past the screen (sibling content then re-fits against the bigger proposal — chips slide off-screen, aspect-fitted squares size to the height). A bare `image.resizable().scaledToFill()` is exactly such a substrate — it reports its cover size, and a `frame(maxWidth:/maxHeight: .infinity)` wrapper does NOT contain an oversized child. Put fill-mode substrate images in an **`.overlay` of a proposal-sized base** — `Color.clear.overlay { asyncImage… }` — since overlay content never reports upward; the Photos detail's `IMRemoteImage` substrate (layout-neutral by construction) is the reference composition (`DemoScenes.md`).
 
-`IMPausedScrim` (`Sendable, Hashable`) picks the recipe: `.modal` (default) = the canonical modal backdrop (blur + `IMDarkScrim` at `IMTheme.Overlay.scrimOpacity`, dark-mode-only); `.page` = the page wash (blur + a `Surface.page` tint at `0.55`, so the substrate's color bleeds through) — the Photos detail backdrop and the Music Player's full-bleed cover backdrop, both through the `crossfading:` form. Reuses the internal `IMDarkScrim`.
+`IMPausedScrim` (`Sendable, Hashable`) picks the recipe: `.modal` (default) = the canonical modal backdrop (blur + `IMDarkScrim` at `IMTheme.Overlay.scrimOpacity`, dark-mode-only); `.page` = the page wash (blur + a `Surface.page` tint at `0.55`, so the substrate's color bleeds through) — the Photos detail backdrop, through the `crossfading:` form. Reuses the internal `IMDarkScrim`.
 
 Two overloads: `.imPausedBackdrop(_ scrim: = .modal, blurRadius: = IMTheme.Overlay.blurRadius)` (static), and `.imPausedBackdrop(_ scrim:, blurRadius:, crossfading substrateID:)` where `ID: Hashable`. The `crossfading:` form **owns the substrate cross-dissolve**: when `substrateID` changes the receiver re-identifies (`.id` + `.opacity` transition) and dissolves under the *stable* blur (blur + scrim keep stable identity so they don't flash) — Reduce Motion–aware, dropping to an instant swap (`nil`) like `imCrossfade`. So the call site writes zero animation code. Timing is a bespoke `pausedSubstrateCrossfade = .easeInOut(duration: 0.25)` (not a token — a theme override must not distort a photo dissolve).
 

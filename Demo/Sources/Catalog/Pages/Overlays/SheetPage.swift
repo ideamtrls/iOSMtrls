@@ -9,7 +9,7 @@ struct SheetPage: View {
         summary: "Bottom sheet over unblurred content",
         systemImage: "rectangle.bottomthird.inset.filled",
         keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber", "title", "IMSheetSurface", "surface", "page"],
-        related: ["alert", "actionsOverlay", "banner", "panel", "socialScene"]
+        related: ["alert", "actionsOverlay", "panel", "socialScene", "musicScene"]
     ) { SheetPage() }
 
     var body: some View {

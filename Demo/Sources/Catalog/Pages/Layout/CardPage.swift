@@ -167,7 +167,7 @@ struct CardPage: View {
         ),
         .init(
             "fill", type: "IMSurfaceFill", default: ".solid",
-            "The surface: `.solid`, the opaque `Surface.primary` card, or `.frosted`, glass for a card over artwork or photos — a backdrop blur under a half-opacity fill with a light edge, its shadow outside the card only. Put secondary text on it in `IMTheme.Frosted.secondaryText` and a lifted row on `IMTheme.Frosted.highlight`."
+            "The surface: `.solid`, the opaque `Surface.primary` card, or `.frosted`, glass for a card over artwork or photos — a backdrop blur under a translucent fill with a light edge, its shadow outside the card only. Put secondary text on it in `IMTheme.Frosted.secondaryText` and a lifted row on `IMTheme.Frosted.highlight`."
         ),
         .init(
             ".imRowPadding()", type: "View modifier",
@@ -187,7 +187,7 @@ struct CardPage: View {
         .voiceOver("The card is decoration. It adds no element or trait, so VoiceOver reads only the content inside it."),
         .dynamicType("The card hugs its content and grows with it; padding and radius are fixed in points."),
         .reduceMotion("No motion."),
-        .contrast("In dark mode a hairline outlines the card, because a shadow alone can't separate it from the page. Light mode relies on the shadow. A frosted card takes its contrast from what's behind it, so check its text over the real artwork; `IMTheme.Frosted.secondaryText` is darker in light mode and lighter in dark mode than the standard secondary text to hold up on the glass."),
+        .contrast("In dark mode a hairline outlines the card, because a shadow alone can't separate it from the page. Light mode relies on the shadow. A frosted card takes its contrast from what's behind it, so check its text over the real artwork; `IMTheme.Frosted.secondaryText` is darker in light mode and lighter in dark mode than the standard secondary text to hold up on the glass. The light glass is white at 0.6, so primary and frosted secondary text hold 4.5:1 on it even over near-black art."),
     ]
 }
 

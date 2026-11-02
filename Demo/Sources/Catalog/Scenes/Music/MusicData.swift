@@ -306,8 +306,8 @@ enum MusicQueueTarget: Hashable {
 
 // MARK: - Shared view constants and labels
 
-/// Bottom room every Music scroll view and the Player leave so their last
-/// row clears the FAB: the FAB's diameter plus an `xl` gap.
+/// Bottom room every Music scroll view leaves so its last entry clears the
+/// FAB: the FAB's diameter plus an `xl` gap.
 @MainActor let musicFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
 
 /// A duration as "m:ss", e.g. "3:41".
@@ -328,9 +328,6 @@ func musicLengthLabel(seconds: Double) -> String {
 
 // MARK: - Artwork sizes
 
-/// Every cover thumbnail's edge: the `IMAvatar` `.md` diameter, so artist,
-/// album and track rows line up.
+/// A cover thumbnail's edge in a row: the `IMAvatar` `.md` diameter, the
+/// size a list row's leading image takes.
 let musicThumbSize: CGFloat = IMAvatar.Size.md.diameter
-
-/// The album panel's header cover edge.
-let musicAlbumCoverSize: CGFloat = 220

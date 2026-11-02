@@ -63,7 +63,7 @@ public struct IMPrimaryButtonStyle: ButtonStyle {
     /// Creates the primary button style. `elevation` sets the surface card's
     /// shadow (`.none` draws a flat card). `fill` picks the surface: `.solid`
     /// (the opaque `Surface.primary` card) or `.frosted` (backdrop blur under
-    /// a half-opacity fill, with a light edge).
+    /// a translucent fill, with a light edge).
     nonisolated public init(elevation: IMElevation = .low, fill: IMSurfaceFill = .solid) {
         self.elevation = elevation
         self.fill = fill
@@ -86,7 +86,7 @@ public struct IMSecondaryButtonStyle: ButtonStyle {
     /// Creates the secondary button style. `elevation` sets the surface
     /// card's shadow (`.none` draws a flat card). `fill` picks the surface:
     /// `.solid` (the opaque `Surface.primary` card) or `.frosted` (backdrop
-    /// blur under a half-opacity fill, with a light edge).
+    /// blur under a translucent fill, with a light edge).
     nonisolated public init(elevation: IMElevation = .low, fill: IMSurfaceFill = .solid) {
         self.elevation = elevation
         self.fill = fill
@@ -219,7 +219,7 @@ struct ButtonsPreviewContent: View {
 /// Frosted primary and secondary buttons side by side over a colorful
 /// substrate, the way they sit over artwork. The snapshot renderer doesn't
 /// draw the backdrop blur, so references show the crisp gradient under the
-/// half-opacity fill and the light edge.
+/// translucent fill and the light edge.
 struct FrostedButtonsPreviewContent: View {
     private var substrate: some View {
         LinearGradient(

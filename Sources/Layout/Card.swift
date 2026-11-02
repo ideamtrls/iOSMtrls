@@ -15,7 +15,7 @@ import SwiftUI
 /// - **Elevated** (the default at the root of a screen): draws the rounded
 ///   surface in its `fill` — solid: the surface fill, two-layer shadow, and
 ///   (dark mode only) a `selectionRing` hairline; frosted: the backdrop blur,
-///   half-opacity fill, shadow outside the shape, and light edge — and
+///   translucent fill, shadow outside the shape, and light edge — and
 ///   insets content by `padding`.
 /// - **Flat** (when nested inside another card): draws nothing — no fill,
 ///   no shadow, whatever its `fill` — and skips `padding`. The content rides
@@ -60,7 +60,7 @@ private struct CardModifier: ViewModifier {
                     // two-layer shadow, plus a dark-mode-only `selectionRing`
                     // hairline (a shadow alone can't separate a pure-black card
                     // from the near-black page; light mode lets the shadow do
-                    // the work). Frosted: the blur, the half-opacity fill, the
+                    // the work). Frosted: the blur, the translucent fill, the
                     // shadow outside the shape, and the light edge.
                     .imElevatedSurface(
                         RoundedRectangle(cornerRadius: radius, style: .continuous),
@@ -107,7 +107,7 @@ extension View {
     ///
     /// `fill` picks the surface: `.solid` (the default) is the opaque
     /// `IMTheme.Surface.primary` card; `.frosted` is glass for a card over
-    /// artwork or photos — it blurs what's behind it under a half-opacity
+    /// artwork or photos — it blurs what's behind it under a translucent
     /// fill with a light edge, and its shadow falls outside the card only.
     /// Put text on it in `IMTheme.Text.primary` and
     /// `IMTheme.Frosted.secondaryText`. A nested card draws nothing, whatever
@@ -220,7 +220,7 @@ struct CardPreviewContent: View {
 /// primary title over a `Frosted.secondaryText` line, a row lifted on
 /// `Frosted.highlight`, and a plain row. The snapshot renderer doesn't draw
 /// the backdrop blur, so references show the crisp gradient under the
-/// half-opacity fill and the light edge.
+/// translucent fill and the light edge.
 struct FrostedCardPreviewContent: View {
     private var substrate: some View {
         LinearGradient(

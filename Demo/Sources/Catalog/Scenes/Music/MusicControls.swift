@@ -76,18 +76,28 @@ struct MusicControlsCard: View {
     // MARK: - Scrubber
 
     /// Elapsed and remaining time flank the track; VoiceOver reads it as one
-    /// adjustable element, "Track position, 1:02 of 3:43".
+    /// adjustable element, "Track position, 1:02 of 3:43". The readouts set
+    /// like the slider's `.text` decorations, in the frosted secondary text
+    /// colour, which holds its contrast on the glass.
     private func scrubber(_ track: MusicTrack) -> some View {
         let duration = track.durationSeconds
         let elapsed = musicTimeLabel(seconds: model.currentTime)
         return IMSlider(
             value: Binding(get: { model.currentTime }, set: model.seek),
             in: 0...max(duration, 1),
-            leading: .text(elapsed),
-            trailing: .text("−" + musicTimeLabel(seconds: max(0, duration - model.currentTime))),
             accessibilityValue: "\(elapsed) of \(musicTimeLabel(seconds: duration))",
             accessibilityLabel: "Track position"
-        )
+        ) {
+            readout(elapsed)
+        } trailing: {
+            readout("−" + musicTimeLabel(seconds: max(0, duration - model.currentTime)))
+        }
+    }
+
+    private func readout(_ time: String) -> some View {
+        Text(time)
+            .font(IMTheme.Typography.caption.monospacedDigit())
+            .foregroundStyle(IMTheme.Frosted.secondaryText)
     }
 
     // MARK: - Transport

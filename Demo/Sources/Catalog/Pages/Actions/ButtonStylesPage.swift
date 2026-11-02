@@ -108,7 +108,7 @@ struct ButtonStylesPage: View {
         ),
         .init(
             "fill", type: "IMSurfaceFill", default: ".solid",
-            "The filled surface, set with `.imPrimary(fill:)` or `.imSecondary(fill:)`. `.frosted` is glass for buttons over artwork or photos: a backdrop blur under a half-opacity fill with a light edge, its shadow outside the button only. The press wash shows over either fill."
+            "The filled surface, set with `.imPrimary(fill:)` or `.imSecondary(fill:)`. `.frosted` is glass for buttons over artwork or photos: a backdrop blur under a translucent fill with a light edge, its shadow outside the button only. The press wash shows over either fill."
         ),
         .init(
             "role", type: "ButtonRole?", default: "nil",

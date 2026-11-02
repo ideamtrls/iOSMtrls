@@ -9,7 +9,7 @@ struct ToolbarPage: View {
         summary: "Floating action strip with a centered title",
         systemImage: "menubar.rectangle",
         keywords: ["IMToolbar", "navigation bar", "header", "title bar", "leading", "trailing", "center"],
-        related: ["toolbarButton", "panel", "pageHeader", "musicScene"]
+        related: ["toolbarButton", "panel", "pageHeader"]
     ) { ToolbarPage() }
 
     var body: some View {

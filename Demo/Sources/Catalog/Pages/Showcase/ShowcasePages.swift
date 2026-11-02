@@ -19,7 +19,7 @@ enum ShowcasePages {
             title: "Music",
             summary: "Artists, albums and a player over the art",
             systemImage: "play.circle.fill",
-            keywords: ["music", "player", "card stack", "slider", "queue", "reorder", "scene"]
+            keywords: ["music", "player", "art backdrop", "frosted", "slider", "queue", "reorder", "scene"]
         ) { MusicScene() },
         ComponentEntry(
             id: "photosScene",

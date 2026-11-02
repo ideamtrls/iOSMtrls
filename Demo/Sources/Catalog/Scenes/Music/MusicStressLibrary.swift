@@ -17,25 +17,33 @@ extension MusicCatalog {
             tracks: tracks + built.flatMap(\.tracks)
         ) { id in
             if let existing = artist(id) { return existing.imageURL }
-            return musicStressArt(id)
+            return musicStressArtistArt[id].flatMap(musicStressArt)
         }
     }
 }
 
 // MARK: - The albums
 
+/// The made-up artists' photos, as picsum seeds by artist id.
+private let musicStressArtistArt: [String: String] = [
+    "harbor-lights-collective": "night43",
+    "moth-neon": "moth-neon",
+    "the-quiet-mondays": "myrtle",
+]
+
 /// Harbor Lights Collective: 2 albums, 21 songs. Moth & Neon: 4 albums, 38
 /// songs. The Quiet Mondays: 1 album, 11 songs. American Food: Unfack The
-/// World, 15 songs, with the mock's titles and lengths.
+/// World, 15 songs, with the mock's titles and lengths. Each cover is a
+/// picsum seed.
 private let musicStressAlbums: [MusicStressAlbum] = [
-    MusicStressAlbum(artist: "Harbor Lights Collective", title: "Tidewater", generated: 11),
-    MusicStressAlbum(artist: "Harbor Lights Collective", title: "Signal Fires", generated: 10),
-    MusicStressAlbum(artist: "Moth & Neon", title: "Porch Light", generated: 10),
-    MusicStressAlbum(artist: "Moth & Neon", title: "Wings at the Window", generated: 9),
-    MusicStressAlbum(artist: "Moth & Neon", title: "After Hours Glow", generated: 10),
-    MusicStressAlbum(artist: "Moth & Neon", title: "Paper Lanterns", generated: 9),
-    MusicStressAlbum(artist: "The Quiet Mondays", title: "Slow Start", generated: 11),
-    MusicStressAlbum(artist: "American Food", title: "Unfack The World", songs: [
+    MusicStressAlbum(artist: "Harbor Lights Collective", title: "Tidewater", art: "eclipse", generated: 11),
+    MusicStressAlbum(artist: "Harbor Lights Collective", title: "Signal Fires", art: "arbor", generated: 10),
+    MusicStressAlbum(artist: "Moth & Neon", title: "Porch Light", art: "charcoal", generated: 10),
+    MusicStressAlbum(artist: "Moth & Neon", title: "Wings at the Window", art: "wings-at-the-window", generated: 9),
+    MusicStressAlbum(artist: "Moth & Neon", title: "After Hours Glow", art: "rubber", generated: 10),
+    MusicStressAlbum(artist: "Moth & Neon", title: "Paper Lanterns", art: "dahlia", generated: 9),
+    MusicStressAlbum(artist: "The Quiet Mondays", title: "Slow Start", art: "oxblood", generated: 11),
+    MusicStressAlbum(artist: "American Food", title: "Unfack The World", art: "dune", songs: [
         ("Sticker Wall", 3, 12),
         ("Coffee Before Anything", 2, 48),
         ("Unfack The World", 4, 5),
@@ -54,25 +62,28 @@ private let musicStressAlbums: [MusicStressAlbum] = [
     ]),
 ]
 
-/// One made-up album: its artist, its title, and its songs' titles and
-/// lengths in seconds.
+/// One made-up album: its artist, its title, its cover's picsum seed, and
+/// its songs' titles and lengths in seconds.
 private struct MusicStressAlbum {
     let artist: String
     let title: String
+    let art: String
     let songs: [(title: String, seconds: Double)]
 
     /// Songs with their lengths as minutes and seconds.
-    init(artist: String, title: String, songs: [(String, Int, Int)]) {
+    init(artist: String, title: String, art: String, songs: [(String, Int, Int)]) {
         self.artist = artist
         self.title = title
+        self.art = art
         self.songs = songs.map { ($0.0, Double($0.1 * 60 + $0.2)) }
     }
 
     /// `count` songs titled "Song 1", "Song 2", …, each between 2:30 and
     /// 4:59 long.
-    init(artist: String, title: String, generated count: Int) {
+    init(artist: String, title: String, art: String, generated count: Int) {
         self.artist = artist
         self.title = title
+        self.art = art
         songs = (1...count).map { n in ("Song \(n)", Double(150 + n * 47 % 150)) }
     }
 
@@ -81,7 +92,7 @@ private struct MusicStressAlbum {
     /// safely across albums.
     var built: (album: MusicAlbum, tracks: [MusicTrack]) {
         let albumID = musicSlug(title)
-        let cover = musicStressArt(albumID)
+        let cover = musicStressArt(art)
         let tracks = songs.enumerated().map { index, song in
             MusicTrack(
                 id: "\(albumID)-\(musicSlug(song.title))",
@@ -106,10 +117,12 @@ private struct MusicStressAlbum {
     }
 }
 
-/// Art for a made-up artist or album: a picsum photo seeded by its id, so
-/// it's the same picture every launch.
-private func musicStressArt(_ id: String) -> URL? {
-    URL(string: "https://picsum.photos/seed/\(id)/1200")
+/// Art for a made-up artist or album: the picsum photo for `seed`, the same
+/// picture every launch. The seeds are dark pictures, so white art text
+/// holds 4.5:1 over their backdrops, and over an artist's photo on their
+/// page, in light mode as well as dark.
+private func musicStressArt(_ seed: String) -> URL? {
+    URL(string: "https://picsum.photos/seed/\(seed)/1200")
 }
 
 /// Where a made-up song's audio would be: nowhere, so no player loads and

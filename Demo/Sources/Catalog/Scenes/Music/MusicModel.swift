@@ -11,7 +11,7 @@ enum MusicRootView {
     case artists, player
 }
 
-/// The panels the Artists stack pushes, by artist id and album id.
+/// The pages the Artists stack pushes, by artist id and album id.
 enum MusicRoute: Hashable {
     case artist(String)
     case album(String)
@@ -46,7 +46,7 @@ enum MusicRepeat {
 // MARK: - Model
 
 /// Owns the Music scene: the scanned catalog, the queue and playback, where
-/// the scene stands (the root view and the Artists stack's pushed panels),
+/// the scene stands (the root view and the Artists stack's pushed pages),
 /// and every overlay. Every surface reads and changes this one model.
 ///
 /// The queue is history, the current entry, then up next. History is the
@@ -62,7 +62,7 @@ final class MusicModel {
 
     // Navigation
     var rootView: MusicRootView = .artists
-    /// The Artists stack's pushed panels. Only the stack's own pushes and
+    /// The Artists stack's pushed pages. Only the stack's own pushes and
     /// pops change it, so it holds while the Player shows, and the Artists
     /// tile comes back to the same place.
     var path: [MusicRoute] = []
@@ -75,9 +75,6 @@ final class MusicModel {
     private(set) var isPlaying = false
     private(set) var isShuffling = false
     private(set) var repeatMode: MusicRepeat = .off
-    var volume = 0.8 {
-        didSet { player?.volume = Float(volume) }
-    }
 
     // Overlays
     var showingQueue = false
@@ -148,9 +145,7 @@ final class MusicModel {
         currentTrack?.id == track.id
     }
 
-    // The step rule mirrors `IMCardStack`'s bound mode (its rule is internal
-    // to the library), so the transport buttons and the cover swipe agree:
-    // Repeat All wraps, and a one-entry queue never steps.
+    // The step rule: Repeat All wraps, and a one-entry queue never steps.
 
     private var nextIndex: Int? {
         guard queue.count > 1 else { return nil }
@@ -338,7 +333,6 @@ final class MusicModel {
             sessionIsSet = true
         }
         guard let player = try? AVAudioPlayer(contentsOf: url) else { return }
-        player.volume = Float(volume)
         player.currentTime = currentTime
         player.prepareToPlay()
         if isPlaying { player.play() }

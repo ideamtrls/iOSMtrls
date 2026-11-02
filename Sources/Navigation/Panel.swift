@@ -158,8 +158,14 @@ extension View {
 
 // MARK: - Art panel chrome
 
-/// Opacity of the black wash in the art bar strip, over its blur.
-private let artStripWashOpacity: Double = 0.25
+/// Opacity of the black wash in the art bar strip, over its blur, per
+/// colour scheme. In light mode a frosted card can scroll under the strip,
+/// and its light glass would leave too little contrast for the bar's white
+/// title; 0.55 holds white art text at 4.5:1 or better over the lightest
+/// frosted surface. In dark mode everything under the strip is already
+/// dark.
+private let artStripLightWashOpacity: Double = 0.55
+private let artStripDarkWashOpacity: Double = 0.25
 
 /// Blur radius of the art bar strip — the frosted surfaces' blur.
 private let artStripBlurRadius: CGFloat = 24
@@ -214,15 +220,17 @@ struct IMArtPanelTitleBar: View {
     }
 }
 
-/// The dark frosted strip behind a scrolled art bar: black at 0.25 over a
-/// pure blur of the content beneath, with a white hairline along its bottom
-/// edge. It reaches up through the status bar, never takes touches, and is
-/// hidden from VoiceOver.
+/// The dark frosted strip behind a scrolled art bar: black at 0.55 (light)
+/// or 0.25 (dark) over a pure blur of the content beneath, with a white
+/// hairline along its bottom edge. It reaches up through the status bar,
+/// never takes touches, and is hidden from VoiceOver.
 private struct IMArtBarStrip: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         ZStack {
             IMBackdropBlur(radius: artStripBlurRadius)
-            Color.black.opacity(artStripWashOpacity)
+            Color.black.opacity(colorScheme == .dark ? artStripDarkWashOpacity : artStripLightWashOpacity)
         }
         .overlay(alignment: .bottom) {
             Rectangle()

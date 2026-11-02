@@ -9,7 +9,7 @@ struct ToolbarButtonPage: View {
         summary: "Round surface chip for toolbar actions",
         systemImage: "circle.circle",
         keywords: ["IMToolbarButton", "IMToolbarButtonSize", "chip", "regular", "prominent", "icon", "play", "transport"],
-        related: ["toolbar", "iconButton", "panel", "musicScene"]
+        related: ["toolbar", "iconButton", "panel"]
     ) { ToolbarButtonPage() }
 
     var body: some View {
