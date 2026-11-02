@@ -258,8 +258,10 @@ final class MusicModel {
     }
 
     /// The queue menu's Play and Shuffle: an artist's or album's songs from
-    /// the first, or a song from its place in the list it was held in.
-    /// `shuffled` turns shuffle on or off, as the Play and Shuffle buttons do.
+    /// the first, or a song from its place in the list it was held in. For
+    /// an artist or album, `shuffled` turns shuffle on or off, as the Play
+    /// and Shuffle buttons do; a song keeps the setting, as tapping its row
+    /// does.
     func play(_ target: MusicQueueTarget, shuffled: Bool = false) {
         guard let catalog else { return }
         queueMenuTarget = nil
@@ -267,7 +269,7 @@ final class MusicModel {
         case .artist, .album:
             play(target.tracks(in: catalog), from: 0, shuffled: shuffled)
         case .track(let track, let context):
-            play(context, from: context.firstIndex(of: track) ?? 0, shuffled: shuffled)
+            play(context, from: context.firstIndex(of: track) ?? 0)
         }
     }
 
