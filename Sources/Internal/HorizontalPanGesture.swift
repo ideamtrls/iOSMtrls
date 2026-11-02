@@ -2,20 +2,24 @@ import SwiftUI
 import UIKit
 
 /// A horizontal-only drag for the package's swipe surfaces (`IMCarousel`,
-/// `IMSwipeableRow`). On iOS 18+ a SwiftUI `DragGesture` inside a vertical
-/// `ScrollView` claims the touch, so a vertical swipe that starts on it never
-/// scrolls the outer view. This wraps a `UIPanGestureRecognizer` instead,
-/// whose delegate refuses to begin unless the movement leans horizontal — a
-/// vertical swipe fails it immediately and the enclosing scroll view takes it.
+/// `IMSwipeableRow`, `IMCardStack`). On iOS 18+ a SwiftUI `DragGesture`
+/// inside a vertical `ScrollView` claims the touch, so a vertical swipe that
+/// starts on it never scrolls the outer view. This wraps a
+/// `UIPanGestureRecognizer` instead, whose delegate refuses to begin unless
+/// the movement leans horizontal — a vertical swipe fails it immediately and
+/// the enclosing scroll view takes it.
 ///
-/// Reports in SwiftUI points along x only: `onChanged` gets the live
-/// translation; `onEnded` gets the final translation plus a velocity-projected
-/// end translation (the `DragGesture.predictedEndTranslation` analogue). A
-/// cancelled pan reports a zero-travel end, which every caller treats as "no
-/// commit" — the drag settles back to its rest point.
+/// Once begun it reports both axes, in SwiftUI points: `onChanged` gets the
+/// live translation; `onEnded` gets the final translation plus a
+/// velocity-projected end translation (the
+/// `DragGesture.predictedEndTranslation` analogue). The translation counts
+/// from where the pan began, which can be well into a quick flick, so a
+/// caller decides direction by the predicted end, never by the translation
+/// alone. A cancelled pan reports a zero-travel end, which every caller
+/// treats as "no commit" — the drag settles back to its rest point.
 struct IMHorizontalPanGesture: UIGestureRecognizerRepresentable {
-    let onChanged: (_ translation: CGFloat) -> Void
-    let onEnded: (_ translation: CGFloat, _ predictedEndTranslation: CGFloat) -> Void
+    let onChanged: (_ translation: CGSize) -> Void
+    let onEnded: (_ translation: CGSize, _ predictedEndTranslation: CGSize) -> Void
 
     func makeCoordinator(converter: CoordinateSpaceConverter) -> Coordinator {
         Coordinator()
@@ -28,36 +32,46 @@ struct IMHorizontalPanGesture: UIGestureRecognizerRepresentable {
     }
 
     func handleUIGestureRecognizerAction(_ recognizer: UIPanGestureRecognizer, context: Context) {
+        let travel = context.converter.localTranslation ?? .zero
+        let translation = CGSize(width: travel.x, height: travel.y)
         switch recognizer.state {
         case .began, .changed:
-            onChanged(context.converter.localTranslation?.x ?? 0)
+            onChanged(translation)
         case .ended:
-            let translation = context.converter.localTranslation?.x ?? 0
-            let velocity = context.converter.localVelocity?.x ?? 0
-            onEnded(translation, translation + Self.projectedDistance(velocity: velocity))
+            let velocity = context.converter.localVelocity ?? .zero
+            onEnded(translation, CGSize(
+                width: translation.width + Self.projectedDistance(velocity: velocity.x),
+                height: translation.height + Self.projectedDistance(velocity: velocity.y)
+            ))
         case .cancelled:
-            onEnded(0, 0)
+            onEnded(.zero, .zero)
         default:
             break
         }
     }
 
+    /// Whether a pan may begin: both the travel so far and the current
+    /// velocity must lean horizontal, so an ambiguous diagonal (or a tie)
+    /// goes to the scroll view.
+    nonisolated static func leansHorizontal(translation: CGPoint, velocity: CGPoint) -> Bool {
+        abs(translation.x) > abs(translation.y) && abs(velocity.x) >= abs(velocity.y)
+    }
+
     /// Distance a release at `velocity` (points/s) would coast under the
     /// standard scroll-view deceleration — the same projection UIKit's own
     /// paging uses.
-    private static func projectedDistance(velocity: CGFloat) -> CGFloat {
+    nonisolated static func projectedDistance(velocity: CGFloat) -> CGFloat {
         let rate = UIScrollView.DecelerationRate.normal.rawValue
         return velocity * rate / (1 - rate) / 1000
     }
 
     final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-        /// Both the travel so far and the current velocity must lean
-        /// horizontal, so an ambiguous diagonal goes to the scroll view.
         func gestureRecognizerShouldBegin(_ recognizer: UIGestureRecognizer) -> Bool {
             guard let pan = recognizer as? UIPanGestureRecognizer else { return true }
-            let translation = pan.translation(in: pan.view)
-            let velocity = pan.velocity(in: pan.view)
-            return abs(translation.x) > abs(translation.y) && abs(velocity.x) >= abs(velocity.y)
+            return IMHorizontalPanGesture.leansHorizontal(
+                translation: pan.translation(in: pan.view),
+                velocity: pan.velocity(in: pan.view)
+            )
         }
     }
 }

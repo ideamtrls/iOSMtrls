@@ -473,7 +473,7 @@ final class AccessibilityTests: XCTestCase {
     // MARK: - Card stack
 
     /// Only the top card is an element; the peeks behind it are hidden.
-    /// An event stack names its two swipes.
+    /// An event stack offers the default swipe names.
     func testCardStackShowsOnlyItsTopCard() throws {
         let elements = accessibilityElements(of:
             IMCardStack(["One", "Two", "Three"], id: \.self, onSwipe: { _, _ in }) { Text($0) }
@@ -481,6 +481,79 @@ final class AccessibilityTests: XCTestCase {
         )
         XCTAssertEqual(elements.map(\.label), ["One"])
         XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Swipe Right", "Swipe Left"])
+    }
+
+    /// A card of several parts is read as one element, which carries the
+    /// actions.
+    func testCardStackReadsATopCardAsOneElement() throws {
+        let elements = accessibilityElements(of:
+            IMCardStack(["One", "Two"], id: \.self, onSwipe: { _, _ in }) { title in
+                VStack {
+                    Image(systemName: "star").accessibilityLabel("Star")
+                    Text(title)
+                }
+            }
+            .frame(width: 200, height: 200)
+        )
+        XCTAssertEqual(elements.map(\.label), ["Star, One"])
+        XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Swipe Right", "Swipe Left"])
+    }
+
+    /// A peek is hidden even when its content is a button: the top card is
+    /// the only element, a button that carries the swipes, Like then Pass.
+    func testCardStackHidesPeeksThatAreButtons() throws {
+        let elements = accessibilityElements(of:
+            IMCardStack(
+                ["One", "Two", "Three"], id: \.self,
+                accessibilityLeftAction: "Pass", accessibilityRightAction: "Like",
+                onSwipe: { _, _ in }
+            ) { Button($0) {} }
+                .frame(width: 200, height: 200)
+        )
+        XCTAssertEqual(elements.map(\.label), ["One"])
+        let top = try XCTUnwrap(elements.first)
+        XCTAssertTrue(top.traits.contains(.button))
+        XCTAssertEqual(top.object.accessibilityCustomActions?.map(\.name), ["Like", "Pass"])
+    }
+
+    /// A peek is hidden even when its content is a labeled remote image: the
+    /// top cover is the only element, an image that carries Next, then
+    /// Previous.
+    func testCardStackHidesPeeksThatAreLabeledImages() throws {
+        let elements = accessibilityElements(of:
+            IMCardStack(["One", "Two", "Three", "Four"], id: \.self, currentIndex: .constant(1)) { title in
+                IMRemoteImage(url: nil, accessibilityLabel: "Cover, \(title)")
+            }
+            .frame(width: 200, height: 200)
+        )
+        XCTAssertEqual(elements.map(\.label), ["Cover, Two"])
+        let top = try XCTUnwrap(elements.first)
+        XCTAssertTrue(top.traits.contains(.image))
+        XCTAssertEqual(top.object.accessibilityCustomActions?.map(\.name), ["Next", "Previous"])
+    }
+
+    /// An event stack takes its swipes' names from the caller.
+    func testCardStackNamesItsSwipes() throws {
+        let elements = accessibilityElements(of: Self.namedStack { _, _ in })
+        XCTAssertEqual(elements.map(\.label), ["One"])
+        XCTAssertEqual(actionNames(of: try XCTUnwrap(elements.first)), ["Like", "Pass"])
+    }
+
+    /// A named swipe takes the drag's path: the card flings off, then
+    /// `onSwipe` hears the direction.
+    func testNamedCardStackSwipeReportsItsDirection() throws {
+        for (name, direction) in [("Like", IMCardStackSwipeDirection.right), ("Pass", .left)] {
+            let box = ChoiceBox<IMCardStackSwipeDirection?>(nil)
+            let elements = accessibilityElements(of: Self.namedStack { _, swiped in box.value = swiped })
+            let top = try XCTUnwrap(elements.first)
+            let action = try XCTUnwrap(top.object.accessibilityCustomActions?.first { $0.name == name })
+            XCTAssertTrue(perform(action))
+            let reported = XCTNSPredicateExpectation(
+                predicate: NSPredicate { _, _ in MainActor.assumeIsolated { box.value == direction } },
+                object: nil
+            )
+            wait(for: [reported], timeout: 2)
+        }
     }
 
     /// A bound stack shows the card at its index and offers both steps.
@@ -527,6 +600,23 @@ final class AccessibilityTests: XCTestCase {
             object: nil
         )
         wait(for: [stepped], timeout: 2)
+    }
+
+    // MARK: - Remote image
+
+    /// A labeled remote image is one image element, named by its label.
+    func testLabeledRemoteImageIsOneImage() throws {
+        let elements = accessibilityElements(of:
+            IMRemoteImage(url: nil, size: 96, accessibilityLabel: "Album cover")
+        )
+        XCTAssertEqual(elements.map(\.label), ["Album cover"])
+        XCTAssertTrue(try XCTUnwrap(elements.first).traits.contains(.image))
+    }
+
+    /// An unlabeled remote image is decorative: no element at all.
+    func testUnlabeledRemoteImageIsHidden() {
+        let elements = accessibilityElements(of: IMRemoteImage(url: nil, size: 96))
+        XCTAssertEqual(elements.map(\.label), [])
     }
 
     // MARK: - Slider
@@ -648,6 +738,19 @@ final class AccessibilityTests: XCTestCase {
     /// "One" … "Four" as `Text` cards, bound to `index`.
     private static func boundStack(index: Binding<Int>, wraps: Bool = false) -> some View {
         IMCardStack(["One", "Two", "Three", "Four"], id: \.self, currentIndex: index, wraps: wraps) { Text($0) }
+            .frame(width: 200, height: 200)
+    }
+
+    /// "One", "Two", "Three" as `Text` cards in an event stack whose swipes
+    /// are named "Pass" (left) and "Like" (right).
+    private static func namedStack(
+        onSwipe: @escaping (String, IMCardStackSwipeDirection) -> Void
+    ) -> some View {
+        IMCardStack(
+            ["One", "Two", "Three"], id: \.self,
+            accessibilityLeftAction: "Pass", accessibilityRightAction: "Like",
+            onSwipe: onSwipe
+        ) { Text($0) }
             .frame(width: 200, height: 200)
     }
 

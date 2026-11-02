@@ -8,7 +8,7 @@ struct CardStackPage: View {
         title: "Card Stack",
         summary: "Swipeable deck with peeking cards",
         systemImage: "square.stack",
-        keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "currentIndex", "wraps", "visibleDepth"],
+        keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "currentIndex", "wraps", "visibleDepth", "accessibilityLeftAction", "accessibilityRightAction"],
         related: ["carousel", "card", "swipeableRow", "socialScene"]
     ) { CardStackPage() }
 
@@ -46,17 +46,25 @@ struct CardStackPage: View {
             "Steps from the last card to the first and back."
         ),
         .init(
+            "accessibilityLeftAction", type: "String", default: "\"Swipe Left\"",
+            "The VoiceOver name of a left swipe, such as “Pass”."
+        ),
+        .init(
+            "accessibilityRightAction", type: "String", default: "\"Swipe Right\"",
+            "The VoiceOver name of a right swipe, such as “Like”."
+        ),
+        .init(
             "onSwipe", type: "(Item, IMCardStackSwipeDirection) -> Void",
             "Called after a card flies off, in place of `currentIndex`. The direction is `.left` or `.right`; you decide what each means."
         ),
         .init(
             "content", type: "(Item) -> some View",
-            "The card face. The stack adds no fill or shadow, so wrap it in `.imCard()` yourself and give the stack an outer `.frame(height:)`."
+            "The card face. The stack adds no fill or shadow, so wrap it in `.imCard()` yourself and give the stack an outer `.frame(height:)`. Only a horizontal drag moves the card, so a vertical swipe that starts on the stack scrolls the page around it."
         ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The top card offers “Swipe Left” and “Swipe Right” actions in the actions rotor, so the deck works without the drag gesture. Bound to `currentIndex`, it offers “Next” and “Previous” instead, each only when there's a card to move to. Cards behind it are hidden from VoiceOver."),
+        .voiceOver("The top card offers its two swipes as actions in the actions rotor, so the deck works without the drag gesture. They read “Swipe Right” and “Swipe Left” unless you name them with `accessibilityRightAction` and `accessibilityLeftAction`. Bound to `currentIndex`, it offers “Next” and “Previous” instead, each only when there's a card to move to. Cards behind it are hidden from VoiceOver."),
         .dynamicType("Cards are pinned to the stack's frame and do not resize. Give the stack enough height for your largest text size."),
         .reduceMotion("Dragging still follows the finger. On release, the fling becomes a fade in place, a card stepping back fades in on top, and snap-back and promotion use a short fade."),
     ]
@@ -129,12 +137,18 @@ private struct ReadoutDeck: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            IMCardStack(deck, onSwipe: { recipe, direction in
-                lastSwipe = "\(recipe.title): \(direction == .right ? "saved" : "skipped")"
-                deck.removeAll { $0.id == recipe.id }
-            }, content: { recipe in
-                RecipeCard(recipe: recipe)
-            })
+            IMCardStack(
+                deck,
+                accessibilityLeftAction: "Skip",
+                accessibilityRightAction: "Save",
+                onSwipe: { recipe, direction in
+                    lastSwipe = "\(recipe.title): \(direction == .right ? "saved" : "skipped")"
+                    deck.removeAll { $0.id == recipe.id }
+                },
+                content: { recipe in
+                    RecipeCard(recipe: recipe)
+                }
+            )
             .frame(height: 280)
 
             Text(lastSwipe)

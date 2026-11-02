@@ -12,14 +12,17 @@ public enum IMCardStackSwipeDirection: Sendable, Hashable {
 /// Tinder-style swipeable card stack. Renders the top item plus a couple of
 /// peeks behind it; the top card is draggable and flings off on horizontal
 /// swipe past a distance or velocity threshold, springing back otherwise.
+/// Only a horizontal drag moves the card, so a vertical swipe that starts on
+/// the stack scrolls an enclosing `ScrollView`.
 ///
 /// Visual mechanics only — the primitive owns the gesture and stack animation
 /// because that's its whole point. It works one of two ways:
 ///
 /// - **Event mode** (`onSwipe:`): the first item is the top card. The stack
 ///   emits "swiped left / swiped right" and lets the caller decide what a
-///   swipe means (skip, save, etc.). Remove items from your `@State` in the
-///   callback to advance the stack.
+///   swipe means (skip, save, etc.), and `accessibilityLeftAction` /
+///   `accessibilityRightAction` name the two for VoiceOver. Remove items
+///   from your `@State` in the callback to advance the stack.
 /// - **Bound mode** (`currentIndex:`): the deck stays whole and the card at
 ///   `currentIndex` is on top. A left swipe flings it off and moves
 ///   `currentIndex` to the next card; a right swipe brings the previous card
@@ -36,9 +39,15 @@ public enum IMCardStackSwipeDirection: Sendable, Hashable {
 /// for anything else.
 ///
 /// ```
-/// IMCardStack(episodes, onSwipe: { episode, _ in
-///     episodes.removeAll { $0.id == episode.id }
-/// }) { episode in
+/// IMCardStack(
+///     episodes,
+///     accessibilityLeftAction: "Skip",
+///     accessibilityRightAction: "Save",
+///     onSwipe: { episode, direction in
+///         if direction == .right { saved.append(episode) }
+///         episodes.removeAll { $0.id == episode.id }
+///     }
+/// ) { episode in
 ///     EpisodeCardView(episode: episode)
 /// }
 /// .frame(height: 440)
@@ -91,12 +100,8 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     /// Fraction of the card width at which the tilt reaches `maxTiltDegrees`.
     private static var tiltFullAtWidthFraction: CGFloat { 0.5 }
 
-    /// Drag distance, as a fraction of width, past which release commits.
-    private static var commitDistanceFraction: CGFloat { 0.25 }
-
-    /// Predicted (velocity-driven) travel, as a fraction of width, past
-    /// which a quick flick commits even on a short drag.
-    private static var commitVelocityFraction: CGFloat { 0.6 }
+    // The commit thresholds live in `IMCardStackCommit`, apart from the
+    // view so the release rule is unit-tested.
 
     /// How far off-screen the flung card travels, as a fraction of width —
     /// comfortably past the edge so no corner lingers in view mid-rotation.
@@ -125,8 +130,9 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
 
     /// What the stack does with a swipe.
     private enum Mode {
-        /// Hands each swipe to the caller.
-        case event((Item, SwipeDirection) -> Void)
+        /// Hands each swipe to the caller, and names the left and right
+        /// swipes for VoiceOver.
+        case event(onSwipe: (Item, SwipeDirection) -> Void, leftAction: String, rightAction: String)
         /// Steps through the deck by writing `currentIndex`.
         case bound(wraps: Bool)
     }
@@ -178,14 +184,26 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     /// item is the top card. `visibleDepth` is how many cards render at once
     /// (top plus peeks behind it) and is clamped to at least 1; items beyond
     /// it simply don't draw until the stack advances.
+    /// `accessibilityLeftAction` and `accessibilityRightAction` name the two
+    /// swipes in VoiceOver's actions rotor — say what they mean, such as
+    /// "Pass" and "Like".
     public init(
         _ items: [Item],
         id: KeyPath<Item, ID>,
         visibleDepth: Int = 3,
+        accessibilityLeftAction: String = "Swipe Left",
+        accessibilityRightAction: String = "Swipe Right",
         onSwipe: @escaping (Item, SwipeDirection) -> Void,
         @ViewBuilder content: @escaping (Item) -> Content
     ) {
-        self.init(items: items, id: id, currentIndex: .constant(0), visibleDepth: visibleDepth, mode: .event(onSwipe), content: content)
+        self.init(
+            items: items,
+            id: id,
+            currentIndex: .constant(0),
+            visibleDepth: visibleDepth,
+            mode: .event(onSwipe: onSwipe, leftAction: accessibilityLeftAction, rightAction: accessibilityRightAction),
+            content: content
+        )
     }
 
     private init(
@@ -220,6 +238,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         let entersFromLeft = step == .back && pass.leaving == nil
         let top = topCard(of: window)
         let releases = releases(from: top)
+        let actions = accessibilityActions(for: releases)
 
         GeometryReader { proxy in
             let width = proxy.size.width
@@ -232,6 +251,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
                         arrives: card.isTop && entersFromLeft,
                         zFloor: floor,
                         releases: releases,
+                        actions: actions,
                         width: width,
                         height: height
                     )
@@ -367,6 +387,20 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         )
     }
 
+    /// The top card's VoiceOver actions, in rotor order. Event mode offers
+    /// the caller's names for a right and a left swipe; bound mode offers
+    /// "Next" (the left swipe) and "Previous" (the right one), each only
+    /// when there's a card to move to.
+    private func accessibilityActions(for releases: CardReleases) -> [CardAction] {
+        switch mode {
+        case .event(_, let leftAction, let rightAction):
+            [CardAction(name: rightAction, direction: .right), CardAction(name: leftAction, direction: .left)]
+        case .bound:
+            [CardAction(name: "Next", direction: .left), CardAction(name: "Previous", direction: .right)]
+                .filter { releases[$0.direction] != .reject }
+        }
+    }
+
     /// Bound mode: how the window moved from the settled one, or `nil` when
     /// the drawn cards didn't move (or there was nothing before them).
     private func step(to windowIDs: [ID]) -> IMCardStackStep? {
@@ -425,6 +459,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         arrives: Bool,
         zFloor: Int,
         releases: CardReleases,
+        actions: [CardAction],
         width: CGFloat,
         height: CGFloat
     ) -> some View {
@@ -438,7 +473,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
                 restingYOffset: CGFloat(entry.depth) * Self.depthYOffset,
                 restingOpacity: pow(Self.depthOpacityFactor, Double(entry.depth)),
                 releases: releases,
-                stepsThroughDeck: isBound,
+                actions: actions,
                 arrives: arrives,
                 leaving: entry.leaving,
                 onRelease: { direction in report(direction: direction, item: entry.item, id: entry.id) },
@@ -495,7 +530,7 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
     private func report(direction: SwipeDirection, item: Item, id cardID: ID) -> Bool {
         guard let top = liveTop, top.id == cardID else { return false }
         switch mode {
-        case .event(let onSwipe):
+        case .event(let onSwipe, _, _):
             onSwipe(item, direction)
             return false
         case .bound:
@@ -530,9 +565,8 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
         let restingYOffset: CGFloat
         let restingOpacity: Double
         let releases: CardReleases
-        /// Names the VoiceOver actions "Next" / "Previous" (bound mode)
-        /// instead of "Swipe Right" / "Swipe Left".
-        let stepsThroughDeck: Bool
+        /// The VoiceOver actions the card offers while it's on top.
+        let actions: [CardAction]
         /// True for the one render in which a card stepping back takes the
         /// top: it jumps to the pose a left fling leaves at (transparent, at
         /// rest, under Reduce Motion), then settles from there.
@@ -583,26 +617,23 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
                         onGone()
                     }
                 }
-                // Peeks keep the gesture in the chain, masked off.
-                .gesture(dragGesture, including: isTop ? .all : .subviews)
+                // Only the top card takes touches (the stack turns hit
+                // testing off for the rest), so only it can begin a pan.
+                .gesture(dragGesture)
                 // VoiceOver can't perform the drag, so name the directions as
                 // custom actions that route into the same `release` path a
                 // gesture would take. There's no gesture velocity to read, so
                 // predictedY is 0 and the card flings/fades from its measured
-                // `width` exactly like a released swipe. Bound, each step is
-                // offered only when there's a card to move to.
+                // `width` exactly like a released swipe. The card is one
+                // element, so the actions sit on it once rather than on each
+                // of its parts. SwiftUI lists the actions a view declares
+                // last first, so they're declared in reverse to reach the
+                // rotor in `actions` order.
+                .accessibilityElement(children: .combine)
                 .accessibilityActions {
                     if isTop {
-                        if stepsThroughDeck {
-                            if releases.left != .reject {
-                                Button("Next") { release(.left, predictedY: 0) }
-                            }
-                            if releases.right != .reject {
-                                Button("Previous") { release(.right, predictedY: 0) }
-                            }
-                        } else {
-                            Button("Swipe Right") { release(.right, predictedY: 0) }
-                            Button("Swipe Left") { release(.left, predictedY: 0) }
+                        ForEach(actions.reversed(), id: \.direction) { action in
+                            Button(action.name) { release(action.direction, predictedY: 0) }
                         }
                     }
                 }
@@ -616,31 +647,27 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
             return .degrees(normalized * IMCardStack.maxTiltDegrees)
         }
 
-        private var dragGesture: some Gesture {
-            DragGesture()
-                .onChanged { value in
-                    // Direct manipulation — tracks 1:1 in every case (exempt from
-                    // Reduce Motion); only the release choreography softens under RM.
-                    dragOffset = value.translation
+        /// Begins only on a horizontal-leaning move, so a vertical swipe that
+        /// starts on the card still scrolls an enclosing `ScrollView`. Once
+        /// begun it tracks both axes, so the card follows the finger and a
+        /// fling keeps its diagonal.
+        private var dragGesture: IMHorizontalPanGesture {
+            IMHorizontalPanGesture { translation in
+                // Direct manipulation — tracks 1:1 in every case (exempt from
+                // Reduce Motion); only the release choreography softens under RM.
+                dragOffset = translation
+            } onEnded: { translation, predicted in
+                if let side = IMCardStackCommit.side(dx: translation.width, predictedDX: predicted.width, width: width) {
+                    release(side, predictedY: predicted.height)
+                } else {
+                    snapHome()
                 }
-                .onEnded { value in
-                    let dx = value.translation.width
-                    let predictedDX = value.predictedEndTranslation.width
-                    let beyondDistance = abs(dx) > width * IMCardStack.commitDistanceFraction
-                    let beyondVelocity = abs(predictedDX) > width * IMCardStack.commitVelocityFraction
-
-                    if beyondDistance || beyondVelocity {
-                        let direction: SwipeDirection = dx >= 0 ? .right : .left
-                        release(direction, predictedY: value.predictedEndTranslation.height)
-                    } else {
-                        snapHome()
-                    }
-                }
+            }
         }
 
         /// Carries out what the stack handed this card for `direction`.
         private func release(_ direction: SwipeDirection, predictedY: CGFloat) {
-            switch direction == .left ? releases.left : releases.right {
+            switch releases[direction] {
             case .fling:
                 flingOff(direction: direction, predictedY: predictedY)
             case .settle:
@@ -731,8 +758,10 @@ extension IMCardStack {
     /// back still leaves to the left while a fresh copy fades in behind, and
     /// stepping back, the card coming round to the top comes in from the
     /// left. `visibleDepth` behaves as in
-    /// `init(_:id:visibleDepth:onSwipe:content:)`; at 1, a step back sends
-    /// the top card off to the right while the previous one fades in.
+    /// `init(_:id:visibleDepth:accessibilityLeftAction:accessibilityRightAction:onSwipe:content:)`;
+    /// at 1, a step back sends the top card off to the right while the
+    /// previous one fades in. VoiceOver offers "Next" and "Previous", each
+    /// only when there's a card to move to.
     public init(
         _ items: [Item],
         id: KeyPath<Item, ID>,
@@ -747,15 +776,26 @@ extension IMCardStack {
 
 extension IMCardStack where Item: Identifiable, ID == Item.ID {
     /// Creates a card stack keyed on each item's `Identifiable` id — the
-    /// `ForEach(_:content:)` shape. `visibleDepth` and `onSwipe` behave as in
-    /// `init(_:id:visibleDepth:onSwipe:content:)`.
+    /// `ForEach(_:content:)` shape. `visibleDepth`, the two action names and
+    /// `onSwipe` behave as in
+    /// `init(_:id:visibleDepth:accessibilityLeftAction:accessibilityRightAction:onSwipe:content:)`.
     public init(
         _ items: [Item],
         visibleDepth: Int = 3,
+        accessibilityLeftAction: String = "Swipe Left",
+        accessibilityRightAction: String = "Swipe Right",
         onSwipe: @escaping (Item, SwipeDirection) -> Void,
         @ViewBuilder content: @escaping (Item) -> Content
     ) {
-        self.init(items, id: \.id, visibleDepth: visibleDepth, onSwipe: onSwipe, content: content)
+        self.init(
+            items,
+            id: \.id,
+            visibleDepth: visibleDepth,
+            accessibilityLeftAction: accessibilityLeftAction,
+            accessibilityRightAction: accessibilityRightAction,
+            onSwipe: onSwipe,
+            content: content
+        )
     }
 
     /// Creates a bound card stack keyed on each item's `Identifiable` id.
@@ -788,6 +828,17 @@ private enum CardRelease {
 private struct CardReleases {
     let left: CardRelease
     let right: CardRelease
+
+    subscript(direction: IMCardStackSwipeDirection) -> CardRelease {
+        direction == .left ? left : right
+    }
+}
+
+/// A VoiceOver action on the top card: what it's called, and the swipe it
+/// performs.
+private struct CardAction {
+    let name: String
+    let direction: IMCardStackSwipeDirection
 }
 
 /// The pose a fling leaves a card at, as one transform driven by one
@@ -820,6 +871,35 @@ private struct FlingPose: GeometryEffect {
             .translatedBy(x: -size.width / 2, y: -size.height / 2)
             .concatenating(CGAffineTransform(translationX: offset * progress, y: 0))
         return ProjectionTransform(pose)
+    }
+}
+
+// MARK: - Release rule
+
+/// Whether a released drag commits, and to which side. The predicted end
+/// (the travel plus the velocity's coast) picks the side: the pan counts
+/// from where it began, so a quick flick can end with next to no travel,
+/// and only its velocity says which way it went. The release then commits
+/// only past a threshold on that side — travel past `distanceFraction` of
+/// the width, or a predicted end past `velocityFraction` of it — so a drag
+/// that reverses before lift commits only if it clears its new side, and
+/// otherwise snaps home.
+enum IMCardStackCommit {
+    /// Drag distance, as a fraction of width, past which a release commits.
+    static let distanceFraction: CGFloat = 0.25
+
+    /// Predicted (velocity-driven) travel, as a fraction of width, past
+    /// which a quick flick commits even on a short drag.
+    static let velocityFraction: CGFloat = 0.6
+
+    /// The side a release with travel `dx` and predicted end `predictedDX`
+    /// on a card `width` wide commits to, or `nil` to snap home.
+    static func side(dx: CGFloat, predictedDX: CGFloat, width: CGFloat) -> IMCardStackSwipeDirection? {
+        let side: IMCardStackSwipeDirection = predictedDX >= 0 ? .right : .left
+        let sign: CGFloat = side == .right ? 1 : -1
+        let beyondDistance = dx * sign > width * distanceFraction
+        let beyondVelocity = predictedDX * sign > width * velocityFraction
+        return beyondDistance || beyondVelocity ? side : nil
     }
 }
 

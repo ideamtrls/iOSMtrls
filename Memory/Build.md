@@ -166,7 +166,8 @@ Layout of `Tests/iOSMtrlsTests/`:
   one-argument form through the defaulted `onTap`, a trailing closure as the
   tap action, the labeled `onTap:`); the `.imSheet` `title:` call shapes
   (`SheetTests`: both forms take `title:` after `height:` and before the
-  builder, and an omitted or `nil` title still resolves); the frosted fill and tile height
+  builder, and an omitted or `nil` title still resolves; `.imDiscardGuard(_:)`
+  resolves inside either form's content and outside a sheet); the frosted fill and tile height
   (`SurfaceFillTests`: `IMTheme.Frosted.blurRadius` 24,
   `IMTheme.ActionGrid.tileHeight` 76, an `IMActionGridButton` laid out
   exactly that tall, a frosted card and button the size of their solid
@@ -189,7 +190,12 @@ Layout of `Tests/iOSMtrlsTests/`:
   takes no label, an `IMCalendar` day with `onLongPress` offers a "Preview"
   custom action that passes the day's start (and none without it), a
   sheet's `title:` is a heading read ahead of the sheet's content (an
-  untitled sheet adds no heading), an `.imArtPanelChrome` back chip reads
+  untitled sheet adds no heading), a sheet's discard guard holds (the escape
+  gesture, performed on the sheet's tap-outside catcher — its one unlabeled
+  element — closes an unchanged sheet at once; with changes it leaves the
+  sheet up and asks "Discard Changes?" with Keep Editing and Discard Changes,
+  a titled `.page` sheet included; Keep Editing takes the prompt away and
+  keeps the sheet, and Discard Changes closes it), an `.imArtPanelChrome` back chip reads
   "Back" and its title is a heading, an `.imRow` date picker's pills read as
   the system pills do (side by side, buttons named by their text; alone,
   "Date Picker" / "Time Picker" valued with it), show the full date whatever
@@ -197,8 +203,11 @@ Layout of `Tests/iOSMtrlsTests/`:
   en_GB), and carry `.notEnabled` when disabled,
   `.imStatusBarEdge()` adds no element, an `IMSlider` row is the native
   slider alone (its label text and icon/text decorations add no element), and
-  an `IMCardStack` is its top card alone (the peeks add no element) — an event
-  stack offers "Swipe Right" / "Swipe Left", a bound stack offers Next and
+  an `IMCardStack` is its top card alone, read as one element (the peeks add
+  no element, even when they are buttons or labeled images) — an event
+  stack offers "Swipe Right" / "Swipe Left", or the names the caller gives
+  ("Like" / "Pass"), and a named swipe flings, then reports its direction;
+  a bound stack offers Next and
   Previous only where there is a card to move to (both when it wraps), and
   Previous steps the index back at once while Next moves it after the fling —
   UIKit's own `UITextField` and `UISlider` accessibility loads only while an
@@ -215,6 +224,12 @@ Layout of `Tests/iOSMtrlsTests/`:
   `UIHostingController` subclass remembers the window from `viewDidAppear`
   during one harness render and goes back in as its root, since the harness
   takes the view out of the window after rendering);
+  the card stack's commit rule (`CardStackCommitTests`: a plain fling
+  commits to its side, a release that reverses short of its new side's
+  thresholds snaps back and one thrown past them commits there, and a
+  late-begun flick goes with its velocity); the horizontal-only pan
+  (`HorizontalPanGestureTests`: it begins only when the travel and the
+  velocity lean horizontal, and the projected end follows the velocity);
   the bound card stack's index math (`CardStackWindowTests`: the window at an
   index, steps stopping at the ends unless wrapping, how a change between two
   windows reads, and the identity rule — a card coming back or going round
