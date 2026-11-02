@@ -130,10 +130,17 @@ private struct ShopProductPage: View {
 
     // MARK: Add
 
+    /// The quantity row reads "Qty 2", as the bag does: `IMStepper` shows no
+    /// value of its own, so the label spells the count out. The stepper
+    /// carries the name, so the label is hidden from VoiceOver.
     private var add: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            IMStepper("Quantity", value: $quantity, in: 1...9)
-                .imCard()
+            IMStepper(value: $quantity, in: 1...9, accessibilityLabel: "Quantity") {
+                Text("Qty \(quantity)")
+                    .monospacedDigit()
+                    .accessibilityHidden(true)
+            }
+            .imCard()
             Button("Add to Bag") {
                 model.add(
                     product.id,
