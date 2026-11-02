@@ -2,7 +2,8 @@ import SwiftUI
 
 /// Wraps the receiver in the standard iOSMtrls surface card: a rounded-rect
 /// `IMTheme.Surface.primary` background fill at the supplied radius and a
-/// two-layer drop shadow via `.imElevation(_:)`. The content itself is never
+/// two-layer drop shadow via `.imElevation(_:)` — or, with `fill: .frosted`,
+/// the frosted surface (`IMSurfaceFill`). The content itself is never
 /// clipped — full-bleed children extend past the rounded corners.
 ///
 /// This is the raw form `IMListRow` and `IMActionGridButton` already implement
@@ -12,10 +13,12 @@ import SwiftUI
 /// Honors the inherited `\.imSurfaceStyle` environment value:
 ///
 /// - **Elevated** (the default at the root of a screen): draws the rounded
-///   surface fill, two-layer shadow, and (dark mode only) a `selectionRing`
-///   hairline, and insets content by `padding`.
+///   surface in its `fill` — solid: the surface fill, two-layer shadow, and
+///   (dark mode only) a `selectionRing` hairline; frosted: the backdrop blur,
+///   half-opacity fill, shadow outside the shape, and light edge — and
+///   insets content by `padding`.
 /// - **Flat** (when nested inside another card): draws nothing — no fill,
-///   no shadow — and skips `padding`. The content rides
+///   no shadow, whatever its `fill` — and skips `padding`. The content rides
 ///   directly on the parent surface with the parent's own interior padding
 ///   providing the only inset. This keeps nested primitives from
 ///   double-padding or stacking shadows when surfaces sit inside surfaces.
@@ -31,6 +34,7 @@ private struct CardModifier: ViewModifier {
     let padding: EdgeInsets?
     let radius: CGFloat?
     let elevation: IMElevation
+    let fill: IMSurfaceFill
 
     func body(content: Content) -> some View {
         let radius = radius ?? tokens.radius.lg
@@ -52,14 +56,16 @@ private struct CardModifier: ViewModifier {
                     demoted.environment(\.imCardCornerRadius, radius)
                 )
                     .coordinateSpace(.imCard)
-                    // The elevated treatment: the surface fill casting the
+                    // The elevated treatment. Solid: the surface fill casting the
                     // two-layer shadow, plus a dark-mode-only `selectionRing`
                     // hairline (a shadow alone can't separate a pure-black card
                     // from the near-black page; light mode lets the shadow do
-                    // the work).
+                    // the work). Frosted: the blur, the half-opacity fill, the
+                    // shadow outside the shape, and the light edge.
                     .imElevatedSurface(
                         RoundedRectangle(cornerRadius: radius, style: .continuous),
-                        elevation: elevation
+                        elevation: elevation,
+                        fill: fill
                     )
             case .flat:
                 // No padding, no fill, no shadow — fully defer to the parent
@@ -98,12 +104,32 @@ extension View {
     /// two-layer drop shadow. Pass `padding:` to inset content inside the card;
     /// omit it if the caller is already padding their own content. `radius`
     /// defaults to the inherited `\.imTokens` large radius.
+    ///
+    /// `fill` picks the surface: `.solid` (the default) is the opaque
+    /// `IMTheme.Surface.primary` card; `.frosted` is glass for a card over
+    /// artwork or photos — it blurs what's behind it under a half-opacity
+    /// fill with a light edge, and its shadow falls outside the card only.
+    /// Put text on it in `IMTheme.Text.primary` and
+    /// `IMTheme.Frosted.secondaryText`. A nested card draws nothing, whatever
+    /// its fill.
+    ///
+    /// ```swift
+    /// VStack(alignment: .leading, spacing: 2) {
+    ///     Text("Street Fight").font(.headline)
+    ///     Text("American Food")
+    ///         .font(.caption)
+    ///         .foregroundStyle(IMTheme.Frosted.secondaryText)
+    /// }
+    /// .imRowPadding()
+    /// .imCard(fill: .frosted)
+    /// ```
     public func imCard(
         padding: EdgeInsets? = nil,
         radius: CGFloat? = nil,
-        elevation: IMElevation = .low
+        elevation: IMElevation = .low,
+        fill: IMSurfaceFill = .solid
     ) -> some View {
-        modifier(CardModifier(padding: padding, radius: radius, elevation: elevation))
+        modifier(CardModifier(padding: padding, radius: radius, elevation: elevation, fill: fill))
     }
 
     /// Pads content to the row recipe — the one padding every row-like thing
@@ -187,5 +213,63 @@ struct CardPreviewContent: View {
 #Preview("Card · Dark") {
     CardPreviewContent()
         .background(IMTheme.Surface.page)
+        .preferredColorScheme(.dark)
+}
+
+/// A frosted card over a colorful substrate, the way it sits over artwork: a
+/// primary title over a `Frosted.secondaryText` line, a row lifted on
+/// `Frosted.highlight`, and a plain row. The snapshot renderer doesn't draw
+/// the backdrop blur, so references show the crisp gradient under the
+/// half-opacity fill and the light edge.
+struct FrostedCardPreviewContent: View {
+    private var substrate: some View {
+        LinearGradient(
+            stops: [
+                .init(color: .indigo, location: 0.0),
+                .init(color: .purple, location: 0.35),
+                .init(color: .pink,   location: 0.7),
+                .init(color: .orange, location: 1.0),
+            ],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    var body: some View {
+        ZStack {
+            substrate.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Street Fight")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("American Food · 9 songs")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Frosted.secondaryText)
+                }
+                .imRowPadding()
+                Text("Cognitive Bosses")
+                    .font(.headline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                    .imRowPadding()
+                    .background(IMTheme.Frosted.highlight)
+                Text("Sigh Lens")
+                    .font(.headline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                    .imRowPadding()
+            }
+            .imCard(fill: .frosted)
+            .padding(IMTheme.Spacing.lg)
+        }
+    }
+}
+
+#Preview("Frosted Card") {
+    FrostedCardPreviewContent()
+}
+
+#Preview("Frosted Card · Dark") {
+    FrostedCardPreviewContent()
         .preferredColorScheme(.dark)
 }

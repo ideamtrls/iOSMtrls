@@ -164,7 +164,11 @@ Layout of `Tests/iOSMtrlsTests/`:
   one-argument form through the defaulted `onTap`, a trailing closure as the
   tap action, the labeled `onTap:`); the `.imSheet` `title:` call shapes
   (`SheetTests`: both forms take `title:` after `height:` and before the
-  builder, and an omitted or `nil` title still resolves); `IMTokens` defaults, `.imTokens`
+  builder, and an omitted or `nil` title still resolves); the frosted fill and tile height
+  (`SurfaceFillTests`: `IMTheme.Frosted.blurRadius` 24,
+  `IMTheme.ActionGrid.tileHeight` 76, an `IMActionGridButton` laid out
+  exactly that tall, and a frosted card and button the size of their solid
+  forms); `IMTokens` defaults, `.imTokens`
   override/composition, derived insets, typography roles (`IMTheme.Typography`
   defaults, and an override reaching `IMSectionHeader`/`IMFieldLabel`/
   `IMPageHeader`/`IMListRow`/`IMTag` layout), Reduce-Motion resolvers, `IMSemantic`,

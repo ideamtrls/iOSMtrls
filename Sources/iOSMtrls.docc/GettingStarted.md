@@ -33,7 +33,7 @@ Then `import iOSMtrls` next to `import SwiftUI`.
 
 A screen is a page background with floating surfaces on top of it. Paint the page with
 ``IMTheme/Surface/page``, then lift content onto it with
-``SwiftUICore/View/imCard(padding:radius:elevation:)``. The card draws the white/black surface
+``SwiftUICore/View/imCard(padding:radius:elevation:fill:)``. The card draws the white/black surface
 fill, the two-layer shadow, and the dark-mode hairline. Buttons get the same treatment through
 the ``SwiftUI/ButtonStyle/imPrimary``, ``SwiftUI/ButtonStyle/imSecondary``, and
 ``SwiftUI/ButtonStyle/imGhost`` styles.

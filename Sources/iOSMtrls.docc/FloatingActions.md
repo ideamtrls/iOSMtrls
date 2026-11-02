@@ -97,8 +97,8 @@ rows are spaced and inset by the spacing tokens, and the last row clears the hom
 those counts and no initializer for a single tile or an array, so a row with the wrong number
 of tiles is a compile error, not a layout bug. The tiles split the row into equal columns.
 
-``IMActionGridButton`` is the tile: an SF Symbol over a caption on a 76 pt tall
-card surface, tappable across the whole tile. Pass `active: true` to mark the current choice in a mode-switching row with an
+``IMActionGridButton`` is the tile: an SF Symbol over a caption on a card surface
+``IMTheme/ActionGrid/tileHeight`` (76 pt) tall, tappable across the whole tile. Pass `active: true` to mark the current choice in a mode-switching row with an
 accent ring. Pass `role: .destructive` for an exit or delete tile. Apply `.disabled(_:)` to grey
 a tile out, exactly as you would on a `Button`.
 
