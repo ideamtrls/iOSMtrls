@@ -11,8 +11,9 @@ import iOSMtrls
 struct SocialFeedView: View {
     let model: SocialModel
 
-    /// The catch-up deck's height; it grows with the cards' text.
-    @ScaledMetric(relativeTo: .subheadline) private var catchUpHeight: CGFloat = 200
+    /// The catch-up deck's height: room for the author, four lines of text
+    /// and the topic tag. It grows with the cards' text.
+    @ScaledMetric(relativeTo: .subheadline) private var catchUpHeight: CGFloat = 208
 
     var body: some View {
         ScrollView {
