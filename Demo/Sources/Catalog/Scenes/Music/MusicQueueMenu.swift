@@ -1,12 +1,17 @@
 import SwiftUI
 import iOSMtrls
 
-/// The press-and-hold menu, laid out like the Calendar day peek: a preview of
-/// what you held — the row it came from in a card, saying what kind of thing
-/// it is — riding just above a 2-up `[Play, Add to Queue]` row, which sits
-/// where the FAB menu's rows sit (the `IMActionGrid` insets).
+/// The press-and-hold menu, laid out like the Calendar day peek: a preview
+/// card of what you held, riding just above its tile row, which sits where
+/// the FAB menu's rows sit (the `IMActionGrid` insets). A song gets a 2-up
+/// `[Play, Add to Queue]`; an album or an artist gets a 3-up
+/// `[Play, Shuffle, Queue]`, one word a tile, with Queue read as "Add to
+/// Queue".
 struct MusicQueueMenu: View {
     let model: MusicModel
+
+    /// The preview's art: a size up from the rows' thumbnails.
+    private static let previewArtSize: CGFloat = 56
 
     var body: some View {
         VStack(spacing: 0) {
@@ -14,17 +19,9 @@ struct MusicQueueMenu: View {
             if let target = model.queueMenuTarget {
                 VStack(spacing: IMTheme.Spacing.md) {
                     preview(target)
-                        .padding(.horizontal, IMTheme.Spacing.lg)
-                    IMActionGridRow(
-                        IMActionGridButton(systemImage: "play.fill", title: "Play") {
-                            model.play(target)
-                        },
-                        IMActionGridButton(systemImage: "text.badge.plus", title: "Add to Queue") {
-                            model.addToQueue(target)
-                        }
-                    )
-                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    tiles(target)
                 }
+                .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.bottom, IMTheme.Spacing.xxl)
                 // Ahead of the spacer, so the preview gets the whole height
                 // above the row before the spacer takes what's left.
@@ -33,37 +30,82 @@ struct MusicQueueMenu: View {
         }
     }
 
-    /// The held target as a row in a card: an artist's avatar or a cover
-    /// leading, its name over what it is.
+    // MARK: - Preview
+
+    /// The held target in a solid card: its art, then its name over one
+    /// line of what it holds.
     private func preview(_ target: MusicQueueTarget) -> some View {
-        Group {
-            switch target {
-            case .artist(let artist):
-                let songs = model.catalog?.tracks(by: artist).count ?? 0
-                IMListRow(
-                    title: artist.name,
-                    subtitle: "Artist · \(musicCount(songs, "song"))",
-                    leading: {
-                        // The row's title already names the artist.
-                        IMAvatar(url: nil, name: artist.name, size: .md)
-                            .accessibilityHidden(true)
-                    }
-                )
-            case .album(let album):
-                IMListRow(
-                    title: album.title,
-                    subtitle: "Album · \(album.artist)",
-                    leading: { MusicThumb(url: album.coverURL) }
-                )
-            case .track(let track, _):
-                IMListRow(
-                    title: track.title,
-                    subtitle: "Song · \(track.artist) · \(musicTimeLabel(seconds: track.durationSeconds))",
-                    leading: { MusicThumb(url: track.coverURL) }
-                )
+        let summary = summary(of: target)
+
+        return IMListRow(
+            leading: { MusicThumb(url: summary.art, size: Self.previewArtSize) },
+            content: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(summary.title)
+                        .font(IMTheme.Typography.rowTitle)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text(summary.detail)
+                        .font(.footnote)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                        .lineLimit(1)
+                }
             }
-        }
+        )
+        .accessibilityElement(children: .combine)
         .imCard()
+    }
+
+    /// The preview's art, name and line: "Silent Artillery of Time · 3:39"
+    /// for a song, "American Food · 3 songs" for an album, and
+    /// "3 albums · 9 songs" for an artist, shown with the artist's photo.
+    private func summary(of target: MusicQueueTarget) -> (art: URL?, title: String, detail: String) {
+        switch target {
+        case .track(let track, _):
+            let album = model.catalog?.album(track.albumID)?.title
+            let detail = [album, musicTimeLabel(seconds: track.durationSeconds)]
+                .compactMap { $0 }
+                .joined(separator: " · ")
+            return (track.coverURL, track.title, detail)
+        case .album(let album):
+            return (album.coverURL, album.title, "\(album.artist) · \(musicCount(album.trackIDs.count, "song"))")
+        case .artist(let artist):
+            let songs = model.catalog?.tracks(by: artist).count ?? 0
+            let detail = "\(musicCount(artist.albumIDs.count, "album")) · \(musicCount(songs, "song"))"
+            return (artist.imageURL, artist.name, detail)
+        }
+    }
+
+    // MARK: - Tiles
+
+    @ViewBuilder
+    private func tiles(_ target: MusicQueueTarget) -> some View {
+        switch target {
+        case .track:
+            IMActionGridRow(
+                IMActionGridButton(systemImage: "play.fill", title: "Play") {
+                    model.play(target)
+                },
+                IMActionGridButton(systemImage: "text.badge.plus", title: "Add to Queue") {
+                    model.addToQueue(target)
+                }
+            )
+        case .album, .artist:
+            IMActionGridRow(
+                IMActionGridButton(systemImage: "play.fill", title: "Play") {
+                    model.play(target)
+                },
+                IMActionGridButton(systemImage: "shuffle", title: "Shuffle") {
+                    model.play(target, shuffled: true)
+                },
+                IMActionGridButton(
+                    systemImage: "text.badge.plus",
+                    title: "Queue",
+                    accessibilityLabel: "Add to Queue"
+                ) {
+                    model.addToQueue(target)
+                }
+            )
+        }
     }
 }
 
@@ -72,8 +114,8 @@ struct MusicQueueMenu: View {
 extension View {
     /// Press and hold opens the queue menu on `target`, with a light tap of
     /// haptics, and cancels the tap underneath. VoiceOver gets the menu's
-    /// actions directly: Play for artists and albums (a song's tap already
-    /// plays it), and Add to Queue.
+    /// actions directly: Play and Shuffle for artists and albums (a song's
+    /// tap already plays it), and Add to Queue.
     func musicQueueMenu(_ target: MusicQueueTarget, model: MusicModel) -> some View {
         modifier(MusicQueueMenuModifier(target: target, model: model))
     }
@@ -96,12 +138,13 @@ private struct MusicQueueMenuModifier: ViewModifier {
                 }
             )
             .sensoryFeedback(.impact(weight: .light), trigger: holds)
-            // SwiftUI lists these actions last-first, so Add to Queue is
-            // written first for VoiceOver to offer Play, then Add to Queue.
+            // SwiftUI lists these actions last-first, so they're written in
+            // reverse for VoiceOver to offer Play, Shuffle, then Add to Queue.
             .accessibilityActions {
                 Button("Add to Queue") { model.addToQueue(target) }
                 switch target {
                 case .artist, .album:
+                    Button("Shuffle") { model.play(target, shuffled: true) }
                     Button("Play") { model.play(target) }
                 case .track:
                     EmptyView()
