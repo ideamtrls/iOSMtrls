@@ -5,25 +5,13 @@ import iOSMtrls
 
 // MARK: - Scene types
 
-/// The two root views, swapped instantly from the FAB.
+/// The two root views, swapped instantly from the FAB: the Artists stack and
+/// the Player.
 enum MusicRootView {
-    case player, library
+    case artists, player
 }
 
-/// The Library's sections.
-enum MusicLibrarySection: Hashable, CaseIterable {
-    case artists, albums, songs
-
-    var title: String {
-        switch self {
-        case .artists: "Artists"
-        case .albums: "Albums"
-        case .songs: "Songs"
-        }
-    }
-}
-
-/// The panels the scene pushes, by artist id and album id.
+/// The panels the Artists stack pushes, by artist id and album id.
 enum MusicRoute: Hashable {
     case artist(String)
     case album(String)
@@ -58,8 +46,8 @@ enum MusicRepeat {
 // MARK: - Model
 
 /// Owns the Music scene: the scanned catalog, the queue and playback, where
-/// the scene stands (root view, Library section, pushed panels), and every
-/// overlay. Every surface reads and changes this one model.
+/// the scene stands (the root view and the Artists stack's pushed panels),
+/// and every overlay. Every surface reads and changes this one model.
 ///
 /// The queue is history, the current entry, then up next. History is the
 /// list's songs before the one play began on, then what played after it,
@@ -73,8 +61,10 @@ final class MusicModel {
     private(set) var catalog: MusicCatalog?
 
     // Navigation
-    var rootView: MusicRootView = .player
-    var librarySection: MusicLibrarySection = .artists
+    var rootView: MusicRootView = .artists
+    /// The Artists stack's pushed panels. Only the stack's own pushes and
+    /// pops change it, so it holds while the Player shows, and the Artists
+    /// tile comes back to the same place.
     var path: [MusicRoute] = []
 
     // Queue and playback
@@ -102,9 +92,18 @@ final class MusicModel {
     @ObservationIgnored private var player: AVAudioPlayer?
     @ObservationIgnored private var tick: Task<Void, Never>?
     @ObservationIgnored private var sessionIsSet = false
+    /// Whether `load()` adds the made-up stress library to the scan.
+    private let stressLibrary: Bool
 
     /// How far short of a track's end a seek stops, in seconds.
     private static let seekEndMargin: Double = 1
+
+    /// `stressLibrary` adds the made-up stress library to the scanned one,
+    /// to check the layouts at a bigger size. It defaults to the
+    /// `-musicStressLibrary YES` launch argument; a preview can pass it.
+    init(stressLibrary: Bool = UserDefaults.standard.bool(forKey: "musicStressLibrary")) {
+        self.stressLibrary = stressLibrary
+    }
 
     // MARK: Derived state
 
@@ -167,10 +166,12 @@ final class MusicModel {
 
     // MARK: Loading
 
-    /// Scans the library once and queues every track, paused on the first.
+    /// Scans the library once, adding the stress library when it's on, and
+    /// queues every track, paused on the first.
     func load() async {
         guard catalog == nil else { return }
-        let loaded = await MusicCatalog.load()
+        let scanned = await MusicCatalog.load()
+        let loaded = stressLibrary ? scanned.appendingStressLibrary() : scanned
         catalog = loaded
         replaceQueue(with: loaded.tracks, current: 0)
     }
@@ -244,8 +245,9 @@ final class MusicModel {
     // MARK: Playing and queueing
 
     /// Replaces the queue with fresh entries for `tracks` and plays from
-    /// `index` on the Player. `true` / `false` turn shuffle on / off; `nil`
-    /// keeps the setting, shuffling what follows while it's on.
+    /// `index` on the Player; the Artists stack keeps its place. `true` /
+    /// `false` turn shuffle on / off; `nil` keeps the setting, shuffling what
+    /// follows while it's on.
     func play(_ tracks: [MusicTrack], from index: Int, shuffled: Bool? = nil) {
         guard !tracks.isEmpty else { return }
         if let shuffled { isShuffling = shuffled }
@@ -255,16 +257,17 @@ final class MusicModel {
         switchTo(.player)
     }
 
-    /// The queue menu's Play: an artist's or album's songs from the first, or
-    /// a song from its place in the list it was held in.
-    func play(_ target: MusicQueueTarget) {
+    /// The queue menu's Play and Shuffle: an artist's or album's songs from
+    /// the first, or a song from its place in the list it was held in.
+    /// `shuffled` turns shuffle on or off, as the Play and Shuffle buttons do.
+    func play(_ target: MusicQueueTarget, shuffled: Bool = false) {
         guard let catalog else { return }
         queueMenuTarget = nil
         switch target {
         case .artist, .album:
-            play(target.tracks(in: catalog), from: 0)
+            play(target.tracks(in: catalog), from: 0, shuffled: shuffled)
         case .track(let track, let context):
-            play(context, from: context.firstIndex(of: track) ?? 0)
+            play(context, from: context.firstIndex(of: track) ?? 0, shuffled: shuffled)
         }
     }
 
@@ -299,15 +302,12 @@ final class MusicModel {
 
     // MARK: Navigation
 
-    /// A root-view tile: lands on `view` with exactly `path` pushed,
-    /// instantly. The menu closes outside the switch, so its fade plays over
-    /// the swapped view.
-    func switchTo(_ view: MusicRootView, path: [MusicRoute] = []) {
+    /// A root-view tile: lands on `view`, instantly. The menu closes outside
+    /// the switch, so its fade plays over the swapped view. `path` is left
+    /// alone, so the Artists stack comes back exactly where it was.
+    func switchTo(_ view: MusicRootView) {
         showingMenu = false
-        imInstantSwitch {
-            rootView = view
-            self.path = path
-        }
+        imInstantSwitch { rootView = view }
     }
 
     // MARK: Engine

@@ -3,15 +3,17 @@ import iOSMtrls
 
 /// Music — a music player over a library scanned at launch from the bundled
 /// `Audio/` directory. One `@Observable` `MusicModel` owns the catalog, the
-/// queue and playback, navigation, and every overlay. A `NavigationStack` on
-/// the model's `path` roots the Player and Library views (swapped instantly
-/// from the FAB); the artist and album panels push as `.imPanelChrome`
-/// panels, with the native back chip and edge swipe.
+/// queue and playback, navigation, and every overlay. The two root views,
+/// Artists and the Player, swap instantly from the FAB. Artists is a
+/// `NavigationStack` on the model's `path`, pushing the artist and album
+/// panels as `.imPanelChrome` panels with the native back chip and edge
+/// swipe; the Player sits beside the stack, outside it, so a trip to the
+/// Player leaves `path` as it was and Artists comes back to the same panel.
 ///
 /// The Queue sheet, the toast, the press-and-hold queue menu, and the
-/// `.imFloatingActions` hub attach on the stack, so they cover the pushed
-/// panels and the FAB floats above them, fading out of the way while any
-/// overlay, or its own menu, is up.
+/// `.imFloatingActions` hub attach on the root `ZStack`, so they cover the
+/// pushed panels and the FAB floats above them, fading out of the way while
+/// any overlay, or its own menu, is up.
 public struct MusicScene: View {
     @State private var model = MusicModel()
     @State private var fabOffset: CGSize = .zero
@@ -24,14 +26,23 @@ public struct MusicScene: View {
     public var body: some View {
         @Bindable var model = model
 
-        NavigationStack(path: $model.path) {
-            rootContent
-                .navigationDestination(for: MusicRoute.self) { route in
-                    destination(route)
+        ZStack {
+            IMTheme.Surface.page.ignoresSafeArea()
+
+            switch model.rootView {
+            case .artists:
+                NavigationStack(path: $model.path) {
+                    MusicLibraryView(model: model)
+                        .navigationDestination(for: MusicRoute.self) { route in
+                            destination(route)
+                        }
+                        // The root view carries its own page header; pushed
+                        // panels hide the bar again through `imPanelChrome`.
+                        .toolbar(.hidden, for: .navigationBar)
                 }
-                // The root views carry their own page headers; pushed panels
-                // hide the bar again through `imPanelChrome`.
-                .toolbar(.hidden, for: .navigationBar)
+            case .player:
+                MusicPlayerView(model: model)
+            }
         }
         .imSheet(isPresented: $model.showingQueue, title: "Queue") {
             MusicQueueSheet(model: model)
@@ -52,20 +63,7 @@ public struct MusicScene: View {
         .onDisappear { model.stop() }
     }
 
-    // MARK: - Stack root
-
-    private var rootContent: some View {
-        ZStack {
-            IMTheme.Surface.page.ignoresSafeArea()
-
-            switch model.rootView {
-            case .player:
-                MusicPlayerView(model: model)
-            case .library:
-                MusicLibraryView(model: model)
-            }
-        }
-    }
+    // MARK: - Overlays
 
     /// The queue menu is up while it has a target; dismissing it clears the
     /// target.
