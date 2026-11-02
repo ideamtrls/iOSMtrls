@@ -197,8 +197,11 @@ Layout of `Tests/iOSMtrlsTests/`:
   en_GB), and carry `.notEnabled` when disabled,
   `.imStatusBarEdge()` adds no element, an `IMSlider` row is the native
   slider alone (its label text and icon/text decorations add no element), and
-  an `IMCardStack` is its top card alone (the peeks add no element) — an event
-  stack offers "Swipe Right" / "Swipe Left", a bound stack offers Next and
+  an `IMCardStack` is its top card alone, read as one element (the peeks add
+  no element, even when they are buttons or labeled images) — an event
+  stack offers "Swipe Right" / "Swipe Left", or the names the caller gives
+  ("Like" / "Pass"), and a named swipe flings, then reports its direction;
+  a bound stack offers Next and
   Previous only where there is a card to move to (both when it wraps), and
   Previous steps the index back at once while Next moves it after the fling —
   UIKit's own `UITextField` and `UISlider` accessibility loads only while an
@@ -215,6 +218,12 @@ Layout of `Tests/iOSMtrlsTests/`:
   `UIHostingController` subclass remembers the window from `viewDidAppear`
   during one harness render and goes back in as its root, since the harness
   takes the view out of the window after rendering);
+  the card stack's commit rule (`CardStackCommitTests`: a plain fling
+  commits to its side, a release that reverses short of its new side's
+  thresholds snaps back and one thrown past them commits there, and a
+  late-begun flick goes with its velocity); the horizontal-only pan
+  (`HorizontalPanGestureTests`: it begins only when the travel and the
+  velocity lean horizontal, and the projected end follows the velocity);
   the bound card stack's index math (`CardStackWindowTests`: the window at an
   index, steps stopping at the ends unless wrapping, how a change between two
   windows reads, and the identity rule — a card coming back or going round
