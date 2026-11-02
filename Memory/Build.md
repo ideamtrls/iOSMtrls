@@ -8,7 +8,7 @@ globs:
   - Sources/iOSMtrls.docc/**
   - README.md
 keywords: [build, swift build, xcode, xcodegen, simulator, ios 26, tests, ci, swift 6.2, strict concurrency, demo, lint, motion-policy, no scripts, snapshot, swift-snapshot-testing, PreviewContent, record, reference images, github actions, docc, docbuild, documentation, readme, symbol links]
-updated: 2026-11-01
+updated: 2026-11-02
 ---
 
 # Build
@@ -76,6 +76,8 @@ group), so the built app carries a real `Demo.app/Audio/` directory of MP3s that
 the catalog's Music scene scans at launch — drop a file into
 `Demo/Resources/Audio` and it appears next launch, no `xcodegen generate`
 needed since folder references sync at build time; ships
+`Demo/Resources/Artists` the same way, so `Demo.app/Artists/` carries the
+Music scene's artist photos, one `<artist id>.jpg` per artist; ships
 `Demo/Sources/Catalog/Pages` a second time as a blue-folder resources
 reference, so the page sources `Sources` compiles also land verbatim in
 `Demo.app/Pages/` for the catalog's example-code regions (`Demo.md`); universal
@@ -164,7 +166,13 @@ Layout of `Tests/iOSMtrlsTests/`:
   one-argument form through the defaulted `onTap`, a trailing closure as the
   tap action, the labeled `onTap:`); the `.imSheet` `title:` call shapes
   (`SheetTests`: both forms take `title:` after `height:` and before the
-  builder, and an omitted or `nil` title still resolves); `IMTokens` defaults, `.imTokens`
+  builder, and an omitted or `nil` title still resolves); the frosted fill and tile height
+  (`SurfaceFillTests`: `IMTheme.Frosted.blurRadius` 24,
+  `IMTheme.ActionGrid.tileHeight` 76, an `IMActionGridButton` laid out
+  exactly that tall, a frosted card and button the size of their solid
+  forms, and a frosted card nested in a solid card drawing nothing — the
+  outer card's `ImageRenderer` pixels match its bare content's, light and
+  dark); `IMTokens` defaults, `.imTokens`
   override/composition, derived insets, typography roles (`IMTheme.Typography`
   defaults, and an override reaching `IMSectionHeader`/`IMFieldLabel`/
   `IMPageHeader`/`IMListRow`/`IMTag` layout), Reduce-Motion resolvers, `IMSemantic`,
@@ -181,13 +189,18 @@ Layout of `Tests/iOSMtrlsTests/`:
   takes no label, an `IMCalendar` day with `onLongPress` offers a "Preview"
   custom action that passes the day's start (and none without it), a
   sheet's `title:` is a heading read ahead of the sheet's content (an
-  untitled sheet adds no heading), an `.imRow` date picker's pills read as
+  untitled sheet adds no heading), an `.imArtPanelChrome` back chip reads
+  "Back" and its title is a heading, an `.imRow` date picker's pills read as
   the system pills do (side by side, buttons named by their text; alone,
   "Date Picker" / "Time Picker" valued with it), show the full date whatever
   today is ("Dec 31, 2027"), follow the locale ("18 Jun 2025", "09:41" in
   en_GB), and carry `.notEnabled` when disabled,
-  `.imStatusBarEdge()` adds no element, and an `IMSlider` row is the native
-  slider alone (its label text and icon/text decorations add no element) —
+  `.imStatusBarEdge()` adds no element, an `IMSlider` row is the native
+  slider alone (its label text and icon/text decorations add no element), and
+  an `IMCardStack` is its top card alone (the peeks add no element) — an event
+  stack offers "Swipe Right" / "Swipe Left", a bound stack offers Next and
+  Previous only where there is a card to move to (both when it wraps), and
+  Previous steps the index back at once while Next moves it after the fling —
   UIKit's own `UITextField` and `UISlider` accessibility loads only while an
   assistive technology runs, so for a field they read the label the bridge
   sets and the field's text, and a slider is listed with no label or value);
@@ -202,6 +215,19 @@ Layout of `Tests/iOSMtrlsTests/`:
   `UIHostingController` subclass remembers the window from `viewDidAppear`
   during one harness render and goes back in as its root, since the harness
   takes the view out of the window after rendering);
+  the bound card stack's index math (`CardStackWindowTests`: the window at an
+  index, steps stopping at the ends unless wrapping, how a change between two
+  windows reads, and the identity rule — a card coming back or going round
+  takes a fresh identity, and `testNoIdentityIsEverDrawnTwice` walks eight
+  deck shapes through 300 steps with the stack's own bookkeeping replayed
+  outside the view); the bound stack stepping in real time
+  (`CardStackMotionTests`: solid-colour cards hosted in swift-snapshot-testing's
+  off-screen window, the second hosted-window user after `FocusTests`, with
+  real-time run-loop pumping so animations and completions play out — after
+  Next then Previous at several timings, a fling then Previous, a
+  three-card deck with and without wrapping, and a one-deep step right and
+  back, the stack's centre shows the top card at rest; about 30 s of suite
+  time);
   `.imStatusBarEdge()` adds no inset (`ScrollEdgeTests`: a scroll view's
   content starts at the 62 pt safe-area top with and without it, laid out in
   swift-snapshot-testing's off-screen window — the soft edge itself is drawn
@@ -215,7 +241,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   `IMTabsBuilder`
   statement forms (`if`, `if`/`else`, `switch`, `for`, `if #available`);
   compile-level `IMListRow`/`IMToolbar` single-trailing-closure call shapes
-  pinned by resolved generic type (`TrailingClosureSlotTests`); `IMCalendar`'s
+  pinned by resolved generic type, and `IMReorderableRowList`'s (a lone
+  trailing closure is the content, skipping the defaulted `actions:`, and a
+  trailing closure after `actions:` is the content too)
+  (`TrailingClosureSlotTests`); `IMCalendar`'s
   call shapes — `(month:selection:)`, a lone trailing closure as `markers`,
   and `(month:selection:markers:onLongPress:)` (`CalendarTests`); the row recipe
   (`RowPaddingTests`: 22 pt above and below the text of a custom row (64 pt for

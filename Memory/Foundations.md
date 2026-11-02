@@ -2,19 +2,19 @@
 scope: Design tokens (IMTheme statics + overridable IMTokens, including the typography roles), the inverted-layering signature aesthetic, and the IMPageHeader/IMSectionHeader typographic headers
 globs:
   - Sources/Foundations/**
-keywords: [severityLabel, imStatusBarEdge, ScrollEdge.swift, status bar, scroll edge effect, soft edge, safeAreaBar, scrollEdgeEffectStyle, bar-less screen, row recipe, rowVerticalPadding, rowInsets, titleBarInsets, IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
-updated: 2026-11-01
+keywords: [IMSurfaceFill, solid, frosted, IMTheme.Frosted, frosted edge, frosted highlight, frosted secondaryText, blurRadius, FrostedShadow, IMTheme.ActionGrid, tileHeight, severityLabel, imStatusBarEdge, ScrollEdge.swift, status bar, scroll edge effect, soft edge, safeAreaBar, scrollEdgeEffectStyle, bar-less screen, row recipe, rowVerticalPadding, rowInsets, titleBarInsets, IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, CardModifier, separator, Spacing, Radius, Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+updated: 2026-11-02
 ---
 
 # Foundations
 
-Design tokens and the signature inverted-layering aesthetic for iOSMtrls. Ten files, all under `Sources/Foundations/`: `Theme.swift`, `Tokens.swift`, `Elevation.swift`, `Hairline.swift`, `SurfaceStyle.swift`, `Semantic.swift`, `Motion.swift`, `ScrollEdge.swift` (the status-bar scroll edge), and the two typographic headers `PageHeader.swift` and `SectionHeader.swift`.
+Design tokens and the signature inverted-layering aesthetic for iOSMtrls. Eleven files, all under `Sources/Foundations/`: `Theme.swift`, `Tokens.swift`, `Elevation.swift`, `Hairline.swift`, `SurfaceStyle.swift`, `SurfaceFill.swift`, `Semantic.swift`, `Motion.swift`, `ScrollEdge.swift` (the status-bar scroll edge), and the two typographic headers `PageHeader.swift` and `SectionHeader.swift`.
 
 ## Two-tier token system (the central architecture)
 
 Tokens split into two tiers with different override rules:
 
-1. **Signature tokens — locked `IMTheme` statics** (`Theme.swift`). The aesthetic point of the library; NOT themable. Includes: `Surface` (inverted white/black), `Shadow` (two-layer recipe), `selectionRing`, `separator`, `hairlineWidth`, `Text`/`Icon` colors, the press recipe (`press`, `Press`, `neutralFill`), and the modal-`Overlay` treatment. `IMTheme` is a plain `enum` namespace (Apple's `UIFont.TextStyle` / `UIColor.systemBackground` pattern) — every member is a `static let`/`static var`.
+1. **Signature tokens — locked `IMTheme` statics** (`Theme.swift`). The aesthetic point of the library; NOT themable. Includes: `Surface` (inverted white/black), `Frosted` (the frosted-surface recipe), `Shadow` (two-layer recipe), `selectionRing`, `separator`, `hairlineWidth`, `Text`/`Icon` colors, the press recipe (`press`, `Press`, `neutralFill`), the modal-`Overlay` treatment, and `ActionGrid.tileHeight`. `IMTheme` is a plain `enum` namespace (Apple's `UIFont.TextStyle` / `UIColor.systemBackground` pattern) — every member is a `static let`/`static var`.
 
 2. **Style tokens — overridable `IMTokens` struct** (`Tokens.swift`), flowing through the SwiftUI environment. `IMTokens` and every nested group are `Sendable, Equatable` (`Semantic`, `Spacing`, `Radius`, `Typography` are also `Hashable`; `Motion` and `IMTokens` itself stop at `Equatable` because SwiftUI's `Animation` is only `Equatable`), so SwiftUI can tell an unchanged token set from a changed one when an `.imTokens { }` transform re-runs and skip invalidating every token reader below it. Includes: `semantic` tints, `spacing` scale, `radius`, `input` metrics, `typography` roles, `motion`. A consumer re-tunes them per app or per subtree; every primitive keeps the signature look because the signature tokens stay locked.
 
@@ -60,7 +60,9 @@ Every elevation is TWO stacked `.shadow()` calls (near + far) so the cast feels 
 
 Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this rather than hand-rolling `.shadow().shadow()`. `IMTheme.Shadow.near/.far` are read directly only by the elevation modifier.
 
-**Elevated treatment (full recipe):** fill + two-layer shadow + **dark-mode-only hairline**, fused into one internal helper `.imElevatedSurface<S: InsettableShape>(_ shape:, elevation: = .low)` (`Hairline.swift`, via `ElevatedSurfaceModifier`). It draws `shape` filled with `IMTheme.Surface.primary` and carrying `.imElevation(elevation)` as the receiver's **background**, then overlays a `IMTheme.selectionRing` `strokeBorder` at `hairlineWidth` on top **only when `colorScheme == .dark`**. `CardModifier` (Card.swift), `IMFilledButtonBody` (Buttons.swift), and `IMToolbarButton` (Toolbar.swift) all call `.imElevatedSurface(...)` and supply no surface fill of their own, so none of them re-derive the order or carry a `colorScheme` read. This hairline is CONDITIONAL on dark mode — it is NOT drawn in light mode, where the shadow alone separates the surface. (Sheet, Banner, FAB, Alert, Toast, ActionGridButton, Avatar, ChipGroup draw UNCONDITIONAL hairlines via `.imHairline`.)
+**Elevated treatment (full recipe):** fill + two-layer shadow + hairline, fused into one internal helper `.imElevatedSurface<S: InsettableShape>(_ shape:, elevation: = .low, fill: IMSurfaceFill = .solid)` (`Hairline.swift`, via `ElevatedSurfaceModifier`, which switches on `fill`). **Solid:** it draws `shape` filled with `IMTheme.Surface.primary` and carrying `.imElevation(elevation)` as the receiver's **background**, then overlays a `IMTheme.selectionRing` `strokeBorder` at `hairlineWidth` on top **only when `colorScheme == .dark`**. **Frosted:** the background is a `ZStack` of the private `FrostedShadow` (the elevation shadow outside the shape only, below), `IMBackdropBlur(radius: Frosted.blurRadius)` clipped to `shape` (not hit-testable), and `shape.fill(Frosted.fill)`; the overlay is a `Frosted.edge` `strokeBorder` at `hairlineWidth` in **both** modes, in place of the dark-mode `selectionRing`. `CardModifier` (Card.swift), `IMFilledButtonBody` (Buttons.swift), and `IMToolbarButton` (Toolbar.swift) all call `.imElevatedSurface(...)` and supply no surface fill of their own, so none of them re-derive the order or carry a `colorScheme` read; the card and filled buttons pass their `fill` through, the toolbar button stays solid. Whatever a caller puts in its own `.background` before the helper (the filled buttons' press wash) sits above either fill. The solid hairline is CONDITIONAL on dark mode — it is NOT drawn in light mode, where the shadow alone separates the surface. (Sheet, Banner, FAB, Alert, Toast, ActionGridButton, Avatar, ChipGroup draw UNCONDITIONAL hairlines via `.imHairline`.)
+
+**`FrostedShadow` — the shadow outside the shape only.** A translucent fill can't cast the shadow itself (a shadow follows its caster's alpha), and a shadow under the glass would be sampled by the backdrop blur and darken it. So an opaque black copy of `shape`, inset 0.5 pt, casts `.imElevation(elevation)`, and a `.mask` of the private `OutsideOf` shape — a rect 100 pt past the frame with `shape` cut out, filled even-odd — keeps only the part outside `shape`. The inset keeps the caster's anti-aliased edge wholly inside the cut-out, so no dark fringe rings the surface. The mask draws past its frame (the shadow below a card renders, verified in `testFrostedCard`).
 
 **Rule: a shadow is cast by a shape, never by content.** SwiftUI's `.shadow` on an uncomposited view shadows every element inside it individually — glyphs and nested buttons would cast smudges onto their own card, nested filled buttons would get their shadow doubled, and the blur passes would re-render whenever the content changes (a press fade, a slider drag, a disclosure toggle). So every package surface puts its shadow on an opaque background shape — `.background { shape.fill(IMTheme.Surface.primary).imElevation(...) }` — never on the content: `imElevatedSurface`, the Sheet card, the Toast pill, and the FAB's animated lift shadow all follow it. The public `.imElevation(_:)` modifier still shadows whatever it is applied to; that is correct for `.text` on glyphs and for a bare shape, and wrong on a surface with content.
 
@@ -75,7 +77,26 @@ Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this
 - `IMTheme.hairlineWidth` = `0.5` (the shared "0.5pt outline" width).
 - `IMTheme.separator` = `Color(uiColor: .separator)` (iOS system separator color).
 - `.imHairline<S: InsettableShape>(_ shape:, color: = IMTheme.selectionRing, width: = IMTheme.hairlineWidth)` (public) overlays `shape.strokeBorder(color, lineWidth: width)` — `strokeBorder` is inside the bounds so it doesn't grow the surface. Default color is `selectionRing`; pass `color: IMTheme.separator` for divider-toned outlines. Standardizes the *unconditional* outline idiom across Sheet, IMBanner, FAB, IMAvatar, IMChipGroup so every hairline stays in lockstep.
-- `.imElevatedSurface<S: InsettableShape>(_ shape:, elevation: = .low)` (**internal**, same file) is the conditional-dark counterpart: the surface fill + shadow as background and the dark-mode-only hairline overlay, the shared elevated-surface chrome for Card / filled buttons / toolbar buttons (see the elevated-treatment recipe above).
+- `.imElevatedSurface<S: InsettableShape>(_ shape:, elevation: = .low, fill: = .solid)` (**internal**, same file) is the conditional-dark counterpart: the surface fill + shadow as background and the dark-mode-only hairline overlay (or, frosted, the blur + translucent fill + outside-only shadow and the always-on frosted edge), the shared elevated-surface chrome for Card / filled buttons / toolbar buttons (see the elevated-treatment recipe above).
+
+## Surface fill — `IMSurfaceFill` (`SurfaceFill.swift`) and `IMTheme.Frosted`
+
+`IMSurfaceFill` (`.solid` / `.frosted`; `Sendable, Hashable`) is how an elevated surface paints its shape. It is a parameter, not an environment value: `.imCard(fill:)` and the filled button styles (`IMPrimaryButtonStyle(elevation:fill:)`, `.imPrimary(elevation:fill:)`, and the secondary forms) take it, default `.solid`, and pass it to `imElevatedSurface`, so cards and filled buttons draw frosted identically. `SurfaceFill.swift` holds only the enum (no preview).
+
+- `.solid` — the standard opaque `Surface.primary` surface with the dark-mode `selectionRing` hairline.
+- `.frosted` — glass for surfaces over artwork or photos: pure Gaussian blur (no tint, no saturation boost) under a translucent fill, a light edge in both modes, and the shadow outside the shape only (recipe above). Size, radius, padding, and press feedback are unchanged; a `.flat` (nested) card still draws nothing whatever its fill.
+
+`IMTheme.Frosted` (signature-locked, `Theme.swift`) holds the recipe and the colors content on the glass uses:
+
+| Member | Value |
+|---|---|
+| `fill` | `Surface.primary`, translucent — white 0.6 light / black 0.5 dark (a dynamic `UIColor` over the resolved `systemBackground`). At 0.6 the light glass stays light enough over near-black art that `Text.primary`, `secondaryText`, and a dark accent on `highlight` hold 4.5:1, and a dark accent glyph on the fill 3:1. At 0.5 text can still hold 4.5:1 (with secondary text in `Text.primary`), but the Music scene's on-state accent glyph falls to 2.4:1 over the darkest cover |
+| `edge` | white 0.6 light / white 0.15 dark (private `adaptiveWhite(dark:light:)`) |
+| `highlight` | white 0.5 light / white 0.12 dark — a lifted row (the playing track) |
+| `secondaryText` | `#2C2C2E` light / `#D1D1D6` dark — darker/lighter than `Text.secondary` so it holds contrast on the glass |
+| `blurRadius` | 24 |
+
+Primary text on frosted is the ordinary `Text.primary`. The snapshot renderer doesn't draw the blur, so `testFrostedCard` / `testFrostedButtons` show the fill and edge over the crisp gradient of `FrostedCardPreviewContent` (Card.swift) / `FrostedButtonsPreviewContent` (Buttons.swift).
 
 ## Surface style nesting — `IMSurfaceStyle` (`SurfaceStyle.swift`)
 
@@ -96,6 +117,8 @@ This file also defines the static `EdgeInsets` presets. Each is defined *as* its
 Sub-enums for roles with multiple variants; flat statics for one-offs.
 
 - `Surface` { `.primary`, `.page` }
+- `Frosted` { `fill`, `edge`, `highlight`, `secondaryText`, `blurRadius` 24 } — the frosted surface (above).
+- `ActionGrid` { `tileHeight` 76 } — the fixed height of every `IMActionGridButton`, public so a view placed around a grid row (a card sitting exactly where a menu's top row sits) reads the real metric (`Actions.md`).
 - `Text` { `.primary` = `Color.primary`, `.secondary` = `Color.secondary` }
 - `Icon` { `.muted` = `.secondary`, `.disabled` = `.secondary.opacity(0.5)` }
 - `Shadow` { `.near`, `.far`, `.textNear`, `.textFar` }
@@ -108,7 +131,7 @@ Sub-enums for roles with multiple variants; flat statics for one-offs.
 - `Motion` { `snapSpring` (resp 0.32, damp 0.86), `presentSpring` (0.35, 0.85), `modalSpring` (0.42, 0.86), `overlayFade` (easeInOut 0.18), `pressFade` (easeOut 0.12), `selectionFade` (easeInOut 0.15), `dismissThreshold` 60, `dismissThresholdCompact` 30 }.
 - Flat one-offs: `selectionRing`, `separator`, `destructive`/`success`/`warning` (also exposed inside `Semantic`), `press`, `neutralFill` (= `Color.primary.opacity(0.08)`, same recipe as `press` but a resting fill, not a transient hit overlay), `hairlineWidth` (0.5), `selectionRingWidth` (= `hairlineWidth * 3` = 1.5), `rowVerticalPadding` (22 — the row recipe's top and bottom padding: the space a 64 pt row leaves around one line of `rowTitle` text, so a one-line text row is 64 pt and taller content makes a taller row). Plus the static func `controlForeground(enabled:role:semantic:)` (internal — the shared glyph-color cascade, above).
 
-Note: `Semantic`, `Spacing`, `Radius`, `Typography`, `Motion` are mirrored as overridable structs inside `IMTokens`. The flat color one-offs (`Surface`, `Shadow`, `selectionRing`, `separator`, `Text`, `Icon`, press recipe, `Overlay`, `hairlineWidth`, `rowVerticalPadding`) are NOT in `IMTokens` — they're signature-locked.
+Note: `Semantic`, `Spacing`, `Radius`, `Typography`, `Motion` are mirrored as overridable structs inside `IMTokens`. The flat color one-offs (`Surface`, `Frosted`, `Shadow`, `selectionRing`, `separator`, `Text`, `Icon`, press recipe, `Overlay`, `hairlineWidth`, `rowVerticalPadding`, `ActionGrid.tileHeight`) are NOT in `IMTokens` — they're signature-locked.
 
 ## `IMSemantic` — the canonical status axis (`Semantic.swift`)
 

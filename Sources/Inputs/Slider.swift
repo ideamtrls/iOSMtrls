@@ -7,9 +7,10 @@ import SwiftUI
 /// Wraps `SwiftUI.Slider` with the library's spacing, typography, and icon
 /// treatment.
 ///
-/// The generic `Leading` / `Trailing` slots accept any `View` for the
-/// decorations flanking the track; each builder runs once in `init` and the
-/// slider stores the built view. Omit a side (via the no-decoration
+/// The generic `Leading` / `Trailing` slots take any decorative `View` to
+/// flank the track; each builder runs once in `init` and the slider stores
+/// the built view. Both slots are hidden from VoiceOver, so they must not
+/// hold controls (a mute or step button there can't be reached). Omit a side (via the no-decoration
 /// convenience inits) when it is unused. For the common icon/text cases use
 /// the convenience initializer that takes one `IMSliderDecoration` per side
 /// (`.icon(_)` or `.text(_)`) — it applies the fixed styling and makes the

@@ -44,6 +44,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMSurfaceStyle``
 - ``SwiftUICore/View/imSurfaceStyle(_:)``
 - ``SwiftUICore/EnvironmentValues/imSurfaceStyle``
+- ``IMSurfaceFill``
 - ``SwiftUICore/EdgeInsets/imRow``
 - ``SwiftUICore/EdgeInsets/imBlock``
 - ``SwiftUICore/EdgeInsets/imTitleBar``
@@ -57,7 +58,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 ### Actions
 
 - ``SwiftUI/ButtonStyle/imPrimary``
+- ``SwiftUI/ButtonStyle/imPrimary(elevation:fill:)``
 - ``SwiftUI/ButtonStyle/imSecondary``
+- ``SwiftUI/ButtonStyle/imSecondary(elevation:fill:)``
 - ``SwiftUI/ButtonStyle/imGhost``
 - ``IMPrimaryButtonStyle``
 - ``IMSecondaryButtonStyle``
@@ -112,6 +115,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imPanel(isPresented:title:trailing:content:)``
 - ``SwiftUICore/View/imPanelChrome(title:)``
 - ``SwiftUICore/View/imPanelChrome(title:trailing:)``
+- ``SwiftUICore/View/imArtPanelChrome(title:subtitle:isScrolled:)``
 - ``IMToolbar``
 - ``IMToolbarButton``
 - ``IMToolbarButtonSize``
@@ -122,7 +126,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 ### Layout
 
-- ``SwiftUICore/View/imCard(padding:radius:elevation:)``
+- ``SwiftUICore/View/imCard(padding:radius:elevation:fill:)``
 - ``SwiftUICore/View/imRowPadding()``
 - ``IMSection``
 - ``SwiftUI/DisclosureGroupStyle/imCard``
@@ -165,6 +169,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imSheet(item:height:title:surface:content:)``
 - ``IMSheetHeight``
 - ``IMSheetSurface``
+- ``SwiftUICore/View/imDiscardGuard(_:)``
 - ``SwiftUICore/View/imAlert(item:)``
 - ``IMAlert``
 - ``SwiftUICore/View/imActionsOverlay(isPresented:content:)``
@@ -185,6 +190,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMTagStringLabel``
 - ``IMRemoteImage``
 - ``IMRemoteImageFallback``
+- ``SwiftUICore/View/imArtBackdrop()``
+- ``SwiftUICore/View/imArtBackdrop(crossfading:)``
+- ``SwiftUICore/View/imArtText()``
 - ``IMTimeline``
 - ``IMTimelineRow``
 - ``IMTimelineDot``

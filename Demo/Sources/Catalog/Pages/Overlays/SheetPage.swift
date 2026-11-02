@@ -8,8 +8,8 @@ struct SheetPage: View {
         title: "Sheet",
         summary: "Bottom sheet over unblurred content",
         systemImage: "rectangle.bottomthird.inset.filled",
-        keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber", "title", "IMSheetSurface", "surface", "page"],
-        related: ["alert", "actionsOverlay", "banner", "panel", "socialScene"]
+        keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber", "title", "IMSheetSurface", "surface", "page", "imDiscardGuard", "discard changes"],
+        related: ["alert", "actionsOverlay", "panel", "socialScene", "musicScene"]
     ) { SheetPage() }
 
     var body: some View {
@@ -37,6 +37,9 @@ struct SheetPage: View {
             ExampleGroup("Presentation") {
                 Example("Presented by an item") {
                     OverlayDemoLauncher { ItemSheetScreen() }
+                }
+                Example("Asks before discarding") {
+                    OverlayDemoLauncher { DiscardGuardSheetScreen() }
                 }
             }
         }
@@ -67,10 +70,14 @@ struct SheetPage: View {
             "content", type: "() -> some View",
             "The sheet body. For the `item:` form the builder receives the item. Put anything that can overflow in its own `ScrollView`."
         ),
+        .init(
+            ".imDiscardGuard(_:)", type: "Bool",
+            "Inside the sheet's content. While `true`, a drag down, a tap outside or the escape gesture asks “Discard Changes?” before closing. Closing from code never asks."
+        ),
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Tap-outside carries the VoiceOver escape action (two-finger scrub), so the sheet is never a dead end. The sheet doesn't hide the content beneath it from VoiceOver, so give it a `title`: VoiceOver reads it as a heading, ahead of the sheet's content."),
+        .voiceOver("Tap-outside carries the VoiceOver escape action (two-finger scrub), so the sheet is never a dead end. The sheet doesn't hide the content beneath it from VoiceOver, so give it a `title`: VoiceOver reads it as a heading, ahead of the sheet's content. With `.imDiscardGuard(_:)` reporting changes, the escape gesture asks too, and the prompt is an alert."),
         .dynamicType("The card is a layout container: `.full` fills the screen and `.content` grows with its content up to the screen height. Taller content is clipped, so host long content in a `ScrollView`."),
         .reduceMotion("The slide-up presentation becomes a fade and the present spring softens to the gentle overlay fade. Drag-to-dismiss still tracks your finger 1:1."),
     ]
@@ -247,6 +254,55 @@ private struct ItemSheetScreen: View {
             }
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
+        }
+    }
+}
+// end example
+
+// example: Asks before discarding
+private struct Reminder: Equatable {
+    var title: String
+    var isFlagged: Bool
+}
+
+private struct DiscardGuardSheetScreen: View {
+    @State private var reminder = Reminder(title: "Water the plants", isFlagged: false)
+    @State private var draft = Reminder(title: "", isFlagged: false)
+    @State private var isEditing = false
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            VStack(spacing: IMTheme.Spacing.xs) {
+                Text(reminder.title)
+                    .font(.title2.weight(.semibold))
+                Text(reminder.isFlagged ? "Flagged" : "Not flagged")
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
+            Button("Edit Reminder") {
+                draft = reminder
+                isEditing = true
+            }
+            .buttonStyle(.imSecondary)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imSheet(isPresented: $isEditing, height: .content, title: "Edit Reminder") {
+            VStack(spacing: IMTheme.Spacing.md) {
+                VStack(spacing: 0) {
+                    IMTextField(text: $draft.title, placeholder: "Title")
+                    Toggle("Flagged", isOn: $draft.isFlagged)
+                        .toggleStyle(.imRow)
+                }
+                .imCard()
+                IMFormActions {
+                    Button("Save") {
+                        reminder = draft
+                        isEditing = false
+                    }
+                }
+            }
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .imDiscardGuard(draft != reminder)
         }
     }
 }

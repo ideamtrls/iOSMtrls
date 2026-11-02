@@ -3,20 +3,24 @@ import iOSMtrls
 
 /// Music — a music player over a library scanned at launch from the bundled
 /// `Audio/` directory. One `@Observable` `MusicModel` owns the catalog, the
-/// queue and playback, navigation, and every overlay. A `NavigationStack` on
-/// the model's `path` roots the Player and Library views (swapped instantly
-/// from the FAB); the artist and album panels push as `.imPanelChrome`
-/// panels, with the native back chip and edge swipe.
+/// queue and playback, navigation, and every overlay. The two root views,
+/// Artists and the Player, swap instantly from the FAB. Artists is a
+/// `NavigationStack` on the model's `path`, pushing the Artist and Album
+/// pages, each over its own art backdrop under `.imArtPanelChrome`, with the
+/// native back chip and edge swipe. The Player sits outside the stack,
+/// layered over it, and the stack stays mounted underneath, hidden, so a
+/// trip to the Player leaves `path` and every page as they were: Artists
+/// comes back to the same page at the same scroll position.
 ///
-/// The toast, the Queue sheet, the press-and-hold queue menu, and the
-/// `.imFloatingActions` hub attach on the stack, so they cover the pushed
-/// panels and the FAB floats above them, fading out of the way while any
-/// overlay, or its own menu, is up.
+/// The Queue sheet, the toast, the press-and-hold queue menu, and the
+/// `.imFloatingActions` hub attach on the root `ZStack`, so they cover the
+/// pushed pages and the FAB floats above them, fading out of the way while
+/// any overlay, or its own menu, is up.
 public struct MusicScene: View {
     @State private var model = MusicModel()
     @State private var fabOffset: CGSize = .zero
     /// Read once at the scene root, so the Exit tile dismisses the whole
-    /// scene. A dismiss read inside a pushed panel would pop the panel.
+    /// scene. A dismiss read inside a pushed page would pop the page.
     @Environment(\.dismiss) private var dismiss
 
     public init() {}
@@ -24,19 +28,45 @@ public struct MusicScene: View {
     public var body: some View {
         @Bindable var model = model
 
-        NavigationStack(path: $model.path) {
-            rootContent
-                .navigationDestination(for: MusicRoute.self) { route in
-                    destination(route)
-                }
-                // The root views carry their own page headers; pushed panels
-                // hide the bar again through `imPanelChrome`.
-                .toolbar(.hidden, for: .navigationBar)
+        ZStack {
+            IMTheme.Surface.page.ignoresSafeArea()
+
+            // The Artists stack stays mounted while the Player shows, hidden
+            // and out of reach, so every page in it keeps its state and
+            // scroll position for the trip back. Off, it takes no touches,
+            // and anything of it VoiceOver could still find is inert.
+            let showingArtists = model.rootView == .artists
+            NavigationStack(path: $model.path) {
+                MusicArtistsView(model: model)
+                    .navigationDestination(for: MusicRoute.self) { route in
+                        destination(route)
+                            .musicHiddenUnderPlayer(model)
+                    }
+                    // The root view carries its own page header; pushed
+                    // pages hide the bar again through `imArtPanelChrome`.
+                    .toolbar(.hidden, for: .navigationBar)
+                    .musicHiddenUnderPlayer(model)
+            }
+            .opacity(showingArtists ? 1 : 0)
+            .allowsHitTesting(showingArtists)
+            .disabled(!showingArtists)
+
+            if model.rootView == .player {
+                MusicPlayerView(model: model)
+                    // VoiceOver skips the stack beside it, including the
+                    // pages' bars, which the pages' own hiding can't reach.
+                    .accessibilityElement(children: .contain)
+                    .accessibilityAddTraits(.isModal)
+            }
         }
-        .imToast(item: $model.toast)
+        // One container, so the Player's modal trait sets aside only the
+        // stack beside it, and the FAB, outside the container, stays in reach.
+        .accessibilityElement(children: .contain)
         .imSheet(isPresented: $model.showingQueue, title: "Queue") {
             MusicQueueSheet(model: model)
         }
+        // Over the sheet, so a toast is never hidden behind it.
+        .imToast(item: $model.toast)
         .imActionsOverlay(isPresented: queueMenuPresented) {
             MusicQueueMenu(model: model)
         }
@@ -51,20 +81,7 @@ public struct MusicScene: View {
         .onDisappear { model.stop() }
     }
 
-    // MARK: - Stack root
-
-    private var rootContent: some View {
-        ZStack {
-            IMTheme.Surface.page.ignoresSafeArea()
-
-            switch model.rootView {
-            case .player:
-                MusicPlayerView(model: model)
-            case .library:
-                MusicLibraryView(model: model)
-            }
-        }
-    }
+    // MARK: - Overlays
 
     /// The queue menu is up while it has a target; dismissing it clears the
     /// target.
@@ -75,39 +92,43 @@ public struct MusicScene: View {
         )
     }
 
-    // MARK: - Pushed panels
+    // MARK: - Pushed pages
 
-    /// The artist's albums or an album's tracks, each dressed with
-    /// `.imPanelChrome`. Routes are only pushed once the scan has landed.
+    /// The Artist and Album pages; each dresses itself with
+    /// `.imArtPanelChrome`.
     @ViewBuilder
     private func destination(_ route: MusicRoute) -> some View {
-        if let catalog = model.catalog {
-            switch route {
-            case .artist(let id):
-                if let artist = catalog.artist(id) {
-                    MusicArtistPanelContent(
-                        catalog: catalog,
-                        onOpenAlbum: { model.path.append(.album($0.id)) },
-                        onLongPress: { model.queueMenuTarget = $0 }
-                    )
-                    .imPanelChrome(title: artist.name)
-                }
-            case .album(let id):
-                if let album = catalog.album(id) {
-                    MusicAlbumPanelContent(
-                        catalog: catalog,
-                        album: album,
-                        currentTrackID: model.currentTrack?.id,
-                        onPlayTrack: { track in
-                            let tracks = catalog.tracks(in: album)
-                            model.play(tracks, from: tracks.firstIndex(of: track) ?? 0)
-                        },
-                        onLongPress: { model.queueMenuTarget = $0 }
-                    )
-                    .imPanelChrome(title: album.title)
-                }
-            }
+        switch route {
+        case .artist(let id):
+            MusicArtistPage(artistID: id, model: model)
+        case .album(let id):
+            MusicAlbumPage(albumID: id, model: model)
         }
+    }
+}
+
+// MARK: - Under the Player
+
+private extension View {
+    /// Takes a page of the Artists stack out of VoiceOver while the Player
+    /// covers it: its content, and its scroll bars, which UIKit draws. The
+    /// navigation controller hosts each page on its own, so hiding the stack
+    /// itself doesn't reach them; every page carries this.
+    func musicHiddenUnderPlayer(_ model: MusicModel) -> some View {
+        modifier(MusicHiddenUnderPlayer(model: model))
+    }
+}
+
+/// Reads the root view in its own body, so each hosted page updates when the
+/// Player shows or leaves.
+private struct MusicHiddenUnderPlayer: ViewModifier {
+    let model: MusicModel
+
+    func body(content: Content) -> some View {
+        let hidden = model.rootView != .artists
+        content
+            .accessibilityHidden(hidden)
+            .scrollIndicators(hidden ? .never : .automatic)
     }
 }
 

@@ -54,6 +54,10 @@ struct StepperPage: View {
         .init("range", type: "ClosedRange<Int>", "The `in:` argument. Lowest and highest allowed value."),
         .init("step", type: "Int", default: "1", "How much each tap adds or subtracts."),
         .init(
+            "accessibilityLabel", type: "String?", default: "nil",
+            "Names the −/+ control for VoiceOver when the label is a custom view. The string init uses its title."
+        ),
+        .init(
             "label", type: "@ViewBuilder () -> some View",
             "The generic form replacing the string title with any view, such as a `Label`. Built once in `init`."
         ),
@@ -64,7 +68,7 @@ struct StepperPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The string form reads “Guests, 2, adjustable”; swipe up or down to change it. The `@ViewBuilder` form doesn't name the stepper, so add `.accessibilityLabel` to your label content."),
+        .voiceOver("The string form reads “Guests, 2, adjustable”; swipe up or down to change it. The `@ViewBuilder` form names the −/+ control with `accessibilityLabel`; hide the custom label with `.accessibilityHidden(true)` so the row reads once."),
         .dynamicType("The title uses the headline style and wraps; the value readout keeps monospaced digits. At accessibility sizes the minus and plus buttons move under the title, aligned with its leading edge. The row grows with the text."),
         .reduceMotion("No motion. Buttons are the system stepper."),
     ]
@@ -165,8 +169,9 @@ private struct IconLabelStepper: View {
     @State private var cups = 2
 
     var body: some View {
-        IMStepper(value: $cups, in: 0...10) {
+        IMStepper(value: $cups, in: 0...10, accessibilityLabel: "Coffee") {
             Label("Coffee", systemImage: "cup.and.saucer")
+                .accessibilityHidden(true)
         }
         .imCard()
     }

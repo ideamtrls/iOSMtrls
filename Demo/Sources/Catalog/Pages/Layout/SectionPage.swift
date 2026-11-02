@@ -8,7 +8,7 @@ struct SectionPage: View {
         title: "Section",
         summary: "A titled group: header, card or flat block, footer",
         systemImage: "rectangle.grid.1x2",
-        keywords: ["IMSection", "group", "header", "footer", "card", "flat", "inset", "settings"],
+        keywords: ["IMSection", "group", "header", "footer", "card", "flat", "rows", "inset", "settings"],
         related: ["card", "sectionHeader", "listRow", "disclosure"]
     ) { SectionPage() }
 
@@ -40,9 +40,18 @@ struct SectionPage: View {
             }
 
             ExampleGroup("Content") {
+                Example("Rows") {
+                    // example: Rows
+                    IMSection("Notifications", footer: "Email digest sends one summary a day.", style: .rows) {
+                        Toggle("Push alerts", isOn: .constant(true))
+                        Toggle("Email digest", isOn: .constant(false))
+                    }
+                    .toggleStyle(.imRow)
+                    // end example
+                }
                 Example("With a footer") {
                     // example: With a footer
-                    IMSection("Privacy", footer: "Analytics never include project names.") {
+                    IMSection("Privacy", footer: "Analytics never include project names.", style: .rows) {
                         Toggle("Share usage data", isOn: .constant(false))
                             .toggleStyle(.imRow)
                     }
@@ -69,16 +78,12 @@ struct SectionPage: View {
             ExampleGroup("Composition") {
                 Example("Rows with dividers") {
                     // example: Rows with dividers
-                    IMSection("Team") {
-                        VStack(spacing: 0) {
-                            Text("Ada Lovelace")
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, IMTheme.Spacing.sm)
-                            IMDivider()
-                            Text("Grace Hopper")
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                                .padding(.vertical, IMTheme.Spacing.sm)
-                        }
+                    IMSection("Team", style: .rows) {
+                        Text("Ada Lovelace")
+                            .imRowPadding()
+                        IMDivider(inset: IMTheme.Spacing.lg)
+                        Text("Grace Hopper")
+                            .imRowPadding()
                     }
                     // end example
                 }
@@ -97,11 +102,11 @@ struct SectionPage: View {
         ),
         .init(
             "style", type: "IMSection.Style", default: ".card",
-            "`.card` wraps the content in `.imCard(padding:)` with the block inset. `.flat` puts it on a full-bleed `IMTheme.Surface.primary` fill with no corners or shadow, like a list row."
+            "`.card` wraps block content in `.imCard(padding:)` with the block inset. `.flat` puts it on a full-bleed `IMTheme.Surface.primary` fill with no corners or shadow, like a list row. `.rows` stacks rows bare in a bare `.imCard()` that adds no padding, since each row brings the row recipe."
         ),
         .init(
             "elevation", type: "IMElevation", default: ".low",
-            "The card's shadow, passed to `.imCard(elevation:)`. `.none` draws a flat card (fill and radius kept; dark mode keeps its hairline). The `.flat` style ignores it."
+            "The card's shadow for `.card` and `.rows`, passed to `.imCard(elevation:)`. `.none` draws a flat card (fill and radius kept; dark mode keeps its hairline). The `.flat` style ignores it."
         ),
         .init(
             "inset", type: "Bool", default: "true",
@@ -140,7 +145,7 @@ private struct FlatNotifications: View {
 // example: Notifications / Card
 private struct CardNotifications: View {
     var body: some View {
-        IMSection("Notifications", inset: false) {
+        IMSection("Notifications", style: .rows, inset: false) {
             Toggle("Email digest", isOn: .constant(true))
                 .toggleStyle(.imRow)
         }
@@ -174,8 +179,20 @@ private struct CardAbout: View {
 }
 // end example
 
+/// The display name as a block, or as a row (`isRow`, padded by the row
+/// recipe) for the `.rows` style.
 private struct AccountFields: View {
+    var isRow = false
+
     var body: some View {
+        if isRow {
+            fields.imRowPadding()
+        } else {
+            fields
+        }
+    }
+
+    private var fields: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
             Text("Display name")
                 .font(.footnote)
@@ -201,7 +218,7 @@ private struct SectionPlayground: View {
                 style: style.value,
                 inset: isInset
             ) {
-                AccountFields()
+                AccountFields(isRow: style == .rows)
             }
             .padding(.vertical, style == .flat ? IMTheme.Spacing.md : 0)
             .background(style == .flat ? IMTheme.Surface.primary : .clear)
@@ -225,7 +242,11 @@ private struct SectionPlayground: View {
                 "    \(extraArguments.joined(separator: ",\n    "))"
                 ") {"
             }
-            "    // content"
+            if style == .rows {
+                "    // rows"
+            } else {
+                "    // content"
+            }
             "}"
         }
     }
@@ -234,17 +255,19 @@ private struct SectionPlayground: View {
         var arguments: [String] = []
         if hasFooter { arguments.append("footer: \"Changes take effect at next sign-in.\"") }
         if style == .flat { arguments.append("style: .flat") }
+        if style == .rows { arguments.append("style: .rows") }
         if !isInset { arguments.append("inset: false") }
         return arguments
     }
 
     enum Style: CaseIterable {
-        case card, flat
+        case card, flat, rows
 
         var title: String {
             switch self {
             case .card: "Card"
             case .flat: "Flat"
+            case .rows: "Rows"
             }
         }
 
@@ -252,6 +275,7 @@ private struct SectionPlayground: View {
             switch self {
             case .card: .card
             case .flat: .flat
+            case .rows: .rows
             }
         }
     }

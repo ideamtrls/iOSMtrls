@@ -5,7 +5,8 @@ import SwiftUI
 // content card with a drag handle that slides up from the bottom, optionally
 // titled under the handle; downward drag-to-dismiss shares
 // `.imActionsOverlay`'s dismiss-threshold token. Tap outside the card also
-// dismisses.
+// dismisses. `.imDiscardGuard(_:)` inside the content makes those three
+// gestures ask "Discard Changes?" while the content has unsaved changes.
 //
 // Attach `.imSheet(...)` to your scene-root view so the card rides the bottom
 // edge of the screen and the tap-catcher covers the full surface — attaching
@@ -72,6 +73,10 @@ extension View {
     /// either nil or non-nil for its whole presentation; switching rebuilds
     /// the content and resets its state.
     ///
+    /// To ask before a drag, a tap outside or the escape gesture throws
+    /// away unsaved changes, apply ``SwiftUICore/View/imDiscardGuard(_:)``
+    /// inside the content.
+    ///
     /// ```swift
     /// .imSheet(isPresented: $showsHelp, height: .content, title: "Help") {
     ///     ScrollView { … }
@@ -100,6 +105,9 @@ extension View {
     /// different `id` while the sheet is up swaps its content in place with
     /// fresh view state, so per-item `@State` never carries over. Attach to
     /// your scene-root view so the card spans the full screen edge-to-edge.
+    /// To ask before a drag, a tap outside or the escape gesture throws
+    /// away unsaved changes, apply ``SwiftUICore/View/imDiscardGuard(_:)``
+    /// inside the content.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
@@ -113,6 +121,39 @@ extension View {
         @ViewBuilder content: @escaping (Item) -> C
     ) -> some View {
         modifier(IMItemSheetModifier(item: item, height: height, title: title, surface: surface, sheetContent: content))
+    }
+
+    /// Apply inside an `.imSheet`'s content. While `hasChanges` is true, a drag
+    /// past the dismiss threshold, a tap outside the card, or the VoiceOver
+    /// escape gesture leaves the sheet up: the card settles back and an alert
+    /// asks "Discard Changes?" (Discard Changes / Keep Editing). Closing the
+    /// sheet from code never asks. Outside a sheet it does nothing.
+    ///
+    /// ```swift
+    /// .imSheet(isPresented: $editing, title: "Edit Reminder") {
+    ///     ReminderForm(draft: $draft)
+    ///         .imDiscardGuard(draft != reminder)
+    /// }
+    /// ```
+    ///
+    /// The guard reports to the nearest enclosing sheet only, so a sheet's
+    /// changes never make a sheet beneath it ask.
+    public func imDiscardGuard(_ hasChanges: Bool) -> some View {
+        // ORed into the subtree's value (`transformPreference`), the way
+        // `IMOverlayActivePreferenceKey` composes, so several guards in one
+        // sheet's content ask while any of them has changes.
+        transformPreference(IMDiscardGuardKey.self) { $0 = $0 || hasChanges }
+    }
+}
+
+/// `true` while any `.imDiscardGuard(_:)` in a sheet's content reports unsaved
+/// changes. Read and reset by the sheet presenter on its card's content, so it
+/// never reaches an enclosing sheet.
+struct IMDiscardGuardKey: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
     }
 }
 
@@ -164,16 +205,25 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
 }
 
 /// The sheet presentation both drivers share: preference report, tap-outside
-/// catcher, card, drag-dismiss, and the present/dismiss motion.
+/// catcher, card, drag-dismiss, the discard prompt, and the present/dismiss
+/// motion.
 private struct IMSheetPresenter<C: View>: ViewModifier {
     let isPresented: Bool
     let height: IMSheetHeight
     let title: String?
     let surface: IMSheetSurface
-    let onDismiss: () -> Void
+    /// Closes the sheet. Main-actor isolated so the discard prompt's
+    /// Discard Changes action can call it.
+    let onDismiss: @MainActor () -> Void
     let sheetContent: () -> C
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// What the content's `.imDiscardGuard(_:)` reports: whether a gesture
+    /// asks before it closes the sheet.
+    @State private var hasChanges = false
+    /// The "Discard Changes?" alert, while it's up.
+    @State private var discardPrompt: IMAlert.Item?
 
     // Drag-handle capsule metrics — sized to read as the system sheet
     // grabber so the affordance is instantly familiar.
@@ -207,8 +257,8 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
                             // same dismissal, since the tap target is invisible
                             // to assistive tech.
                             Color.clear
-                                .imTapCatcher { onDismiss() }
-                                .accessibilityAction(.escape) { onDismiss() }
+                                .imTapCatcher { requestDismiss() }
+                                .accessibilityAction(.escape) { requestDismiss() }
                                 .transition(.opacity)
 
                             // `sheetCard` is the direct child of the `if`, which
@@ -223,10 +273,15 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
                                 // a content-sized sheet within the screen.
                                 contentMaxHeight: proxy.size.height
                             )
+                            // With changes, a drag past the threshold asks
+                            // instead of closing, so the card springs home
+                            // under the prompt rather than staying where the
+                            // finger let go.
                             .imDragDismiss(
                                 direction: .down,
                                 threshold: tokens.motion.dismissThreshold,
-                                onDismiss: { onDismiss() }
+                                springsBack: hasChanges,
+                                onDismiss: { requestDismiss() }
                             )
                             // Slides up from the bottom under normal motion;
                             // straight cross-dissolve under Reduce Motion.
@@ -240,6 +295,42 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
                     .animation(tokens.motion.resolved(tokens.motion.modalSpring, reduceMotion: reduceMotion), value: isPresented)
                 }
             }
+            // However the sheet closes, it opens clean next time, and the
+            // prompt never outlives it.
+            .onChange(of: isPresented) { _, presented in
+                if !presented {
+                    hasChanges = false
+                    discardPrompt = nil
+                }
+            }
+            // After the sheet's overlay, so the prompt covers the card. The
+            // alert blocks input, so neither the catcher nor the drag can act
+            // under it.
+            .imAlert(item: $discardPrompt)
+    }
+
+    /// The one dismissal the catcher, the escape action and the drag share:
+    /// closes the sheet, or, while the content reports changes, asks first.
+    private func requestDismiss() {
+        guard hasChanges else {
+            onDismiss()
+            return
+        }
+        let dismiss = onDismiss
+        discardPrompt = IMAlert.Item(
+            title: "Discard Changes?",
+            message: "Your changes won't be saved.",
+            confirm: .init(label: "Discard Changes", role: .destructive) { dismiss() },
+            cancel: .init(label: "Keep Editing")
+        )
+    }
+
+    /// The caller's content, with its `.imDiscardGuard(_:)` read here and
+    /// reset, so it never reaches an enclosing sheet.
+    private var guardedContent: some View {
+        sheetContent()
+            .onPreferenceChange(IMDiscardGuardKey.self) { hasChanges = $0 }
+            .transformPreference(IMDiscardGuardKey.self) { $0 = false }
     }
 
     private func sheetCard(topInset: CGFloat, bottomInset: CGFloat, contentMaxHeight: CGFloat) -> some View {
@@ -262,10 +353,10 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
                 .padding(.top, tokens.spacing.sm)
 
             if let title {
-                sheetContent()
+                guardedContent
                     .modifier(IMSheetTitleBar(title: title, surface: surface))
             } else {
-                sheetContent()
+                guardedContent
             }
         }
         // Content clears the keyboard when it's up (bottomInset == keyboard

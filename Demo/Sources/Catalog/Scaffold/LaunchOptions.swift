@@ -13,6 +13,8 @@ import Foundation
 ///   `OverlayDemoLauncher` opens its screen, a `catalogAutoPresent` view
 ///   shows its overlay.
 /// - `-catalogShowsCode YES` — start every example's Code disclosure open.
+/// - `-shopFillsCheckout YES` — the Shop scene's Checkout opens with its
+///   form already filled in.
 ///
 /// Targets match case-insensitively. Release builds ignore all of them.
 @MainActor
@@ -26,6 +28,15 @@ enum LaunchOptions {
     static var showsCode: Bool {
         #if DEBUG
         UserDefaults.standard.bool(forKey: "catalogShowsCode")
+        #else
+        false
+        #endif
+    }
+
+    /// `-shopFillsCheckout YES`: the Shop's Checkout starts filled in.
+    static var shopFillsCheckout: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "shopFillsCheckout")
         #else
         false
         #endif

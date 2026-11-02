@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The five realistic scenes, listed last in the sidebar. Picking one
+/// The six realistic scenes, listed last in the sidebar. Picking one
 /// presents the scene full-screen (`CatalogRoot`); each scene's own Exit
 /// tile brings you back.
 enum ShowcasePages {
@@ -17,9 +17,9 @@ enum ShowcasePages {
             id: "musicScene",
             category: .showcase,
             title: "Music",
-            summary: "A player, a library, and a real queue",
+            summary: "Artists, albums and a player over the art",
             systemImage: "play.circle.fill",
-            keywords: ["music", "player", "card stack", "slider", "segmented control", "queue", "reorder", "scene"]
+            keywords: ["music", "player", "art backdrop", "frosted", "slider", "queue", "reorder", "scene"]
         ) { MusicScene() },
         ComponentEntry(
             id: "photosScene",
@@ -37,6 +37,14 @@ enum ShowcasePages {
             systemImage: "calendar",
             keywords: ["events", "month", "panel", "toast", "empty state", "scene"]
         ) { CalendarScene() },
+        ComponentEntry(
+            id: "shopScene",
+            category: .showcase,
+            title: "Shop",
+            summary: "A coffee shop with a bag, checkout, and orders",
+            systemImage: "bag.fill",
+            keywords: ["shop", "store", "coffee", "quick add", "bag", "checkout", "orders", "carousel", "chip group", "stepper", "swipeable row", "timeline", "scene"]
+        ) { ShopScene() },
         ComponentEntry(
             id: "accountScene",
             category: .showcase,

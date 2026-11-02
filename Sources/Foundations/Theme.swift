@@ -31,6 +31,55 @@ public enum IMTheme {
         })
     }
 
+    // MARK: - Frosted surface
+
+    /// The frosted surface recipe — `IMSurfaceFill.frosted` on `.imCard(fill:)`
+    /// and the filled button styles — and the colors content on it uses. A
+    /// frosted surface blurs what's behind it at `blurRadius`, lays `fill`
+    /// over the blur, and outlines itself with `edge`; its shadow falls
+    /// outside the shape only.
+    public enum Frosted {
+        /// The glass tint over the blur: `Surface.primary`, translucent —
+        /// white at 0.6 in light mode, black at 0.5 in dark mode. The light
+        /// fill keeps `Text.primary`, `secondaryText` and dark accents on
+        /// `highlight` at 4.5:1 or better even over near-black art.
+        public static let fill = Color(uiColor: UIColor { trait in
+            UIColor.systemBackground.resolvedColor(with: trait)
+                .withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.5 : 0.6)
+        })
+
+        /// The hairline outlining a frosted surface, in both modes: white at
+        /// 0.6 in light mode, white at 0.15 in dark mode. It takes the place
+        /// of the solid surface's dark-mode `selectionRing` hairline.
+        public static let edge = adaptiveWhite(dark: 0.15, light: 0.6)
+
+        /// A lifted row on a frosted surface (the playing track): white at
+        /// 0.5 in light mode, white at 0.12 in dark mode, over the surface's
+        /// own fill.
+        public static let highlight = adaptiveWhite(dark: 0.12, light: 0.5)
+
+        /// Secondary text on a frosted surface — darker than
+        /// `Text.secondary` in light mode (`#2C2C2E`) and lighter in dark mode
+        /// (`#D1D1D6`), so it holds its contrast over the tinted glass.
+        public static let secondaryText = Color(uiColor: UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(red: 209/255, green: 209/255, blue: 214/255, alpha: 1)
+                : UIColor(red: 44/255, green: 44/255, blue: 46/255, alpha: 1)
+        })
+
+        /// Backdrop blur radius under a frosted surface, in points. Pure
+        /// Gaussian (`IMBackdropBlur`), with no tint or saturation boost.
+        public static let blurRadius: CGFloat = 24
+
+        /// A white color whose alpha is trait-adaptive. Shared by `edge` and
+        /// `highlight`.
+        private static func adaptiveWhite(dark: Double, light: Double) -> Color {
+            Color(uiColor: UIColor { $0.userInterfaceStyle == .dark
+                ? UIColor.white.withAlphaComponent(dark)
+                : UIColor.white.withAlphaComponent(light) })
+        }
+    }
+
     // MARK: - Text
 
     public enum Text {
@@ -276,6 +325,17 @@ public enum IMTheme {
     /// control adds its own height on top. Fixed, like the title-bar insets:
     /// spacing overrides move a row's sides, not this.
     public static let rowVerticalPadding: CGFloat = 22
+
+    // MARK: - Action grid
+
+    /// Fixed metrics of the action grid (`IMActionGrid`, `IMActionGridButton`).
+    public enum ActionGrid {
+        /// The height of every `IMActionGridButton` tile, so grid rows stay
+        /// even whatever their labels. Fixed: it doesn't grow with text size.
+        /// Public so a view placed around a grid row (a card that must sit
+        /// exactly where a menu's top row sits) reads the real metric.
+        public static let tileHeight: CGFloat = 76
+    }
 
     // MARK: - Motion
 

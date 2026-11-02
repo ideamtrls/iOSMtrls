@@ -2,13 +2,13 @@
 scope: The XcodeGen-driven demo catalog app — the split-view browser, CatalogCategory/ComponentEntry registry, the ComponentPage scaffold (preview, playground, examples with source-region code, parameters, accessibility, related), stage layouts, the overlay demo host, inspection controls, debug launch arguments, and project generation.
 globs:
   - Demo/**
-keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, ActionsPages, ShowcasePages, ComponentPage, ExampleGroup, Example, ExamplePair, StagePair, flat and card pair, Surfaces group, example region, "// example:", "// end example", SourceRegions, "#filePath", folder reference, CodeBlock, Playground, PlaygroundRow, CodeBuilder, imRowPadding, hand-built rows, FoundationsRowTable, swiftLiteral, ComponentParameter, ParameterTable, AccessibilityNote, RelatedLinks, openEntry, Stage, StageLayout, floating, fullBleed, wide, fill, pageGutter, flat code region, leading icon column, no stage box, PageSection, OverlayDemoLauncher, catalogAutoPresent, catalogTarget, IMOverlayActivePreferenceKey, InspectionMenu, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogPresent, catalogShowsCode, Showcase, URLCache, XcodeGen, project.yml, app icon, adding a component page]
-updated: 2026-11-01
+keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, ActionsPages, ShowcasePages, ComponentPage, ExampleGroup, Example, ExamplePair, StagePair, flat and card pair, Surfaces group, example region, "// example:", "// end example", SourceRegions, "#filePath", folder reference, CodeBlock, Playground, PlaygroundRow, CodeBuilder, imRowPadding, hand-built rows, FoundationsRowTable, swiftLiteral, ComponentParameter, ParameterTable, AccessibilityNote, RelatedLinks, openEntry, Stage, StageLayout, floating, fullBleed, wide, fill, pageGutter, flat code region, leading icon column, no stage box, PageSection, OverlayDemoLauncher, catalogAutoPresent, catalogTarget, IMOverlayActivePreferenceKey, InspectionMenu, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogPresent, catalogShowsCode, musicStressLibrary, shopFillsCheckout, Showcase, URLCache, XcodeGen, project.yml, app icon, adding a component page]
+updated: 2026-11-02
 ---
 
 # Demo
 
-`Demo/` is the catalog app: a searchable sidebar of every component grouped by category, a documentation page per component (live preview, playground, examples with their exact code, parameters, accessibility notes, related links), and the five Showcase scenes. It reads like Apple's UIKit Catalog crossed with a Storybook docs page, and dogfoods the library wherever a library piece fits.
+`Demo/` is the catalog app: a searchable sidebar of every component grouped by category, a documentation page per component (live preview, playground, examples with their exact code, parameters, accessibility notes, related links), and the six Showcase scenes. It reads like Apple's UIKit Catalog crossed with a Storybook docs page, and dogfoods the library wherever a library piece fits.
 
 ## Layout of `Demo/Sources`
 
@@ -19,8 +19,8 @@ updated: 2026-11-01
 | `App/Inspection.swift` | inspection settings, `.catalogInspection()`, `InspectionMenu` | shared |
 | `Catalog/Scaffold/` | `CatalogCategory`, `ComponentEntry` + `CatalogRegistry`, `ComponentPage`, `Example`/`ExamplePair`/`ExampleGroup`/`Stage`/`StagePair`/`StageLayout`/`PageSection`, `OverlayDemoLauncher` + `catalogAutoPresent`, `SourceRegions`, `CodeBlock`, `Playground`/`PlaygroundRow`/`CodeBuilder`, `Reference.swift` (parameters, accessibility, related, `OpenEntryAction`), `LaunchOptions` | shared |
 | `Catalog/Pages/<Category>/` | one `<Category>Pages.swift` (the category's `entries`) + one `<Name>Page.swift` per component | that category only |
-| `Catalog/Pages/Showcase/ShowcasePages.swift` | the five scene entries | shared |
-| `Catalog/Scenes/` | the five scenes (`DemoScenes.md`) | scene work only |
+| `Catalog/Pages/Showcase/ShowcasePages.swift` | the six scene entries, in sidebar order: Social (`socialScene`), Music (`musicScene`), Photos (`photosScene`), Calendar (`calendarScene`), Shop (`shopScene`), Account (`accountScene`) | shared |
+| `Catalog/Scenes/` | the six scenes (`DemoScenes.md`) | scene work only |
 
 Category folders: `Foundations`, `Actions`, `Inputs`, `Selection`, `Navigation`, `Layout`, `Lists`, `Feedback`, `Overlays`, `DataDisplay`. Every folder has its `<Category>Pages.swift` from the start (empty `entries` except Actions), so a category's pages never touch a file outside its folder. `Foundations/FoundationsSupport.swift` holds the token-specimen helpers the Foundations previews draw with (never inside a region), including `FoundationsRowTable(_ title:)` — each subview a `.imRowPadding()` row, `IMDivider(inset: IMTheme.Spacing.lg)` between, on an edge-to-edge `Surface.primary` strip (`.fullBleed`), with an optional `IMSectionHeader` title above: the Motion token table, the Typography ramp, and the Color swatch groups.
 
@@ -38,7 +38,7 @@ Category folders: `Foundations`, `Actions`, `Inputs`, `Selection`, `Navigation`,
 
 - **`CatalogCategory`** (`Scaffold/CatalogCategory.swift`): `foundations, actions, inputs, selection, navigation, layout, lists, feedback, overlays, dataDisplay, showcase` — case order is sidebar order. Each has `title` ("Data display" — sentence case, like the section headers) and `systemImage`. `entries` switches to the category's `<Category>Pages.entries`.
 - **`ComponentEntry`** (`Scaffold/ComponentEntry.swift`): `id`, `category`, `title` (full component name, no abbreviations — also the nav title), `summary` (one line), `systemImage`, `keywords`, `related` (entry ids), and a `@ViewBuilder page:` builder (stored type-erased; `entry.page()` builds it). `Identifiable, Hashable` on `id`.
-- **Id convention**: lowerCamelCase of the title — "Button Styles" → `buttonStyles`, "Floating Action Button" → `floatingActionButton`, Showcase scenes take a `Scene` suffix so they never collide with a component ("Calendar" scene → `calendarScene`, "Photos" → `photosScene`, "Music" → `musicScene`). Pages link to related ids before those pages exist; unregistered ids are skipped by the Related section.
+- **Id convention**: lowerCamelCase of the title — "Button Styles" → `buttonStyles`, "Floating Action Button" → `floatingActionButton`, Showcase scenes take a `Scene` suffix so they never collide with a component ("Calendar" scene → `calendarScene`, "Photos" → `photosScene`, "Music" → `musicScene`, "Shop" → `shopScene`). Pages link to related ids before those pages exist; unregistered ids are skipped by the Related section.
 - **`CatalogRegistry`** (`@MainActor enum`): `all` (every category's entries in order) and `entry(id:)`. Debug asserts catch an entry listed under the wrong category and duplicate ids.
 
 ## The page scaffold — `ComponentPage`
@@ -133,6 +133,8 @@ For screenshots and page checks (ignored in Release):
 - `-catalogPresent <target>` — presents one demo once the page appears: the `OverlayDemoLauncher` (or other `catalogAutoPresent` view) whose `\.catalogTarget` matches, case-insensitively — an example title (`"Content height"`), or `preview` / `playground` for the launcher in that section. One demo per launch (`LaunchOptions.claimPresentation(for:)`). It opens the demo screen; tapping the screen's own trigger is left to the screenshot tool (e.g. `axe tap --label "Save Changes" --udid <sim>`).
 - `-catalogShowsCode YES` — every example starts with its Code disclosure open.
 - `@AppStorage` keys work as launch arguments too: `-inspection.appearance dark`, `-inspection.textSize accessibility2`, `-inspection.layoutDirection rightToLeft`.
+- `-musicStressLibrary YES` — the Music scene adds its made-up stress library to the scanned one (three more artists and a 15-song American Food album, picsum art, no audio), to check its layouts at a bigger size. `MusicModel(stressLibrary:)` reads the `UserDefaults` key as its default (in every build, like the `@AppStorage` keys), so a preview can pass `true`. Nothing extra is bundled for it.
+- `-shopFillsCheckout YES` — the Shop scene's Checkout opens with its form filled in (the sample ship-to, Ada Lovelace at 214 Van Brunt St), for walks where synthetic typing doesn't land on the simulator; without it the form opens empty and Place Order greys. `LaunchOptions.shopFillsCheckout` (DEBUG only, like the other `LaunchOptions`) feeds `ShopModel.prefillsCheckout`, and it lasts for that launch only. `xcrun simctl launch … -catalogEntry shopScene -shopFillsCheckout YES`.
 
 ```bash
 xcrun simctl launch --terminate-running-process <sim> com.ideamtrls.iosmtrls.demo -catalogEntry buttonStyles -catalogScrollTo states -catalogShowsCode YES
@@ -285,11 +287,11 @@ The catalog writes no animation code: the split view, pushes, and the full-scree
 cd Demo && xcodegen generate && open Demo.xcodeproj
 ```
 
-The target's sources are `Sources` (compiled), `Resources/Audio` (folder resource), and `Sources/Catalog/Pages` (folder resource, for example regions — new page files appear in it automatically at build time; the compiled side still needs `xcodegen generate`). The build/run workflow and the other `project.yml` facts (deployment target, signing, bundle id, device family, local-package dependency) live in `Build.md`.
+The target's sources are `Sources` (compiled), `Resources/Audio` and `Resources/Artists` (folder resources: the Music scene's MP3s as `Demo.app/Audio/`, and its artist photos as `Demo.app/Artists/<artist id>.jpg`), and `Sources/Catalog/Pages` (folder resource, for example regions — new page files appear in it automatically at build time; the compiled side still needs `xcodegen generate`). The build/run workflow and the other `project.yml` facts (deployment target, signing, bundle id, device family, local-package dependency) live in `Build.md`.
 
 **App icon:** `Demo/Sources/Assets.xcassets` holds the `AppIcon.appiconset` — an appearance-aware set of three 1024×1024 PNGs: `iOS-Light.png` (default/light), `iOS-Dark.png` (dark), and `iOS-Tinted-Dark.png` (tinted), wired via the `luminosity` appearances in `Contents.json`. XcodeGen emits `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon` for the app target by default and picks the catalog up from the `Sources` tree automatically, so no `project.yml` change is needed. To swap the icon, replace the three 1024×1024 PNGs (the Light variant should be opaque; Dark/Tinted variants may carry alpha).
 
 ## See also
-- `DemoScenes.md` — the five Showcase scenes and the rules they share.
+- `DemoScenes.md` — the six Showcase scenes and the rules they share.
 - `Conventions.md` — the motion policy the catalog follows.
 - `Build.md` — building/running the package and Demo (XcodeGen, simulators, motion grep).

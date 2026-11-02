@@ -96,15 +96,16 @@ scene-root view, not to a sub-component.
 | | `IMElevation`, `.imElevation(_:)` | The two-layer drop-shadow levels: `none`, `low`, `medium`, and `text`. |
 | | `.imHairline(_:color:width:)` | The 0.5 pt outline stroke shared by every surface. |
 | | `IMSurfaceStyle`, `.imSurfaceStyle(_:)` | Elevated or flat surface treatment, so nested surfaces never stack shadows. |
+| | `IMSurfaceFill`, `IMTheme.Frosted` | Solid or frosted surface fill: frosted is glass over artwork, with its own edge, highlight, and secondary-text colors. |
 | | `IMSemantic` | The shared info, success, warning, and destructive axis. |
 | | `IMPageHeader`, `IMSectionHeader` | Screen titles and sentence-case section headers that stay legible over blur. |
 | | `.imStatusBarEdge()` | The system's soft scroll edge under the status bar, for a screen with no top bar. |
 | | `imInstantSwitch(_:)`, `.imCrossfade(value:)` | The two app-facing motion primitives: an instant root swap and a Reduce Motion-aware crossfade. |
-| Actions | `.imPrimary`, `.imSecondary`, `.imGhost` | Button styles: filled surface buttons and a label-only ghost. |
+| Actions | `.imPrimary`, `.imSecondary`, `.imGhost` | Button styles: filled surface buttons, solid or frosted, and a label-only ghost. |
 | | `IMIconButton` | Bare SF Symbol button with a full-size tap target and an optional badge. |
 | | `IMCardButton`, `IMCardActionRow` | Icon-and-count actions inside a card, and the row that lays them out. |
 | | `IMFloatingActionButton`, `.imFloatingActions` | The draggable floating action button and the scene hub that presents its menu. |
-| | `IMActionGrid`, `IMActionGridRow`, `IMActionGridButton` | The bottom-anchored menu of action tiles, in rows of 2, 3, or 4. |
+| | `IMActionGrid`, `IMActionGridRow`, `IMActionGridButton` | The bottom-anchored menu of action tiles, in rows of 2, 3, or 4, each tile `IMTheme.ActionGrid.tileHeight` tall. |
 | | `IMFormActions` | The Save and Delete button row that closes a form sheet. |
 | Inputs | `IMTextField`, `IMSecureField`, `IMSearchField`, `IMTextEditor` | Single-line, password, search, and multiline text inputs. |
 | | `IMFieldLabel` | Micro-label above an input that can't label itself. |
@@ -116,10 +117,11 @@ scene-root view, not to a sub-component.
 | | `IMCalendar` | Month grid with today, selection, and event markers. |
 | | `IMSelectionMark`, `.imSelectionCheck(_:)` | Corner checkmark for a selectable photo or album tile. |
 | Navigation | `.imPanel`, `.imPanelChrome` | Styled native navigation pushes with a floating title bar. |
+| | `.imArtPanelChrome` | Panel chrome over art: the back chip beside a title and subtitle, on a dark frosted strip once scrolled. |
 | | `IMToolbar`, `IMToolbarButton` | Top action strip of round surface chips. |
 | | `IMTabs` | In-page tab strip that switches content. |
 | | `IMPageIndicator` | Dot strip for paged content. |
-| Layout | `.imCard()` | The floating surface: fill, radius, two-layer shadow. |
+| Layout | `.imCard()` | The floating surface: fill, radius, two-layer shadow; `fill: .frosted` for glass over artwork. |
 | | `.imRowPadding()` | The one row recipe every row uses: 16 pt sides, 22 pt above and below the content. One line of text makes a 64 pt row; taller content makes a taller row. |
 | | `IMSection` | Titled group with a card or flat content block and an optional footer. |
 | | `.disclosureGroupStyle(.imCard)` | Expandable card. |
@@ -142,6 +144,7 @@ scene-root view, not to a sub-component.
 | | `IMBadge`, `.imBadge` | Dot or count badge. |
 | | `IMTag` | Tinted status or category pill. |
 | | `IMRemoteImage` | Cached async image with a fallback. |
+| | `.imArtBackdrop`, `.imArtText` | Heavy, saturated blur of art behind a screen, and the white text that sits on it. |
 | | `IMTimeline` | Vertical rail of timeline entries. |
 | | `IMCardStack` | Stack of swipeable cards. |
 | | `IMCarousel` | Horizontal pager that shows the neighboring cards. |
@@ -193,9 +196,9 @@ Each component has a documentation page:
 
 An inspection menu on every page switches the whole app's appearance (light or dark), text size
 (including the accessibility sizes), and layout direction (right-to-left), so any page can be
-checked under each setting. The sidebar's **Showcase** section presents five realistic scenes
-built entirely from the library, each full screen: a social feed, a sign-in flow, a photo
-gallery, a calendar planner, and a music player.
+checked under each setting. The sidebar's **Showcase** section presents six realistic scenes
+built entirely from the library, each full screen: a social feed, a music player, a photo
+gallery, a calendar planner, a coffee shop, and a sign-in flow.
 
 The Xcode project is generated from `Demo/project.yml` with
 [XcodeGen](https://github.com/yonaskolb/XcodeGen) and is not checked in:

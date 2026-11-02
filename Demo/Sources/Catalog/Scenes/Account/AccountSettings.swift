@@ -2,8 +2,8 @@ import SwiftUI
 import iOSMtrls
 
 /// Margin's settings: the account, notifications, theme, privacy, storage,
-/// and version, each an `AccountRowGroup` (a section header over a card of
-/// bare rows), then Sign Out.
+/// and version, each an `IMSection(style: .rows)` (a section header over a
+/// card of bare rows), then Sign Out.
 struct AccountSettings: View {
     @Bindable var model: AccountModel
 
@@ -23,7 +23,7 @@ struct AccountSettings: View {
     }
 
     private var accountGroup: some View {
-        AccountRowGroup("Account") {
+        IMSection("Account", style: .rows, inset: false) {
             LabeledContent("Email", value: model.email)
             LabeledContent("Plan", value: "Free")
         }
@@ -31,9 +31,11 @@ struct AccountSettings: View {
     }
 
     private var notificationsGroup: some View {
-        AccountRowGroup(
+        IMSection(
             "Notifications",
-            footer: "Mentions only keeps alerts to replies and mentions of you."
+            footer: "Mentions only keeps alerts to replies and mentions of you.",
+            style: .rows,
+            inset: false
         ) {
             Toggle("Push alerts", isOn: $model.pushAlerts)
             Toggle("Email digest", isOn: $model.emailDigest)
@@ -43,7 +45,7 @@ struct AccountSettings: View {
     }
 
     private var readingGroup: some View {
-        AccountRowGroup("Reading") {
+        IMSection("Reading", style: .rows, inset: false) {
             IMMenuPicker(
                 "Reader font",
                 selection: $model.readerFont,
@@ -54,9 +56,11 @@ struct AccountSettings: View {
     }
 
     private var privacyGroup: some View {
-        AccountRowGroup(
+        IMSection(
             "Privacy",
-            footer: "A private account shares your highlights only with friends you approve."
+            footer: "A private account shares your highlights only with friends you approve.",
+            style: .rows,
+            inset: false
         ) {
             Toggle("Private account", isOn: $model.privateAccount)
             Toggle("Show activity", isOn: $model.showActivity)
@@ -67,7 +71,7 @@ struct AccountSettings: View {
     /// The bar's label and readout are the storage row: what's used, of how
     /// much.
     private var storageGroup: some View {
-        AccountRowGroup("Storage") {
+        IMSection("Storage", style: .rows, inset: false) {
             ProgressView(value: 0.42) {
                 Text("Used")
             } currentValueLabel: {
@@ -78,7 +82,7 @@ struct AccountSettings: View {
     }
 
     private var aboutGroup: some View {
-        AccountRowGroup("About") {
+        IMSection("About", style: .rows, inset: false) {
             LabeledContent("Version", value: "1.0 (42)")
         }
         .labeledContentStyle(.imRow)

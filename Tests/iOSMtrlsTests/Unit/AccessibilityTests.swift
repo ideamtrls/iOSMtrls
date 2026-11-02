@@ -332,6 +332,99 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(elements.contains { $0.traits.contains(.header) })
     }
 
+    // MARK: - Sheet discard guard
+
+    /// An unchanged sheet closes on the escape gesture, without asking.
+    func testUnchangedSheetClosesOnEscape() throws {
+        let box = ChoiceBox(true)
+        let host = hosted(Self.draftSheet(box, hasChanges: false))
+        try escape(in: host)
+        let closed = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in MainActor.assumeIsolated { !box.value } },
+            object: nil
+        )
+        wait(for: [closed], timeout: 2)
+    }
+
+    /// With changes, the escape gesture leaves the sheet up and asks
+    /// "Discard Changes?" with its two buttons.
+    func testChangedSheetAsksBeforeClosing() throws {
+        let box = ChoiceBox(true)
+        let host = hosted(Self.draftSheet(box, hasChanges: true))
+        let elements = try promptAfterEscape(in: host)
+        XCTAssertTrue(box.value)
+        XCTAssertTrue(elements.contains { $0.label == "Discard Changes?" })
+        let buttons = elements.filter { $0.traits.contains(.button) }.compactMap(\.label)
+        XCTAssertTrue(buttons.contains("Keep Editing"))
+        XCTAssertTrue(buttons.contains("Discard Changes"))
+    }
+
+    /// A titled sheet on the page surface asks too: the guard reports
+    /// through the title bar.
+    func testTitledPageSheetAsksBeforeClosing() throws {
+        let box = ChoiceBox(true)
+        let host = hosted(
+            Color.clear.imSheet(
+                isPresented: Binding(get: { box.value }, set: { box.value = $0 }),
+                title: "Checkout",
+                surface: .page
+            ) {
+                Text("Draft")
+                    .imDiscardGuard(true)
+            }
+        )
+        XCTAssertTrue(accessibilityElements(in: host).contains { $0.label == "Checkout" })
+        let elements = try promptAfterEscape(in: host)
+        XCTAssertTrue(box.value)
+        XCTAssertTrue(elements.contains { $0.label == "Discard Changes?" })
+    }
+
+    /// Keep Editing takes the prompt away and leaves the sheet up.
+    func testKeepEditingKeepsTheSheet() throws {
+        let box = ChoiceBox(true)
+        let host = hosted(Self.draftSheet(box, hasChanges: true))
+        let keep = try XCTUnwrap(promptAfterEscape(in: host).first { $0.label == "Keep Editing" })
+        XCTAssertEqual(keep.object.accessibilityActivate(), true)
+        let labels = accessibilityElements(in: host) { elements in
+            !elements.contains { $0.label == "Discard Changes?" }
+        }.map(\.label)
+        XCTAssertTrue(box.value)
+        XCTAssertFalse(labels.contains("Discard Changes?"))
+        XCTAssertFalse(labels.contains("Keep Editing"))
+        XCTAssertFalse(labels.contains("Discard Changes"))
+        XCTAssertTrue(labels.contains("Draft"))
+    }
+
+    /// Discard Changes closes the sheet.
+    func testDiscardChangesClosesTheSheet() throws {
+        let box = ChoiceBox(true)
+        let host = hosted(Self.draftSheet(box, hasChanges: true))
+        let discard = try XCTUnwrap(promptAfterEscape(in: host).first { $0.label == "Discard Changes" })
+        XCTAssertEqual(discard.object.accessibilityActivate(), true)
+        let closed = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in MainActor.assumeIsolated { !box.value } },
+            object: nil
+        )
+        wait(for: [closed], timeout: 2)
+    }
+
+    // MARK: - Art panel chrome
+
+    /// The art chrome's back chip reads "Back", and its title is a heading.
+    func testArtPanelChromeBackAndHeader() {
+        let elements = accessibilityElements(of:
+            Color.clear.imArtPanelChrome(
+                title: "Street Fight",
+                subtitle: "American Food · 3 songs · 11 min",
+                isScrolled: false
+            )
+        )
+        XCTAssertTrue(elements.contains { $0.label == "Back" })
+        let title = elements.first { $0.label == "Street Fight" }
+        XCTAssertNotNil(title)
+        XCTAssertTrue(title?.traits.contains(.header) ?? false)
+    }
+
     // MARK: - Chip group
 
     /// A single-choice group marks only the chosen chip as selected.
@@ -566,6 +659,39 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(elements.map { $0.object is UISlider }, [true], "\(elements.map(\.label))")
     }
 
+    // MARK: - Stepper
+
+    // The native stepper is a UIKit `UIStepper` that, like the slider,
+    // reports its name, value and adjustable trait only while an assistive
+    // technology runs, so hostless it is one element with none of them.
+    // These pin what the row adds around it, and that a custom label takes
+    // `accessibilityLabel:`.
+
+    /// A custom label hidden from VoiceOver adds no element: the row is the
+    /// stepper alone, which `accessibilityLabel` names.
+    func testHiddenCustomLabelLeavesTheStepperAlone() {
+        let elements = accessibilityElements(of:
+            IMStepper(value: .constant(2), in: 1...9, accessibilityLabel: "Kenya Gatomboya, 500 g") {
+                HStack {
+                    Image(systemName: "bag")
+                    Text("Kenya Gatomboya")
+                }
+                .accessibilityHidden(true)
+            }
+        )
+        XCTAssertEqual(elements.map { $0.object is UIStepper }, [true], "\(elements.map(\.label))")
+    }
+
+    /// The string form's title stays a text element ahead of the stepper,
+    /// which the title also names.
+    func testStringStepperListsItsTitleThenTheStepper() {
+        let elements = accessibilityElements(of:
+            IMStepper("Guests", value: .constant(2), in: 1...12)
+        )
+        XCTAssertEqual(elements.map { $0.object is UIStepper }, [false, true], "\(elements.map(\.label))")
+        XCTAssertEqual(elements.first?.label, "Guests")
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(
@@ -628,6 +754,53 @@ final class AccessibilityTests: XCTestCase {
             .frame(width: 200, height: 200)
     }
 
+    /// A sheet of "Draft", presented while `box` holds `true` and guarded
+    /// by `hasChanges`.
+    private static func draftSheet(_ box: ChoiceBox<Bool>, hasChanges: Bool) -> some View {
+        Color.clear.imSheet(isPresented: Binding(get: { box.value }, set: { box.value = $0 })) {
+            Text("Draft")
+                .imDiscardGuard(hasChanges)
+        }
+    }
+
+    /// Performs the escape gesture on the sheet in `host`. The sheet's escape
+    /// action sits on its tap-outside catcher, the one element with no
+    /// label. Hostless, escape from the "Draft" element or the hosting view
+    /// doesn't walk to it (UIKit's accessibility runs only under an
+    /// assistive technology), so the gesture goes to the catcher itself.
+    private func escape(in host: UIViewController) throws {
+        let elements = accessibilityElements(in: host)
+        XCTAssertTrue(elements.contains { $0.label == "Draft" })
+        let catcher = try XCTUnwrap(elements.first { $0.label == nil })
+        XCTAssertTrue(catcher.object.accessibilityPerformEscape())
+    }
+
+    /// Escapes the sheet in `host` and returns its elements once the
+    /// "Discard Changes?" prompt is listed.
+    private func promptAfterEscape(in host: UIViewController) throws -> [Element] {
+        try escape(in: host)
+        return accessibilityElements(in: host) { elements in
+            elements.contains { $0.label == "Discard Changes?" }
+        }
+    }
+
+    /// Re-renders `host` until its elements satisfy `condition`, for up to
+    /// two seconds, and returns the last elements read: a presentation that
+    /// state drives lands on a later update.
+    private func accessibilityElements(
+        in host: UIViewController,
+        until condition: ([Element]) -> Bool
+    ) -> [Element] {
+        let deadline = Date.now.addingTimeInterval(2)
+        var elements = accessibilityElements(in: host)
+        while !condition(elements), Date.now < deadline {
+            RunLoop.main.run(until: Date.now.addingTimeInterval(0.05))
+            render(host)
+            elements = accessibilityElements(in: host)
+        }
+        return elements
+    }
+
     /// The names of an element's custom actions.
     private func actionNames(of element: Element) -> Set<String> {
         Set(element.object.accessibilityCustomActions?.map(\.name) ?? [])
@@ -662,20 +835,36 @@ final class AccessibilityTests: XCTestCase {
         let object: NSObject
     }
 
-    /// Hosts `view` in the snapshot harness's off-screen window — the tests
-    /// run hostless, and the text fields' UIKit bridge needs a window — and
-    /// collects every element VoiceOver can land on, in order.
+    /// Every element VoiceOver can land on in `view`, in order, hosted by
+    /// `hosted(_:)`.
     private func accessibilityElements<V: View>(of view: V) -> [Element] {
+        accessibilityElements(in: hosted(view))
+    }
+
+    /// Hosts `view` and renders it once in the snapshot harness's off-screen
+    /// window — the tests run hostless, and the text fields' UIKit bridge
+    /// needs a window. The host stays live, so a test can act on it and read
+    /// its elements again.
+    private func hosted<V: View>(_ view: V) -> UIViewController {
         let host = UIHostingController(rootView:
             view.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         )
+        render(host)
+        return host
+    }
+
+    /// Renders `host` once in the snapshot harness's off-screen window.
+    private func render(_ host: UIViewController) {
         let rendered = expectation(description: "rendered")
         Snapshotting<UIViewController, UIImage>
             .image(on: SnapshotDevice.config)
             .snapshot(host)
             .run { _ in rendered.fulfill() }
         wait(for: [rendered], timeout: 10)
+    }
 
+    /// Collects every element VoiceOver can land on in `host`, in order.
+    private func accessibilityElements(in host: UIViewController) -> [Element] {
         var elements: [Element] = []
         func collect(_ object: NSObject) {
             // UIKit's own text-field accessibility loads only while an
@@ -690,10 +879,10 @@ final class AccessibilityTests: XCTestCase {
                 ))
                 return
             }
-            // UIKit's slider accessibility loads only under an assistive
-            // technology too, so a hostless slider is listed with no label
-            // or value.
-            if object.isAccessibilityElement || object is UISlider {
+            // UIKit's slider and stepper accessibility loads only under an
+            // assistive technology too, so a hostless slider or stepper is
+            // listed with no label or value.
+            if object.isAccessibilityElement || object is UISlider || object is UIStepper {
                 elements.append(Element(
                     label: object.accessibilityLabel,
                     value: object.accessibilityValue,

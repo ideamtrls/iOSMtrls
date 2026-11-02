@@ -19,48 +19,120 @@ extension View {
     }
 
     /// Paint the elevated-surface chrome shared by `CardModifier`,
-    /// `IMFilledButtonBody`, and `IMToolbarButton` around the receiver: a
-    /// `IMTheme.Surface.primary` fill of `shape` carrying the two-layer
-    /// `.imElevation` shadow as the background, and a dark-mode-only
-    /// `IMTheme.selectionRing` hairline overlaid on top. The conditional-dark
-    /// counterpart to `.imHairline` — light mode lets the shadow separate the
-    /// surface, so no hairline is drawn; dark mode adds it so a pure-black
-    /// card registers against the near-black page.
+    /// `IMFilledButtonBody`, and `IMToolbarButton` around the receiver, in
+    /// one of two fills:
     ///
-    /// The shadow is cast by the background shape alone, never by the
-    /// receiver: the fill is opaque, so the silhouette is identical, but the
-    /// shadow's offscreen passes cover one static shape instead of the whole
-    /// content subtree — a press fade, a text change, or an animation inside
-    /// the surface doesn't re-render the shadow.
+    /// - `.solid`: a `IMTheme.Surface.primary` fill of `shape` carrying the
+    ///   two-layer `.imElevation` shadow as the background, and a
+    ///   dark-mode-only `IMTheme.selectionRing` hairline overlaid on top. The
+    ///   conditional-dark counterpart to `.imHairline` — light mode lets the
+    ///   shadow separate the surface, so no hairline is drawn; dark mode adds
+    ///   it so a pure-black card registers against the near-black page.
+    /// - `.frosted`: the shadow cast outside `shape` only, then
+    ///   `IMBackdropBlur` at `IMTheme.Frosted.blurRadius` clipped to `shape`,
+    ///   then `IMTheme.Frosted.fill` over it, as the background; and the
+    ///   `IMTheme.Frosted.edge` hairline overlaid in both modes, in place of
+    ///   the dark-mode `selectionRing`.
+    ///
+    /// The shadow is cast by a background shape alone, never by the
+    /// receiver, so its offscreen passes cover one static shape instead of
+    /// the whole content subtree — a press fade, a text change, or an
+    /// animation inside the surface doesn't re-render the shadow. Anything
+    /// the receiver puts in its own background (a filled button's press
+    /// wash) sits above the fill in either mode.
     func imElevatedSurface<S: InsettableShape>(
         _ shape: S,
-        elevation: IMElevation = .low
+        elevation: IMElevation = .low,
+        fill: IMSurfaceFill = .solid
     ) -> some View {
-        modifier(ElevatedSurfaceModifier(shape: shape, elevation: elevation))
+        modifier(ElevatedSurfaceModifier(shape: shape, elevation: elevation, fill: fill))
     }
 }
 
-/// Fuses the three things every elevated surface does together — the fill,
-/// the `.imElevation` shadow cast from that fill, and the dark-mode-only
-/// hairline overlay — so the recipe lives in one place instead of being
-/// re-derived per primitive.
+/// Fuses the things every elevated surface does together — the fill, the
+/// `.imElevation` shadow cast from the surface's shape, and the hairline
+/// overlay — so the recipe lives in one place instead of being re-derived per
+/// primitive.
 private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
     let shape: S
     let elevation: IMElevation
+    let fill: IMSurfaceFill
     @Environment(\.colorScheme) private var colorScheme
 
+    @ViewBuilder
     func body(content: Content) -> some View {
-        content
-            .background {
-                shape
-                    .fill(IMTheme.Surface.primary)
-                    .imElevation(elevation)
-            }
-            .overlay {
-                if colorScheme == .dark {
-                    shape.strokeBorder(IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
+        switch fill {
+        case .solid:
+            content
+                .background {
+                    shape
+                        .fill(IMTheme.Surface.primary)
+                        .imElevation(elevation)
                 }
+                .overlay {
+                    if colorScheme == .dark {
+                        shape.strokeBorder(IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
+                    }
+                }
+        case .frosted:
+            content
+                .background {
+                    ZStack {
+                        FrostedShadow(shape: shape, elevation: elevation)
+                        IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                            .clipShape(shape)
+                            .allowsHitTesting(false)
+                        shape.fill(IMTheme.Frosted.fill)
+                    }
+                }
+                .overlay {
+                    shape.strokeBorder(IMTheme.Frosted.edge, lineWidth: IMTheme.hairlineWidth)
+                }
+        }
+    }
+}
+
+/// The elevation shadow of a frosted surface, outside its shape only. A
+/// translucent fill can't cast the shadow itself (a shadow follows its
+/// caster's alpha) and mustn't sit over one (the backdrop blur would sample
+/// it and darken the glass), so an opaque copy of the shape casts the shadow
+/// and everything inside the shape is masked away. The caster is inset by
+/// `casterInset` so its own anti-aliased edge falls wholly inside the masked
+/// area and leaves no dark fringe at the surface's edge.
+private struct FrostedShadow<S: InsettableShape>: View {
+    let shape: S
+    let elevation: IMElevation
+
+    /// Keeps the caster's edge 1.5 px (at 3x) inside the cut-out.
+    private static var casterInset: CGFloat { 0.5 }
+
+    var body: some View {
+        shape
+            .inset(by: Self.casterInset)
+            .fill(Color.black)
+            .imElevation(elevation)
+            .mask {
+                OutsideOf(shape: shape)
+                    .fill(style: FillStyle(eoFill: true))
             }
+            .allowsHitTesting(false)
+    }
+}
+
+/// Everything around `shape` out to `reach` points past its frame: a rect
+/// with the shape cut out (even-odd), so it masks a shadow down to the part
+/// that falls outside the shape.
+private struct OutsideOf<S: Shape>: Shape {
+    let shape: S
+
+    /// Past the farthest any elevation's shadow reaches (`.medium`'s far
+    /// layer: radius 28, 18 down).
+    private static var reach: CGFloat { 100 }
+
+    func path(in rect: CGRect) -> Path {
+        var path = Path(rect.insetBy(dx: -Self.reach, dy: -Self.reach))
+        path.addPath(shape.path(in: rect))
+        return path
     }
 }
 

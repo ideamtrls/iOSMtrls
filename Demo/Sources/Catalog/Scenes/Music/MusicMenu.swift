@@ -1,11 +1,14 @@
 import SwiftUI
 import iOSMtrls
 
-/// The FAB's actions grid: `[Library, Artist, Album]` over `[Player, Queue,
-/// Exit]`, the same rows wherever the scene stands. Library greys while the
-/// scan runs; Artist, Album and Queue grey with no current track. Artist and
-/// Album land in the Library at the current track's artist or album, with
-/// the artist under the album so Back walks up.
+/// The FAB's actions grid: the controls card over one 4-up row,
+/// `[Artists, Player, Queue, Exit]`, with the ring on the root view showing.
+/// The card is the Player's own `MusicControlsCard`; as the first row of the
+/// stock grid its bottom edge lands where `musicControlsPlacement()` puts it
+/// on the Player, so the controls don't move when the menu opens there.
+/// Artists and Player swap the root view, and the Artists stack keeps its
+/// place while the Player shows, so Artists comes back to where you were.
+/// Queue greys with no current track.
 struct MusicMenu: View {
     let model: MusicModel
     /// Dismisses the whole scene; the root reads `\.dismiss` once.
@@ -13,26 +16,20 @@ struct MusicMenu: View {
 
     var body: some View {
         IMActionGrid {
+            MusicControlsCard(model: model)
             IMActionGridRow(
-                IMActionGridButton(systemImage: "books.vertical", title: "Library") {
-                    model.switchTo(.library)
-                }
-                .disabled(model.catalog == nil),
-                IMActionGridButton(systemImage: "music.mic", title: "Artist") {
-                    if let artist = model.currentArtist {
-                        model.switchTo(.library, path: [.artist(artist.id)])
-                    }
-                }
-                .disabled(model.currentArtist == nil),
-                IMActionGridButton(systemImage: "square.stack", title: "Album") {
-                    if let album = model.currentAlbum {
-                        model.switchTo(.library, path: [.artist(album.artistID), .album(album.id)])
-                    }
-                }
-                .disabled(model.currentAlbum == nil)
-            )
-            IMActionGridRow(
-                IMActionGridButton(systemImage: "play.circle", title: "Player") {
+                IMActionGridButton(
+                    systemImage: "music.mic",
+                    title: "Artists",
+                    active: model.rootView == .artists
+                ) {
+                    model.switchTo(.artists)
+                },
+                IMActionGridButton(
+                    systemImage: "play.circle",
+                    title: "Player",
+                    active: model.rootView == .player
+                ) {
                     model.switchTo(.player)
                 },
                 IMActionGridButton(systemImage: "list.bullet", title: "Queue") {
