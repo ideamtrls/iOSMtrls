@@ -55,10 +55,11 @@ struct ShopBagView: View {
     }
 }
 
-/// One bag line: the label thumb beside the name over "500 g · Whole bean ·
-/// $82.00" (gear: the price alone), with the quantity stepper trailing. The
-/// stepper carries the line's whole name, so the label is hidden and
-/// VoiceOver reads the row once.
+/// One bag line: the label thumb beside the name over "500 g · Whole bean"
+/// and "Qty 2 · $82.00" (gear: the count line alone), with the quantity
+/// stepper trailing. The stepper shows no value, so the count line spells it
+/// out. The stepper carries the line's whole name, so the label is hidden
+/// and VoiceOver reads the row once.
 private struct BagLineRow: View {
     let line: ShopLine
     let model: ShopModel
@@ -78,20 +79,19 @@ private struct BagLineRow: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(product.name)
                             .lineLimit(2)
-                        Text(detail)
-                            .font(.caption)
-                            .foregroundStyle(IMTheme.Text.secondary)
+                        Group {
+                            if !line.detail.isEmpty {
+                                Text(line.detail)
+                            }
+                            Text("Qty \(line.quantity) · \(shopPrice(line.total))")
+                        }
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
                     }
                 }
                 .accessibilityHidden(true)
             }
         }
-    }
-
-    /// "500 g · Whole bean · $82.00"; the price alone for gear.
-    private var detail: String {
-        let price = shopPrice(line.total)
-        return line.detail.isEmpty ? price : "\(line.detail) · \(price)"
     }
 
     /// "Kenya Gatomboya, 500 g, Whole bean, $82.00"; "Hand Grinder, $95.00".
