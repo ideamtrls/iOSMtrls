@@ -1,9 +1,16 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Music scene's artwork pieces: the square art card, the cover
-/// thumbnail, and the now-playing marks — the tint, the speaker mark and the
-/// badge that carries it on an art card.
+/// The Music scene's artwork pieces: the backdrop fallback, the square art
+/// card, the cover thumbnail, and the now-playing marks — the tint, the
+/// speaker mark and the badge that carries it on an art card.
+
+// MARK: - Backdrop fallback
+
+/// What a page's art backdrop shows while its art loads, or when there's
+/// none: a dark neutral, so the white art text over it holds its contrast
+/// in both modes.
+let musicBackdropFallback = Color(white: 0.2)
 
 // MARK: - Art card
 

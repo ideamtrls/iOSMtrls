@@ -90,7 +90,7 @@ Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this
 
 | Member | Value |
 |---|---|
-| `fill` | `Surface.primary`, translucent — white 0.6 light / black 0.5 dark (a dynamic `UIColor` over the resolved `systemBackground`). At 0.6 the light glass stays light enough over near-black art that `Text.primary`, `secondaryText`, and a dark accent on `highlight` hold 4.5:1 |
+| `fill` | `Surface.primary`, translucent — white 0.6 light / black 0.5 dark (a dynamic `UIColor` over the resolved `systemBackground`). At 0.6 the light glass stays light enough over near-black art that `Text.primary`, `secondaryText`, and a dark accent on `highlight` hold 4.5:1, and a dark accent glyph on the fill 3:1. At 0.5 text can still hold 4.5:1 (with secondary text in `Text.primary`), but the Music scene's on-state accent glyph falls to 2.4:1 over the darkest cover |
 | `edge` | white 0.6 light / white 0.15 dark (private `adaptiveWhite(dark:light:)`) |
 | `highlight` | white 0.5 light / white 0.12 dark — a lifted row (the playing track) |
 | `secondaryText` | `#2C2C2E` light / `#D1D1D6` dark — darker/lighter than `Text.secondary` so it holds contrast on the glass |

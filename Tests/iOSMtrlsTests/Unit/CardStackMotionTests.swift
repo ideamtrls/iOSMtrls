@@ -41,9 +41,8 @@ final class CardStackMotionTests: XCTestCase {
         }
     }
 
-    /// Music's shapes: a three-song album with Repeat off, and with Repeat
-    /// All (wrapping). Next, then the right swipe's release path
-    /// (VoiceOver's Previous) 0.6 s later.
+    /// A three-card deck, without and with wrapping. Next, then the right
+    /// swipe's release path (VoiceOver's Previous) 0.6 s later.
     func testThreeCardDecksStepBackAfterNext() throws {
         for wraps in [false, true] {
             let stack = try HostedStack(cards: 3, index: 0, wraps: wraps)

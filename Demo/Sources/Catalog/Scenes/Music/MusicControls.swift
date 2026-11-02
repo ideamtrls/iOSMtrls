@@ -150,10 +150,22 @@ extension View {
     /// the safe-area bottom. The tile height is fixed, so the two edges stay
     /// together at every text size.
     func musicControlsPlacement() -> some View {
-        padding(.horizontal, IMTheme.Spacing.lg)
+        modifier(MusicControlsPlacement())
+    }
+}
+
+/// The placement's spacing comes from the environment's tokens, as
+/// `IMActionGrid`'s does, so the two edges stay together under an
+/// `.imTokens` override too.
+private struct MusicControlsPlacement: ViewModifier {
+    @Environment(\.imTokens) private var tokens
+
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, tokens.spacing.lg)
             .padding(
                 .bottom,
-                IMTheme.Spacing.xxl + IMTheme.ActionGrid.tileHeight + IMTheme.Spacing.md
+                tokens.spacing.xxl + IMTheme.ActionGrid.tileHeight + tokens.spacing.md
             )
     }
 }

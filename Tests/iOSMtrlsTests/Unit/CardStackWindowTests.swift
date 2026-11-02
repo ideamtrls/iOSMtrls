@@ -157,8 +157,8 @@ final class CardStackWindowTests: XCTestCase {
         XCTAssertEqual(still.nextLap, 4)
     }
 
-    /// Walks bound stacks of every shape Music and the catalog use through
-    /// a long, fixed run of steps — Next, Previous, jumps, back and forth —
+    /// Walks bound stacks of eight deck shapes — two to five cards, one to
+    /// three deep, wrapping or not — through a long, fixed run of steps — Next, Previous, jumps, back and forth —
     /// with the stack's own bookkeeping, and checks the identity rule on
     /// every render: no identity is drawn twice, so a card that comes back
     /// never meets a view of its own that is still on its way out. A card

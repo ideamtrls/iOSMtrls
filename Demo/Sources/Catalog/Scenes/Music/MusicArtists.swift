@@ -25,7 +25,7 @@ struct MusicArtistsView: View {
 
         ZStack {
             IMRemoteImage(url: backdrop?.imageURL, cornerRadius: 0) {
-                IMTheme.Surface.page
+                musicBackdropFallback
             }
             .imArtBackdrop(crossfading: backdrop?.id)
 

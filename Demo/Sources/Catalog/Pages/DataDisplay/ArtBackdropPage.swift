@@ -35,7 +35,7 @@ struct ArtBackdropPage: View {
                         .imArtText()
                     }
                     .frame(height: 220)
-                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
+                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
                     // end example
                 }
             }
@@ -100,7 +100,7 @@ private struct CoverBackdrop: View {
             }
         }
         .frame(height: 220)
-        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
+        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
     }
 }
 // end example
@@ -124,6 +124,6 @@ private struct PreviewArt: View {
             .imArtText()
         }
         .frame(height: 220)
-        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
+        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
     }
 }

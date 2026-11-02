@@ -33,7 +33,7 @@ struct MusicAlbum: Identifiable, Hashable {
 struct MusicArtist: Identifiable, Hashable {
     let id: String              // slug of the name
     let name: String
-    let imageURL: URL?          // the bundled `Artists/<id>.jpg` (nil when the app ships none)
+    let imageURL: URL?          // the bundled `Artists/<id>.jpg`, else their first album cover, else nil
     let albumIDs: [String]      // in album title order
 }
 
@@ -156,12 +156,18 @@ extension MusicCatalog {
     /// Assembles a catalog from albums and their tracks, given in any order:
     /// albums A–Z, grouped into artists A–Z by the album's artist (grouping
     /// keeps each artist's albums in title order), and the tracks in album
-    /// then track order. `artistImage` gives each artist's image by its id.
+    /// then track order. `artistImage` gives each artist's image by its id;
+    /// an artist it has none for takes their first album cover.
     init(albums: [MusicAlbum], tracks: [MusicTrack], artistImage: (_ artistID: String) -> URL?) {
         let albums = albums.sorted { isAscending($0.title, $1.title) }
         let artists = Dictionary(grouping: albums, by: \.artistID)
             .map { id, albums in
-                MusicArtist(id: id, name: albums[0].artist, imageURL: artistImage(id), albumIDs: albums.map(\.id))
+                MusicArtist(
+                    id: id,
+                    name: albums[0].artist,
+                    imageURL: artistImage(id) ?? albums.first { $0.coverURL != nil }?.coverURL,
+                    albumIDs: albums.map(\.id)
+                )
             }
             .sorted { isAscending($0.name, $1.name) }
         let byID = Dictionary(uniqueKeysWithValues: tracks.map { ($0.id, $0) })

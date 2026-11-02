@@ -169,8 +169,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   builder, and an omitted or `nil` title still resolves); the frosted fill and tile height
   (`SurfaceFillTests`: `IMTheme.Frosted.blurRadius` 24,
   `IMTheme.ActionGrid.tileHeight` 76, an `IMActionGridButton` laid out
-  exactly that tall, and a frosted card and button the size of their solid
-  forms); `IMTokens` defaults, `.imTokens`
+  exactly that tall, a frosted card and button the size of their solid
+  forms, and a frosted card nested in a solid card drawing nothing — the
+  outer card's `ImageRenderer` pixels match its bare content's, light and
+  dark); `IMTokens` defaults, `.imTokens`
   override/composition, derived insets, typography roles (`IMTheme.Typography`
   defaults, and an override reaching `IMSectionHeader`/`IMFieldLabel`/
   `IMPageHeader`/`IMListRow`/`IMTag` layout), Reduce-Motion resolvers, `IMSemantic`,
@@ -222,8 +224,8 @@ Layout of `Tests/iOSMtrlsTests/`:
   (`CardStackMotionTests`: solid-colour cards hosted in swift-snapshot-testing's
   off-screen window, the second hosted-window user after `FocusTests`, with
   real-time run-loop pumping so animations and completions play out — after
-  Next then Previous at several timings, a fling then Previous, Music's
-  three-song shapes with and without wrapping, and a one-deep step right and
+  Next then Previous at several timings, a fling then Previous, a
+  three-card deck with and without wrapping, and a one-deep step right and
   back, the stack's centre shows the top card at rest; about 30 s of suite
   time);
   `.imStatusBarEdge()` adds no inset (`ScrollEdgeTests`: a scroll view's

@@ -44,7 +44,7 @@ struct MusicArtistPage: View {
 
             ZStack {
                 IMRemoteImage(url: art(backdrop, of: artist, in: catalog), cornerRadius: 0) {
-                    IMTheme.Surface.page
+                    musicBackdropFallback
                 }
                 .imArtBackdrop(crossfading: backdrop)
 
@@ -148,6 +148,9 @@ struct MusicAlbumPage: View {
     let model: MusicModel
 
     @State private var isScrolled = false
+    /// The card's radius comes from the tokens, so the clip below rounds
+    /// with the card under an `.imTokens` override too.
+    @Environment(\.imTokens) private var tokens
 
     var body: some View {
         if let catalog = model.catalog, let album = catalog.album(albumID) {
@@ -155,7 +158,7 @@ struct MusicAlbumPage: View {
 
             ZStack {
                 IMRemoteImage(url: album.coverURL, cornerRadius: 0) {
-                    IMTheme.Surface.page
+                    musicBackdropFallback
                 }
                 .imArtBackdrop(crossfading: album.id)
 
@@ -180,8 +183,8 @@ struct MusicAlbumPage: View {
     }
 
     /// The tracks as bare rows with inset hairlines between them, in a
-    /// frosted card clipped to its corners, so the playing row's highlight
-    /// rounds with it.
+    /// frosted card clipped to the card's own corners (`.imCard`'s
+    /// `radius.lg`), so the playing row's highlight rounds with it.
     private func trackList(_ tracks: [MusicTrack]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
@@ -191,7 +194,7 @@ struct MusicAlbumPage: View {
                 MusicAlbumTrackRow(track: track, index: index, album: tracks, model: model)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
         .imCard(padding: EdgeInsets(), fill: .frosted)
     }
 }
@@ -257,13 +260,21 @@ private struct MusicAlbumTrackRow: View {
 // MARK: - Shared pieces
 
 /// Play and Shuffle, frosted, side by side at equal widths: Play plays
-/// `target` from its first song with shuffle off, Shuffle with it on.
+/// `target` from its first song with shuffle off, Shuffle with it on. At
+/// accessibility text sizes, where a half-width label would break mid-word,
+/// Shuffle stacks under Play, as rows stack their trailing content there.
 private struct MusicPlayShuffleButtons: View {
     let target: MusicQueueTarget
     let model: MusicModel
 
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
     var body: some View {
-        HStack(spacing: IMTheme.Spacing.md) {
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: IMTheme.Spacing.md))
+            : AnyLayout(HStackLayout(spacing: IMTheme.Spacing.md))
+
+        layout {
             Button {
                 model.play(target, shuffled: false)
             } label: {
