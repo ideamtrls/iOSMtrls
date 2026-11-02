@@ -117,6 +117,7 @@ scene-root view, not to a sub-component.
 | | `IMCalendar` | Month grid with today, selection, and event markers. |
 | | `IMSelectionMark`, `.imSelectionCheck(_:)` | Corner checkmark for a selectable photo or album tile. |
 | Navigation | `.imPanel`, `.imPanelChrome` | Styled native navigation pushes with a floating title bar. |
+| | `.imArtPanelChrome` | Panel chrome over art: the back chip beside a title and subtitle, on a dark frosted strip once scrolled. |
 | | `IMToolbar`, `IMToolbarButton` | Top action strip of round surface chips. |
 | | `IMTabs` | In-page tab strip that switches content. |
 | | `IMPageIndicator` | Dot strip for paged content. |
@@ -143,6 +144,7 @@ scene-root view, not to a sub-component.
 | | `IMBadge`, `.imBadge` | Dot or count badge. |
 | | `IMTag` | Tinted status or category pill. |
 | | `IMRemoteImage` | Cached async image with a fallback. |
+| | `.imArtBackdrop`, `.imArtText` | Heavy, saturated blur of art behind a screen, and the white text that sits on it. |
 | | `IMTimeline` | Vertical rail of timeline entries. |
 | | `IMCardStack` | Stack of swipeable cards. |
 | | `IMCarousel` | Horizontal pager that shows the neighboring cards. |

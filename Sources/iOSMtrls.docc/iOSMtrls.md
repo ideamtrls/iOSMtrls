@@ -115,6 +115,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imPanel(isPresented:title:trailing:content:)``
 - ``SwiftUICore/View/imPanelChrome(title:)``
 - ``SwiftUICore/View/imPanelChrome(title:trailing:)``
+- ``SwiftUICore/View/imArtPanelChrome(title:subtitle:isScrolled:)``
 - ``IMToolbar``
 - ``IMToolbarButton``
 - ``IMToolbarButtonSize``
@@ -188,6 +189,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMTagStringLabel``
 - ``IMRemoteImage``
 - ``IMRemoteImageFallback``
+- ``SwiftUICore/View/imArtBackdrop()``
+- ``SwiftUICore/View/imArtBackdrop(crossfading:)``
+- ``SwiftUICore/View/imArtText()``
 - ``IMTimeline``
 - ``IMTimelineRow``
 - ``IMTimelineDot``

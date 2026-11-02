@@ -36,11 +36,7 @@ struct IMPanelTitleBar<Trailing: View>: View {
                 .foregroundStyle(IMTheme.Text.primary)
 
             HStack {
-                IMToolbarButton(
-                    systemImage: "chevron.left",
-                    accessibilityLabel: "Back",
-                    action: onBack
-                )
+                IMPanelBackButton(action: onBack)
 
                 Spacer()
 
@@ -76,22 +72,48 @@ private struct IMPanelChromeModifier<Trailing: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            // Hide the native bar; the title bar below is the only chrome.
-            .toolbar(.hidden, for: .navigationBar)
             // The chrome paints NO background of its own — the title bar is
             // transparent, so the app's backdrop (a scene gradient, a pastel
             // substrate, the plain page surface) runs uninterrupted behind the
             // title and up behind the status bar. The destination supplies
             // whatever fill it wants.
             //
-            // The bar is hosted in a top `safeAreaBar` with a soft top scroll
-            // edge (the technique `.imSheet(title:)` uses): the destination's
-            // scroll view still starts below the bar, and its content blurs and
-            // fades under the bar and the status bar together.
+            // A soft top scroll edge (the technique `.imSheet(title:)` uses):
+            // the destination's content blurs and fades under the bar and the
+            // status bar together.
             .scrollEdgeEffectStyle(.soft, for: .top)
-            .safeAreaBar(edge: .top, spacing: 0) {
+            .imPanelBar {
                 IMPanelTitleBar(title: title, onBack: { dismiss() }) { trailing }
             }
+    }
+}
+
+// MARK: - Shared panel pieces
+
+/// The back chip every panel chrome leads with: a `.regular` toolbar chip
+/// holding `chevron.left`, read as "Back". Shared by `IMPanelTitleBar` and
+/// `IMArtPanelTitleBar` so the two chromes' back affordance can't drift.
+struct IMPanelBackButton: View {
+    let action: () -> Void
+
+    var body: some View {
+        IMToolbarButton(
+            systemImage: "chevron.left",
+            accessibilityLabel: "Back",
+            action: action
+        )
+    }
+}
+
+extension View {
+    /// The bar recipe every panel chrome shares: the native navigation bar
+    /// hidden, and `bar` hosted in a top `safeAreaBar` with no spacing, so a
+    /// scroll view in the destination starts exactly one bar height below the
+    /// status bar and scrolls under it.
+    fileprivate func imPanelBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
+        let bar = bar()
+        return toolbar(.hidden, for: .navigationBar)
+            .safeAreaBar(edge: .top, spacing: 0) { bar }
     }
 }
 
@@ -131,6 +153,157 @@ extension View {
         @ViewBuilder trailing: () -> Trailing
     ) -> some View {
         modifier(IMPanelChromeModifier(title: title, trailing: trailing))
+    }
+}
+
+// MARK: - Art panel chrome
+
+/// Opacity of the black wash in the art bar strip, over its blur.
+private let artStripWashOpacity: Double = 0.25
+
+/// Blur radius of the art bar strip — the frosted surfaces' blur.
+private let artStripBlurRadius: CGFloat = 24
+
+/// Opacity of the white hairline along the art bar strip's bottom edge.
+private let artStripHairlineOpacity: Double = 0.25
+
+/// The art panel chrome's bar: the shared back chip, then the title over the
+/// subtitle in art text, leading and one line each, padded by
+/// `tokens.titleBarInsets`. Behind it, the art bar strip fades in while
+/// `isScrolled`, covering the bar and the status bar.
+///
+/// Internal — callers style a destination with `.imArtPanelChrome(...)`,
+/// which supplies the back action from the destination's `\.dismiss`.
+struct IMArtPanelTitleBar: View {
+    let title: String?
+    let subtitle: String?
+    let isScrolled: Bool
+    let onBack: () -> Void
+
+    @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: tokens.spacing.md) {
+            IMPanelBackButton(action: onBack)
+
+            if title != nil || subtitle != nil {
+                VStack(alignment: .leading, spacing: 0) {
+                    if let title {
+                        Text(title)
+                            .font(.title3.bold())
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.footnote.weight(.medium))
+                    }
+                }
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .imArtText()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(tokens.titleBarInsets)
+        .background {
+            IMArtBarStrip()
+                .opacity(isScrolled ? 1 : 0)
+                .animation(tokens.motion.resolvedOrNil(tokens.motion.overlayFade, reduceMotion: reduceMotion), value: isScrolled)
+        }
+    }
+}
+
+/// The dark frosted strip behind a scrolled art bar: black at 0.25 over a
+/// pure blur of the content beneath, with a white hairline along its bottom
+/// edge. It reaches up through the status bar, never takes touches, and is
+/// hidden from VoiceOver.
+private struct IMArtBarStrip: View {
+    var body: some View {
+        ZStack {
+            IMBackdropBlur(radius: artStripBlurRadius)
+            Color.black.opacity(artStripWashOpacity)
+        }
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(Color.white.opacity(artStripHairlineOpacity))
+                .frame(height: IMTheme.hairlineWidth)
+        }
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Styles a navigation destination as an art panel. Applied by
+/// `.imArtPanelChrome(...)`; reads the destination's `\.dismiss` so the back
+/// chip pops the stack exactly like the system back button.
+private struct IMArtPanelChromeModifier: ViewModifier {
+    let title: String?
+    let subtitle: String?
+    let isScrolled: Bool
+
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            // The strip replaces the system's top scroll edge: content runs
+            // crisp under a transparent bar at rest, and under the strip once
+            // scrolled.
+            .scrollEdgeEffectHidden(true, for: .top)
+            .imPanelBar {
+                IMArtPanelTitleBar(
+                    title: title,
+                    subtitle: subtitle,
+                    isScrolled: isScrolled,
+                    onBack: { dismiss() }
+                )
+            }
+    }
+}
+
+extension View {
+    /// Styles this navigation destination as an iOSMtrls panel over **art**:
+    /// a screen whose background is an `imArtBackdrop()`. Hides the native
+    /// navigation bar and floats a bar in the top safe area: the panel back
+    /// chip, then — leading, beside it — the title over the subtitle in white
+    /// `imArtText()`, one line each, truncating at the tail.
+    ///
+    /// At rest the bar is transparent over the art. While `isScrolled` is
+    /// `true` a dark frosted strip fades in behind the bar and the status bar,
+    /// so the white text stays legible over whatever scrolls beneath; the
+    /// strip replaces the system's top scroll edge, which this chrome hides.
+    /// Derive `isScrolled` from your scroll view (for example with
+    /// `onScrollGeometryChange`). The fade follows Reduce Motion: the strip
+    /// appears and disappears instantly under
+    /// `\.accessibilityReduceMotion`.
+    ///
+    /// Like `.imPanelChrome(title:)`, this is a styled native navigation push:
+    /// attach it to a destination inside an enclosing `NavigationStack`. The
+    /// back chip (read as "Back") runs the destination's `\.dismiss`, and the
+    /// system owns the push, pop, and edge-swipe back. VoiceOver reads the
+    /// title as a heading.
+    ///
+    /// ```swift
+    /// AlbumPage(album)
+    ///     .imArtPanelChrome(
+    ///         title: album.title,
+    ///         subtitle: "American Food · 3 songs · 11 min",
+    ///         isScrolled: isScrolled
+    ///     )
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - title: The bar's title, or `nil` for a bar with the back chip only.
+    ///   - subtitle: A line under the title, or `nil` for none.
+    ///   - isScrolled: Whether the destination's content has scrolled under
+    ///     the bar; shows the strip.
+    public func imArtPanelChrome(
+        title: String? = nil,
+        subtitle: String? = nil,
+        isScrolled: Bool
+    ) -> some View {
+        modifier(IMArtPanelChromeModifier(title: title, subtitle: subtitle, isScrolled: isScrolled))
     }
 }
 
@@ -261,5 +434,71 @@ struct PanelPreviewContent: View {
 
 #Preview("Panel · Dark") {
     PanelPreviewContent()
+        .preferredColorScheme(.dark)
+}
+
+/// An album page under the art chrome. The renderer used by snapshot tests
+/// draws no scrolled scroll view, so `isScrolled` also offsets the content to
+/// where scrolling puts it: the cover under the bar and its strip.
+struct ArtPanelChromePreviewContent: View {
+    let isScrolled: Bool
+
+    private let gradient = LinearGradient(
+        stops: [
+            .init(color: .indigo, location: 0.0),
+            .init(color: .purple, location: 0.35),
+            .init(color: .pink,   location: 0.7),
+            .init(color: .orange, location: 1.0),
+        ],
+        startPoint: .topLeading,
+        endPoint: .bottomTrailing
+    )
+
+    private let tracks = ["Cant Sleep Crew", "Sigh Lens", "Fade To Wack"]
+
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                gradient.imArtBackdrop()
+
+                ScrollView {
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                        RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
+                            .fill(gradient)
+                            .aspectRatio(1, contentMode: .fit)
+                            .imElevation(.low)
+
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                            ForEach(tracks, id: \.self) { track in
+                                Text(track)
+                                    .font(IMTheme.Typography.rowTitle)
+                            }
+                        }
+                        .imArtText()
+                    }
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    .padding(.top, IMTheme.Spacing.md)
+                    .offset(y: isScrolled ? -240 : 0)
+                }
+            }
+            .imArtPanelChrome(
+                title: "Street Fight",
+                subtitle: "American Food · 3 songs · 11 min",
+                isScrolled: isScrolled
+            )
+        }
+    }
+}
+
+#Preview("Art Panel") {
+    ArtPanelChromePreviewContent(isScrolled: false)
+}
+
+#Preview("Art Panel · Scrolled") {
+    ArtPanelChromePreviewContent(isScrolled: true)
+}
+
+#Preview("Art Panel · Dark") {
+    ArtPanelChromePreviewContent(isScrolled: true)
         .preferredColorScheme(.dark)
 }

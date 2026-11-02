@@ -332,6 +332,23 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertFalse(elements.contains { $0.traits.contains(.header) })
     }
 
+    // MARK: - Art panel chrome
+
+    /// The art chrome's back chip reads "Back", and its title is a heading.
+    func testArtPanelChromeBackAndHeader() {
+        let elements = accessibilityElements(of:
+            Color.clear.imArtPanelChrome(
+                title: "Street Fight",
+                subtitle: "American Food · 3 songs · 11 min",
+                isScrolled: false
+            )
+        )
+        XCTAssertTrue(elements.contains { $0.label == "Back" })
+        let title = elements.first { $0.label == "Street Fight" }
+        XCTAssertNotNil(title)
+        XCTAssertTrue(title?.traits.contains(.header) ?? false)
+    }
+
     // MARK: - Chip group
 
     /// A single-choice group marks only the chosen chip as selected.
