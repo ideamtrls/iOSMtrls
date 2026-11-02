@@ -66,3 +66,46 @@ struct MusicQueueMenu: View {
         .imCard()
     }
 }
+
+// MARK: - Press and hold
+
+extension View {
+    /// Press and hold opens the queue menu on `target`, with a light tap of
+    /// haptics, and cancels the tap underneath. VoiceOver gets the menu's
+    /// actions directly: Play for artists and albums (a song's tap already
+    /// plays it), and Add to Queue.
+    func musicQueueMenu(_ target: MusicQueueTarget, model: MusicModel) -> some View {
+        modifier(MusicQueueMenuModifier(target: target, model: model))
+    }
+}
+
+private struct MusicQueueMenuModifier: ViewModifier {
+    let target: MusicQueueTarget
+    let model: MusicModel
+    /// Bumped on every hold, to fire the haptic.
+    @State private var holds = 0
+
+    func body(content: Content) -> some View {
+        content
+            // Ahead of the button's tap: a hold opens the menu and cancels
+            // the tap; a tap ends the hold early and plays or opens.
+            .highPriorityGesture(
+                LongPressGesture().onEnded { _ in
+                    holds += 1
+                    model.queueMenuTarget = target
+                }
+            )
+            .sensoryFeedback(.impact(weight: .light), trigger: holds)
+            // SwiftUI lists these actions last-first, so Add to Queue is
+            // written first for VoiceOver to offer Play, then Add to Queue.
+            .accessibilityActions {
+                Button("Add to Queue") { model.addToQueue(target) }
+                switch target {
+                case .artist, .album:
+                    Button("Play") { model.play(target) }
+                case .track:
+                    EmptyView()
+                }
+            }
+    }
+}
