@@ -5,20 +5,21 @@ import iOSMtrls
 /// `Audio/` directory. One `@Observable` `MusicModel` owns the catalog, the
 /// queue and playback, navigation, and every overlay. The two root views,
 /// Artists and the Player, swap instantly from the FAB. Artists is a
-/// `NavigationStack` on the model's `path`, pushing the artist and album
-/// panels as `.imPanelChrome` panels with the native back chip and edge
-/// swipe; the Player sits beside the stack, outside it, so a trip to the
-/// Player leaves `path` as it was and Artists comes back to the same panel.
+/// `NavigationStack` on the model's `path`, pushing the Artist and Album
+/// pages, each over its own art backdrop under `.imArtPanelChrome`, with the
+/// native back chip and edge swipe; the Player sits beside the stack,
+/// outside it, so a trip to the Player leaves `path` as it was and Artists
+/// comes back to the same page.
 ///
 /// The Queue sheet, the toast, the press-and-hold queue menu, and the
 /// `.imFloatingActions` hub attach on the root `ZStack`, so they cover the
-/// pushed panels and the FAB floats above them, fading out of the way while
+/// pushed pages and the FAB floats above them, fading out of the way while
 /// any overlay, or its own menu, is up.
 public struct MusicScene: View {
     @State private var model = MusicModel()
     @State private var fabOffset: CGSize = .zero
     /// Read once at the scene root, so the Exit tile dismisses the whole
-    /// scene. A dismiss read inside a pushed panel would pop the panel.
+    /// scene. A dismiss read inside a pushed page would pop the page.
     @Environment(\.dismiss) private var dismiss
 
     public init() {}
@@ -32,12 +33,12 @@ public struct MusicScene: View {
             switch model.rootView {
             case .artists:
                 NavigationStack(path: $model.path) {
-                    MusicLibraryView(model: model)
+                    MusicArtistsView(model: model)
                         .navigationDestination(for: MusicRoute.self) { route in
                             destination(route)
                         }
                         // The root view carries its own page header; pushed
-                        // panels hide the bar again through `imPanelChrome`.
+                        // pages hide the bar again through `imArtPanelChrome`.
                         .toolbar(.hidden, for: .navigationBar)
                 }
             case .player:
@@ -74,17 +75,17 @@ public struct MusicScene: View {
         )
     }
 
-    // MARK: - Pushed panels
+    // MARK: - Pushed pages
 
-    /// The artist and album panels; each dresses itself with
-    /// `.imPanelChrome`.
+    /// The Artist and Album pages; each dresses itself with
+    /// `.imArtPanelChrome`.
     @ViewBuilder
     private func destination(_ route: MusicRoute) -> some View {
         switch route {
         case .artist(let id):
-            MusicArtistPanel(artistID: id, model: model)
+            MusicArtistPage(artistID: id, model: model)
         case .album(let id):
-            MusicAlbumPanel(albumID: id, model: model)
+            MusicAlbumPage(albumID: id, model: model)
         }
     }
 }

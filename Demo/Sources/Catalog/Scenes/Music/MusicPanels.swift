@@ -1,184 +1,324 @@
 import SwiftUI
 import iOSMtrls
 
-/// The two panels the Library pushes: an artist and an album. Each dresses
-/// itself with `.imPanelChrome(title:)` and scrolls on its own page fill,
-/// softening under the panel bar, with the FAB's clearance at the bottom.
-/// Routes are only pushed once the scan has landed, and the catalog never
-/// changes after it, so a resolved panel stays resolved while it pops.
+/// The two pages the Artists stack pushes: an artist and an album. Each sits
+/// on its own art backdrop under `.imArtPanelChrome`, whose strip shows once
+/// the content has scrolled more than `md`, and leaves the FAB's clearance
+/// at the bottom. Routes are only pushed once the scan has landed, and the
+/// catalog never changes after it, so a resolved page stays resolved while it
+/// pops.
 
-// MARK: - Artist panel
+// MARK: - Artist page
 
-/// An artist: their avatar over "3 albums · 9 songs", Play and Shuffle over
-/// their songs, then their albums as a grid and their songs as rows.
-struct MusicArtistPanel: View {
+/// An artist: their photo full-bleed under the status bar, fading into the
+/// backdrop, with their name and counts over the fade; Play and Shuffle over
+/// their songs; then their albums as art entries. The backdrop follows the
+/// entry most in view (`MusicEntriesInView`): the photo while the hero is,
+/// then each album's cover.
+struct MusicArtistPage: View {
     let artistID: String
     let model: MusicModel
+
+    @State private var inView = MusicEntriesInView<Band>()
+    @State private var isScrolled = false
+
+    /// What the backdrop can follow: the hero, or one of the albums.
+    private enum Band: Hashable {
+        case hero
+        case album(String)
+    }
+
+    /// The hero's height, as a multiple of its width.
+    private static let heroAspect: CGFloat = 1.1
+    /// Where the name starts, as a fraction of the hero's height.
+    private static let heroTextStart: CGFloat = 0.78
+    /// The photo is opaque down to this fraction of its height, then fades
+    /// to clear at its bottom.
+    private static let heroFadeStart: CGFloat = 0.6
 
     var body: some View {
         if let catalog = model.catalog, let artist = catalog.artist(artistID) {
             let albums = catalog.albums(by: artist)
-            let tracks = catalog.tracks(by: artist)
+            let bands = [Band.hero] + albums.map { Band.album($0.id) }
+            let backdrop = inView.active ?? .hero
 
-            ScrollView {
-                VStack(spacing: IMTheme.Spacing.xl) {
-                    VStack(spacing: IMTheme.Spacing.sm) {
-                        // The panel's title already names the artist.
-                        IMAvatar(url: nil, name: artist.name, size: .lg)
-                            .accessibilityHidden(true)
-                        MusicPanelSummary(
-                            text: "\(musicCount(albums.count, "album")) · \(musicCount(tracks.count, "song"))"
-                        )
-                    }
-
-                    MusicPlayShuffleButtons(tracks: tracks, model: model)
-
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                        IMSectionHeader("Albums")
-                            .padding(.horizontal, IMTheme.Spacing.lg)
-                        MusicAlbumGrid(albums: albums, model: model)
-                    }
-
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                        IMSectionHeader("Songs")
-                            .padding(.horizontal, IMTheme.Spacing.lg)
-                        VStack(spacing: 0) {
-                            ForEach(tracks) { track in
-                                MusicTrackRow(
-                                    track: track,
-                                    subtitle: catalog.album(track.albumID)?.title,
-                                    context: tracks,
-                                    model: model
-                                )
-                            }
-                        }
-                    }
+            ZStack {
+                IMRemoteImage(url: art(backdrop, of: artist, in: catalog), cornerRadius: 0) {
+                    IMTheme.Surface.page
                 }
-                .musicPanelPadding()
+                .imArtBackdrop(crossfading: backdrop)
+
+                GeometryReader { proxy in
+                    ScrollView {
+                        VStack(spacing: IMTheme.Spacing.xl) {
+                            hero(artist, in: catalog, height: proxy.size.width * Self.heroAspect)
+                                .musicBackdropEntry(.hero, order: bands, in: $inView)
+
+                            MusicPlayShuffleButtons(target: .artist(artist), model: model)
+                                .padding(.horizontal, IMTheme.Spacing.lg)
+
+                            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                                IMSectionHeader { Text("Albums").imArtText() }
+
+                                VStack(spacing: IMTheme.Spacing.xl) {
+                                    ForEach(albums) { album in
+                                        entry(album, in: catalog)
+                                            .musicBackdropEntry(.album(album.id), order: bands, in: $inView)
+                                    }
+                                }
+                            }
+                            .padding(.horizontal, IMTheme.Spacing.lg)
+                        }
+                        .padding(.bottom, musicFabClearance)
+                    }
+                    // The hero runs up under the bar and the status bar.
+                    .ignoresSafeArea(edges: .top)
+                    .musicScrolled($isScrolled)
+                }
             }
-            .background(IMTheme.Surface.page)
-            .imPanelChrome(title: artist.name)
+            .imArtPanelChrome(isScrolled: isScrolled)
+        }
+    }
+
+    /// The name (`pageTitle`) over the counts, centred in art text, starting
+    /// `heroTextStart` down a hero `height` tall, with the photo behind:
+    /// full-bleed, `height` tall, and fading out from `heroFadeStart`. The
+    /// photo hangs past the text, under what follows. Decorative: the name
+    /// over it says whose it is.
+    private func hero(_ artist: MusicArtist, in catalog: MusicCatalog, height: CGFloat) -> some View {
+        VStack(spacing: 2) {
+            Text(artist.name)
+                .font(IMTheme.Typography.pageTitle)
+                .accessibilityAddTraits(.isHeader)
+            Text(musicArtistSummary(artist, in: catalog))
+                .font(.subheadline.weight(.medium))
+        }
+        .imArtText()
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, IMTheme.Spacing.lg)
+        .padding(.top, height * Self.heroTextStart)
+        .background(alignment: .top) {
+            IMRemoteImage(url: artist.imageURL, cornerRadius: 0) {
+                Color.clear
+            }
+            .frame(height: height)
+            .mask {
+                LinearGradient(
+                    stops: [
+                        .init(color: .black, location: Self.heroFadeStart),
+                        .init(color: .clear, location: 1),
+                    ],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+        }
+    }
+
+    private func entry(_ album: MusicAlbum, in catalog: MusicCatalog) -> some View {
+        MusicArtEntry(
+            art: album.coverURL,
+            title: album.title,
+            detail: musicSongsAndLength(catalog.tracks(in: album)),
+            isPlaying: model.currentAlbum?.id == album.id,
+            target: .album(album),
+            model: model
+        ) {
+            model.path.append(.album(album.id))
+        }
+    }
+
+    /// The art behind the backdrop for `band`.
+    private func art(_ band: Band, of artist: MusicArtist, in catalog: MusicCatalog) -> URL? {
+        switch band {
+        case .hero: artist.imageURL
+        case .album(let id): catalog.album(id)?.coverURL
         }
     }
 }
 
-// MARK: - Album panel
+// MARK: - Album page
 
-/// An album: its cover over "American Food · 3 songs · 11 min", Play and
-/// Shuffle, then its tracks as numbered rows.
-struct MusicAlbumPanel: View {
+/// An album: its cover as an art card, Play and Shuffle, then its tracks in
+/// one frosted card, all over the cover's backdrop. The bar names the album
+/// over "American Food · 3 songs · 15 min".
+struct MusicAlbumPage: View {
     let albumID: String
     let model: MusicModel
+
+    @State private var isScrolled = false
 
     var body: some View {
         if let catalog = model.catalog, let album = catalog.album(albumID) {
             let tracks = catalog.tracks(in: album)
-            let length = tracks.reduce(0) { $0 + $1.durationSeconds }
 
-            ScrollView {
-                VStack(spacing: IMTheme.Spacing.xl) {
+            ZStack {
+                IMRemoteImage(url: album.coverURL, cornerRadius: 0) {
+                    IMTheme.Surface.page
+                }
+                .imArtBackdrop(crossfading: album.id)
+
+                ScrollView {
                     VStack(spacing: IMTheme.Spacing.md) {
-                        IMRemoteImage(
-                            url: album.coverURL,
-                            size: musicAlbumCoverSize,
-                            cornerRadius: IMTheme.Radius.lg,
-                            fallbackSystemImage: "music.note",
-                            accessibilityLabel: "Album cover, \(album.title)"
-                        )
-                        .imCard()
-                        MusicPanelSummary(
-                            text: [album.artist, musicCount(tracks.count, "song"), musicLengthLabel(seconds: length)]
-                                .joined(separator: " · ")
-                        )
+                        MusicArtCard(url: album.coverURL)
+                        MusicPlayShuffleButtons(target: .album(album), model: model)
+                        trackList(tracks)
                     }
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    .padding(.top, IMTheme.Spacing.md)
+                    .padding(.bottom, musicFabClearance)
+                }
+                .musicScrolled($isScrolled)
+            }
+            .imArtPanelChrome(
+                title: album.title,
+                subtitle: "\(album.artist) · \(musicSongsAndLength(tracks))",
+                isScrolled: isScrolled
+            )
+        }
+    }
 
-                    MusicPlayShuffleButtons(tracks: tracks, model: model)
+    /// The tracks as bare rows with inset hairlines between them, in a
+    /// frosted card clipped to its corners, so the playing row's highlight
+    /// rounds with it.
+    private func trackList(_ tracks: [MusicTrack]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
+                if index > 0 {
+                    IMDivider(inset: IMTheme.Spacing.lg)
+                }
+                MusicAlbumTrackRow(track: track, index: index, album: tracks, model: model)
+            }
+        }
+        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
+        .imCard(padding: EdgeInsets(), fill: .frosted)
+    }
+}
 
-                    VStack(spacing: 0) {
-                        ForEach(Array(tracks.enumerated()), id: \.element.id) { index, track in
-                            MusicTrackRow(track: track, number: index + 1, context: tracks, model: model)
-                        }
+/// A track on the album's frosted card: its number in a fixed slot, the title
+/// on one line, then the duration, at the row rule's padding. The playing row
+/// sits on the frosted highlight with the speaker mark in the number's slot
+/// and its title in the now-playing tint, and says "Now playing" to
+/// VoiceOver. A tap plays the album from this track; press and hold opens
+/// the queue menu on it.
+private struct MusicAlbumTrackRow: View {
+    let track: MusicTrack
+    /// The track's place in `album`, from 0.
+    let index: Int
+    let album: [MusicTrack]
+    let model: MusicModel
+
+    /// The number slot's width, so one- and two-digit numbers and the
+    /// speaker mark line up.
+    private static let numberWidth: CGFloat = 28
+
+    var body: some View {
+        let isCurrent = model.isCurrent(track)
+        let duration = musicTimeLabel(seconds: track.durationSeconds)
+
+        Button {
+            model.play(album, from: index)
+        } label: {
+            HStack(spacing: IMTheme.Spacing.md) {
+                Group {
+                    if isCurrent {
+                        MusicSpeakerMark()
+                    } else {
+                        Text("\(index + 1)")
+                            .font(.body.monospacedDigit())
+                            .foregroundStyle(IMTheme.Frosted.secondaryText)
                     }
                 }
-                .musicPanelPadding()
+                .frame(width: Self.numberWidth)
+
+                Text(track.title)
+                    .font(IMTheme.Typography.rowTitle)
+                    .foregroundStyle(isCurrent ? musicNowPlayingTint : IMTheme.Text.primary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(duration)
+                    .font(.caption.monospacedDigit())
+                    .foregroundStyle(IMTheme.Frosted.secondaryText)
             }
-            .background(IMTheme.Surface.page)
-            .imPanelChrome(title: album.title)
+            .imRowPadding()
+            .background(isCurrent ? IMTheme.Frosted.highlight : .clear)
+            // The gaps between the columns are part of the row too.
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(index + 1), \(track.title), \(duration)")
+        .accessibilityValue(isCurrent ? "Now playing" : "")
+        .musicQueueMenu(.track(track, context: album), model: model)
     }
 }
 
 // MARK: - Shared pieces
 
-/// The secondary line under a panel's header art.
-private struct MusicPanelSummary: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.subheadline)
-            .foregroundStyle(IMTheme.Text.secondary)
-            .multilineTextAlignment(.center)
-            .padding(.horizontal, IMTheme.Spacing.lg)
-    }
-}
-
-/// Play and Shuffle side by side in the gutter: Play starts `tracks` in
-/// order from the first, Shuffle from the first with the rest shuffled.
+/// Play and Shuffle, frosted, side by side at equal widths: Play plays
+/// `target` from its first song with shuffle off, Shuffle with it on.
 private struct MusicPlayShuffleButtons: View {
-    let tracks: [MusicTrack]
+    let target: MusicQueueTarget
     let model: MusicModel
 
     var body: some View {
         HStack(spacing: IMTheme.Spacing.md) {
             Button {
-                model.play(tracks, from: 0, shuffled: false)
+                model.play(target, shuffled: false)
             } label: {
                 Label("Play", systemImage: "play.fill")
             }
-            .buttonStyle(.imPrimary)
+            .buttonStyle(.imPrimary(fill: .frosted))
 
             Button {
-                model.play(tracks, from: 0, shuffled: true)
+                model.play(target, shuffled: true)
             } label: {
                 Label("Shuffle", systemImage: "shuffle")
             }
-            .buttonStyle(.imSecondary)
+            .buttonStyle(.imSecondary(fill: .frosted))
         }
-        .padding(.horizontal, IMTheme.Spacing.lg)
     }
 }
 
+/// "3 songs · 15 min": a list's song count and running time.
+private func musicSongsAndLength(_ tracks: [MusicTrack]) -> String {
+    let seconds = tracks.reduce(0) { $0 + $1.durationSeconds }
+    return "\(musicCount(tracks.count, "song")) · \(musicLengthLabel(seconds: seconds))"
+}
+
 private extension View {
-    /// A panel's content padding: a gap under the panel bar, and the FAB's
-    /// clearance at the bottom so the last row scrolls clear of it.
-    func musicPanelPadding() -> some View {
-        frame(maxWidth: .infinity)
-            .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, musicFabClearance)
+    /// Keeps `isScrolled` true while the scroll view's content has scrolled
+    /// more than `md`, the moment the album's cover reaches the bar.
+    func musicScrolled(_ isScrolled: Binding<Bool>) -> some View {
+        onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentOffset.y + geometry.contentInsets.top > IMTheme.Spacing.md
+        } action: { _, scrolled in
+            isScrolled.wrappedValue = scrolled
+        }
     }
 }
 
 // MARK: - Previews
 
 // Both previews scan the bundled library, as the scene does, and push the
-// panel inside a stack, where its chrome belongs.
+// page inside a stack, where its chrome belongs.
 
-#Preview("MusicArtistPanel") {
-    @Previewable @State var model = MusicModel()
+#Preview("MusicArtistPage") {
+    @Previewable @State var model = MusicModel(stressLibrary: false)
     NavigationStack {
         if let artist = model.catalog?.artists.first {
-            MusicArtistPanel(artistID: artist.id, model: model)
+            MusicArtistPage(artistID: artist.id, model: model)
         }
     }
     .task { await model.load() }
 }
 
-#Preview("MusicAlbumPanel") {
-    @Previewable @State var model = MusicModel()
+#Preview("MusicAlbumPage") {
+    @Previewable @State var model = MusicModel(stressLibrary: false)
     NavigationStack {
         if let album = model.catalog?.albums.first {
-            MusicAlbumPanel(albumID: album.id, model: model)
+            MusicAlbumPage(albumID: album.id, model: model)
         }
     }
     .task { await model.load() }
