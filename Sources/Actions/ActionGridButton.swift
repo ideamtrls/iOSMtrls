@@ -1,9 +1,9 @@
 import SwiftUI
 
 // MARK: - Layout constants (shared between the generic body and the string label view)
-
-/// Fixed tile height so grid rows stay even regardless of label length.
-private let actionGridTileHeight: CGFloat = 76
+//
+// The tile height is the public `IMTheme.ActionGrid.tileHeight` (76 pt), so
+// callers placing a view around a grid row read the real metric.
 
 /// Tile glyph size — matches `IMIconButton`'s medium glyph so icons read
 /// at one scale across grids and icon rows.
@@ -81,7 +81,7 @@ public struct IMActionGridButton<Label: View>: View {
         Button(role: role, action: action) {
             label
                 .frame(maxWidth: .infinity)
-                .frame(height: actionGridTileHeight)
+                .frame(height: IMTheme.ActionGrid.tileHeight)
                 .padding(.horizontal, actionGridLabelInset)
                 .imCard(elevation: elevation)
                 .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))

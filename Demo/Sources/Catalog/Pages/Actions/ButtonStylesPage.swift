@@ -8,8 +8,8 @@ struct ButtonStylesPage: View {
         title: "Button Styles",
         summary: "Primary, secondary, and ghost button styles",
         systemImage: "button.horizontal.top.press",
-        keywords: ["imPrimary", "imSecondary", "imGhost", "ButtonStyle", "buttonStyle", "CTA", "destructive", "disabled"],
-        related: ["iconButton", "cardButton", "formActions", "floatingActionButton", "accountScene"]
+        keywords: ["imPrimary", "imSecondary", "imGhost", "ButtonStyle", "buttonStyle", "CTA", "destructive", "disabled", "frosted", "glass", "IMSurfaceFill"],
+        related: ["iconButton", "cardButton", "formActions", "accountScene", "musicScene"]
     ) { ButtonStylesPage() }
 
     var body: some View {
@@ -43,6 +43,21 @@ struct ButtonStylesPage: View {
                     FlatGhost()
                 } card: {
                     CardGhost()
+                }
+                Example("Frosted") {
+                    // example: Frosted
+                    ZStack {
+                        IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/800"), cornerRadius: IMTheme.Radius.lg)
+                        HStack(spacing: IMTheme.Spacing.md) {
+                            Button("Play", action: play)
+                                .buttonStyle(.imPrimary(fill: .frosted))
+                            Button("Shuffle", action: shuffle)
+                                .buttonStyle(.imSecondary(fill: .frosted))
+                        }
+                        .padding(IMTheme.Spacing.lg)
+                    }
+                    .frame(height: 200)
+                    // end example
                 }
             }
 
@@ -88,8 +103,12 @@ struct ButtonStylesPage: View {
             "Picks the weight: `.imPrimary` (filled, semibold label), `.imSecondary` (filled, regular label), or `.imGhost` (label only). Applies to every `Button` below it."
         ),
         .init(
-            ".imPrimary(elevation:) / .imSecondary(elevation:)", type: "IMElevation", default: ".low",
-            "The shadow of the filled surface card. `.none` draws a flat card for a page that carries no shadows; the dark-mode hairline stays."
+            "elevation", type: "IMElevation", default: ".low",
+            "The shadow of the filled surface card, set with `.imPrimary(elevation:)` or `.imSecondary(elevation:)`. `.none` draws a flat card for a page that carries no shadows; the dark-mode hairline stays."
+        ),
+        .init(
+            "fill", type: "IMSurfaceFill", default: ".solid",
+            "The filled surface, set with `.imPrimary(fill:)` or `.imSecondary(fill:)`. `.frosted` is glass for buttons over artwork or photos: a backdrop blur under a half-opacity fill with a light edge, its shadow outside the button only. The press wash shows over either fill."
         ),
         .init(
             "role", type: "ButtonRole?", default: "nil",
@@ -114,6 +133,7 @@ struct ButtonStylesPage: View {
         .dynamicType("Labels use the body style and scale with text size. Filled buttons keep 22 pt above and below their label and grow with it; long labels wrap."),
         .touchTarget("Filled buttons are row height. Ghost buttons draw about 38 pt tall at the default size and take taps across at least 44 pt, without changing layout."),
         .reduceMotion("Press feedback is a short opacity fade with no movement, so it's the same with Reduce Motion on."),
+        .contrast("A frosted button takes its contrast from what's behind it, so check its label over the real artwork."),
     ]
 }
 
@@ -122,6 +142,8 @@ private func save() {}
 private func saveDraft() {}
 private func cancel() {}
 private func delete() {}
+private func play() {}
+private func shuffle() {}
 
 private struct PreviewButtons: View {
     var body: some View {

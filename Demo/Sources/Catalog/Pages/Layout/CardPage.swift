@@ -8,8 +8,8 @@ struct CardPage: View {
         title: "Card",
         summary: "The elevated surface every container builds on",
         systemImage: "rectangle.portrait",
-        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested"],
-        related: ["section", "elevation", "radius", "listCard", "disclosure"]
+        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested", "fill", "frosted", "glass", "IMSurfaceFill"],
+        related: ["section", "elevation", "listCard", "disclosure", "musicScene"]
     ) { CardPage() }
 
     var body: some View {
@@ -92,6 +92,27 @@ struct CardPage: View {
                 }
             }
 
+            ExampleGroup("Fill") {
+                Example("Frosted") {
+                    // example: Frosted
+                    ZStack {
+                        IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/800"), cornerRadius: IMTheme.Radius.lg)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Street Fight")
+                                .font(.headline)
+                            Text("American Food · 9 songs")
+                                .font(.caption)
+                                .foregroundStyle(IMTheme.Frosted.secondaryText)
+                        }
+                        .imRowPadding()
+                        .imCard(fill: .frosted)
+                        .padding(IMTheme.Spacing.lg)
+                    }
+                    .frame(height: 240)
+                    // end example
+                }
+            }
+
             ExampleGroup("Composition") {
                 Example("Nested cards demote") {
                     // example: Nested cards demote
@@ -145,6 +166,10 @@ struct CardPage: View {
             "The two-layer drop shadow: `.none`, `.low`, or `.medium`. `.text` is tuned for floating labels, not cards."
         ),
         .init(
+            "fill", type: "IMSurfaceFill", default: ".solid",
+            "The surface: `.solid`, the opaque `Surface.primary` card, or `.frosted`, glass for a card over artwork or photos — a backdrop blur under a half-opacity fill with a light edge, its shadow outside the card only. Put secondary text on it in `IMTheme.Frosted.secondaryText` and a lifted row on `IMTheme.Frosted.highlight`."
+        ),
+        .init(
             ".imRowPadding()", type: "View modifier",
             "Applied before the card, pads custom content to the row recipe every library row uses (16 pt sides, 22 pt top and bottom) so it lines up with list rows, inputs, pickers, and toggles. Follows `.imTokens(_:)` spacing and still applies inside a nested card."
         ),
@@ -162,7 +187,7 @@ struct CardPage: View {
         .voiceOver("The card is decoration. It adds no element or trait, so VoiceOver reads only the content inside it."),
         .dynamicType("The card hugs its content and grows with it; padding and radius are fixed in points."),
         .reduceMotion("No motion."),
-        .contrast("In dark mode a hairline outlines the card, because a shadow alone can't separate it from the page. Light mode relies on the shadow."),
+        .contrast("In dark mode a hairline outlines the card, because a shadow alone can't separate it from the page. Light mode relies on the shadow. A frosted card takes its contrast from what's behind it, so check its text over the real artwork; `IMTheme.Frosted.secondaryText` is darker in light mode and lighter in dark mode than the standard secondary text to hold up on the glass."),
     ]
 }
 

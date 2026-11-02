@@ -112,7 +112,7 @@ struct ActionGridButtonPage: View {
 
     static let accessibility: [AccessibilityNote] = [
         .voiceOver("Reads `accessibilityLabel` as a button, which is the title unless you pass another. The `active` ring isn't announced; set a richer label (“Starred, selected”) or add the selected trait yourself. The destructive role isn't announced, so make the title say what it destroys."),
-        .dynamicType("The caption uses the caption style and truncates to one line inside a fixed 76 pt tile; the glyph doesn't scale. Keep titles to a word or two."),
+        .dynamicType("The caption uses the caption style and truncates to one line inside a fixed 76 pt tile (`IMTheme.ActionGrid.tileHeight`); the glyph doesn't scale. Keep titles to a word or two."),
         .touchTarget("The whole 76 pt tall tile is tappable, including its padding."),
         .reduceMotion("No motion. Tiles have no press animation."),
     ]
