@@ -166,7 +166,8 @@ Layout of `Tests/iOSMtrlsTests/`:
   one-argument form through the defaulted `onTap`, a trailing closure as the
   tap action, the labeled `onTap:`); the `.imSheet` `title:` call shapes
   (`SheetTests`: both forms take `title:` after `height:` and before the
-  builder, and an omitted or `nil` title still resolves); the frosted fill and tile height
+  builder, and an omitted or `nil` title still resolves; `.imDiscardGuard(_:)`
+  resolves inside either form's content and outside a sheet); the frosted fill and tile height
   (`SurfaceFillTests`: `IMTheme.Frosted.blurRadius` 24,
   `IMTheme.ActionGrid.tileHeight` 76, an `IMActionGridButton` laid out
   exactly that tall, a frosted card and button the size of their solid
@@ -189,7 +190,12 @@ Layout of `Tests/iOSMtrlsTests/`:
   takes no label, an `IMCalendar` day with `onLongPress` offers a "Preview"
   custom action that passes the day's start (and none without it), a
   sheet's `title:` is a heading read ahead of the sheet's content (an
-  untitled sheet adds no heading), an `.imArtPanelChrome` back chip reads
+  untitled sheet adds no heading), a sheet's discard guard holds (the escape
+  gesture, performed on the sheet's tap-outside catcher — its one unlabeled
+  element — closes an unchanged sheet at once; with changes it leaves the
+  sheet up and asks "Discard Changes?" with Keep Editing and Discard Changes,
+  a titled `.page` sheet included; Keep Editing takes the prompt away and
+  keeps the sheet, and Discard Changes closes it), an `.imArtPanelChrome` back chip reads
   "Back" and its title is a heading, an `.imRow` date picker's pills read as
   the system pills do (side by side, buttons named by their text; alone,
   "Date Picker" / "Time Picker" valued with it), show the full date whatever
