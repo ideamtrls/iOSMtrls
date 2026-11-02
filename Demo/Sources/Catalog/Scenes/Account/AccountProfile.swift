@@ -23,7 +23,7 @@ struct AccountProfile: View {
     }
 
     private var thisMonth: some View {
-        AccountRowGroup("This month") {
+        IMSection("This month", style: .rows, inset: false) {
             LabeledContent("Saved", value: "128")
             LabeledContent("Read", value: "42")
             LabeledContent("Highlights", value: "17")
@@ -32,7 +32,7 @@ struct AccountProfile: View {
     }
 
     private var recentlyRead: some View {
-        AccountRowGroup("Recently read") {
+        IMSection("Recently read", style: .rows, inset: false) {
             ForEach(AccountArticle.recent, id: \.title) { article in
                 IMListRow(title: article.title, subtitle: article.byline)
             }

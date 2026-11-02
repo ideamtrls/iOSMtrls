@@ -46,27 +46,29 @@ struct PhotosAlbumSheet: View {
     }
 }
 
-/// The Info sheet's content: three groups, each a section header over a bare
-/// card of stacked rows (the library's row-card recipe). The title comes from
-/// `.imSheet(title:)`.
+/// The Info sheet's content: Details and Camera, each an
+/// `IMSection(style: .rows)` of stacked rows, then the keywords. The title
+/// comes from `.imSheet(title:)`.
 struct PhotoInfoSheet: View {
     let photo: PhotoItem
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                group("Details") {
+                IMSection("Details", style: .rows, inset: false) {
                     LabeledContent("Date", value: photo.fullDate)
                     LabeledContent("Place", value: photo.place.detail)
                     LabeledContent("Dimensions", value: photo.pixelSize)
                     LabeledContent("Size", value: photo.fileSize)
                 }
-                group("Camera") {
+                .labeledContentStyle(.imRow)
+                IMSection("Camera", style: .rows, inset: false) {
                     LabeledContent("Camera", value: photo.camera)
                     LabeledContent("Lens", value: photo.lens)
                     LabeledContent("Exposure", value: photo.exposure)
                     LabeledContent("ISO", value: photo.iso)
                 }
+                .labeledContentStyle(.imRow)
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     IMSectionHeader("Keywords")
                     IMFlowLayout {
@@ -82,17 +84,6 @@ struct PhotoInfoSheet: View {
             }
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.bottom, IMTheme.Spacing.lg)
-        }
-    }
-
-    private func group<Rows: View>(_ title: String, @ViewBuilder rows: () -> Rows) -> some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            IMSectionHeader(title)
-            VStack(spacing: 0) {
-                rows()
-            }
-            .imCard()
-            .labeledContentStyle(.imRow)
         }
     }
 }

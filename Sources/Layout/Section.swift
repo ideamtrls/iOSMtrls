@@ -5,29 +5,50 @@ import SwiftUI
 /// Replaces the hand-rolled `VStack { IMSectionHeader; content; footer }` stack
 /// callers were composing in every screen.
 ///
-/// Two styles drive the content-block treatment:
+/// Three styles drive the content-block treatment:
 ///
-/// - `.card` (default) — content goes inside a `.imCard()` (rounded corners,
-///   elevation, inset from screen edges). Use for grouped settings, action
-///   blocks, structured forms.
-/// - `.flat` — content sits on a full-bleed `IMTheme.Surface.primary` fill
-///   without rounded corners or elevation, matching the row treatment
-///   `IMListRow` uses. Use for prose / reading-style blocks where the card
-///   chrome would be visual noise. Like `IMListRow`, the block paints that
-///   fill only when standing on the page (`\.imSurfaceStyle == .elevated`);
-///   inside a `.imCard()` it paints none and rides on the card's surface.
+/// - `.card` (default) — for block content. The content goes inside a
+///   `.imCard()` padded by the block inset (rounded corners, elevation, inset
+///   from screen edges). Use for prose in a card, composite blocks, and
+///   specimens.
+/// - `.flat` — for full-bleed reading blocks. The content sits on a
+///   full-bleed `IMTheme.Surface.primary` fill without rounded corners or
+///   elevation, matching the row treatment `IMListRow` uses. Use for prose /
+///   reading-style blocks where the card chrome would be visual noise. Like
+///   `IMListRow`, the block paints that fill only when standing on the page
+///   (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` it paints none
+///   and rides on the card's surface.
+/// - `.rows` — for a group of rows. The rows stack bare
+///   (`VStack(spacing: 0)`) in a bare `.imCard()` that adds no padding: every
+///   row primitive brings the row recipe (`.imRowPadding()`), so row text sits
+///   `spacing.lg` inside the card and a one-line row is 64 pt. Put
+///   `IMDivider(inset: IMTheme.Spacing.lg)` between rows that want a
+///   hairline.
+///
+/// ```swift
+/// IMSection("Ship to", style: .rows, inset: false) {
+///     IMTextField(text: $name, placeholder: "Full name")
+///     IMDivider(inset: IMTheme.Spacing.lg)
+///     IMTextField(text: $street, placeholder: "Street address")
+/// }
+/// ```
 ///
 /// The header sits inset from the screen edge (matching `catalogGroup`'s
-/// horizontal-inset convention); for `.card` the card stretches full width
-/// inside that horizontal padding, while `.flat` extends to the screen edges.
+/// horizontal-inset convention); for `.card` and `.rows` the card stretches
+/// full width inside that horizontal padding, while `.flat` extends to the
+/// screen edges.
 /// Pass `inset: false` to opt out of the header's horizontal padding for
 /// full-bleed hosting contexts.
 ///
 /// The `IM` prefix keeps `IMSection` from shadowing SwiftUI's own `Section`.
 public struct IMSection<Content: View>: View {
     public enum Style: Sendable {
+        /// Block content in a card padded by the block inset.
         case card
+        /// A reading block on a full-bleed `Surface.primary` fill.
         case flat
+        /// A group of rows, stacked bare in a card that adds no padding.
+        case rows
     }
 
     public let title: String
@@ -40,10 +61,11 @@ public struct IMSection<Content: View>: View {
     @Environment(\.imTokens) private var tokens
 
     /// Creates a titled section. `footer` adds a secondary caption below the
-    /// content; `style` picks the card or full-bleed flat block; `elevation`
-    /// sets the card's shadow (`.none` draws a flat card; the `.flat` style
-    /// ignores it); `inset: false` drops the horizontal screen-edge padding.
-    /// The `content` builder runs here, so the section stores the built view.
+    /// content; `style` picks the block card, the full-bleed flat block, or
+    /// the card of rows; `elevation` sets the card's shadow for `.card` and
+    /// `.rows` (`.none` draws a flat card; the `.flat` style ignores it);
+    /// `inset: false` drops the horizontal screen-edge padding. The `content`
+    /// builder runs here, so the section stores the built view.
     public init(
         _ title: String,
         footer: String? = nil,
@@ -92,6 +114,15 @@ public struct IMSection<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(tokens.spacing.lg)
                 .imFlatRowSurface()
+        case .rows:
+            // The row-card recipe: the rows bring the row recipe, so the
+            // card adds no padding of its own.
+            VStack(spacing: 0) {
+                content
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imCard(elevation: elevation)
+            .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         }
     }
 }
@@ -123,6 +154,36 @@ struct SectionPreviewContent: View {
     }
 }
 
+/// Sections of rows as they sit on a page: the page gutter around them and
+/// between them, on `Surface.page`.
+struct SectionRowsPreviewContent: View {
+    var elevation: IMElevation = .low
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            IMSection(
+                "Notifications",
+                footer: "Email digest sends one summary a day.",
+                style: .rows,
+                elevation: elevation,
+                inset: false
+            ) {
+                Toggle("Push alerts", isOn: .constant(true))
+                Toggle("Email digest", isOn: .constant(false))
+            }
+            .toggleStyle(.imRow)
+
+            IMSection("About", style: .rows, elevation: elevation, inset: false) {
+                LabeledContent("Version", value: "1.0 (42)")
+            }
+            .labeledContentStyle(.imRow)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(IMTheme.Surface.page)
+    }
+}
+
 #Preview("Section") {
     ScrollView {
         SectionPreviewContent()
@@ -136,4 +197,13 @@ struct SectionPreviewContent: View {
     }
     .background(IMTheme.Surface.page)
     .preferredColorScheme(.dark)
+}
+
+#Preview("Section · Rows") {
+    SectionRowsPreviewContent()
+}
+
+#Preview("Section · Rows · Dark") {
+    SectionRowsPreviewContent()
+        .preferredColorScheme(.dark)
 }
