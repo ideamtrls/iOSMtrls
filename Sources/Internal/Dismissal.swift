@@ -36,6 +36,9 @@ extension View {
     /// offsets the receiver by the signed translation while the user drags,
     /// invokes `onDismiss` if they pass `threshold`, otherwise springs the
     /// offset back to rest via the inherited `snapSpring` motion token.
+    /// `springsBack` also springs a drag that passed `threshold` home, for a
+    /// caller whose `onDismiss` may decline to close (a sheet that asks
+    /// before discarding changes).
     ///
     /// The modifier owns the drag offset and applies it to the receiver, so a
     /// drag frame re-runs only this modifier — never the presenter or the
@@ -45,12 +48,14 @@ extension View {
     func imDragDismiss(
         direction: IMDragDismissDirection,
         threshold: CGFloat,
+        springsBack: Bool = false,
         onDismiss: @escaping () -> Void
     ) -> some View {
         modifier(
             IMDragDismissModifier(
                 direction: direction,
                 threshold: threshold,
+                springsBack: springsBack,
                 onDismiss: onDismiss
             )
         )
@@ -65,11 +70,16 @@ private struct IMDragDismissModifier: ViewModifier {
     let direction: IMDragDismissDirection
     /// Translation in the dismiss direction that triggers `onDismiss`.
     let threshold: CGFloat
+    /// Whether a drag past `threshold` also springs the offset home after
+    /// calling `onDismiss` — for a surface that may stay up (a sheet asking
+    /// before it discards changes), so it settles at rest rather than
+    /// staying where the finger let go.
+    let springsBack: Bool
     /// Called once when the drag crosses `threshold`. A committed dismissal
     /// leaves the offset where the finger released it — so only the
-    /// surface's removal transition plays, from the dragged position. A
-    /// rejected drag springs the offset home (softened to a gentle ease under
-    /// Reduce Motion).
+    /// surface's removal transition plays, from the dragged position — unless
+    /// `springsBack` is set. A rejected drag springs the offset home
+    /// (softened to a gentle ease under Reduce Motion).
     let onDismiss: () -> Void
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -112,15 +122,22 @@ private struct IMDragDismissModifier: ViewModifier {
                             // reset here would be a snap-back fighting the removal
                             // transition (two curves, opposite directions).
                             onDismiss()
+                            // Unless the caller may keep the surface up: then it
+                            // settles home exactly as a rejected drag does.
+                            if springsBack { springHome() }
                         } else {
-                            // Rejected drag: spring the surface back to rest. Softened
-                            // to the gentle `overlayFade` ease under Reduce Motion.
-                            withAnimation(tokens.motion.resolved(tokens.motion.snapSpring, reduceMotion: reduceMotion)) {
-                                dragOffset = 0
-                            }
+                            springHome()
                         }
                     }
             )
+    }
+
+    /// Springs the surface back to rest on `snapSpring`, softened to the
+    /// gentle `overlayFade` ease under Reduce Motion.
+    private func springHome() {
+        withAnimation(tokens.motion.resolved(tokens.motion.snapSpring, reduceMotion: reduceMotion)) {
+            dragOffset = 0
+        }
     }
 }
 
