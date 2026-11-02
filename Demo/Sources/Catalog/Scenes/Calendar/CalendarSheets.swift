@@ -64,7 +64,7 @@ struct EventSheetView: View {
     /// the title moves to the location; Return on the location puts the
     /// keyboard away.
     private var detailsGroup: some View {
-        EventFormGroup("Details") {
+        IMSection("Details", style: .rows, elevation: .none, inset: false) {
             IMTextField(text: $draft.title, placeholder: "Title", returnKey: .next) {
                 focus = .location
             }
@@ -85,7 +85,7 @@ struct EventSheetView: View {
     /// All-day turns the pickers date-only; Ends never offers a moment before
     /// Starts.
     private var timeGroup: some View {
-        EventFormGroup("Time") {
+        IMSection("Time", style: .rows, elevation: .none, inset: false) {
             Toggle("All-day", isOn: $draft.isAllDay)
             DatePicker("Starts", selection: $draft.start, displayedComponents: dateComponents)
             DatePicker("Ends", selection: $draft.end, in: draft.start..., displayedComponents: dateComponents)
@@ -95,7 +95,7 @@ struct EventSheetView: View {
     }
 
     private var repeatGroup: some View {
-        EventFormGroup("Repeat and alert") {
+        IMSection("Repeat and alert", style: .rows, elevation: .none, inset: false) {
             IMMenuPicker("Repeat", selection: $draft.repeatRule, options: EventRepeat.allCases, display: \.title)
             IMMenuPicker("Alert", selection: $draft.alert, options: EventAlert.allCases, display: \.title)
         }
@@ -103,14 +103,14 @@ struct EventSheetView: View {
 
     /// The color follows the calendar until one is picked for this event.
     private var calendarGroup: some View {
-        EventFormGroup("Calendar and color") {
+        IMSection("Calendar and color", style: .rows, elevation: .none, inset: false) {
             IMMenuPicker("Calendar", selection: $draft.calendar, options: EventCalendar.allCases, display: \.title)
             IMColorPicker("Event color", selection: $draft.color, supportsOpacity: false)
         }
     }
 
     private var notesGroup: some View {
-        EventFormGroup("Notes") {
+        IMSection("Notes", style: .rows, elevation: .none, inset: false) {
             IMTextEditor(text: $draft.notes, placeholder: "Directions, links, what to bring")
         }
     }
@@ -143,31 +143,6 @@ struct EventSheetView: View {
     private func save() {
         guard draft.canSave else { return }
         onSave(draft.saved)
-    }
-}
-
-// MARK: - Pieces
-
-/// A titled group of rows, the library's row-card recipe: a section header
-/// over the rows stacked bare in a bare card. The rows pad themselves, so the
-/// card adds no padding of its own.
-private struct EventFormGroup<Rows: View>: View {
-    let title: String
-    let rows: Rows
-
-    init(_ title: String, @ViewBuilder rows: () -> Rows) {
-        self.title = title
-        self.rows = rows()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            IMSectionHeader(title)
-            VStack(spacing: 0) {
-                rows
-            }
-            .imCard(elevation: .none)
-        }
     }
 }
 
