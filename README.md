@@ -123,7 +123,7 @@ scene-root view, not to a sub-component.
 | | `IMPageIndicator` | Dot strip for paged content. |
 | Layout | `.imCard()` | The floating surface: fill, radius, two-layer shadow; `fill: .frosted` for glass over artwork. |
 | | `.imRowPadding()` | The one row recipe every row uses: 16 pt sides, 22 pt above and below the content. One line of text makes a 64 pt row; taller content makes a taller row. |
-| | `IMSection` | Titled group with a card or flat content block and an optional footer. |
+| | `IMSection` | Titled group — a card of rows, a padded card block, or a flat block — with an optional footer. |
 | | `.disclosureGroupStyle(.imCard)` | Expandable card. |
 | | `IMDivider` | Hairline separator with an optional leading inset. |
 | Lists | `IMListRow`, `IMListCard` | Full-bleed row and card-shaped row for vertical lists. |
@@ -137,6 +137,7 @@ scene-root view, not to a sub-component.
 | | `IMSkeleton`, `.imShimmer()` | Shimmering loading placeholders. |
 | | `.progressViewStyle(.imSpinner)`, `.imBar` | Spinner and linear progress styles. |
 | Overlays | `.imSheet(isPresented:)`, `.imSheet(item:)` | Bottom sheet card, full height or sized to its content, with an optional title that content scrolls under. |
+| | `.imDiscardGuard(_:)` | Inside a sheet's content: while there are unsaved changes, a drag, a tap outside, or escape asks "Discard Changes?" before closing. |
 | | `.imAlert(item:)` | Blocking confirmation dialog. |
 | | `.imActionsOverlay(isPresented:)` | Blurred full-screen layer for a menu of actions. |
 | | `IMBackdropBlur`, `.imPausedBackdrop` | Gaussian backdrop blur and the paused-world blur-plus-scrim. |

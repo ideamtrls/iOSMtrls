@@ -156,7 +156,12 @@ Layout of `Tests/iOSMtrlsTests/`:
 - `Snapshots/` — one file per area (`Foundations`, `Surfaces`, `Controls`,
   `Lists`, `Content`, `Collections`) plus `AdaptiveLayoutSnapshotTests`.
   References live in `Snapshots/__Snapshots__/<TestFile>/<test>.<variant>.png`
-  (excluded from the target in `Package.swift`).
+  (excluded from the target in `Package.swift`). The assertion's `testName:`
+  (default `#function`, e.g. `"testSectionRows()"`) picks the references, so
+  a test can compare a second view against another test's references and
+  record none of its own: `SurfacesSnapshotTests.testSectionRowsMatchTheRecipe`
+  / `testSectionRowsFlatMatchTheRecipe` render the hand-built row-card recipe
+  against `testSectionRows` / `testSectionRowsFlat` (`Layout.md`).
 - `Unit/` — `imClampIndex`; `IMFlowLayout` (`FlowLayoutTests`: laid out
   directly over fixed-size boxes — default `spacing.sm`, `spacing`,
   `lineSpacing`, line height, the oversize clamp — and through `IMChipGroup`
@@ -202,7 +207,11 @@ Layout of `Tests/iOSMtrlsTests/`:
   today is ("Dec 31, 2027"), follow the locale ("18 Jun 2025", "09:41" in
   en_GB), and carry `.notEnabled` when disabled,
   `.imStatusBarEdge()` adds no element, an `IMSlider` row is the native
-  slider alone (its label text and icon/text decorations add no element), and
+  slider alone (its label text and icon/text decorations add no element), an
+  `IMStepper` whose custom label is hidden from VoiceOver is the native
+  stepper alone (`testHiddenCustomLabelLeavesTheStepperAlone`) while the
+  string form lists its title, then the stepper
+  (`testStringStepperListsItsTitleThenTheStepper`), and
   an `IMCardStack` is its top card alone, read as one element (the peeks add
   no element, even when they are buttons or labeled images) — an event
   stack offers "Swipe Right" / "Swipe Left", or the names the caller gives
@@ -210,9 +219,10 @@ Layout of `Tests/iOSMtrlsTests/`:
   a bound stack offers Next and
   Previous only where there is a card to move to (both when it wraps), and
   Previous steps the index back at once while Next moves it after the fling —
-  UIKit's own `UITextField` and `UISlider` accessibility loads only while an
-  assistive technology runs, so for a field they read the label the bridge
-  sets and the field's text, and a slider is listed with no label or value);
+  UIKit's own `UITextField`, `UISlider` and `UIStepper` accessibility loads
+  only while an assistive technology runs, so for a field they read the label
+  the bridge sets and the field's text, and a slider or stepper is listed
+  with no label or value);
   `.imFocused` (`FocusTests`: two `IMTextField`s bound to one focus value —
   setting the binding focuses the field it names and moving it moves focus,
   `nil` resigns, `becomeFirstResponder()` writes the binding at once and
