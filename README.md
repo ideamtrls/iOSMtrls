@@ -69,7 +69,7 @@ struct ProfileScreen: View {
                 }
                 .imCard(padding: .imBlock)
 
-                IMSection("Settings") {
+                IMSection("Settings", style: .rows, inset: false) {
                     Toggle("Notifications", isOn: .constant(true))
                         .toggleStyle(.imRow)
                 }
