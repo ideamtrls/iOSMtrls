@@ -9,8 +9,12 @@ struct AccountIntro: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.xl) {
-            IMPageHeader("Margin")
-                .padding(.horizontal, IMTheme.Spacing.lg)
+            HStack {
+                IMPageHeader("Margin")
+                Spacer()
+                SceneAppearanceButton()
+            }
+            .padding(.horizontal, IMTheme.Spacing.lg)
 
             VStack(spacing: IMTheme.Spacing.lg) {
                 IMCarousel(AccountIntroPage.all, id: \.title, currentIndex: $currentPage) { page in

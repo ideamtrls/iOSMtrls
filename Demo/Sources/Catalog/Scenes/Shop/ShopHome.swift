@@ -45,12 +45,13 @@ struct ShopHomeView: View {
 
     // MARK: - Header
 
-    /// The roaster's name and the bag button, its badge counting what's in
-    /// the bag. Live while the shop loads.
+    /// The roaster's name, the light/dark switch, and the bag button, its
+    /// badge counting what's in the bag. Live while the shop loads.
     private var header: some View {
         HStack {
             IMPageHeader("Ferry Line")
             Spacer()
+            SceneAppearanceButton()
             IMIconButton(
                 systemImage: "bag",
                 badge: .count(model.bagCount),

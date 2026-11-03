@@ -1,11 +1,13 @@
 import SwiftUI
+import iOSMtrls
 
 // App-wide inspection settings: appearance, text size, layout direction.
 // Persisted with @AppStorage, edited from `InspectionMenu` (in every page's
-// toolbar), and applied once at the root by `.catalogInspection()`. Only
-// the menu and the root modifier read the stored values, so a change
-// re-renders the menu and the environment-dependent views — never the pages
-// themselves.
+// toolbar) and, for appearance, `SceneAppearanceButton` (in every scene),
+// and applied once at the root by `.catalogInspection()`. Only those two
+// controls and the root modifier read the stored values, so a change
+// re-renders the controls and the environment-dependent views — never the
+// pages themselves.
 
 enum InspectionKey {
     static let appearance = "inspection.appearance"
@@ -191,5 +193,25 @@ struct InspectionMenu: View {
 
     private var isDefault: Bool {
         appearance == .system && textSize == .system && direction == .leftToRight
+    }
+}
+
+/// The light/dark switch each scene puts in its landing view's header row.
+/// It writes the same `inspection.appearance` setting as `InspectionMenu`,
+/// so a scene and the catalog always agree, and the root modifier applies
+/// it. A tap flips away from the scheme on screen — from System too — and
+/// the glyph shows the mode a tap switches to.
+struct SceneAppearanceButton: View {
+    @AppStorage(InspectionKey.appearance) private var appearance = InspectionAppearance.system
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let target: InspectionAppearance = colorScheme == .dark ? .light : .dark
+        IMToolbarButton(
+            systemImage: target.systemImage,
+            accessibilityLabel: "Switch to \(target.title) Mode"
+        ) {
+            appearance = target
+        }
     }
 }

@@ -8,7 +8,8 @@ private let nowRuleWidth: CGFloat = IMTheme.hairlineWidth * 2
 // MARK: - Month view
 
 /// Calendar landing view: one month at a time with the selected day's agenda
-/// below. An `IMPageHeader` month title sits over a flat, full-bleed
+/// below. An `IMPageHeader` month title, with the light/dark switch at its
+/// trailing end, sits over a flat, full-bleed
 /// `IMTheme.Surface.primary` band holding the `IMCalendar`; under the band,
 /// `DayAgenda` names the selected day and draws its agenda as a timeline. The
 /// whole view is one `ScrollView`, softened under the status bar, so small
@@ -32,8 +33,12 @@ struct CalendarLandingView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
-                IMPageHeader(CalendarDates.monthTitle(month))
-                    .padding(.horizontal, IMTheme.Spacing.lg)
+                HStack {
+                    IMPageHeader(CalendarDates.monthTitle(month))
+                    Spacer()
+                    SceneAppearanceButton()
+                }
+                .padding(.horizontal, IMTheme.Spacing.lg)
                 monthGrid
                 DayAgenda(day: selectedDate, events: events, onSelectEvent: onSelectEvent)
                     .padding(.horizontal, IMTheme.Spacing.lg)

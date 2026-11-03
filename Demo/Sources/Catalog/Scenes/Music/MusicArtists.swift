@@ -10,8 +10,8 @@ import iOSMtrls
 
 // MARK: - Artists home
 
-/// The Artists root: the "Artists" page header over one art entry per
-/// artist. A tap opens the artist; press and hold opens the queue menu. One
+/// The Artists root: the "Artists" page header, with the light/dark switch
+/// at its trailing end, over one art entry per artist. A tap opens the artist; press and hold opens the queue menu. One
 /// scroll view, softened under the status bar, with the FAB's clearance at
 /// the bottom. Panels and overlays live at the scene root.
 struct MusicArtistsView: View {
@@ -31,7 +31,11 @@ struct MusicArtistsView: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                    IMPageHeader { Text("Artists").imArtText() }
+                    HStack {
+                        IMPageHeader { Text("Artists").imArtText() }
+                        Spacer()
+                        SceneAppearanceButton()
+                    }
 
                     if let catalog = model.catalog {
                         if catalog.tracks.isEmpty {

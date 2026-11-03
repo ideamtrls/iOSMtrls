@@ -1,9 +1,9 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Feed: the page header and its alerts bell over Catch up — a card
-/// stack of the posts you haven't seen, oldest first — and Latest, the seen
-/// posts newest first. A right swipe likes the top card, a left swipe passes,
+/// The Feed: the page header, its light/dark switch and its alerts bell over
+/// Catch up — a card stack of the posts you haven't seen, oldest first — and
+/// Latest, the seen posts newest first. A right swipe likes the top card, a left swipe passes,
 /// and either way the post joins the top of Latest; once the stack is empty
 /// the section becomes one "You're all caught up" line. While the scene
 /// loads, everything under the header is the same feed, redacted and
@@ -36,12 +36,14 @@ struct SocialFeedView: View {
         .refreshable { await model.refresh() }
     }
 
-    /// Stays live while the feed loads, so the bell works and nothing moves
-    /// when the posts land.
+    /// The title, the light/dark switch, and the alerts bell. Stays live
+    /// while the feed loads, so the bell works and nothing moves when the
+    /// posts land.
     private var header: some View {
         HStack {
             IMPageHeader("Feed")
             Spacer()
+            SceneAppearanceButton()
             IMIconButton(
                 systemImage: "bell",
                 badge: .count(model.unreadCount),

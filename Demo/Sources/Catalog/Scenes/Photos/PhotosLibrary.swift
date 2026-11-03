@@ -5,9 +5,9 @@ import iOSMtrls
 /// FAB: the FAB's diameter plus an `xl` gap.
 @MainActor let photosFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
 
-/// The root headers' height: the Done chip's, so entering select mode
-/// doesn't move the content, and the Albums header sits where the Library's
-/// does.
+/// The root headers' height: a toolbar chip's (the light/dark switch, the
+/// Done chip), so entering select mode doesn't move the content, and the
+/// Albums header sits where the Library's does.
 @MainActor let photosHeaderHeight: CGFloat = 36
 
 /// The shared 3-column thumbnail grid. Each tile is a square that fills its
@@ -88,8 +88,9 @@ struct PhotosLibraryView: View {
         .imStatusBarEdge()
     }
 
-    /// The page title, or in select mode the selection's title with the Done
-    /// chip that ends it (no toolbar, so Done lives in the header).
+    /// The page title with the light/dark switch, or in select mode the
+    /// selection's title with the Done chip that ends it (no toolbar, so both
+    /// chips live in the header).
     @ViewBuilder
     private var header: some View {
         headerContent
@@ -107,7 +108,11 @@ struct PhotosLibraryView: View {
                 }
             }
         } else {
-            IMPageHeader("Library")
+            HStack {
+                IMPageHeader("Library")
+                Spacer()
+                SceneAppearanceButton()
+            }
         }
     }
 

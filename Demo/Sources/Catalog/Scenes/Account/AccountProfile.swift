@@ -9,7 +9,11 @@ struct AccountProfile: View {
 
     var body: some View {
         AccountPage {
-            IMPageHeader("Profile")
+            HStack {
+                IMPageHeader("Profile")
+                Spacer()
+                SceneAppearanceButton()
+            }
             AccountProfileCard(
                 name: model.name,
                 email: model.email,
