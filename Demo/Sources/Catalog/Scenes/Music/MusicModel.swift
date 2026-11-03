@@ -60,6 +60,10 @@ final class MusicModel {
     // Library
     /// `nil` until `load()` runs.
     private(set) var catalog: MusicCatalog?
+    /// Each album's own cover, read from its first track's MP3 tags and held
+    /// for the session, by album id. An album has none while its cover loads
+    /// or when it can't be read, and shows its project photo instead.
+    private(set) var covers: [String: UIImage] = [:]
 
     // Navigation
     var rootView: MusicRootView = .artists
@@ -137,6 +141,11 @@ final class MusicModel {
         currentTrack?.id == track.id
     }
 
+    /// The album's embedded cover, once it's read.
+    func cover(_ albumID: String?) -> UIImage? {
+        albumID.flatMap { covers[$0] }
+    }
+
     // The step rule: Repeat All wraps, and a one-entry queue never steps.
 
     private var nextIndex: Int? {
@@ -154,12 +163,26 @@ final class MusicModel {
     // MARK: Loading
 
     /// Loads the site's catalog once and queues every track, paused on the
-    /// first.
+    /// first, then reads every album's cover from its stream, all at once,
+    /// each landing in `covers` as it's read.
     func load() async {
         guard catalog == nil else { return }
         let loaded = MusicCatalog.site()
         catalog = loaded
         replaceQueue(with: loaded.tracks, current: 0)
+        await withTaskGroup(of: (String, UIImage?).self) { group in
+            for album in loaded.albums {
+                guard let url = loaded.tracks(in: album).first?.audioURL else { continue }
+                let id = album.id
+                group.addTask {
+                    let cover = await musicEmbeddedCover(from: url)
+                    return (id, cover)
+                }
+            }
+            for await (id, cover) in group {
+                covers[id] = cover
+            }
+        }
     }
 
     /// Stops playback for good: the scene is going away.

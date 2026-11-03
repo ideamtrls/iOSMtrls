@@ -43,7 +43,11 @@ struct MusicArtistPage: View {
             let backdrop = inView.active ?? .hero
 
             ZStack {
-                IMRemoteImage(url: art(backdrop, of: artist, in: catalog), cornerRadius: 0) {
+                MusicCoverImage(
+                    cover: cover(backdrop),
+                    url: art(backdrop, of: artist, in: catalog),
+                    cornerRadius: 0
+                ) {
                     musicBackdropFallback
                 }
                 .imArtBackdrop(crossfading: backdrop)
@@ -119,6 +123,7 @@ struct MusicArtistPage: View {
     private func entry(_ album: MusicAlbum, in catalog: MusicCatalog) -> some View {
         MusicArtEntry(
             art: album.coverURL,
+            cover: model.cover(album.id),
             title: album.title,
             detail: musicSongsAndLength(catalog.tracks(in: album)),
             isPlaying: model.currentAlbum?.id == album.id,
@@ -134,6 +139,14 @@ struct MusicArtistPage: View {
         switch band {
         case .hero: artist.imageURL
         case .album(let id): catalog.album(id)?.coverURL
+        }
+    }
+
+    /// The embedded cover behind the backdrop for an album's band.
+    private func cover(_ band: Band) -> UIImage? {
+        switch band {
+        case .hero: nil
+        case .album(let id): model.cover(id)
         }
     }
 }
@@ -157,14 +170,14 @@ struct MusicAlbumPage: View {
             let tracks = catalog.tracks(in: album)
 
             ZStack {
-                IMRemoteImage(url: album.coverURL, cornerRadius: 0) {
+                MusicCoverImage(cover: model.cover(album.id), url: album.coverURL, cornerRadius: 0) {
                     musicBackdropFallback
                 }
                 .imArtBackdrop(crossfading: album.id)
 
                 ScrollView {
                     VStack(spacing: IMTheme.Spacing.md) {
-                        MusicArtCard(url: album.coverURL)
+                        MusicArtCard(url: album.coverURL, cover: model.cover(album.id))
                         MusicPlayShuffleButtons(target: .album(album), model: model)
                         trackList(tracks)
                     }

@@ -78,13 +78,15 @@ struct MusicArtistsView: View {
 
 // MARK: - Art entry
 
-/// One artist or album: the square art card, carrying the now-playing badge
-/// while it's the playing entry, over its name (20 bold) and counts
-/// (15 medium) in art text, inset `lg` within the card's edges. A tap runs
-/// `action`; press and hold opens the queue menu on `target`. VoiceOver
-/// reads one button: the name, the counts, and "Now playing" while it plays.
+/// One artist or album: the square art card (an album's embedded `cover`
+/// once it's read), carrying the now-playing badge while it's the playing
+/// entry, over its name (20 bold) and counts (15 medium) in art text, inset
+/// `lg` within the card's edges. A tap runs `action`; press and hold opens
+/// the queue menu on `target`. VoiceOver reads one button: the name, the
+/// counts, and "Now playing" while it plays.
 struct MusicArtEntry: View {
     let art: URL?
+    var cover: UIImage?
     let title: String
     let detail: String
     let isPlaying: Bool
@@ -95,7 +97,7 @@ struct MusicArtEntry: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                MusicArtCard(url: art)
+                MusicArtCard(url: art, cover: cover)
                     .overlay(alignment: .topTrailing) {
                         if isPlaying {
                             MusicNowPlayingBadge()

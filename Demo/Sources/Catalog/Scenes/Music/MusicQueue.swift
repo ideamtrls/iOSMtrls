@@ -37,7 +37,7 @@ struct MusicQueueSheet: View {
     /// always primary, so its text sets like the rows under it.
     private func nowPlayingRow(_ track: MusicTrack) -> some View {
         IMListRow(
-            leading: { MusicThumb(url: track.coverURL) },
+            leading: { MusicThumb(url: track.coverURL, cover: model.cover(track.albumID)) },
             trailing: { MusicSpeakerMark() },
             content: {
                 VStack(alignment: .leading, spacing: 2) {
@@ -65,7 +65,7 @@ struct MusicQueueSheet: View {
         return IMListRow(
             title: track.title,
             subtitle: model.catalog?.album(track.albumID)?.title,
-            leading: { MusicThumb(url: track.coverURL) }
+            leading: { MusicThumb(url: track.coverURL, cover: model.cover(track.albumID)) }
         )
         .accessibilityElement(children: .combine)
         // SwiftUI lists these actions last-first, so Move Down is written

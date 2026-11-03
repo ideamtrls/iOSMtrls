@@ -195,8 +195,10 @@ private extension View {
 #Preview("Controls card") {
     let model = MusicModel()
     ZStack {
-        IMRemoteImage(url: model.currentAlbum?.coverURL, cornerRadius: 0)
-            .imArtBackdrop()
+        MusicCoverImage(cover: model.cover(model.currentAlbum?.id), url: model.currentAlbum?.coverURL, cornerRadius: 0) {
+            IMRemoteImageFallback(systemImage: "photo")
+        }
+        .imArtBackdrop()
         MusicControlsCard(model: model)
             .musicControlsPlacement()
             .frame(maxHeight: .infinity, alignment: .bottom)

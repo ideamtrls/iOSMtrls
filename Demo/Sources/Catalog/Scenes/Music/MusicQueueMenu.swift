@@ -38,7 +38,7 @@ struct MusicQueueMenu: View {
         let summary = summary(of: target)
 
         return IMListRow(
-            leading: { MusicThumb(url: summary.art, size: Self.previewArtSize) },
+            leading: { MusicThumb(url: summary.art, cover: summary.cover, size: Self.previewArtSize) },
             content: {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(summary.title)
@@ -55,23 +55,24 @@ struct MusicQueueMenu: View {
         .imCard()
     }
 
-    /// The preview's art, name and line: "Silent Artillery of Time · 3:39"
-    /// for a song, "American Food · 3 songs" for an album, and
-    /// "3 albums · 9 songs" for an artist, shown with the artist's photo.
-    private func summary(of target: MusicQueueTarget) -> (art: URL?, title: String, detail: String) {
+    /// The preview's art (with a song's or album's embedded cover), name and
+    /// line: "Silent Artillery Of Time · 3:39" for a song,
+    /// "American Food · 3 songs" for an album, and "3 albums · 9 songs" for
+    /// an artist, shown with the artist's photo.
+    private func summary(of target: MusicQueueTarget) -> (art: URL?, cover: UIImage?, title: String, detail: String) {
         switch target {
         case .track(let track, _):
             let album = model.catalog?.album(track.albumID)?.title
             let detail = [album, musicTimeLabel(seconds: track.durationSeconds)]
                 .compactMap { $0 }
                 .joined(separator: " · ")
-            return (track.coverURL, track.title, detail)
+            return (track.coverURL, model.cover(track.albumID), track.title, detail)
         case .album(let album):
-            return (album.coverURL, album.title, "\(album.artist) · \(musicCount(album.trackIDs.count, "song"))")
+            return (album.coverURL, model.cover(album.id), album.title, "\(album.artist) · \(musicCount(album.trackIDs.count, "song"))")
         case .artist(let artist):
             let songs = model.catalog?.tracks(by: artist).count ?? 0
             let detail = "\(musicCount(artist.albumIDs.count, "album")) · \(musicCount(songs, "song"))"
-            return (artist.imageURL, artist.name, detail)
+            return (artist.imageURL, nil, artist.name, detail)
         }
     }
 

@@ -1,9 +1,10 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Music scene's artwork pieces: the backdrop fallback, the square art
-/// card, the cover thumbnail, and the now-playing marks — the tint, the
-/// speaker mark and the badge that carries it on an art card.
+/// The Music scene's artwork pieces: the backdrop fallback, the album cover
+/// image, the square art card, the cover thumbnail, and the now-playing
+/// marks — the tint, the speaker mark and the badge that carries it on an
+/// art card.
 
 // MARK: - Backdrop fallback
 
@@ -12,18 +13,60 @@ import iOSMtrls
 /// in both modes.
 let musicBackdropFallback = Color(white: 0.2)
 
+// MARK: - Album cover
+
+/// An album's art in `IMRemoteImage`'s frame and clip: `cover`, the art
+/// embedded in its MP3s, once the model has read it; until then, or when it
+/// can't be read, the image at `url` (the project photo), with `fallback`
+/// while that loads.
+struct MusicCoverImage<Fallback: View>: View {
+    let cover: UIImage?
+    let url: URL?
+    var size: CGFloat?
+    let cornerRadius: CGFloat
+    let fallback: Fallback
+
+    init(
+        cover: UIImage?,
+        url: URL?,
+        size: CGFloat? = nil,
+        cornerRadius: CGFloat,
+        @ViewBuilder fallback: () -> Fallback
+    ) {
+        self.cover = cover
+        self.url = url
+        self.size = size
+        self.cornerRadius = cornerRadius
+        self.fallback = fallback()
+    }
+
+    var body: some View {
+        IMRemoteImage(url: cover == nil ? url : nil, size: size, cornerRadius: cornerRadius) {
+            if let cover {
+                Image(uiImage: cover)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                fallback
+            }
+        }
+    }
+}
+
 // MARK: - Art card
 
 /// Album or artist art as a square card: as wide as it's offered (callers
 /// set it in the page gutter, so it runs the container's width less two
-/// `lg` gutters), radius `lg`, the low elevation, and hard edges. The page
+/// `lg` gutters), radius `lg`, the low elevation, and hard edges. An album
+/// passes its embedded `cover` too, which shows once it's read. The page
 /// surface shows while the art loads, or when there's none. Decorative: the
 /// name beside it says what it is.
 struct MusicArtCard: View {
     let url: URL?
+    var cover: UIImage?
 
     var body: some View {
-        IMRemoteImage(url: url, cornerRadius: IMTheme.Radius.lg) {
+        MusicCoverImage(cover: cover, url: url, cornerRadius: IMTheme.Radius.lg) {
             IMTheme.Surface.page
         }
         .aspectRatio(1, contentMode: .fit)
@@ -33,19 +76,18 @@ struct MusicArtCard: View {
 
 // MARK: - Thumbnail
 
-/// A cover thumbnail: the `music.note` glyph while there's no art, and
-/// decorative, since the row beside it names the track.
+/// A cover thumbnail: the embedded `cover` once it's read, else the image
+/// at `url`, with the `music.note` glyph while there's no art; decorative,
+/// since the row beside it names the track.
 struct MusicThumb: View {
     let url: URL?
+    var cover: UIImage?
     var size: CGFloat = musicThumbSize
 
     var body: some View {
-        IMRemoteImage(
-            url: url,
-            size: size,
-            cornerRadius: IMTheme.Radius.sm,
-            fallbackSystemImage: "music.note"
-        )
+        MusicCoverImage(cover: cover, url: url, size: size, cornerRadius: IMTheme.Radius.sm) {
+            IMRemoteImageFallback(systemImage: "music.note")
+        }
     }
 }
 

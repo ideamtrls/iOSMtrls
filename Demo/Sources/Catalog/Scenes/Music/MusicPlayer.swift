@@ -13,11 +13,14 @@ struct MusicPlayerView: View {
 
     var body: some View {
         ZStack {
-            IMRemoteImage(url: model.currentAlbum?.coverURL, cornerRadius: 0)
-                .imArtBackdrop(crossfading: model.currentAlbum?.id)
+            let album = model.currentAlbum
+            MusicCoverImage(cover: model.cover(album?.id), url: album?.coverURL, cornerRadius: 0) {
+                IMRemoteImageFallback(systemImage: "photo")
+            }
+            .imArtBackdrop(crossfading: album?.id)
             VStack(spacing: 0) {
-                MusicArtCard(url: model.currentAlbum?.coverURL)
-                    .imCrossfade(value: model.currentAlbum?.id)
+                MusicArtCard(url: album?.coverURL, cover: model.cover(album?.id))
+                    .imCrossfade(value: album?.id)
                     // Room above and below when a short screen shrinks it.
                     .padding(.vertical, IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
