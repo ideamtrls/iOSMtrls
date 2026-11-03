@@ -1,13 +1,13 @@
 import SwiftUI
 import iOSMtrls
 
-/// Music — a music player over a library scanned at launch from the bundled
-/// `Audio/` directory. One `@Observable` `MusicModel` owns the catalog, the
-/// queue and playback, navigation, and every overlay. The two root views,
-/// Artists and the Player, swap instantly from the FAB. Artists is a
-/// `NavigationStack` on the model's `path`, pushing the Artist and Album
-/// pages, each over its own art backdrop under `.imArtPanelChrome`, with the
-/// native back chip and edge swipe. The Player sits outside the stack,
+/// Music — a music player over the owner's catalog from jmsdnns.com, its
+/// songs streamed from the site. One `@Observable` `MusicModel` owns the
+/// catalog, the queue and playback, navigation, and every overlay. The two
+/// root views, Artists and the Player, swap instantly from the FAB. Artists
+/// is a `NavigationStack` on the model's `path`, pushing the Artist and
+/// Album pages, each over its own art backdrop under `.imArtPanelChrome`,
+/// with the native back chip and edge swipe. The Player sits outside the stack,
 /// layered over it, and the stack stays mounted underneath, hidden, so a
 /// trip to the Player leaves `path` and every page as they were: Artists
 /// comes back to the same page at the same scroll position.

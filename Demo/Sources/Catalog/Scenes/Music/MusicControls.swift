@@ -11,7 +11,7 @@ import iOSMtrls
 ///
 /// The scrubber is a flat `IMSlider` row that brings its own gutter and the
 /// 22 pt above and below it; the title and the transport row take the card's
-/// `lg` inset. Until the scan lands there's no current track, and the card
+/// `lg` inset. Until the catalog loads there's no current track, and the card
 /// shows a redacted placeholder with its controls off.
 struct MusicControlsCard: View {
     let model: MusicModel
@@ -193,7 +193,7 @@ private extension View {
 // MARK: - Previews
 
 #Preview("Controls card") {
-    let model = MusicModel(stressLibrary: false)
+    let model = MusicModel()
     ZStack {
         IMRemoteImage(url: model.currentAlbum?.coverURL, cornerRadius: 0)
             .imArtBackdrop()

@@ -71,16 +71,11 @@ open Demo.xcodeproj
 Then run the **Demo** scheme on an iOS 26 simulator. Key facts from
 `project.yml`: deployment target iOS 26.0; the `Demo` app target sources the
 `Demo/Sources` tree and depends on the local `iOSMtrls` package (`path: ..`);
-also ships `Demo/Resources/Audio` as a blue-folder resources reference (not a
-group), so the built app carries a real `Demo.app/Audio/` directory of MP3s that
-the catalog's Music scene scans at launch — drop a file into
-`Demo/Resources/Audio` and it appears next launch, no `xcodegen generate`
-needed since folder references sync at build time; ships
-`Demo/Resources/Artists` the same way, so `Demo.app/Artists/` carries the
-Music scene's artist photos, one `<artist id>.jpg` per artist; ships
-`Demo/Sources/Catalog/Pages` a second time as a blue-folder resources
-reference, so the page sources `Sources` compiles also land verbatim in
-`Demo.app/Pages/` for the catalog's example-code regions (`Demo.md`); universal
+ships `Demo/Sources/Catalog/Pages` a second time as a blue-folder resources
+reference (not a group — folder references sync at build time), so the page
+sources `Sources` compiles also land verbatim in `Demo.app/Pages/` for the
+catalog's example-code regions (`Demo.md`); the app bundles no media — the
+Music scene streams its songs and loads its art from jmsdnns.com; universal
 (`TARGETED_DEVICE_FAMILY "1,2"`); automatic code signing
 (`CODE_SIGN_STYLE: Automatic`) — simulator builds need no signing team; bundle id
 `com.ideamtrls.iosmtrls.demo`; `Info.plist` at `Demo/Sources/Info.plist`;
@@ -90,9 +85,9 @@ extraction is skipped to keep the build log free of the
 `appintentsmetadataprocessor` warning. After adding/removing files under
 `Demo/Sources`, re-run `xcodegen generate`.
 
-The Demo app's Music scene imports **AVFoundation** for local audio playback
-(`Demo/Sources/Catalog/Scenes/Music/MusicData.swift` reads the ID3 tags,
-`Demo/Sources/Catalog/Scenes/Music/MusicModel.swift` plays the files). The package itself stays
+The Demo app's Music scene imports **AVFoundation** for streaming playback
+(`Demo/Sources/Catalog/Scenes/Music/MusicModel.swift` streams the site's MP3s
+with `AVPlayer`). The package itself stays
 platform-pure — `grep -rn AVFoundation Sources/` is empty — since AVFoundation
 is a demo-only concern, not a design-system dependency.
 

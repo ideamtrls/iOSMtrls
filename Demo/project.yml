@@ -15,18 +15,6 @@ targets:
     platform: iOS
     sources:
       - Sources
-      # Blue folder reference: ships the managed audio directory verbatim so the
-      # built app carries a real Demo.app/Audio/ directory the Music scene scans
-      # at launch (drop in an MP3, it appears next launch).
-      - path: Resources/Audio
-        type: folder
-        buildPhase: resources
-      # Blue folder reference: ships the artists' photos as
-      # Demo.app/Artists/<artist id>.jpg, which the Music scan pairs with the
-      # artists it finds by id.
-      - path: Resources/Artists
-        type: folder
-        buildPhase: resources
       # Blue folder reference over the catalog page sources: the same .swift
       # files `Sources` compiles also ship verbatim as Demo.app/Pages/, so each
       # Example reads its own `// example:` region at runtime and the code it

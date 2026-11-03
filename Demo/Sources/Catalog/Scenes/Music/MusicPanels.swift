@@ -4,9 +4,9 @@ import iOSMtrls
 /// The two pages the Artists stack pushes: an artist and an album. Each sits
 /// on its own art backdrop under `.imArtPanelChrome`, whose strip shows once
 /// the content has scrolled more than `md`, and leaves the FAB's clearance
-/// at the bottom. Routes are only pushed once the scan has landed, and the
-/// catalog never changes after it, so a resolved page stays resolved while it
-/// pops.
+/// at the bottom. Routes are only pushed once the catalog has loaded, and
+/// the catalog never changes after it, so a resolved page stays resolved
+/// while it pops.
 
 // MARK: - Artist page
 
@@ -312,11 +312,11 @@ private extension View {
 
 // MARK: - Previews
 
-// Both previews scan the bundled library, as the scene does, and push the
+// Both previews load the site's catalog, as the scene does, and push the
 // page inside a stack, where its chrome belongs.
 
 #Preview("MusicArtistPage") {
-    @Previewable @State var model = MusicModel(stressLibrary: false)
+    @Previewable @State var model = MusicModel()
     NavigationStack {
         if let artist = model.catalog?.artists.first {
             MusicArtistPage(artistID: artist.id, model: model)
@@ -326,7 +326,7 @@ private extension View {
 }
 
 #Preview("MusicAlbumPage") {
-    @Previewable @State var model = MusicModel(stressLibrary: false)
+    @Previewable @State var model = MusicModel()
     NavigationStack {
         if let album = model.catalog?.albums.first {
             MusicAlbumPage(albumID: album.id, model: model)

@@ -95,7 +95,7 @@ struct MusicNowPlayingBadge: View {
 // MARK: - Previews
 
 #Preview("Art card and badge") {
-    MusicArtCard(url: musicBundledArtistImage("american-food"))
+    MusicArtCard(url: MusicCatalog.site().artist("american-food")?.imageURL)
         .overlay(alignment: .topTrailing) {
             MusicNowPlayingBadge()
                 .padding(IMTheme.Spacing.md)

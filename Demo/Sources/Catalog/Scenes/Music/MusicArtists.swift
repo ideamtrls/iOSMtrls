@@ -172,20 +172,11 @@ extension View {
 
 // MARK: - Previews
 
-// The previews scan the bundled library, as the scene does; the second adds
-// the stress library's three made-up artists, whose art needs the network.
+// The preview loads the site's catalog, as the scene does; its art needs the
+// network.
 
 #Preview("MusicArtistsView") {
-    @Previewable @State var model = MusicModel(stressLibrary: false)
-    NavigationStack {
-        MusicArtistsView(model: model)
-            .toolbar(.hidden, for: .navigationBar)
-    }
-    .task { await model.load() }
-}
-
-#Preview("MusicArtistsView · Stress library") {
-    @Previewable @State var model = MusicModel(stressLibrary: true)
+    @Previewable @State var model = MusicModel()
     NavigationStack {
         MusicArtistsView(model: model)
             .toolbar(.hidden, for: .navigationBar)

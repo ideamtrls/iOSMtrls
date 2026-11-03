@@ -1,39 +1,36 @@
 import SwiftUI
-import AVFoundation
 import iOSMtrls
 
-/// The Music scene's data: the value types and the async loader that builds
-/// the catalog at launch by scanning the bundled `Audio/` directory and
-/// reading each MP3's ID3 tags — titles, artist, album, track order,
-/// durations, and embedded artwork (extracted to the caches directory at
-/// runtime). Albums group into artists by the album's artist, and an artist's
-/// photo is the bundled `Artists/<artist id>.jpg`. No views and no playback
-/// live here.
+/// The Music scene's data: the value types and the owner's catalog from
+/// jmsdnns.com/music, hardcoded — artists, their albums, and each album's
+/// songs with the site's own MP3 URLs, which the model streams. An artist's
+/// photo and an album's cover are images on the site too. No views and no
+/// playback live here.
 
 struct MusicTrack: Identifiable, Hashable {
-    let id: String              // slug of the filename (lowercased, alphanumerics-and-hyphens)
-    let title: String           // ID3 title tag; fallback = filename without extension
+    let id: String              // the album id, a hyphen, then the slug of the title
+    let title: String           // as the site's player lists it
     let artist: String
     let albumID: String
-    let trackNumber: Int        // ID3 track tag; fallback 0
-    let durationSeconds: Double // from the asset
-    let audioURL: URL           // the bundled file (a missing one runs the model's simulated clock)
-    let coverURL: URL?          // extracted-artwork cache file (nil if the file has no art)
+    let trackNumber: Int        // its place in the album, from 1
+    let durationSeconds: Double // the MP3's length
+    let audioURL: URL?          // the site's MP3, streamed
+    let coverURL: URL?          // the album's cover
 }
 
 struct MusicAlbum: Identifiable, Hashable {
     let id: String              // slug of the album title
     let title: String
     let artistID: String        // slug of `artist`
-    let artist: String          // the most common track artist
-    let trackIDs: [String]      // sorted by trackNumber (ties: by title)
+    let artist: String
+    let trackIDs: [String]      // in track order
     let coverURL: URL?
 }
 
 struct MusicArtist: Identifiable, Hashable {
     let id: String              // slug of the name
     let name: String
-    let imageURL: URL?          // the bundled `Artists/<id>.jpg`, else their first album cover, else nil
+    let imageURL: URL?          // their photo from the site, else their first album cover, else nil
     let albumIDs: [String]      // in album title order
 }
 
@@ -60,95 +57,6 @@ struct MusicCatalog: Hashable {
 
     func tracks(by artist: MusicArtist) -> [MusicTrack] {
         albums(by: artist).flatMap(tracks(in:))
-    }
-
-    /// Scans the bundled `Audio/` directory and builds the whole library from the
-    /// MP3s' ID3 metadata. Pure I/O — runs off the main actor; callers await it
-    /// from a `.task`. A missing directory or zero files yields an empty catalog.
-    static func load() async -> MusicCatalog {
-        let empty = MusicCatalog(artists: [], albums: [], tracks: [])
-
-        guard let audioDir = Bundle.main.resourceURL?.appendingPathComponent("Audio"),
-              let contents = try? FileManager.default.contentsOfDirectory(
-                  at: audioDir, includingPropertiesForKeys: nil)
-        else { return empty }
-
-        let files = contents
-            .filter { $0.pathExtension.lowercased() == "mp3" }
-            .sorted { $0.lastPathComponent < $1.lastPathComponent }
-        guard !files.isEmpty else { return empty }
-
-        // Scan every file into a raw record (metadata as tagged, artwork bytes held
-        // for later per-album extraction).
-        var raws: [RawTrack] = []
-        for url in files {
-            let asset = AVURLAsset(url: url)
-            guard let loaded = try? await asset.load(.metadata, .duration) else { continue }
-            let (metadata, duration) = loaded
-
-            let filenameTitle = url.deletingPathExtension().lastPathComponent
-            let title = await commonString(metadata, .commonIdentifierTitle) ?? filenameTitle
-            let artist = await commonString(metadata, .commonIdentifierArtist) ?? "Unknown Artist"
-            let albumTitle = await commonString(metadata, .commonIdentifierAlbumName) ?? "Unknown Album"
-            let trackNumber = await trackNumber(from: metadata)
-            let artwork = await artworkData(from: metadata)
-            let seconds = duration.seconds.isFinite ? duration.seconds : 0
-
-            raws.append(RawTrack(
-                id: musicSlug(filenameTitle),
-                title: title,
-                artist: artist,
-                albumTitle: albumTitle,
-                albumID: musicSlug(albumTitle),
-                trackNumber: trackNumber,
-                durationSeconds: seconds,
-                audioURL: url,
-                artwork: artwork
-            ))
-        }
-        guard !raws.isEmpty else { return empty }
-
-        // Fresh artwork cache directory (overwritten each launch — cheap, always
-        // matches the current MP3s).
-        let artDir = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("MusicArt")
-        try? FileManager.default.createDirectory(at: artDir, withIntermediateDirectories: true)
-
-        // Group into albums; each album's cover is its first track's artwork,
-        // and every track in it shares that cover.
-        var albums: [MusicAlbum] = []
-        var tracks: [MusicTrack] = []
-        for (albumID, group) in Dictionary(grouping: raws, by: \.albumID) {
-            let sorted = group.sorted { ($0.trackNumber, $0.title) < ($1.trackNumber, $1.title) }
-            var albumCover: URL?
-            if let data = sorted.first?.artwork {
-                let file = artDir.appendingPathComponent("\(albumID).art")
-                if (try? data.write(to: file)) != nil { albumCover = file }
-            }
-            let artist = mostCommon(sorted.map(\.artist)) ?? "Unknown Artist"
-            albums.append(MusicAlbum(
-                id: albumID,
-                title: sorted[0].albumTitle,
-                artistID: musicSlug(artist),
-                artist: artist,
-                trackIDs: sorted.map(\.id),
-                coverURL: albumCover
-            ))
-            tracks += sorted.map { raw in
-                MusicTrack(
-                    id: raw.id,
-                    title: raw.title,
-                    artist: raw.artist,
-                    albumID: albumID,
-                    trackNumber: raw.trackNumber,
-                    durationSeconds: raw.durationSeconds,
-                    audioURL: raw.audioURL,
-                    coverURL: albumCover
-                )
-            }
-        }
-
-        return MusicCatalog(albums: albums, tracks: tracks, artistImage: musicBundledArtistImage)
     }
 }
 
@@ -179,81 +87,179 @@ extension MusicCatalog {
     }
 }
 
-/// An artist's bundled photo, `Artists/<artist id>.jpg`, or nil when the app
-/// ships none for them.
-func musicBundledArtistImage(_ artistID: String) -> URL? {
-    Bundle.main.url(forResource: artistID, withExtension: "jpg", subdirectory: "Artists")
+// MARK: - The site's catalog
+
+extension MusicCatalog {
+    /// The owner's music from jmsdnns.com/music: every project the page
+    /// lists, American Food in the present and six bands in the past, each
+    /// album with its songs as the site's players list them. Each artist's
+    /// photo is one from their project page, and each album's cover is the
+    /// project page's header image: the site keeps its cover art inside the
+    /// MP3s' tags, with no image file of its own.
+    static func site() -> MusicCatalog {
+        let built = musicSiteAlbums.map(\.built)
+        return MusicCatalog(albums: built.map(\.album), tracks: built.flatMap(\.tracks)) { artistID in
+            musicSiteArtistPhotos[artistID].flatMap(musicSiteURL)
+        }
+    }
 }
 
-// MARK: - Scan helpers
+/// Each artist's photo on the site, by artist id.
+private let musicSiteArtistPhotos: [String: String] = [
+    "american-food": "images/music/projects/amfoo.jpg",
+    "adventure-capitalists": "music/projects/a19s/live-pianos.jpg",
+    "sea-graves": "music/projects/seagraves/live-collage.jpg",
+    "medio": "music/projects/medio/band-dumbo.jpg",
+    "shipyards": "images/music/projects/shipyards.jpg",
+    "first-aid-kit": "music/projects/first-aid-kit/live-ct-show.jpg",
+    "counterfit": "images/music/projects/counterfit.jpg",
+]
 
-/// One file's tagged values, before albums are assembled and artwork extracted.
-private struct RawTrack {
-    let id: String
+/// The albums in the site's order: American Food's three EPs (the demos in
+/// the journal's "Finished Tracking 3 EPs"), then the past projects' records
+/// as each project page lists them. Lengths are whole seconds.
+private let musicSiteAlbums: [MusicSiteAlbum] = [
+    MusicSiteAlbum("Silent Artillery Of Time", by: "American Food", cover: "images/music/projects/amfoo.jpg", songs: [
+        ("Cant Sleep Crew", 375, "audio/American%20Food/Silent%20Artillery%20of%20Time/01%20Cant%20Sleep%20Crew.mp3"),
+        ("Sigh Lens", 332, "audio/American%20Food/Silent%20Artillery%20of%20Time/02%20Sigh%20Lens.mp3"),
+        ("Fade To Wack", 219, "audio/American%20Food/Silent%20Artillery%20of%20Time/03%20Fade%20To%20Wack.mp3"),
+    ]),
+    MusicSiteAlbum("Internet On The TV", by: "American Food", cover: "images/music/projects/amfoo.jpg", songs: [
+        ("Wanna Be A Cat", 129, "audio/American%20Food/Internet%20On%20The%20TV/01%20Wanna%20Be%20A%20Cat.mp3"),
+        ("My Take On Take On Me", 232, "audio/American%20Food/Internet%20On%20The%20TV/02%20My%20Take%20On%20Take%20On%20Me.mp3"),
+        ("Cane Spiders (misspoke)", 525, "audio/American%20Food/Internet%20On%20The%20TV/03%20Cane%20Spiders%20%28misspoke%29.mp3"),
+    ]),
+    MusicSiteAlbum("Street Fight", by: "American Food", cover: "images/music/projects/amfoo.jpg", songs: [
+        ("Cognitive Bosses", 200, "audio/American%20Food/Street%20Fight/01%20Cognitive%20Bosses.mp3"),
+        ("You See Revolution", 285, "audio/American%20Food/Street%20Fight/02%20You%20See%20Revolution.mp3"),
+        ("Never Forget pt Deux", 184, "audio/American%20Food/Street%20Fight/03%20Never%20Forget%20pt%20Deux.mp3"),
+    ]),
+    MusicSiteAlbum("Unicore", by: "Adventure Capitalists", cover: "images/music/projects/adcap.jpg", songs: [
+        ("Founder Not Found", 141, "audio/Adventure%20Capitalists/Unicore/01%20Founder%20Not%20Found.mp3"),
+        ("Startup Douchebag", 141, "audio/Adventure%20Capitalists/Unicore/02%20Startup%20Douchebag.mp3"),
+        ("Alone On Demo Day", 291, "audio/Adventure%20Capitalists/Unicore/03%20Alone%20On%20Demo%20Day.mp3"),
+        ("You Can Take It Away", 245, "audio/Adventure%20Capitalists/Unicore/04%20You%20Can%20Take%20It%20Away.mp3"),
+        ("Moving Mt Fuji", 290, "audio/Adventure%20Capitalists/Unicore/05%20Moving%20Mt%20Fuji.mp3"),
+        ("Raise Another Round", 170, "audio/Adventure%20Capitalists/Unicore/06%20Raise%20Another%20Round.mp3"),
+    ]),
+    MusicSiteAlbum("MVP", by: "Adventure Capitalists", cover: "images/music/projects/adcap.jpg", songs: [
+        ("I'm Not Sick", 215, "audio/Adventure%20Capitalists/MVP/01%20I%27m%20Not%20Sick.mp3"),
+        ("WFH", 175, "audio/Adventure%20Capitalists/MVP/02%20WFH.mp3"),
+        ("Prosecuted", 167, "audio/Adventure%20Capitalists/MVP/03%20Prosecuted.mp3"),
+        ("No Spoilers Allowed", 136, "audio/Adventure%20Capitalists/MVP/04%20No%20Spoilers%20Allowed.mp3"),
+        ("Someone on the Internet (is wrong)", 166, "audio/Adventure%20Capitalists/MVP/05%20Someone%20on%20the%20Internet%20%28is%20wrong%29.mp3"),
+        ("Heartbleed", 178, "audio/Adventure%20Capitalists/MVP/06%20Heartbleed.mp3"),
+    ]),
+    MusicSiteAlbum("No Spoilers Allowed", by: "Adventure Capitalists", cover: "images/music/projects/adcap.jpg", songs: [
+        ("No Spoilers Allowed", 136, "audio/Adventure%20Capitalists/No%20Spoilers%20Allowed/No%20Spoilers%20Allowed.mp3"),
+    ]),
+    MusicSiteAlbum("Congratulations", by: "Sea Graves", cover: "images/music/projects/seagraves.jpg", songs: [
+        ("Movement", 261, "audio/Sea%20Graves/Congratulations/01%20Movement.mp3"),
+        ("Bad Decisions", 284, "audio/Sea%20Graves/Congratulations/02%20Bad%20Decisions.mp3"),
+        ("Saw Yr Ghost", 228, "audio/Sea%20Graves/Congratulations/03%20Saw%20Yr%20Ghost.mp3"),
+        ("Winter Hearts", 252, "audio/Sea%20Graves/Congratulations/04%20Winter%20Hearts.mp3"),
+        ("Small Step", 216, "audio/Sea%20Graves/Congratulations/05%20Small%20Step.mp3"),
+        ("Don't Try", 187, "audio/Sea%20Graves/Congratulations/06%20Don%27t%20Try.mp3"),
+    ]),
+    MusicSiteAlbum("Live @ Pianos 07.11.15", by: "Medio", cover: "images/music/projects/medio.jpg", songs: [
+        ("SCLD", 260, "audio/Medio/Live%2007.11.15/02%20SCLD.mp3"),
+        ("Shot Down", 242, "audio/Medio/Live%2007.11.15/03%20Shot%20Down.mp3"),
+        ("Just Watch Me", 138, "audio/Medio/Live%2007.11.15/04%20Just%20Watch%20Me.mp3"),
+        ("Werewulfgang", 265, "audio/Medio/Live%2007.11.15/05%20Werewulfgang.mp3"),
+        ("Shout", 216, "audio/Medio/Live%2007.11.15/06%20Shout.mp3"),
+        ("PSA", 199, "audio/Medio/Live%2007.11.15/07%20PSA.mp3"),
+        ("Roku", 205, "audio/Medio/Live%2007.11.15/08%20Roku.mp3"),
+    ]),
+    MusicSiteAlbum("A Dream Is A Town", by: "Shipyards", cover: "images/music/projects/shipyards.jpg", songs: [
+        ("Black And White", 249, "audio/Shipyards/A%20Dream%20Is%20A%20Town/01%20Black%20And%20White.mp3"),
+        ("Eyes In Front", 207, "audio/Shipyards/A%20Dream%20Is%20A%20Town/02%20Eyes%20In%20Front.mp3"),
+        ("Headfirst Dive", 207, "audio/Shipyards/A%20Dream%20Is%20A%20Town/03%20Headfirst%20Dive.mp3"),
+        ("Nighty Night", 251, "audio/Shipyards/A%20Dream%20Is%20A%20Town/04%20Nighty%20Night.mp3"),
+        ("Midnight Waltz", 410, "audio/Shipyards/A%20Dream%20Is%20A%20Town/05%20Midnight%20Waltz.mp3"),
+    ]),
+    MusicSiteAlbum("One Offs", by: "First Aid Kit", cover: "images/music/projects/first-aid-kit.jpg", songs: [
+        ("Ships", 320, "audio/First%20Aid%20Kit/Ships%20and%20One%20Offs/01%20Ships.mp3"),
+        ("One Offs", 259, "audio/First%20Aid%20Kit/Ships%20and%20One%20Offs/02%20One%20Offs.mp3"),
+    ]),
+    MusicSiteAlbum("Forgot ID", by: "First Aid Kit", cover: "images/music/projects/first-aid-kit.jpg", songs: [
+        ("Living or Lively", 307, "audio/First%20Aid%20Kit/Forgot%20ID/01%20Living%20or%20Lively.mp3"),
+        ("Sidewalk Antics", 249, "audio/First%20Aid%20Kit/Forgot%20ID/02%20Sidewalk%20Antics.mp3"),
+        ("Return Retire", 275, "audio/First%20Aid%20Kit/Forgot%20ID/03%20Return%20Retire.mp3"),
+    ]),
+    MusicSiteAlbum("Frights And Shivers", by: "First Aid Kit", cover: "images/music/projects/first-aid-kit.jpg", songs: [
+        ("The Unpaid", 220, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/01%20The%20Unpaid.mp3"),
+        ("In Thread we Trust", 200, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/02%20In%20Thread%20we%20Trust.mp3"),
+        ("Contingency Plan", 222, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/03%20Contingency%20Plan.mp3"),
+        ("Cinematic Fix", 205, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/04%20Cinematic%20Fix.mp3"),
+        ("Well Aware", 298, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/05%20Well%20Aware.mp3"),
+        ("Untitled", 121, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/06%20Untitled.mp3"),
+        ("Planting Inches", 241, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/07%20Planting%20Inches.mp3"),
+        ("Here in the Electric Socket", 182, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/08%20Here%20in%20the%20Electric%20Socket.mp3"),
+        ("Frights and Shivers", 223, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/09%20Frights%20and%20Shivers.mp3"),
+        ("Wet Postered Walls", 333, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/10%20Wet%20Postered%20Walls.mp3"),
+        ("Driver Passenger", 343, "audio/First%20Aid%20Kit/Frights%20+%20Shivers/11%20Driver%20Passenger.mp3"),
+    ]),
+    MusicSiteAlbum("On The Downside", by: "Counterfit", cover: "images/music/projects/counterfit.jpg", songs: [
+        ("Regarding Regret", 204, "audio/Counterfit/On%20The%20Downside/01%20Regarding%20Regret.mp3"),
+        ("Further On", 345, "audio/Counterfit/On%20The%20Downside/02%20Further%20On.mp3"),
+        ("In Between The Black And White...", 196, "audio/Counterfit/On%20The%20Downside/03%20In%20Between%20The%20Black%20And%20White....mp3"),
+        ("Shatter Proof", 235, "audio/Counterfit/On%20The%20Downside/04%20Shatter%20Proof.mp3"),
+        ("Completely Incomplete", 235, "audio/Counterfit/On%20The%20Downside/05%20Completely%20Incomplete.mp3"),
+    ]),
+]
+
+/// One album as the site lists it: its title, its artist, its cover's path
+/// on the site, and its songs' titles, lengths and MP3 paths in track order.
+private struct MusicSiteAlbum {
     let title: String
     let artist: String
-    let albumTitle: String
-    let albumID: String
-    let trackNumber: Int
-    let durationSeconds: Double
-    let audioURL: URL
-    let artwork: Data?
-}
+    let cover: String
+    let songs: [(title: String, seconds: Int, audio: String)]
 
-/// Non-empty common string value for an identifier, or nil.
-private func commonString(_ metadata: [AVMetadataItem], _ id: AVMetadataIdentifier) async -> String? {
-    guard let item = AVMetadataItem.metadataItems(from: metadata, filteredByIdentifier: id).first else {
-        return nil
+    init(_ title: String, by artist: String, cover: String, songs: [(title: String, seconds: Int, audio: String)]) {
+        self.title = title
+        self.artist = artist
+        self.cover = cover
+        self.songs = songs
     }
-    if let s = try? await item.load(.stringValue), !s.isEmpty { return s }
-    return nil
-}
 
-/// Embedded cover-art bytes, or nil when the file carries no artwork.
-private func artworkData(from metadata: [AVMetadataItem]) async -> Data? {
-    guard let item = AVMetadataItem.metadataItems(
-        from: metadata, filteredByIdentifier: .commonIdentifierArtwork).first else { return nil }
-    return try? await item.load(.dataValue)
-}
-
-/// Track number: the leading integer of the ID3 track frame (handles "3/9"),
-/// falling back to the iTunes `trkn` atom, then 0. Filtering by identifier only
-/// catches ID3 v2.3/v2.4 (`TRCK`); v2.2 frames (`TRK`) arrive with a nil
-/// identifier, so match those by raw key as a fallback.
-private func trackNumber(from metadata: [AVMetadataItem]) async -> Int {
-    if let item = AVMetadataItem.metadataItems(
-        from: metadata, filteredByIdentifier: .id3MetadataTrackNumber).first,
-       let n = await intValue(of: item) { return n }
-    if let item = AVMetadataItem.metadataItems(
-        from: metadata, filteredByIdentifier: .iTunesMetadataTrackNumber).first,
-       let n = await intValue(of: item) { return n }
-    for item in metadata where item.keySpace == .id3 {
-        guard let key = item.key as? String, key == "TRK" || key == "TRCK" else { continue }
-        if let n = await intValue(of: item) { return n }
+    /// The album and its tracks. A track's id leads with the album's, so a
+    /// song on two records ("No Spoilers Allowed") keeps two ids.
+    var built: (album: MusicAlbum, tracks: [MusicTrack]) {
+        let albumID = musicSlug(title)
+        let coverURL = musicSiteURL(cover)
+        let tracks = songs.enumerated().map { index, song in
+            MusicTrack(
+                id: "\(albumID)-\(musicSlug(song.title))",
+                title: song.title,
+                artist: artist,
+                albumID: albumID,
+                trackNumber: index + 1,
+                durationSeconds: Double(song.seconds),
+                audioURL: musicSiteURL(song.audio),
+                coverURL: coverURL
+            )
+        }
+        let album = MusicAlbum(
+            id: albumID,
+            title: title,
+            artistID: musicSlug(artist),
+            artist: artist,
+            trackIDs: tracks.map(\.id),
+            coverURL: coverURL
+        )
+        return (album, tracks)
     }
-    return 0
 }
 
-/// Leading integer of an item's string/number/data value (e.g. "3/9" → 3), or nil.
-private func intValue(of item: AVMetadataItem) async -> Int? {
-    if let s = try? await item.load(.stringValue), let n = leadingInt(s) { return n }
-    if let num = try? await item.load(.numberValue) { return num.intValue }
-    if let d = try? await item.load(.dataValue),
-       let n = leadingInt(String(decoding: d, as: UTF8.self)) { return n }
-    return nil
+/// A file on the owner's site by its path, percent-encoded the way the
+/// site's own pages link it, so `URL(string:)` parses the spaces,
+/// apostrophes and parentheses.
+private func musicSiteURL(_ path: String) -> URL? {
+    URL(string: "https://jmsdnns.com/\(path)")
 }
 
-/// Leading run of digits parsed as an Int (e.g. "3/9" → 3), or nil.
-private func leadingInt(_ s: String) -> Int? {
-    Int(s.trimmingCharacters(in: .whitespaces).prefix { $0.isNumber })
-}
-
-/// Most frequent element (ties broken by first appearance), or nil when empty.
-private func mostCommon<T: Hashable>(_ values: [T]) -> T? {
-    var counts: [T: Int] = [:]
-    for v in values { counts[v, default: 0] += 1 }
-    return values.max { counts[$0]! < counts[$1]! }
-}
+// MARK: - Ids and order
 
 /// Lowercased slug of alphanumerics and single hyphens, e.g.
 /// "Some Track (live)" → "some-track-live". Every catalog id is one.

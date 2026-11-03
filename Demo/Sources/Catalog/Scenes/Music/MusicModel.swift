@@ -45,19 +45,20 @@ enum MusicRepeat {
 
 // MARK: - Model
 
-/// Owns the Music scene: the scanned catalog, the queue and playback, where
+/// Owns the Music scene: the site's catalog, the queue and playback, where
 /// the scene stands (the root view and the Artists stack's pushed pages),
 /// and every overlay. Every surface reads and changes this one model.
 ///
 /// The queue is history, the current entry, then up next. History is the
 /// list's songs before the one play began on, then what played after it,
 /// shuffle included, so stepping back walks it in that order. Playback is one
-/// `AVAudioPlayer` per track; a half-second tick syncs `currentTime` from it
-/// and moves on when a track ends, wherever the scene is showing.
+/// `AVPlayer` per track, streaming the site's MP3; a half-second tick syncs
+/// `currentTime` from it and moves on when a track ends, wherever the scene
+/// is showing.
 @MainActor @Observable
 final class MusicModel {
     // Library
-    /// `nil` while the scan runs.
+    /// `nil` until `load()` runs.
     private(set) var catalog: MusicCatalog?
 
     // Navigation
@@ -86,21 +87,12 @@ final class MusicModel {
     /// Every entry in the order it was queued; turning shuffle off puts up
     /// next back in this order.
     @ObservationIgnored private var queuedOrder: [MusicQueueEntry] = []
-    @ObservationIgnored private var player: AVAudioPlayer?
+    @ObservationIgnored private var player: AVPlayer?
     @ObservationIgnored private var tick: Task<Void, Never>?
     @ObservationIgnored private var sessionIsSet = false
-    /// Whether `load()` adds the made-up stress library to the scan.
-    private let stressLibrary: Bool
 
     /// How far short of a track's end a seek stops, in seconds.
     private static let seekEndMargin: Double = 1
-
-    /// `stressLibrary` adds the made-up stress library to the scanned one,
-    /// to check the layouts at a bigger size. It defaults to the
-    /// `-musicStressLibrary YES` launch argument; a preview can pass it.
-    init(stressLibrary: Bool = UserDefaults.standard.bool(forKey: "musicStressLibrary")) {
-        self.stressLibrary = stressLibrary
-    }
 
     // MARK: Derived state
 
@@ -161,12 +153,11 @@ final class MusicModel {
 
     // MARK: Loading
 
-    /// Scans the library once, adding the stress library when it's on, and
-    /// queues every track, paused on the first.
+    /// Loads the site's catalog once and queues every track, paused on the
+    /// first.
     func load() async {
         guard catalog == nil else { return }
-        let scanned = await MusicCatalog.load()
-        let loaded = stressLibrary ? scanned.appendingStressLibrary() : scanned
+        let loaded = MusicCatalog.site()
         catalog = loaded
         replaceQueue(with: loaded.tracks, current: 0)
     }
@@ -174,7 +165,7 @@ final class MusicModel {
     /// Stops playback for good: the scene is going away.
     func stop() {
         stopTick()
-        player?.stop()
+        player?.pause()
         player = nil
         isPlaying = false
         try? AVAudioSession.sharedInstance().setActive(false)
@@ -234,7 +225,7 @@ final class MusicModel {
     func seek(to seconds: Double) {
         let end = max((currentTrack?.durationSeconds ?? 0) - Self.seekEndMargin, 0)
         currentTime = min(max(seconds, 0), end)
-        player?.currentTime = currentTime
+        player?.seek(to: Self.playerTime(currentTime), toleranceBefore: .zero, toleranceAfter: .zero)
     }
 
     // MARK: Playing and queueing
@@ -319,11 +310,10 @@ final class MusicModel {
         if isShuffling { upNext.shuffle() }
     }
 
-    /// Loads the current track's file into a fresh player, playing it while
-    /// playback is on. A file that won't load leaves `player` nil, and the
-    /// tick runs a simulated clock instead.
+    /// Streams the current track into a fresh player from `currentTime`,
+    /// playing it while playback is on.
     private func loadAudio() {
-        player?.stop()
+        player?.pause()
         player = nil
         guard let url = currentTrack?.audioURL else { return }
         if !sessionIsSet {
@@ -332,11 +322,16 @@ final class MusicModel {
             try? session.setActive(true)
             sessionIsSet = true
         }
-        guard let player = try? AVAudioPlayer(contentsOf: url) else { return }
-        player.currentTime = currentTime
-        player.prepareToPlay()
+        let player = AVPlayer(url: url)
+        if currentTime > 0 {
+            player.seek(to: Self.playerTime(currentTime), toleranceBefore: .zero, toleranceAfter: .zero)
+        }
         if isPlaying { player.play() }
         self.player = player
+    }
+
+    private static func playerTime(_ seconds: Double) -> CMTime {
+        CMTime(seconds: seconds, preferredTimescale: 600)
     }
 
     private func startTick() {
@@ -356,17 +351,27 @@ final class MusicModel {
         tick = nil
     }
 
-    /// One tick: `currentTime` follows the player. The track has ended when
-    /// the player stops on its own after making progress.
+    /// One tick: `currentTime` follows the player while it plays, and holds
+    /// while it buffers, so a seek's target stays put until the stream gets
+    /// there. The track has ended when the player pauses on its own after
+    /// making progress, as it does at the end of the stream. A stream that
+    /// fails stops playback, and the next Play streams it again.
     private func advanceClock() {
-        if let player {
-            let progressed = currentTime > 0 || player.currentTime > 0
-            currentTime = player.currentTime
-            if !player.isPlaying && progressed { trackEnded() }
-        } else if let duration = currentTrack?.durationSeconds, currentTime < duration {
-            currentTime = min(currentTime + 0.5, duration)
-        } else {
-            trackEnded()
+        guard let player else { return }
+        if player.currentItem?.status == .failed {
+            isPlaying = false
+            stopTick()
+            self.player = nil
+            return
+        }
+        let time = player.currentTime().seconds
+        switch player.timeControlStatus {
+        case .playing:
+            if time.isFinite { currentTime = time }
+        case .paused:
+            if currentTime > 0 || time > 0 { trackEnded() }
+        default:
+            break
         }
     }
 
