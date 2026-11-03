@@ -62,6 +62,7 @@ public struct MusicScene: View {
         // One container, so the Player's modal trait sets aside only the
         // stack beside it, and the FAB, outside the container, stays in reach.
         .accessibilityElement(children: .contain)
+        .background { MusicLightStatusBar() }
         .imSheet(isPresented: $model.showingQueue, title: "Queue") {
             MusicQueueSheet(model: model)
         }
@@ -129,6 +130,43 @@ private struct MusicHiddenUnderPlayer: ViewModifier {
         content
             .accessibilityHidden(hidden)
             .scrollIndicators(hidden ? .never : .automatic)
+    }
+}
+
+// MARK: - Status bar
+
+/// Light status bar content over the scene in both modes, since its art is
+/// dark under the wash whatever the mode. The cover's status bar follows the
+/// color scheme, so this shows a clear, untouchable window over the scene
+/// whose controller asks for light content: UIKit takes the status bar style
+/// from the topmost window. The window shows while this view is in one, so
+/// it leaves with the scene.
+private struct MusicLightStatusBar: UIViewRepresentable {
+    func makeUIView(context: Context) -> Anchor { Anchor() }
+    func updateUIView(_ anchor: Anchor, context: Context) {}
+
+    final class Anchor: UIView {
+        private var overlay: UIWindow?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            guard let scene = window?.windowScene else {
+                overlay?.isHidden = true
+                overlay = nil
+                return
+            }
+            guard overlay == nil else { return }
+            let overlay = UIWindow(windowScene: scene)
+            overlay.rootViewController = LightContent()
+            overlay.isUserInteractionEnabled = false
+            overlay.accessibilityElementsHidden = true
+            overlay.isHidden = false
+            self.overlay = overlay
+        }
+    }
+
+    private final class LightContent: UIViewController {
+        override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
     }
 }
 

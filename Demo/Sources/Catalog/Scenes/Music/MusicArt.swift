@@ -55,21 +55,24 @@ struct MusicCoverImage<Fallback: View>: View {
 
 // MARK: - Art card
 
-/// Album or artist art as a square card: as wide as it's offered (callers
-/// set it in the page gutter, so it runs the container's width less two
-/// `lg` gutters), radius `lg`, the low elevation, and hard edges. An album
-/// passes its embedded `cover` too, which shows once it's read. The page
-/// surface shows while the art loads, or when there's none. Decorative: the
-/// name beside it says what it is.
+/// Album or artist art as a card: as wide as it's offered (callers set it in
+/// the page gutter, so it runs the container's width less two `lg`
+/// gutters), `aspectRatio` (width over height) of that tall — square for an
+/// album, the photo's own shape for an artist, so the whole photo shows —
+/// radius `lg`, the low elevation, and hard edges. An album passes its
+/// embedded `cover` too, which shows once it's read. The page surface shows
+/// while the art loads, or when there's none. Decorative: the name beside it
+/// says what it is.
 struct MusicArtCard: View {
     let url: URL?
     var cover: UIImage?
+    var aspectRatio: CGFloat = 1
 
     var body: some View {
         MusicCoverImage(cover: cover, url: url, cornerRadius: IMTheme.Radius.lg) {
             IMTheme.Surface.page
         }
-        .aspectRatio(1, contentMode: .fit)
+        .aspectRatio(aspectRatio, contentMode: .fit)
         .imElevation(.low)
     }
 }
@@ -137,7 +140,8 @@ struct MusicNowPlayingBadge: View {
 // MARK: - Previews
 
 #Preview("Art card and badge") {
-    MusicArtCard(url: MusicCatalog.site().artist("american-food")?.imageURL)
+    let artist = MusicCatalog.site().artist("american-food")
+    MusicArtCard(url: artist?.imageURL, aspectRatio: artist?.imageAspectRatio ?? 1)
         .overlay(alignment: .topTrailing) {
             MusicNowPlayingBadge()
                 .padding(IMTheme.Spacing.md)

@@ -2,7 +2,7 @@ import SwiftUI
 import iOSMtrls
 
 /// The Artists root, and the pieces it shares with the Artist page: the art
-/// entry (a square art card over its name and counts, in white art text) and
+/// entry (an art card over its name and counts, in white art text) and
 /// the tracker that picks which entry the backdrop follows. Both pages sit
 /// on an art backdrop of the entry most in view — the first at least half in
 /// view, or the last once it's wholly in view — which cross-fades when that
@@ -65,6 +65,7 @@ struct MusicArtistsView: View {
     private func entry(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
         MusicArtEntry(
             art: artist.imageURL,
+            aspectRatio: artist.imageAspectRatio,
             title: artist.name,
             detail: musicArtistSummary(artist, in: catalog),
             isPlaying: model.currentArtist?.id == artist.id,
@@ -78,8 +79,9 @@ struct MusicArtistsView: View {
 
 // MARK: - Art entry
 
-/// One artist or album: the square art card (an album's embedded `cover`
-/// once it's read), carrying the now-playing badge while it's the playing
+/// One artist or album: the art card — an artist's photo at its own
+/// `aspectRatio`, an album's square cover (its embedded `cover` once it's
+/// read) — carrying the now-playing badge while it's the playing
 /// entry, over its name (20 bold) and counts (15 medium) in art text, inset
 /// `lg` within the card's edges. A tap runs `action`; press and hold opens
 /// the queue menu on `target`. VoiceOver reads one button: the name, the
@@ -87,6 +89,7 @@ struct MusicArtistsView: View {
 struct MusicArtEntry: View {
     let art: URL?
     var cover: UIImage?
+    var aspectRatio: CGFloat = 1
     let title: String
     let detail: String
     let isPlaying: Bool
@@ -97,7 +100,7 @@ struct MusicArtEntry: View {
     var body: some View {
         Button(action: action) {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                MusicArtCard(url: art, cover: cover)
+                MusicArtCard(url: art, cover: cover, aspectRatio: aspectRatio)
                     .overlay(alignment: .topTrailing) {
                         if isPlaying {
                             MusicNowPlayingBadge()

@@ -10,8 +10,8 @@ import iOSMtrls
 
 // MARK: - Artist page
 
-/// An artist: their photo full-bleed under the status bar, fading into the
-/// backdrop, with their name and counts over the fade; Play and Shuffle over
+/// An artist: their photo full-bleed below the bar at its own shape, so the
+/// whole of it shows, over their name and counts; Play and Shuffle over
 /// their songs; then their albums as art entries. The backdrop follows the
 /// entry most in view (`MusicEntriesInView`): the photo while the hero is,
 /// then each album's cover.
@@ -27,14 +27,6 @@ struct MusicArtistPage: View {
         case hero
         case album(String)
     }
-
-    /// The hero's height, as a multiple of its width.
-    private static let heroAspect: CGFloat = 1.1
-    /// Where the name starts, as a fraction of the hero's height.
-    private static let heroTextStart: CGFloat = 0.78
-    /// The photo is opaque down to this fraction of its height, then fades
-    /// to clear at its bottom.
-    private static let heroFadeStart: CGFloat = 0.6
 
     var body: some View {
         if let catalog = model.catalog, let artist = catalog.artist(artistID) {
@@ -52,71 +44,57 @@ struct MusicArtistPage: View {
                 }
                 .imArtBackdrop(crossfading: backdrop)
 
-                GeometryReader { proxy in
-                    ScrollView {
-                        VStack(spacing: IMTheme.Spacing.xl) {
-                            hero(artist, in: catalog, height: proxy.size.width * Self.heroAspect)
-                                .musicBackdropEntry(.hero, order: bands, in: $inView)
+                ScrollView {
+                    VStack(spacing: IMTheme.Spacing.xl) {
+                        hero(artist, in: catalog)
+                            .musicBackdropEntry(.hero, order: bands, in: $inView)
 
-                            MusicPlayShuffleButtons(target: .artist(artist), model: model)
-                                .padding(.horizontal, IMTheme.Spacing.lg)
+                        MusicPlayShuffleButtons(target: .artist(artist), model: model)
+                            .padding(.horizontal, IMTheme.Spacing.lg)
 
-                            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                                IMSectionHeader { Text("Albums").imArtText() }
+                        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                            IMSectionHeader { Text("Albums").imArtText() }
 
-                                VStack(spacing: IMTheme.Spacing.xl) {
-                                    ForEach(albums) { album in
-                                        entry(album, in: catalog)
-                                            .musicBackdropEntry(.album(album.id), order: bands, in: $inView)
-                                    }
+                            VStack(spacing: IMTheme.Spacing.xl) {
+                                ForEach(albums) { album in
+                                    entry(album, in: catalog)
+                                        .musicBackdropEntry(.album(album.id), order: bands, in: $inView)
                                 }
                             }
-                            .padding(.horizontal, IMTheme.Spacing.lg)
                         }
-                        .padding(.bottom, musicFabClearance)
+                        .padding(.horizontal, IMTheme.Spacing.lg)
                     }
-                    // The hero runs up under the bar and the status bar.
-                    .ignoresSafeArea(edges: .top)
-                    .musicScrolled($isScrolled)
+                    .padding(.top, IMTheme.Spacing.md)
+                    .padding(.bottom, musicFabClearance)
                 }
+                .musicScrolled($isScrolled)
             }
             .imArtPanelChrome(isScrolled: isScrolled)
         }
     }
 
-    /// The name (`pageTitle`) over the counts, centred in art text, starting
-    /// `heroTextStart` down a hero `height` tall, with the photo behind:
-    /// full-bleed, `height` tall, and fading out from `heroFadeStart`. The
-    /// photo hangs past the text, under what follows. Decorative: the name
-    /// over it says whose it is.
-    private func hero(_ artist: MusicArtist, in catalog: MusicCatalog, height: CGFloat) -> some View {
-        VStack(spacing: 2) {
-            Text(artist.name)
-                .font(IMTheme.Typography.pageTitle)
-                .accessibilityAddTraits(.isHeader)
-            Text(musicArtistSummary(artist, in: catalog))
-                .font(.subheadline.weight(.medium))
-        }
-        .imArtText()
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, IMTheme.Spacing.lg)
-        .padding(.top, height * Self.heroTextStart)
-        .background(alignment: .top) {
+    /// The photo, full-bleed at the artist's `imageAspectRatio`, so its
+    /// height follows its width and the whole of it shows, `md` above the
+    /// name (`pageTitle`) over the counts, centred in art text. The photo is
+    /// decorative: the name under it says whose it is.
+    private func hero(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
+        VStack(spacing: IMTheme.Spacing.md) {
             IMRemoteImage(url: artist.imageURL, cornerRadius: 0) {
                 Color.clear
             }
-            .frame(height: height)
-            .mask {
-                LinearGradient(
-                    stops: [
-                        .init(color: .black, location: Self.heroFadeStart),
-                        .init(color: .clear, location: 1),
-                    ],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+            .aspectRatio(artist.imageAspectRatio, contentMode: .fit)
+
+            VStack(spacing: 2) {
+                Text(artist.name)
+                    .font(IMTheme.Typography.pageTitle)
+                    .accessibilityAddTraits(.isHeader)
+                Text(musicArtistSummary(artist, in: catalog))
+                    .font(.subheadline.weight(.medium))
             }
+            .imArtText()
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, IMTheme.Spacing.lg)
         }
     }
 

@@ -34,6 +34,7 @@ struct MusicArtist: Identifiable, Hashable {
     let id: String              // slug of the name
     let name: String
     let imageURL: URL?          // their photo from the site, else their first album cover, else nil
+    let imageAspectRatio: CGFloat // the image's width over its height; 1 for an album cover
     let albumIDs: [String]      // in album title order
 }
 
@@ -68,18 +69,25 @@ extension MusicCatalog {
     /// albums A–Z, grouped into artists by the album's artist (grouping
     /// keeps each artist's albums in title order), the artists by their
     /// newest album's year, newest first (a tie goes A–Z), and the tracks in
-    /// album then track order. `artistImage` gives each artist's image by
-    /// its id; an artist it has none for takes their first album cover.
-    init(albums: [MusicAlbum], tracks: [MusicTrack], artistImage: (_ artistID: String) -> URL?) {
+    /// album then track order. `artistImage` gives each artist's image and
+    /// its aspect ratio by the artist's id; an artist it has none for takes
+    /// their first album cover, square.
+    init(
+        albums: [MusicAlbum],
+        tracks: [MusicTrack],
+        artistImage: (_ artistID: String) -> (url: URL, aspectRatio: CGFloat)?
+    ) {
         let albums = albums.sorted { isAscending($0.title, $1.title) }
         let byArtist = Dictionary(grouping: albums, by: \.artistID)
         let newest = byArtist.mapValues { $0.map(\.year).max() ?? 0 }
         let artists = byArtist
             .map { id, albums in
-                MusicArtist(
+                let image = artistImage(id)
+                return MusicArtist(
                     id: id,
                     name: albums[0].artist,
-                    imageURL: artistImage(id) ?? albums.first { $0.coverURL != nil }?.coverURL,
+                    imageURL: image?.url ?? albums.first { $0.coverURL != nil }?.coverURL,
+                    imageAspectRatio: image?.aspectRatio ?? 1,
                     albumIDs: albums.map(\.id)
                 )
             }
@@ -102,28 +110,31 @@ extension MusicCatalog {
     /// The owner's music from jmsdnns.com/music: every project the page
     /// lists, American Food in the present and six bands in the past, each
     /// album with its songs as the site's players list them. Each artist's
-    /// photo is one from their project page, and each album's `coverURL` is
-    /// the project page's header image, which shows until
-    /// `musicEmbeddedCover(from:)` reads the album's own cover: the site
-    /// keeps its cover art inside the MP3s' tags, with no image file of its
-    /// own.
+    /// photo is one from their project page, with its aspect ratio, and each
+    /// album's `coverURL` is the project page's header image, which shows
+    /// until `musicEmbeddedCover(from:)` reads the album's own cover: the
+    /// site keeps its cover art inside the MP3s' tags, with no image file of
+    /// its own.
     static func site() -> MusicCatalog {
         let built = musicSiteAlbums.map(\.built)
         return MusicCatalog(albums: built.map(\.album), tracks: built.flatMap(\.tracks)) { artistID in
-            musicSiteArtistPhotos[artistID].flatMap(musicSiteURL)
+            musicSiteArtistPhotos[artistID].flatMap { photo in
+                musicSiteURL(photo.path).map { ($0, photo.aspectRatio) }
+            }
         }
     }
 }
 
-/// Each artist's photo on the site, by artist id.
-private let musicSiteArtistPhotos: [String: String] = [
-    "american-food": "images/music/projects/amfoo.jpg",
-    "adventure-capitalists": "music/projects/a19s/live-pianos.jpg",
-    "sea-graves": "music/projects/seagraves/live-collage.jpg",
-    "medio": "music/projects/medio/band-dumbo.jpg",
-    "shipyards": "images/music/projects/shipyards.jpg",
-    "first-aid-kit": "music/projects/first-aid-kit/live-ct-show.jpg",
-    "counterfit": "images/music/projects/counterfit.jpg",
+/// Each artist's photo on the site, by artist id, with its width over its
+/// height (from its pixel size), so it shows whole at its own shape.
+private let musicSiteArtistPhotos: [String: (path: String, aspectRatio: CGFloat)] = [
+    "american-food": ("images/music/projects/amfoo.jpg", 1000 / 500),
+    "adventure-capitalists": ("music/projects/a19s/live-pianos.jpg", 1000 / 500),
+    "sea-graves": ("music/projects/seagraves/live-collage.jpg", 1000 / 500),
+    "medio": ("music/projects/medio/band-dumbo.jpg", 1000 / 500),
+    "shipyards": ("images/music/projects/shipyards.jpg", 1000 / 500),
+    "first-aid-kit": ("music/projects/first-aid-kit/live-ct-show.jpg", 2000 / 1000),
+    "counterfit": ("images/music/projects/counterfit.jpg", 1000 / 451),
 ]
 
 /// The albums in the site's order: American Food's three EPs (the demos in
