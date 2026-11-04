@@ -57,9 +57,9 @@ public struct PhotosScene: View {
             IMTheme.Surface.page.ignoresSafeArea()
 
             PhotosLibraryView(model: model)
-                .imRemoteView(isShowing: model.rootView == .library)
+                .imKeepsPlace(isShowing: model.rootView == .library)
             PhotosAlbumsView(model: model)
-                .imRemoteView(isShowing: model.rootView == .albums)
+                .imKeepsPlace(isShowing: model.rootView == .albums)
         }
     }
 

@@ -64,11 +64,11 @@ public struct ShopScene: View {
             IMTheme.Surface.page.ignoresSafeArea()
 
             ShopHomeView(model: model)
-                .imRemoteView(isShowing: model.currentView == .shop)
+                .imKeepsPlace(isShowing: model.currentView == .shop)
             ShopBagView(model: model)
-                .imRemoteView(isShowing: model.currentView == .bag)
+                .imKeepsPlace(isShowing: model.currentView == .bag)
             ShopOrdersView(model: model)
-                .imRemoteView(isShowing: model.currentView == .orders)
+                .imKeepsPlace(isShowing: model.currentView == .orders)
         }
     }
 

@@ -25,7 +25,7 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 
 The action overlay (`.imFloatingActions`, `IMActionGrid`) IS the app's main navigation, like a TV remote with big buttons for the views and actions the app needs. An app has as many views as it needs, not as many as fit on a tab bar.
 
-- Every view stays mounted (`.imRemoteView(isShowing:)`) with its own navigation path.
+- Every view stays mounted (`.imKeepsPlace(isShowing:)`) with its own navigation path.
 - It sits on top and goes away. Opening and closing it changes nothing underneath.
 - A view tile switches to that view and closes the remote. A view you leave stays as you left it, page and scroll position included, for when you come back.
 - Views and actions share the remote, and the current view's tile is ringed (`active:`).

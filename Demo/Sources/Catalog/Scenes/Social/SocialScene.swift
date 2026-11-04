@@ -66,9 +66,9 @@ public struct SocialScene: View {
     private var rootContent: some View {
         ZStack {
             SocialFeedView(model: model)
-                .imRemoteView(isShowing: model.currentView == .feed)
+                .imKeepsPlace(isShowing: model.currentView == .feed)
             SocialAlertsView(model: model)
-                .imRemoteView(isShowing: model.currentView == .alerts)
+                .imKeepsPlace(isShowing: model.currentView == .alerts)
         }
         .background {
             socialArtFallback.ignoresSafeArea()
