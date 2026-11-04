@@ -130,6 +130,132 @@ private struct IMArtBackdropRecipe<Substrate: View>: View {
     }
 }
 
+// MARK: - Art rows
+
+/// How far one row's colour reaches past the midpoint to its neighbor, and so
+/// half the height over which the two blend. About the blur radius, so the
+/// blend reads as more of the same blur.
+private let artRowBlend: CGFloat = 120
+
+/// How far the first and last rows' colours run past the content: room for
+/// overscroll and for content shorter than the screen.
+private let artRowBleed: CGFloat = 1000
+
+/// One row's substrate and where the row sits.
+private struct IMArtRowEntry {
+    let bounds: Anchor<CGRect>
+    let substrate: AnyView
+}
+
+private struct IMArtRowsKey: PreferenceKey {
+    static var defaultValue: [IMArtRowEntry] { [] }
+
+    static func reduce(value: inout [IMArtRowEntry], nextValue: () -> [IMArtRowEntry]) {
+        value += nextValue()
+    }
+}
+
+extension View {
+    /// Gives this row its own colour on an `imArtRows()` page: the substrate,
+    /// through the art-backdrop recipe, sits behind the row and scrolls with
+    /// it, blending into its neighbors' colours with no line between them.
+    /// Pass a substrate that fills the frame it's given. Rows report in page
+    /// order; a row outside an `imArtRows()` draws nothing extra.
+    public func imArtRow<Substrate: View>(@ViewBuilder substrate: () -> Substrate) -> some View {
+        let substrate = AnyView(substrate())
+        return anchorPreference(key: IMArtRowsKey.self, value: .bounds) {
+            [IMArtRowEntry(bounds: $0, substrate: substrate)]
+        }
+    }
+
+    /// Draws the colours of the `imArtRow` rows inside the receiver, behind it
+    /// and at its full width. Apply it to the scrolling content, outside its
+    /// horizontal gutter, so the colour moves with the rows and nothing behind
+    /// the page swaps as it scrolls. White `imArtText()` stays legible over it.
+    ///
+    /// ```swift
+    /// ScrollView {
+    ///     VStack {
+    ///         ForEach(artists) { artist in
+    ///             ArtistRow(artist)
+    ///                 .imArtRow { IMRemoteImage(url: artist.imageURL, cornerRadius: 0) }
+    ///         }
+    ///     }
+    ///     .padding(.horizontal, IMTheme.Spacing.lg)
+    ///     .imArtRows()
+    /// }
+    /// ```
+    public func imArtRows() -> some View {
+        modifier(IMArtRowsModifier())
+    }
+}
+
+private struct IMArtRowsModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content.backgroundPreferenceValue(IMArtRowsKey.self) { rows in
+            GeometryReader { proxy in
+                IMArtRowsLayer(
+                    rows: rows.map { (substrate: $0.substrate, frame: proxy[$0.bounds]) },
+                    size: proxy.size
+                )
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+/// Each row's substrate is blurred on its own, which keeps every blurred layer
+/// small however long the page gets, then fades in over the row above it.
+private struct IMArtRowsLayer: View {
+    let rows: [(substrate: AnyView, frame: CGRect)]
+    let size: CGSize
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(rows.indices, id: \.self) { index in
+                band(index)
+            }
+            Color.black
+                .opacity(colorScheme == .dark ? artBackdropDarkWash : artBackdropLightWash)
+                .frame(width: size.width, height: size.height + 2 * artRowBleed)
+                .offset(y: -artRowBleed)
+        }
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+
+    private func band(_ index: Int) -> some View {
+        let isFirst = index == rows.startIndex
+        let isLast = index == rows.index(before: rows.endIndex)
+        let top = isFirst ? -artRowBleed : midpoint(above: index) - artRowBlend
+        let bottom = isLast ? size.height + artRowBleed : midpoint(above: index + 1) + artRowBlend
+        let height = max(bottom - top, 1)
+        let fade = isFirst ? 0 : min(2 * artRowBlend / height, 1)
+
+        return Color.clear
+            .overlay { rows[index].substrate }
+            .frame(width: size.width, height: height)
+            .clipped()
+            .blur(radius: artBackdropBlurRadius, opaque: true)
+            .saturation(artBackdropSaturation)
+            .mask {
+                LinearGradient(
+                    stops: [.init(color: .clear, location: 0), .init(color: .black, location: fade)],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            }
+            .offset(y: top)
+    }
+
+    /// Halfway between row `index` and the row above it.
+    private func midpoint(above index: Int) -> CGFloat {
+        (rows[index - 1].frame.maxY + rows[index].frame.minY) / 2
+    }
+}
+
 // MARK: - Art text
 
 /// White text with the two art-text shadows: a tight one for the glyph edges

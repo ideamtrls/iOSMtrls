@@ -19,35 +19,23 @@ struct MusicArtistPage: View {
     let artistID: String
     let model: MusicModel
 
-    @State private var inView = MusicEntriesInView<Band>()
     @State private var isScrolled = false
-
-    /// What the backdrop can follow: the hero, or one of the albums.
-    private enum Band: Hashable {
-        case hero
-        case album(String)
-    }
 
     var body: some View {
         if let catalog = model.catalog, let artist = catalog.artist(artistID) {
             let albums = catalog.albums(by: artist)
-            let bands = [Band.hero] + albums.map { Band.album($0.id) }
-            let backdrop = inView.active ?? .hero
 
             ZStack {
-                MusicCoverImage(
-                    cover: cover(backdrop),
-                    url: art(backdrop, of: artist, in: catalog),
-                    cornerRadius: 0
-                ) {
-                    musicBackdropFallback
-                }
-                .imArtBackdrop(crossfading: backdrop)
+                musicBackdropFallback.ignoresSafeArea()
 
                 ScrollView {
                     VStack(spacing: IMTheme.Spacing.xl) {
                         hero(artist, in: catalog)
-                            .musicBackdropEntry(.hero, order: bands, in: $inView)
+                            .imArtRow {
+                                IMRemoteImage(url: artist.imageURL, cornerRadius: 0) {
+                                    musicBackdropFallback
+                                }
+                            }
 
                         MusicPlayShuffleButtons(target: .artist(artist), model: model)
                             .padding(.horizontal, IMTheme.Spacing.lg)
@@ -58,7 +46,15 @@ struct MusicArtistPage: View {
                             VStack(spacing: IMTheme.Spacing.xl) {
                                 ForEach(albums) { album in
                                     entry(album, in: catalog)
-                                        .musicBackdropEntry(.album(album.id), order: bands, in: $inView)
+                                        .imArtRow {
+                                            MusicCoverImage(
+                                                cover: model.cover(album.id),
+                                                url: album.coverURL,
+                                                cornerRadius: 0
+                                            ) {
+                                                musicBackdropFallback
+                                            }
+                                        }
                                 }
                             }
                         }
@@ -66,6 +62,7 @@ struct MusicArtistPage: View {
                     }
                     .padding(.top, IMTheme.Spacing.md)
                     .padding(.bottom, musicFabClearance)
+                    .imArtRows()
                 }
                 .musicScrolled($isScrolled)
             }
@@ -109,22 +106,6 @@ struct MusicArtistPage: View {
             model: model
         ) {
             model.path.append(.album(album.id))
-        }
-    }
-
-    /// The art behind the backdrop for `band`.
-    private func art(_ band: Band, of artist: MusicArtist, in catalog: MusicCatalog) -> URL? {
-        switch band {
-        case .hero: artist.imageURL
-        case .album(let id): catalog.album(id)?.coverURL
-        }
-    }
-
-    /// The embedded cover behind the backdrop for an album's band.
-    private func cover(_ band: Band) -> UIImage? {
-        switch band {
-        case .hero: nil
-        case .album(let id): model.cover(id)
         }
     }
 }

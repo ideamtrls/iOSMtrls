@@ -51,7 +51,13 @@ final class SocialModel {
 
     // Navigation
     var currentView: SocialView = .feed
-    var path: [SocialRoute] = []
+    /// The showing view's panels. Each view keeps its own, so it comes back
+    /// as it was left.
+    var path: [SocialRoute] {
+        get { paths[currentView, default: []] }
+        set { paths[currentView] = newValue }
+    }
+    private var paths: [SocialView: [SocialRoute]] = [:]
     var alertFilter: SocialAlertFilter = .all
 
     // Overlays
@@ -202,12 +208,11 @@ final class SocialModel {
 
     // MARK: Navigation
 
-    /// Swaps the root view instantly and pops any open panel.
+    /// Swaps the root view instantly; each view keeps its own panels.
     func switchTo(_ view: SocialView) {
         showingMenu = false
         imInstantSwitch {
             currentView = view
-            path = []
         }
     }
 

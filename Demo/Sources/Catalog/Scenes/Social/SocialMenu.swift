@@ -3,7 +3,8 @@ import iOSMtrls
 
 /// The FAB's actions grid: `[Compose, Search]` over `[Feed, Alerts, Profile,
 /// Exit]`, the same rows wherever the scene stands. Feed and Alerts swap the
-/// root and pop any panel; Profile pushes your own profile over it.
+/// root, each coming back as it was left; Profile pushes your own profile over
+/// the root that's showing.
 struct SocialMenu: View {
     let model: SocialModel
     /// Dismisses the whole scene; the root reads `\.dismiss` once.
@@ -20,10 +21,10 @@ struct SocialMenu: View {
                 }
             )
             IMActionGridRow(
-                IMActionGridButton(systemImage: "list.bullet.rectangle", title: "Feed") {
+                IMActionGridButton(systemImage: "list.bullet.rectangle", title: "Feed", active: model.currentView == .feed) {
                     model.switchTo(.feed)
                 },
-                IMActionGridButton(systemImage: "bell", title: "Alerts") {
+                IMActionGridButton(systemImage: "bell", title: "Alerts", active: model.currentView == .alerts) {
                     model.switchTo(.alerts)
                 },
                 IMActionGridButton(systemImage: "person.crop.circle", title: "Profile") {

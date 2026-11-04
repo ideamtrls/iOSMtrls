@@ -9,9 +9,9 @@ import UIKit
 /// default (alignment is configurable) and flush against its container's
 /// bottom edge — no built-in bottom inset; caller supplies the action.
 ///
-/// **Glyph is always `plus`.** The FAB represents "the primary affordance for
-/// adding something" — a different icon would dilute that meaning. For other
-/// glyphs use `IMIconButton`.
+/// **Glyph is always `plus`.** The FAB opens the remote, the app's main
+/// navigation, so it looks the same on every screen. For other glyphs use
+/// `IMIconButton`.
 ///
 /// **Always moveable.** A quick tap fires the action; a long-press (300ms)
 /// lifts the button with a haptic and lets the user drag it to reposition.

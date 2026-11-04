@@ -1,7 +1,7 @@
 ---
-scope: Building and running the iOSMtrls package and Demo app (SwiftPM, XcodeGen, simulators), the motion-policy grep, the DocC catalog, and the README.
-globs: [Package.swift, Demo/project.yml, README.md, Sources/iOSMtrls.docc/FloatingActions.md, Sources/iOSMtrls.docc/GettingStarted.md, Sources/iOSMtrls.docc/Motion.md, Sources/iOSMtrls.docc/Theming.md, Sources/iOSMtrls.docc/iOSMtrls.md]
-keywords: [build, swift build, no such module UIKit, xcodebuild, xcode, xcodegen, project.yml, simulator, ios 26, swift 6.2, strict concurrency, demo, motion-policy, no scripts, docc, docbuild, Topics, symbol links, documentation, readme]
+scope: Building and running the iOSMtrls package and Demo app (SwiftPM, XcodeGen, simulators), the motion-policy grep, the DocC catalog, the README, and where the web collection page lives.
+globs: [Package.swift, Demo/project.yml, README.md, Site/index.html, Sources/iOSMtrls.docc/FloatingActions.md, Sources/iOSMtrls.docc/GettingStarted.md, Sources/iOSMtrls.docc/Motion.md, Sources/iOSMtrls.docc/Theming.md, Sources/iOSMtrls.docc/iOSMtrls.md]
+keywords: [build, swift build, no such module UIKit, xcodebuild, xcode, xcodegen, project.yml, simulator, ios 26, swift 6.2, strict concurrency, demo, motion-policy, scripts, docc, docbuild, Topics, symbol links, documentation, readme, web collection, Site]
 updated: 2026-11-03
 ---
 
@@ -13,6 +13,7 @@ How to build, run, and document the SPM package and its Demo catalog app.
 - Package manifest: `Package.swift`. Demo project spec: `Demo/project.yml`, which generates the gitignored `Demo/Demo.xcodeproj/`.
 - Human docs: `README.md`; the DocC catalog `Sources/iOSMtrls.docc/` — `iOSMtrls.md` (landing page and `## Topics` index) and the articles `GettingStarted.md`, `Theming.md`, `FloatingActions.md`, `Motion.md`.
 - The motion primitives the demo may use: `Sources/Foundations/Motion.swift`.
+- Web collection: `Site/index.html`, a static page outside the package and the Demo, with captured images in `Site/shots/`. It presents the catalog as a vertical sheet of categories that unfold into components and their variations; only Button Styles (C.01) has images so far.
 
 ## The package (Package.swift)
 
@@ -96,7 +97,7 @@ is a demo-only concern, not a design-system dependency.
 
 ## Motion-policy check — a one-line grep, no script
 
-**This repo carries no `Scripts/` directory or shell-script tooling, by owner decision — do not add one.** To verify the motion policy (apps never hand-roll animation — see `Conventions.md`), run the check directly from the repo root:
+**A script earns its place by being really worthwhile or easy to collect, such as screenshot capture or shipping the Demo to TestFlight; a one-line check stays a one-liner.** The repo has no `Scripts/` directory today. To verify the motion policy (apps never hand-roll animation — see `Conventions.md`), run the check directly from the repo root:
 
 ```bash
 grep -rnE 'withAnimation|\.animation\(|\.transition\(|withTransaction\(' Demo/Sources | grep -v 'TimelineView(\.animation'
