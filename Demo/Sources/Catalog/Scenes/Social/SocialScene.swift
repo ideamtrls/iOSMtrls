@@ -71,7 +71,7 @@ public struct SocialScene: View {
                 .imRemoteView(isShowing: model.currentView == .alerts)
         }
         .background {
-            SocialBackdrop().ignoresSafeArea()
+            socialArtFallback.ignoresSafeArea()
         }
         .toolbar(.hidden, for: .navigationBar)
     }

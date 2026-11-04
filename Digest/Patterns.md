@@ -51,9 +51,10 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 ## Where the scenes stand
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
-- **Social** has the ring and keeps each view's place. Its backdrop is still `SocialBackdrop`'s drawn shapes on solid cards, with flat rows on Alerts and the Post page.
+- **Social** follows color (Feed and Alerts at the row level, frosted cards) and the remote. Most of its portraits are black and white, so its color is weaker than Music's. The Catch up deck stays solid, because its peeks would show through frost, and the Profile's `IMTabs` strip is solid too.
 - **Photos, Shop and Social** keep each view's place. Calendar and Account still swap their root views out, so a view there loses its scroll position.
-- **Social's post menu** still opens from a "More" button rather than a hold.
+- **Social's post menu** opens from a hold, and its "More" button stays because a hold on a text post is hard to discover.
+- **Known gaps on art backdrops:** Social has no light status bar (Music has its own private one), so a dark clock can sit on dark art in light mode, and frosted cards scrolled under the status bar stay partly legible behind the clock.
 - **Folding** under docked media exists only in the kitkat mockups.
 
 ## See also

@@ -26,8 +26,11 @@ struct SocialProfileView: View {
             .padding(.top, IMTheme.Spacing.md)
             .padding(.bottom, socialFabClearance)
         }
-        // The panel chrome is transparent, so the panel supplies its own fill.
-        .background(IMTheme.Surface.page)
+        // The panel chrome is transparent, so the art runs up behind the bar.
+        .background {
+            SocialArt(url: user.avatarURL)
+                .imArtBackdrop()
+        }
     }
 
     // MARK: Header
@@ -63,7 +66,7 @@ struct SocialProfileView: View {
         }
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity)
-        .imCard()
+        .imCard(fill: .frosted)
         .padding(.horizontal, IMTheme.Spacing.lg)
     }
 
@@ -114,7 +117,7 @@ struct SocialProfileView: View {
                         }
                     }
                 }
-                .imCard()
+                .imCard(fill: .frosted)
             }
         }
         .padding(.top, IMTheme.Spacing.md)
@@ -127,7 +130,7 @@ struct SocialProfileView: View {
             LabeledContent("Website", value: user.website)
         }
         .labeledContentStyle(.imRow)
-        .imCard()
+        .imCard(fill: .frosted)
         .padding(.top, IMTheme.Spacing.md)
     }
 }

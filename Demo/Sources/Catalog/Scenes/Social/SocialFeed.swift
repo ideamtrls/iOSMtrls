@@ -17,20 +17,24 @@ struct SocialFeedView: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                 header
                 catchUpSection
                     .feedLoading(model.isLoading)
-                IMSectionHeader("Latest")
+                IMSectionHeader { Text("Latest").imArtText() }
                     .feedLoading(model.isLoading)
                 ForEach(model.feed) { post in
                     PostCard(post: post, model: model)
+                        .imArtRow {
+                            SocialArt(url: post.imageURL ?? model.user(post.authorID).avatarURL)
+                        }
                         .feedLoading(model.isLoading)
                 }
             }
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
             .padding(.bottom, socialFabClearance)
+            .imArtRows()
         }
         .imStatusBarEdge()
         .refreshable { await model.refresh() }
@@ -41,7 +45,7 @@ struct SocialFeedView: View {
     /// posts land.
     private var header: some View {
         HStack {
-            IMPageHeader("Feed")
+            IMPageHeader { Text("Feed").imArtText() }
             Spacer()
             SceneAppearanceButton()
             IMIconButton(
@@ -61,10 +65,10 @@ struct SocialFeedView: View {
             if model.catchUp.isEmpty {
                 Label("You're all caught up", systemImage: "checkmark.circle")
                     .font(.subheadline)
-                    .foregroundStyle(IMTheme.Text.secondary)
+                    .imArtText()
             } else {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                    IMSectionHeader("Catch up")
+                    IMSectionHeader { Text("Catch up").imArtText() }
                     IMCardStack(
                         model.catchUp,
                         accessibilityLeftAction: "Pass",
@@ -145,11 +149,16 @@ private struct PostCard: View {
         }
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .imCard()
+        .imCard(fill: .frosted)
         // Tapping anywhere on the card opens the post; the avatar button and
         // the action-row buttons still take their own taps first.
         .contentShape(Rectangle())
         .onTapGesture { model.openPost(post.id) }
+        // Press and hold opens the post menu, as "More" does.
+        .onLongPressGesture { model.showPostMenu(post.id) }
+        .sensoryFeedback(.impact(weight: .light), trigger: model.postMenuID) { _, new in
+            new == post.id
+        }
     }
 
     private var actionRow: some View {

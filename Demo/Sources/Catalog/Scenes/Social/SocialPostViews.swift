@@ -155,64 +155,19 @@ struct SocialPostRow: View {
     }
 }
 
-// MARK: - Backdrop
+// MARK: - Art
 
-/// The scene's image substrate behind the feed, the alerts and the post
-/// detail: cool pastel in light mode, deep cool-purple in dark mode.
-struct SocialBackdrop: View {
-    @Environment(\.colorScheme) private var colorScheme
+/// What the art backdrop shows while a picture loads or when there is none: a
+/// dark neutral, so white art text holds its contrast over it.
+let socialArtFallback = Color(white: 0.2)
+
+/// A picture for the art backdrop: a post's photo, or a person's portrait.
+struct SocialArt: View {
+    let url: URL?
 
     var body: some View {
-        if colorScheme == .dark { darkImage } else { lightImage }
-    }
-
-    private var lightImage: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(red: 0.84, green: 0.94, blue: 0.89),
-                    Color(red: 0.88, green: 0.85, blue: 0.96)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Circle()
-                .fill(Color(red: 0.56, green: 0.74, blue: 0.92).opacity(0.55))
-                .frame(width: 320, height: 320)
-                .offset(x: -140, y: -260)
-            Circle()
-                .fill(Color(red: 0.71, green: 0.62, blue: 0.92).opacity(0.55))
-                .frame(width: 240, height: 240)
-                .offset(x: 160, y: 80)
-            Circle()
-                .fill(Color(red: 0.56, green: 0.87, blue: 0.76).opacity(0.55))
-                .frame(width: 200, height: 200)
-                .offset(x: 40, y: 320)
-        }
-    }
-
-    private var darkImage: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(red: 0.03, green: 0.03, blue: 0.10),
-                    Color(red: 0.10, green: 0.04, blue: 0.16)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            Circle()
-                .fill(Color(red: 0.18, green: 0.55, blue: 0.95).opacity(0.30))
-                .frame(width: 320, height: 320)
-                .offset(x: -140, y: -260)
-            Circle()
-                .fill(Color(red: 0.70, green: 0.25, blue: 0.90).opacity(0.30))
-                .frame(width: 240, height: 240)
-                .offset(x: 160, y: 80)
-            Circle()
-                .fill(Color(red: 0.95, green: 0.30, blue: 0.55).opacity(0.25))
-                .frame(width: 200, height: 200)
-                .offset(x: 40, y: 320)
+        IMRemoteImage(url: url, cornerRadius: 0) {
+            socialArtFallback
         }
     }
 }
