@@ -104,6 +104,42 @@ final class ReorderableCardListTests: XCTestCase {
         XCTAssertGreaterThan(height, regularHeight)
     }
 
+    func testScrollDisabledListMeasuresUnderATokenOverride() throws {
+        // `IMListCard` stacks its content `spacing.sm` apart, so this override
+        // makes each card taller. It reaches the cards through the environment,
+        // and the height the list reports has to count it too.
+        let plain = try hostedCardHeights { $0 }
+        let retuned = try hostedCardHeights { $0.imTokens { $0.spacing.sm = 60 } }
+        XCTAssertGreaterThan(retuned.realized, plain.realized, "the override never reached the cards")
+        XCTAssertEqual(retuned.reported, retuned.realized, accuracy: 0.5)
+    }
+
+    func testScrollDisabledListMeasuresUnderAnInheritedSurfaceStyle() throws {
+        // A card with explicit padding skips that padding under `.flat`, so
+        // the cards are shorter here than on the page, and the height the
+        // list reports has to follow them.
+        let page = try hostedCardHeights(cardPadding: .imBlock) { $0 }
+        let flat = try hostedCardHeights(cardPadding: .imBlock) { $0.imSurfaceStyle(.flat) }
+        XCTAssertLessThan(flat.realized, page.realized, "the style never reached the cards")
+        XCTAssertEqual(flat.reported, flat.realized, accuracy: 0.5)
+    }
+
+    /// The height the list reports for `StackedCards` under whatever `wrap`
+    /// puts around it, and the height its cards really take.
+    private func hostedCardHeights<Page: View>(
+        cardPadding: EdgeInsets? = nil,
+        around wrap: (StackedCards) -> Page
+    ) throws -> (reported: CGFloat, realized: CGFloat) {
+        let recorder = GeometryRecorder()
+        let host = UIHostingController(rootView: ScrollView {
+            wrap(StackedCards(cardPadding: cardPadding, recorder: recorder))
+        })
+        renderInOffScreenWindow(host)
+        let reported = try XCTUnwrap(recorder.size?.height, "the list was never laid out")
+        let collectionView = try XCTUnwrap(host.view.firstSubview(of: UICollectionView.self), "no hosted collection view")
+        return (reported, collectionView.contentSize.height)
+    }
+
     private func block(_ id: Int, _ height: CGFloat) -> Block {
         Block(id: id, height: height)
     }
@@ -193,6 +229,35 @@ private struct ListPage: View {
     }
 }
 
+/// Two `IMListCard`s, whose height reads the tokens and the surface style, in
+/// a list with scrolling off, with its laid-out size recorded on the list.
+private struct StackedCards: View {
+    let cardPadding: EdgeInsets?
+    let recorder: GeometryRecorder
+
+    var body: some View {
+        IMReorderableCardList(.constant([Block(id: 1, height: 0), Block(id: 2, height: 0)])) { _ in
+            IMListCard(padding: cardPadding) {
+                Text("One")
+                Text("Two")
+            }
+        }
+        .scrollDisabled(true)
+        .recordSize(into: recorder)
+    }
+}
+
+/// Renders `host` once in swift-snapshot-testing's off-screen window.
+@MainActor
+private func renderInOffScreenWindow(_ host: UIViewController) {
+    let rendered = XCTestExpectation(description: "rendered")
+    Snapshotting<UIViewController, UIImage>
+        .image(on: SnapshotDevice.config)
+        .snapshot(host)
+        .run { _ in rendered.fulfill() }
+    _ = XCTWaiter.wait(for: [rendered], timeout: 10)
+}
+
 /// `ListPage` hosted 402 pt wide in swift-snapshot-testing's off-screen
 /// window — the list's `UICollectionView` lays out only in a window, and the
 /// tests run hostless — re-rendered in place by `show(_:)`, so the list
@@ -231,12 +296,7 @@ private final class HostedList {
     }
 
     private func render() {
-        let rendered = XCTestExpectation(description: "rendered")
-        Snapshotting<UIViewController, UIImage>
-            .image(on: SnapshotDevice.config)
-            .snapshot(host)
-            .run { _ in rendered.fulfill() }
-        _ = XCTWaiter.wait(for: [rendered], timeout: 10)
+        renderInOffScreenWindow(host)
     }
 }
 

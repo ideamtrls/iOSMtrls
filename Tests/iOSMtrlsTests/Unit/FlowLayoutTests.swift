@@ -95,6 +95,22 @@ final class FlowLayoutTests: XCTestCase {
         XCTAssertEqual(result.size, CGSize(width: 400, height: 32 * 3 + 10 * 2))
     }
 
+    func testRigidOversizedItemKeepsTheLinesTheLayoutMeasured() {
+        // At 300 wide, two 100pt boxes fit a line and the rigid 350pt box takes
+        // one alone: four lines, 104pt tall. The layout reports 350 wide, its
+        // widest line, and three boxes would fit a line at that width; the
+        // lines placed have to be the lines measured.
+        let boxes: [(CGFloat, CGFloat)] = Array(repeating: (100, 20), count: 6) + [(350, 20)]
+        let result = layOutFlow(IMFlowLayout(), boxes: boxes, width: 300)
+        XCTAssertEqual(result.size, CGSize(width: 350, height: 104))
+        XCTAssertEqual(result.origins, [
+            CGPoint(x: 0, y: 0), CGPoint(x: 108, y: 0),
+            CGPoint(x: 0, y: 28), CGPoint(x: 108, y: 28),
+            CGPoint(x: 0, y: 56), CGPoint(x: 108, y: 56),
+            CGPoint(x: 0, y: 84),
+        ])
+    }
+
     func testRowHeightIsTallestItemInRow() {
         // Row 1 holds a 32pt and a 52pt chip; row 2 a 32pt chip.
         let result = layOut(labels: [(26, 20), (26, 40), (176, 20)], spacing: 10, width: 200)

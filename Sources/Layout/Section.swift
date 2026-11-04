@@ -33,8 +33,7 @@ import SwiftUI
 /// }
 /// ```
 ///
-/// The header sits inset from the screen edge (matching `catalogGroup`'s
-/// horizontal-inset convention); for `.card` and `.rows` the card stretches
+/// The header sits inset from the screen edge; for `.card` and `.rows` the card stretches
 /// full width inside that horizontal padding, while `.flat` extends to the
 /// screen edges.
 /// Pass `inset: false` to opt out of the header's horizontal padding for

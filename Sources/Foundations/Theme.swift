@@ -243,8 +243,8 @@ public enum IMTheme {
 
     // MARK: - Overlay treatment
 
-    /// Shared recipe for full-screen modal overlays (`IMActionsOverlay`,
-    /// `IMLoadingOverlay`, `IMAlert`): a pure Gaussian backdrop blur plus a
+    /// Shared recipe for full-screen modal overlays (`.imActionsOverlay`,
+    /// `.imLoadingOverlay`, `.imAlert`): a pure Gaussian backdrop blur plus a
     /// dark-mode-only black scrim. Centralized so "the world is paused"
     /// reads identically behind every modal layer.
     public enum Overlay {
@@ -362,12 +362,12 @@ public enum IMTheme {
 
         /// "Modal" spring — longer response for surfaces that travel a
         /// larger distance, so the motion doesn't read as abrupt over that
-        /// distance. Used by `IMSheet`'s slide-in and `IMCarousel`'s page
+        /// distance. Used by `.imSheet`'s slide-in and `IMCarousel`'s page
         /// snap.
         public static let modalSpring: Animation = .spring(response: 0.42, dampingFraction: 0.86)
 
         /// Quick fade for full-screen overlay layers
-        /// (`IMActionsOverlay`, `IMLoadingOverlay`). Short ease so the layer
+        /// (`.imActionsOverlay`, `.imLoadingOverlay`). Short ease so the layer
         /// reads as "appearing" rather than "snapping into existence."
         public static let overlayFade: Animation = .easeInOut(duration: 0.18)
 
@@ -382,7 +382,7 @@ public enum IMTheme {
         public static let selectionFade: Animation = .easeInOut(duration: 0.15)
 
         /// Translation past this in the dismiss direction commits to a
-        /// dismiss. `IMSheet` and `IMActionsOverlay` share this threshold;
+        /// dismiss. `.imSheet` and `.imActionsOverlay` share this threshold;
         /// `IMBanner` and `IMToast` use `dismissThresholdCompact` because
         /// edge-anchored pills have less travel room.
         public static let dismissThreshold: CGFloat = 60

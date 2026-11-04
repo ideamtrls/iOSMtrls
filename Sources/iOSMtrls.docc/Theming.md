@@ -90,8 +90,9 @@ struct StatTile: View {
 ```
 
 ``IMTokens`` derives the standard insets from the live spacing scale:
-``IMTokens/rowInsets`` (16 sides, 12 top and bottom) and ``IMTokens/blockInsets`` (16 on every
-edge). ``IMTokens/titleBarInsets`` is fixed at 14 sides and 10 top and bottom, so toolbars and
+``IMTokens/rowInsets`` (16 at the sides from the spacing scale, and a fixed 22 top and bottom that
+no spacing override moves) and ``IMTokens/blockInsets`` (16 on every edge).
+``IMTokens/titleBarInsets`` is fixed at 14 sides and 10 top and bottom, so toolbars and
 panel title bars keep their own tighter rhythm. The static ``SwiftUICore/EdgeInsets/imRow``,
 ``SwiftUICore/EdgeInsets/imBlock``, and ``SwiftUICore/EdgeInsets/imTitleBar`` shorthands are the
 same insets resolved against ``IMTokens/standard``.

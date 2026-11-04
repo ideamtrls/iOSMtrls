@@ -13,7 +13,7 @@ final class SnapshotHarnessTests: XCTestCase {
     }
 
     /// Fixture dates sit in months already past, so `IMCalendar`'s wall-clock
-    /// today ring can never appear in a reference image.
+    /// today circle can never appear in a reference image.
     func testFixtureDatesAreInPastMonths() {
         let calendar = SnapshotClock.calendar
         let thisMonth = calendar.dateInterval(of: .month, for: Date())!.start

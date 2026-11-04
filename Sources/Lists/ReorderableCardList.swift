@@ -241,8 +241,8 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
         /// The cards' total height at `width`: each card measured in a sizing
         /// cell, so cards the collection view hasn't realized yet count at
         /// their real height, not the list layout's estimate. A detached cell
-        /// doesn't get the collection view's traits, so the measured content
-        /// gets them as environment values instead.
+        /// gets neither the collection view's traits nor the list's environment,
+        /// so the measured content gets both as environment values instead.
         fileprivate func contentHeight(width: CGFloat, traits: CardTraits) -> CGFloat {
             if let measurement, measurement.width == width, measurement.traits == traits {
                 return measurement.height
@@ -335,10 +335,13 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
     }
 }
 
-/// What a hosted card's layout reads from its cell's traits. Read from the
-/// list's SwiftUI environment — the source those traits are bridged from —
+/// What a hosted card's layout reads from its cell's traits, plus the
+/// iOSMtrls values a card sized by them reads from the environment. Read from
+/// the list's SwiftUI environment — the source those traits are bridged from —
 /// it is current on the first sizing pass, before UIKit has passed new
-/// traits down to the cells.
+/// traits down to the cells. A realized card inherits `tokens` and
+/// `surfaceStyle` through the view hierarchy; the detached sizing cell, outside
+/// it, needs them handed over or it measures a card that isn't the one shown.
 private struct CardTraits: Equatable {
     let dynamicTypeSize: DynamicTypeSize
     let legibilityWeight: LegibilityWeight?
@@ -346,6 +349,8 @@ private struct CardTraits: Equatable {
     let displayScale: CGFloat
     let horizontalSizeClass: UserInterfaceSizeClass?
     let verticalSizeClass: UserInterfaceSizeClass?
+    let tokens: IMTokens
+    let surfaceStyle: IMSurfaceStyle
 
     init(_ environment: EnvironmentValues) {
         dynamicTypeSize = environment.dynamicTypeSize
@@ -354,6 +359,8 @@ private struct CardTraits: Equatable {
         displayScale = environment.displayScale
         horizontalSizeClass = environment.horizontalSizeClass
         verticalSizeClass = environment.verticalSizeClass
+        tokens = environment.imTokens
+        surfaceStyle = environment.imSurfaceStyle
     }
 }
 
@@ -366,6 +373,8 @@ private extension View {
             .environment(\.displayScale, traits.displayScale)
             .environment(\.horizontalSizeClass, traits.horizontalSizeClass)
             .environment(\.verticalSizeClass, traits.verticalSizeClass)
+            .imTokens(traits.tokens)
+            .imSurfaceStyle(traits.surfaceStyle)
     }
 }
 

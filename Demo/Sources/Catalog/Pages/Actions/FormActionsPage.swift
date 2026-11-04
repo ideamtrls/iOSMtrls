@@ -104,7 +104,6 @@ private struct EditForm: View {
             IMFieldLabel("Title")
             IMTextField(text: $title, placeholder: "Task title")
                 .imCard()
-                .imCard()
             IMFormActions {
                 Button("Save", action: save)
                     .disabled(title.isEmpty)

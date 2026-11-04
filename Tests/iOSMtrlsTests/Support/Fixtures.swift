@@ -27,19 +27,6 @@ struct PlaceholderScene: View {
     }
 }
 
-/// Centers `content` on the page surface with standard padding — the frame
-/// most component previews use.
-struct PageFrame<Content: View>: View {
-    @ViewBuilder var content: Content
-
-    var body: some View {
-        content
-            .padding(IMTheme.Spacing.lg)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(IMTheme.Surface.page)
-    }
-}
-
 /// Simple identifiable sample used by collection fixtures.
 struct SampleItem: Identifiable, Hashable, Sendable {
     let id: Int

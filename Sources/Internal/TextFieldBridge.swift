@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-/// Shared helpers for the three `UITextField` bridges that back `IMTextField`,
+/// Shared helpers for the one `UITextField` bridge that backs `IMTextField`,
 /// `IMSecureField`, and `IMSearchField`. Wrapping `UITextField` (rather than
 /// SwiftUI's `TextField`) lets these primitives put the caret at position 0
 /// on first appearance and respond to outer-row tap-to-focus — neither of

@@ -61,7 +61,7 @@ struct FloatingActionButtonPage: View {
         .voiceOver("Reads `accessibilityLabel` as a button (“Show actions” on the hub). The long-press drag has no VoiceOver equivalent, but the button's position never blocks the action: activating it opens the same menu."),
         .dynamicType("The 56 pt circle and its plus glyph are fixed and don't scale with text size."),
         .touchTarget("56 pt across, above the 44 pt minimum."),
-        .reduceMotion("The hub's fade-out while an overlay is up is instant with Reduce Motion on. The button never animates its position, so dragging and remounting look the same either way."),
+        .reduceMotion("The hub's fade-out while an overlay is up and the button's lift on a hold are both instant with Reduce Motion on. The button never animates its position, so dragging and remounting look the same either way."),
     ]
 }
 

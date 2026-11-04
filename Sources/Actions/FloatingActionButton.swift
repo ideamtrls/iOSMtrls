@@ -73,6 +73,12 @@ public struct IMFloatingActionButton: View {
     /// pick-up and drop track the finger without lag.
     private static let liftSpring: Animation = .spring(response: 0.28, dampingFraction: 0.82)
 
+    /// How the lift's scale and shadow change: the spring, or instantly under
+    /// Reduce Motion. The drag itself still tracks the finger 1:1.
+    static func liftAnimation(_ motion: IMTokens.Motion, reduceMotion: Bool) -> Animation? {
+        motion.resolvedOrNil(liftSpring, reduceMotion: reduceMotion)
+    }
+
     /// Touch hold that promotes a press into a lift — long enough to keep
     /// quick taps cheap, short enough that dragging doesn't feel gated.
     private static let liftHoldMilliseconds: Int = 300
@@ -98,6 +104,7 @@ public struct IMFloatingActionButton: View {
     @State private var liftHaptics: UIImpactFeedbackGenerator? = nil
     #endif
     @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Creates a floating action button. `offset` is the caller-owned
     /// persisted drag position (see the type docs for why it isn't internal
@@ -160,7 +167,7 @@ public struct IMFloatingActionButton: View {
             }
             .imHairline(Circle())
             .scaleEffect(isLifted ? Self.liftScale : 1.0)
-            .animation(Self.liftSpring, value: isLifted)
+            .animation(Self.liftAnimation(tokens.motion, reduceMotion: reduceMotion), value: isLifted)
             .contentShape(Circle())
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(accessibilityLabel)

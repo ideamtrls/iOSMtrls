@@ -7,7 +7,7 @@ import SwiftUI
 ///
 /// Unlike sheets and action overlays, there's no tap-outside dismissal —
 /// alerts exist to force a yes/no choice. Backdrop is `IMBackdropBlur` plus a
-/// dark-mode scrim, matching `IMLoadingOverlay`'s treatment so the world
+/// dark-mode scrim, matching `.imLoadingOverlay`'s treatment so the world
 /// reads as "paused, waiting on you."
 ///
 /// One-button (acknowledge) alerts pass `cancel: nil`. Two-button (confirm /

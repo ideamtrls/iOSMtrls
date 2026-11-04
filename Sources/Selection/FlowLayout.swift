@@ -67,7 +67,10 @@ public struct IMFlowLayout: Layout {
     }
 
     public func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout Cache) {
-        let rows = rows(for: bounds.width, subviews: subviews, cache: &cache)
+        // The proposal `sizeThatFits` measured against, not `bounds`: `bounds`
+        // takes the reported size, the widest line, and a rigid item wider than
+        // the container would let every line break wider than it was measured.
+        let rows = rows(for: proposal.width ?? .infinity, subviews: subviews, cache: &cache)
         var y = bounds.minY
         for row in rows {
             var x = bounds.minX

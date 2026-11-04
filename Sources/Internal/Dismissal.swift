@@ -32,7 +32,7 @@ extension View {
     }
 
     /// Single-axis drag-to-dismiss gesture used by transient overlays
-    /// (`IMBanner`, `IMToast`, `IMSheet`). Tracks drags in `direction` only —
+    /// (`IMBanner`, `IMToast`, `.imSheet`). Tracks drags in `direction` only —
     /// offsets the receiver by the signed translation while the user drags,
     /// invokes `onDismiss` if they pass `threshold`, otherwise springs the
     /// offset back to rest via the inherited `snapSpring` motion token.
@@ -152,7 +152,7 @@ extension AnyTransition {
     ///   - edge: Edge the surface slides from under normal motion.
     ///   - reduceMotion: The ambient `\.accessibilityReduceMotion` value.
     ///   - fade: Whether the normal-motion slide also fades. `IMBanner`/`IMToast`
-    ///     combine slide + fade; `IMSheet` slides without a fade.
+    ///     combine slide + fade; `.imSheet` slides without a fade.
     static func imPresentationEdge(
         _ edge: Edge,
         reduceMotion: Bool,
@@ -174,13 +174,13 @@ protocol IMTransientItem: Identifiable, Sendable {
 }
 
 /// Axis a drag-to-dismiss surface uses: `.up` for top-anchored overlays
-/// (`IMBanner`), `.down` for bottom-anchored ones (`IMToast`, `IMSheet`).
+/// (`IMBanner`), `.down` for bottom-anchored ones (`IMToast`, `.imSheet`).
 /// Internal — `imDragDismiss` is an internal helper consumed only by the
 /// overlay primitives in this module.
 enum IMDragDismissDirection {
     /// Upward drag — used by top-anchored surfaces such as `IMBanner`.
     case up
     /// Downward drag — used by bottom-anchored surfaces such as `IMToast`
-    /// and `IMSheet`.
+    /// and `.imSheet`.
     case down
 }

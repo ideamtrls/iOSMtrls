@@ -23,7 +23,9 @@ struct ComponentParameter: Identifiable, Hashable, Sendable {
     /// What it does, in one sentence.
     let purpose: String
 
-    var id: String { name }
+    /// Name and type, since overloads can give two parameters one name (a
+    /// string `label` and a builder `label`).
+    var id: String { "\(name): \(type)" }
 
     init(_ name: String, type: String, default defaultValue: String? = nil, _ purpose: String) {
         self.name = name

@@ -363,7 +363,7 @@ extension View {
     /// `navigationDestination(item:)` **captures the item's value at
     /// presentation**: `title` and `content` are built from that captured value,
     /// so they cannot blank out while the pop animation runs the way an
-    /// `isPresented` destination reading external state can (the old bug class).
+    /// `isPresented` destination reading external state can.
     ///
     /// Push/pop motion, the interactive back-swipe, and Reduce Motion come from
     /// the system — the package adds no transition or animation code here.

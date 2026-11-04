@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Top action strip that floats over the page substrate the same way
-/// `IMPanel`'s title bar does — no fill, no hairline, just leading and
+/// the panel title bar does — no fill, no hairline, just leading and
 /// trailing slots flanking an optionally centered title. Pair with
 /// `IMToolbarButton` for the round surface-chip affordances that read as part
 /// of the system; raw SwiftUI buttons compose too if you want flat label-only
@@ -55,7 +55,7 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
         ZStack {
             // Centered content is independent of the edge clusters' widths so it
             // stays optically centered regardless of how many leading/trailing
-            // items the caller supplied. Same trick as `IMPanel`'s title bar.
+            // items the caller supplied. Same trick as `IMPanelTitleBar`.
             center
 
             HStack {
@@ -64,14 +64,14 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
                 trailing
             }
         }
-        // Padding rhythm mirrors `IMPanel`'s title bar via `tokens.titleBarInsets`
+        // Padding rhythm mirrors `IMPanelTitleBar` via `tokens.titleBarInsets`
         // so the two read as the same primitive when stacked or used side-by-side.
         .padding(tokens.titleBarInsets)
         .frame(maxWidth: .infinity)
     }
 }
 
-/// Round surface-chip button for `IMToolbar` (and `IMPanel`) action slots.
+/// Round surface-chip button for `IMToolbar` (and panel chrome) action slots.
 /// A circle filled with `IMTheme.Surface.primary` and lifted by
 /// `.imElevation(.low)`, with a dark-mode `selectionRing` hairline so the chip
 /// reads against the near-black page. Same visual recipe at both sizes:
@@ -181,10 +181,10 @@ public enum IMToolbarButtonSize: Sendable {
 // MARK: - Chip metrics
 
 /// Round-chip geometry shared by the `.regular` `IMToolbarButton` and
-/// `IMPanel`'s trailing accessory slot, so circle-chip affordances stay
+/// `IMPanelTitleBar`'s trailing accessory slot, so circle-chip affordances stay
 /// identical across the system.
 enum IMToolbarChipMetrics {
-    /// Chip diameter — also sizes `IMPanel`'s trailing slot so accessories align.
+    /// Chip diameter — also sizes `IMPanelTitleBar`'s trailing slot so accessories align.
     static let size: CGFloat = 36
 
     /// Glyph point size, proportioned for the 36pt chip.

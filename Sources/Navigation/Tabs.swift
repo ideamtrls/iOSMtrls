@@ -2,8 +2,8 @@ import SwiftUI
 
 /// In-page content switcher: a tab strip header plus a content area that
 /// swaps between tab views as the selection changes. *Not* a screen-level tab
-/// bar — iOSMtrls intentionally uses `IMFloatingActionButton` +
-/// `IMActionsOverlay` for that navigation role.
+/// bar — iOSMtrls intentionally uses the `.imFloatingActions` hub for that
+/// navigation role.
 ///
 /// Header style is an underlined-segmented strip — caller's label per tab,
 /// with the active tab carrying an underline accent. Tap any tab to switch;

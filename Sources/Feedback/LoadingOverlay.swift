@@ -3,7 +3,7 @@ import SwiftUI
 /// Full-screen blocking spinner for "don't let the user touch anything while
 /// this completes" moments — a save, an upload, an account creation step. A
 /// `IMBackdropBlur` covers the underlying view; an invisible tap-catcher blocks
-/// input; a centered card hosts the spinner and an optional caption.
+/// input; a centered card hosts the spinner and its caption ("Loading" with no message).
 ///
 /// No dismissal gesture — the caller controls `isPresented` by setting it back
 /// to `false` when the async work finishes. Attach `.imLoadingOverlay(...)` to

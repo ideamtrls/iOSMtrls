@@ -209,7 +209,7 @@ extension IMTokens {
         EdgeInsets(top: spacing.lg, leading: spacing.lg, bottom: spacing.lg, trailing: spacing.lg)
     }
 
-    /// Title-strip padding shared by `IMPanel` and `IMToolbar`: 10 vertical,
+    /// Title-strip padding shared by the panel title bars and `IMToolbar`: 10 vertical,
     /// 14 horizontal. Fixed and tighter than the row recipe, so a bar reads
     /// as chrome rather than as a row. Counterpart of `EdgeInsets.imTitleBar`.
     public var titleBarInsets: EdgeInsets {

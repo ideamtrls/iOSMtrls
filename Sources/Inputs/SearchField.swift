@@ -3,7 +3,7 @@ import UIKit
 
 /// Search input widget — sits flat inside the caller's card, section, or
 /// sheet. Adds: leading `magnifyingglass` SF Symbol, a "Cancel" text button
-/// that springs in/out alongside focus changes, and the URL-keyboard-style
+/// that springs in/out alongside focus changes, and the
 /// argument defaults that match search-bar conventions (no autocaps, no
 /// autocorrect).
 ///

@@ -3,7 +3,7 @@ import XCTest
 @testable import iOSMtrls
 
 /// Compile-level checks for the single-trailing-closure call shapes of
-/// `IMListRow` and `IMToolbar`. Their leading-only conveniences are
+/// `IMListRow`, `IMToolbar`, and `IMSlider`. Their leading-only conveniences are
 /// `@_disfavoredOverload`, so a lone unlabeled closure fills the **trailing**
 /// slot (the accessory edge, like `LabeledContent`) instead of being
 /// ambiguous, while the labeled `leading:` / `trailing:` forms still pick their
@@ -84,6 +84,28 @@ final class TrailingClosureSlotTests: XCTestCase {
             Image(systemName: "square.and.pencil")
         }
         XCTAssertTrue(type(of: bar) == IMToolbar<Text, Image, Text>.self)
+    }
+
+    // MARK: IMSlider
+
+    func testSliderLoneClosureIsTrailing() {
+        let slider = IMSlider(value: .constant(0.5), in: 0...1) { Image(systemName: "speaker.wave.3") }
+        XCTAssertTrue(type(of: slider) == IMSlider<EmptyView, Image>.self)
+    }
+
+    func testSliderLoneClosureAfterConfigIsTrailing() {
+        let slider = IMSlider(value: .constant(0.5), in: 0...1, label: "Volume") { Image(systemName: "speaker.wave.3") }
+        XCTAssertTrue(type(of: slider) == IMSlider<EmptyView, Image>.self)
+    }
+
+    func testSliderLabeledLeadingStaysLeading() {
+        let slider = IMSlider(value: .constant(0.5), in: 0...1, leading: { Image(systemName: "speaker") })
+        XCTAssertTrue(type(of: slider) == IMSlider<Image, EmptyView>.self)
+    }
+
+    func testSliderLabeledTrailingStaysTrailing() {
+        let slider = IMSlider(value: .constant(0.5), in: 0...1, trailing: { Image(systemName: "speaker.wave.3") })
+        XCTAssertTrue(type(of: slider) == IMSlider<EmptyView, Image>.self)
     }
 
     // MARK: IMReorderableRowList

@@ -61,8 +61,8 @@ final class TypographyTests: XCTestCase {
         XCTAssertGreaterThan(overridden, standard * 1.5)
     }
 
-    /// `IMListRow` pins its height with a hidden title/subtitle placeholder
-    /// that reads the same roles, so a bigger `rowTitle` grows the row.
+    /// `IMListRow`'s string label sets its title in the `rowTitle` role, so a
+    /// bigger `rowTitle` grows the row.
     func testListRowFollowsRowTitleOverride() {
         let standard = size(of: IMListRow(title: "Storage", subtitle: "82% used")).height
         let overridden = size(of: IMListRow(title: "Storage", subtitle: "82% used")

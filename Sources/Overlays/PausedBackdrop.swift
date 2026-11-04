@@ -8,7 +8,7 @@ import SwiftUI
 /// Two recipes, chosen with `IMPausedScrim`:
 /// - `.modal` (default) — the canonical modal backdrop: pure Gaussian blur plus a
 ///   dark-mode-only black scrim at `IMTheme.Overlay.scrimOpacity`. Matches what
-///   `IMAlert` / `IMLoadingOverlay` / `IMActionsOverlay` render under their content.
+///   `.imAlert` / `.imLoadingOverlay` / `.imActionsOverlay` render under their content.
 /// - `.page` — the photo-detail wash: blur plus a translucent `IMTheme.Surface.page`
 ///   tint, so a photo's color bleeds through while the page still reads as itself.
 ///
@@ -33,7 +33,7 @@ import SwiftUI
 public enum IMPausedScrim: Sendable, Hashable {
     /// Canonical modal backdrop: blur + a dark-mode-only black scrim at
     /// `IMTheme.Overlay.scrimOpacity` (light mode shows blur alone, matching
-    /// `IMAlert` / `IMLoadingOverlay` / `IMActionsOverlay`).
+    /// `.imAlert` / `.imLoadingOverlay` / `.imActionsOverlay`).
     case modal
     /// Photo-detail wash: blur + a translucent `IMTheme.Surface.page` tint, so
     /// the substrate's color bleeds through while the page still reads as itself.

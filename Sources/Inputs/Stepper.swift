@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Flat row stepper widget: leading label, trailing `-` / value / `+` controls.
+/// Flat row stepper widget: leading label, trailing `-` / `+` control. The value
+/// isn't shown, so a caller that needs it on screen puts it in the label.
 /// At accessibility text sizes the controls move under the label, aligned to
 /// its leading edge. A flat row widget — the caller's card/section provides
 /// the surface.

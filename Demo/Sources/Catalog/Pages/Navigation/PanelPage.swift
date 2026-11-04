@@ -79,22 +79,6 @@ struct PanelPage: View {
     ]
 }
 
-private struct PreviewPush: View {
-    @State private var isShowing = false
-
-    var body: some View {
-        Button("Open Panel") {
-            isShowing = true
-        }
-        .buttonStyle(.imPrimary)
-        .imPanel(isPresented: $isShowing, title: "Project Atlas") {
-            Text("12 tasks open, 3 due this week")
-                .foregroundStyle(IMTheme.Text.secondary)
-                .padding(IMTheme.Spacing.lg)
-        }
-    }
-}
-
 private struct Project: Hashable, Identifiable {
     let id: Int
     let name: String

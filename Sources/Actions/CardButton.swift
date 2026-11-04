@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Compact icon-first button for use inside cards. Renders an SF Symbol with
-/// an optional trailing text label (typically a count or short verb), in
+/// an optional trailing text label (typically a count), in
 /// muted color. Pressed state dims the contents — no fill, no shadow, since
 /// the surrounding card already supplies those.
 ///
