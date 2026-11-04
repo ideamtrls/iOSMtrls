@@ -95,10 +95,10 @@ public struct CalendarScene: View {
         ZStack {
             IMTheme.Surface.page.ignoresSafeArea()
 
-            switch currentView {
-            case .month: calendarView
-            case .months: monthsView
-            }
+            calendarView
+                .imKeepsPlace(isShowing: currentView == .month)
+            monthsView
+                .imKeepsPlace(isShowing: currentView == .months)
         }
     }
 
@@ -159,12 +159,12 @@ public struct CalendarScene: View {
     /// year-sectioned months view; Exit dismisses the whole scene.
     private var navRow: some View {
         IMActionGridRow(
-            IMActionGridButton(systemImage: "calendar", title: "Month") {
+            IMActionGridButton(systemImage: "calendar", title: "Month", active: currentView == .month) {
                 resetToMonthView()
             },
             // Swaps in the months view, opened at the displayed month's year.
             // The menu dismissal stays outside the wrap so its fade plays.
-            IMActionGridButton(systemImage: "calendar.badge.clock", title: "Years") {
+            IMActionGridButton(systemImage: "calendar.badge.clock", title: "Years", active: currentView == .months) {
                 imInstantSwitch {
                     currentView = .months
                 }

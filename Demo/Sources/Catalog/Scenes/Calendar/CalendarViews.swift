@@ -8,10 +8,9 @@ private let nowRuleWidth: CGFloat = IMTheme.hairlineWidth * 2
 // MARK: - Month view
 
 /// Calendar landing view: one month at a time with the selected day's agenda
-/// below. An `IMPageHeader` month title, with the light/dark switch at its
-/// trailing end, sits over a flat, full-bleed
-/// `IMTheme.Surface.primary` band holding the `IMCalendar`; under the band,
-/// `DayAgenda` names the selected day and draws its agenda as a timeline. The
+/// below, on a picture of that month's weather. An `IMPageHeader` month title,
+/// with the light/dark switch at its trailing end, sits over a card holding the
+/// `IMCalendar`; under the card, `DayAgenda` names the selected day and draws its agenda as a timeline. The
 /// whole view is one `ScrollView`, softened under the status bar, so small
 /// screens and large text stay reachable. Tapping a day hands it back
 /// through `onSelectDay`; pressing and holding one hands it to `onPeekDay`
@@ -31,28 +30,33 @@ struct CalendarLandingView: View {
     let onSelectEvent: (EventData) -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
-                HStack {
-                    IMPageHeader(CalendarDates.monthTitle(month))
-                    Spacer()
-                    SceneAppearanceButton()
-                }
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                monthGrid
-                DayAgenda(day: selectedDate, events: events, onSelectEvent: onSelectEvent)
-                    .padding(.horizontal, IMTheme.Spacing.lg)
+        ZStack {
+            IMRemoteImage(url: calendarMonthArt(month), cornerRadius: 0) {
+                calendarArtFallback
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, calendarFabClearance)
+            .imArtBackdrop(crossfading: CalendarDates.monthTitle(month))
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
+                    HStack {
+                        IMPageHeader { Text(CalendarDates.monthTitle(month)).imArtText() }
+                        Spacer()
+                        SceneAppearanceButton()
+                    }
+                    monthGrid
+                    DayAgenda(day: selectedDate, events: events, onSelectEvent: onSelectEvent)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.top, IMTheme.Spacing.lg)
+                .padding(.bottom, calendarFabClearance)
+            }
+            .imStatusBarEdge()
         }
-        .imStatusBarEdge()
     }
 
-    /// The month grid on a flat, full-bleed band. The calendar pads itself,
-    /// so the band adds nothing but the surface. A held day is peeked, not
-    /// selected.
+    /// The month grid on a card. The calendar pads itself. A held day is
+    /// peeked, not selected.
     private var monthGrid: some View {
         IMCalendar(
             month: month,
@@ -64,7 +68,7 @@ struct CalendarLandingView: View {
             onLongPress: onPeekDay
         )
         .frame(maxWidth: .infinity)
-        .background(IMTheme.Surface.primary)
+        .imCard(padding: EdgeInsets())
     }
 }
 
@@ -84,7 +88,7 @@ struct DayAgenda: View {
         // marker.
         TimelineView(.everyMinute) { context in
             VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                IMSectionHeader(CalendarDates.dayHeading(for: day, now: context.date))
+                IMSectionHeader { Text(CalendarDates.dayHeading(for: day, now: context.date)).imArtText() }
                 let entries = AgendaEntry.agenda(for: day, events: events, now: context.date)
                 if entries.isEmpty {
                     IMEmptyState(
@@ -93,7 +97,7 @@ struct DayAgenda: View {
                         description: "No events on this day."
                     )
                     .frame(maxWidth: .infinity)
-                    .padding(.top, IMTheme.Spacing.lg)
+                    .imCard(padding: .imBlock)
                 } else {
                     AgendaTimeline(entries: entries, onSelectEvent: onSelectEvent)
                         .imCard(padding: .imBlock, elevation: .none)
@@ -316,31 +320,39 @@ struct CalendarMonthsPicker: View {
             }
             .scrollTargetLayout()
             .padding(.bottom, calendarFabClearance)
+            .imArtRows()
         }
         .scrollPosition(id: $scrolledYear, anchor: .top)
         .imStatusBarEdge()
     }
 
-    /// One year: an `IMSectionHeader` over its twelve flat month rows.
+    /// One year: an `IMSectionHeader` over its twelve month rows, each on the
+    /// color of its picture.
     private func yearSection(_ year: Int) -> some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            IMSectionHeader(String(year))
+            IMSectionHeader { Text(String(year)).imArtText() }
                 .padding(.horizontal, IMTheme.Spacing.lg)
-            VStack(spacing: 0) {
+            VStack(spacing: IMTheme.Spacing.sm) {
                 ForEach(CalendarDates.monthsInYear(year), id: \.self) { month in
                     MonthRow(
                         month: month,
                         isDisplayed: CalendarDates.isSameMonth(month, displayedMonth),
                         onPick: { onPickMonth(month) }
                     )
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    .imArtRow {
+                        IMRemoteImage(url: calendarMonthArt(month), cornerRadius: 0) {
+                            calendarArtFallback
+                        }
+                    }
                 }
             }
         }
     }
 }
 
-/// One month in the years view: the month's name, with a trailing checkmark
-/// when it is the displayed month.
+/// One month in the years view: a picture of its weather with its name, and a
+/// trailing checkmark when it is the displayed month.
 private struct MonthRow: View {
     let month: Date
     let isDisplayed: Bool
@@ -348,13 +360,28 @@ private struct MonthRow: View {
 
     var body: some View {
         Button(action: onPick) {
-            IMListRow(title: CalendarDates.monthName(month)) {
-                if isDisplayed {
-                    Image(systemName: "checkmark")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.tint)
-                        .accessibilityHidden(true)
+            IMRemoteImage(url: calendarMonthArt(month), cornerRadius: IMTheme.Radius.lg) {
+                calendarArtFallback
+            }
+            .frame(height: 96)
+            .overlay {
+                // Keeps the white name legible over a bright picture.
+                Color.black.opacity(0.25)
+                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
+            }
+            .overlay(alignment: .leading) {
+                HStack {
+                    Text(CalendarDates.monthName(month))
+                        .font(IMTheme.Typography.rowTitle)
+                    Spacer()
+                    if isDisplayed {
+                        Image(systemName: "checkmark")
+                            .font(.body.weight(.semibold))
+                            .accessibilityHidden(true)
+                    }
                 }
+                .imArtText()
+                .padding(.horizontal, IMTheme.Spacing.lg)
             }
         }
         .buttonStyle(.plain)

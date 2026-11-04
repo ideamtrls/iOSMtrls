@@ -15,15 +15,15 @@ struct ShopMenu: View {
                 IMActionGridButton(systemImage: "magnifyingglass", title: "Search") {
                     model.beginSearch()
                 },
-                IMActionGridButton(systemImage: "bag", title: "Bag") {
+                IMActionGridButton(systemImage: "bag", title: "Bag", active: model.currentView == .bag) {
                     model.switchTo(.bag)
                 }
             )
             IMActionGridRow(
-                IMActionGridButton(systemImage: "storefront", title: "Shop") {
+                IMActionGridButton(systemImage: "storefront", title: "Shop", active: model.currentView == .shop) {
                     model.switchTo(.shop)
                 },
-                IMActionGridButton(systemImage: "shippingbox", title: "Orders") {
+                IMActionGridButton(systemImage: "shippingbox", title: "Orders", active: model.currentView == .orders) {
                     model.switchTo(.orders)
                 },
                 IMActionGridButton(systemImage: "rectangle.portrait.and.arrow.right", title: "Exit") {

@@ -89,11 +89,12 @@ public struct AccountScene: View {
 
     // MARK: - Signed in
 
-    @ViewBuilder
     private var signedInContent: some View {
-        switch model.currentView {
-        case .profile: AccountProfile(model: model)
-        case .settings: AccountSettings(model: model)
+        ZStack {
+            AccountProfile(model: model)
+                .imKeepsPlace(isShowing: model.currentView == .profile)
+            AccountSettings(model: model)
+                .imKeepsPlace(isShowing: model.currentView == .settings)
         }
     }
 
@@ -105,10 +106,10 @@ public struct AccountScene: View {
         IMActionGrid {
             if model.isSignedIn {
                 IMActionGridRow(
-                    IMActionGridButton(systemImage: "person.crop.circle", title: "Profile") {
+                    IMActionGridButton(systemImage: "person.crop.circle", title: "Profile", active: model.currentView == .profile) {
                         show(.profile)
                     },
-                    IMActionGridButton(systemImage: "gearshape", title: "Settings") {
+                    IMActionGridButton(systemImage: "gearshape", title: "Settings", active: model.currentView == .settings) {
                         show(.settings)
                     }
                 )

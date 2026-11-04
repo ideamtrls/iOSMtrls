@@ -17,6 +17,7 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 - **Colors blur into each other.** There is never a visible line between two rows' colors, so the pictures are laid out as one layer and blurred together.
 - **Solid or frosted cards are each app's choice**, not part of the pattern. Music's are frosted (`fill: .frosted`), with frosted buttons to match; Social's are solid.
 - **What floats above the page is always solid:** remote tiles, the + button, the back button, a press-and-hold preview.
+- **It needs rows.** Screens built as grids, like Photos' Library and Shop's home, have no rows to carry color and don't use this pattern.
 - **Rows go inside a card** on these views. Full-width flat rows would cut the color into strips.
 - **Views with no pictures of their own still get color.** Decoration is not a substitute: use real pictures, never drawn shapes.
 - **Text is white art text** (`imArtText()`) on darkened pictures.
@@ -52,7 +53,8 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
 - **Social** follows color (Feed and Alerts at the row level, solid cards) and the remote. Most of its portraits are black and white, so its color is weaker than Music's. The Profile's `IMTabs` strip is still solid.
-- **Photos, Shop and Social** keep each view's place. Calendar and Account still swap their root views out, so a view there loses its scroll position.
+- **Calendar** follows color: a picture of each month's weather behind the month view and behind each row of the Years view.
+- **Every scene** marks the current view and keeps each view's place.
 - **Social's post menu** opens from a hold, and its "More" button stays because a hold on a text post is hard to discover.
 - **Known gap on art backdrops:** Social has no light status bar (Music has its own private one), so a dark clock can sit on dark art in light mode.
 - **Folding** under docked media exists only in the kitkat mockups.

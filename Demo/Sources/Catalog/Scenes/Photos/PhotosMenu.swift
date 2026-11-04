@@ -50,10 +50,10 @@ struct PhotosMenu: View {
                         model.beginSelecting(.library)
                     }
                     .disabled(!state.hasShownPhotos),
-                    IMActionGridButton(systemImage: "photo.on.rectangle", title: "Library") {
+                    IMActionGridButton(systemImage: "photo.on.rectangle", title: "Library", active: model.rootView == .library) {
                         model.switchTo(.library)
                     },
-                    IMActionGridButton(systemImage: "rectangle.stack", title: "Albums") {
+                    IMActionGridButton(systemImage: "rectangle.stack", title: "Albums", active: model.rootView == .albums) {
                         model.switchTo(.albums)
                     },
                     exitButton
@@ -109,10 +109,10 @@ struct PhotosMenu: View {
 
     private var navRow: some View {
         IMActionGridRow(
-            IMActionGridButton(systemImage: "photo.on.rectangle", title: "Library") {
+            IMActionGridButton(systemImage: "photo.on.rectangle", title: "Library", active: model.rootView == .library) {
                 model.switchTo(.library)
             },
-            IMActionGridButton(systemImage: "rectangle.stack", title: "Albums") {
+            IMActionGridButton(systemImage: "rectangle.stack", title: "Albums", active: model.rootView == .albums) {
                 model.switchTo(.albums)
             },
             exitButton

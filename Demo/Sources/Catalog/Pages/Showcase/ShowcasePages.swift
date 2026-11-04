@@ -51,7 +51,7 @@ enum ShowcasePages {
             title: "Account",
             summary: "Onboarding, sign-in, and settings",
             systemImage: "person.crop.circle",
-            keywords: ["onboarding", "sign in", "login", "2FA", "carousel", "text field", "secure field", "buttons", "help", "scene"]
+            keywords: ["onboarding", "sign in", "login", "2FA", "text field", "secure field", "buttons", "help", "scene"]
         ) { AccountScene() },
     ]
 }

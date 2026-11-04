@@ -288,6 +288,38 @@ enum AgendaEntry: Identifiable {
 
 // MARK: - Calendar math + formatting
 
+// MARK: - Month art
+
+/// What the art shows while a picture loads or when there is none: a dark
+/// neutral, so white art text holds its contrast over it.
+let calendarArtFallback = Color(white: 0.2)
+
+/// One picture for each month's weather, January first, from Wikimedia Commons
+/// (each file's page there credits its author and license).
+private let calendarMonthPictures = [
+    "Beech forest M\u{E1}tra in winter.jpg",
+    "Hoar frost on bare trees in winter in Tuntorp.jpg",
+    "Sancy Early Spring.jpg",
+    "Ready To Blossom (206649103).jpeg",
+    "Dandelion (249521023).jpeg",
+    "Passo Pordoi-bops 01.jpg",
+    "Sunny Beach - panoramio (13).jpg",
+    "Landscape with stormy clouds and a pirogue on the Mekong at golden hour in Si Phan Don.jpg",
+    "Beilstein - Burg Hohenbeilstein und Unteres Schloss - Ansicht vom Birkenweg mit Abendsonne.jpg",
+    "Forest Heritage National Scenic Byway - Colorful Autumn Leaves at Looking Glass Falls - NARA - 7718474.jpg",
+    "Morning Fog (253075957).jpeg",
+    "Karl\u{161}tejn in winter.jpg",
+]
+
+/// The picture of `month`'s weather.
+func calendarMonthArt(_ month: Date) -> URL? {
+    let index = Calendar.current.component(.month, from: month) - 1
+    guard calendarMonthPictures.indices.contains(index),
+          let name = calendarMonthPictures[index].addingPercentEncoding(withAllowedCharacters: .alphanumerics)
+    else { return nil }
+    return URL(string: "https://commons.wikimedia.org/wiki/Special:FilePath/\(name)?width=1000")
+}
+
 /// Shared `Calendar` and date helpers for the Calendar scene.
 enum CalendarDates {
     static let calendar = Calendar.current
