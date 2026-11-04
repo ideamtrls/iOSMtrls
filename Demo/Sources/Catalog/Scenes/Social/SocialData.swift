@@ -52,7 +52,6 @@ struct SocialPost: Identifiable, Hashable {
     var likedByMe: Bool
     var repostedByMe: Bool
     /// Waiting in Catch up; a seen post sits in the feed.
-    var isUnseen: Bool
 
     init(
         authorID: String,
@@ -65,8 +64,7 @@ struct SocialPost: Identifiable, Hashable {
         likes: Int,
         reposts: Int,
         likedByMe: Bool = false,
-        repostedByMe: Bool = false,
-        isUnseen: Bool = false
+        repostedByMe: Bool = false
     ) {
         self.id = UUID()
         self.authorID = authorID
@@ -80,7 +78,6 @@ struct SocialPost: Identifiable, Hashable {
         self.reposts = reposts
         self.likedByMe = likedByMe
         self.repostedByMe = repostedByMe
-        self.isUnseen = isUnseen
     }
 }
 
@@ -144,34 +141,34 @@ struct SocialSamples {
     let refreshPool: [SocialPost]
 
     static func make() -> SocialSamples {
-        // Catch up, oldest first.
+        // The newest posts.
         let u1 = SocialPost(
             authorID: "aturing",
             text: "Played my paper chess machine against a friend this afternoon. I was the machine, flipping through the rules by hand for every move. It lost, slowly, and every blunder followed the rules exactly.",
-            topic: .chess, timestamp: "58m", likes: 61, reposts: 8, isUnseen: true
+            topic: .chess, timestamp: "58m", likes: 61, reposts: 8
         )
         let u2 = SocialPost(
             authorID: "cshannon",
             text: "Draft of the computer chess paper is out. There are about 10¹²⁰ possible games, so a machine can't list them all. It has to choose, the way a player does. @countess saw this coming.",
-            topic: .chess, timestamp: "41m", likes: 74, reposts: 19, isUnseen: true
+            topic: .chess, timestamp: "41m", likes: 74, reposts: 19
         )
         let u3 = SocialPost(
             authorID: "kjohnson",
             text: "Glenn asked for the numbers again before he'll fly. Running the whole orbit by hand one more time, launch to splashdown.",
-            topic: .space, timestamp: "27m", likes: 112, reposts: 31, isUnseen: true
+            topic: .space, timestamp: "27m", likes: 112, reposts: 31
         )
         let u4 = SocialPost(
             authorID: "bliskov",
             text: "CLU has iterators now. Wrote one this morning, and the loop that uses it reads exactly like the loop I meant.",
-            topic: .languages, timestamp: "15m", likes: 39, reposts: 6, isUnseen: true
+            topic: .languages, timestamp: "15m", likes: 39, reposts: 6
         )
         let u5 = SocialPost(
             authorID: "amazinggrace",
             text: "I was told a computer couldn't understand English. A few years later, FLOW-MATIC was reading it every day, payroll and all.",
-            topic: .languages, timestamp: "6m", likes: 23, reposts: 4, isUnseen: true
+            topic: .languages, timestamp: "6m", likes: 23, reposts: 4
         )
 
-        // The feed, newest first.
+        // The rest of the feed, newest first.
         let l1 = SocialPost(
             authorID: "countess",
             text: "Just shipped a draft of the analytical engine notes. The bit about chess feels right; the bit about poetry needs a rewrite before tomorrow.",
@@ -321,7 +318,7 @@ struct SocialSamples {
 
         return SocialSamples(
             users: users,
-            posts: [u1, u2, u3, u4, u5, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13],
+            posts: [u5, u4, u3, u2, u1, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13],
             replies: replies,
             notifications: notifications,
             refreshPool: refreshPool

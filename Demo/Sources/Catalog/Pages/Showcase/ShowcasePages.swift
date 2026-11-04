@@ -9,9 +9,9 @@ enum ShowcasePages {
             id: "socialScene",
             category: .showcase,
             title: "Social",
-            summary: "A feed with a catch-up deck, alerts, and profiles",
+            summary: "A feed, alerts, and profiles",
             systemImage: "person.2.fill",
-            keywords: ["feed", "card stack", "catch up", "swipeable row", "segmented control", "chip group", "tabs", "search", "compose", "avatar", "badge", "scene"]
+            keywords: ["feed", "swipeable row", "segmented control", "chip group", "tabs", "search", "compose", "avatar", "badge", "scene"]
         ) { SocialScene() },
         ComponentEntry(
             id: "musicScene",

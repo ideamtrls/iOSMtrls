@@ -109,14 +109,9 @@ final class SocialModel {
         posts.first { $0.id == id }
     }
 
-    /// Unseen posts by people you haven't muted, oldest first.
-    var catchUp: [SocialPost] {
-        posts.filter { $0.isUnseen && !isMuted($0.authorID) }
-    }
-
-    /// Seen posts by people you haven't muted, newest first.
+    /// Posts by people you haven't muted, newest first.
     var feed: [SocialPost] {
-        posts.filter { !$0.isUnseen && !isMuted($0.authorID) }
+        posts.filter { !isMuted($0.authorID) }
     }
 
     /// Unread alerts from people you haven't muted.
@@ -233,19 +228,6 @@ final class SocialModel {
     }
 
     // MARK: Posts
-
-    /// Marks a catch-up card seen and moves it to the top of the feed. A
-    /// right swipe likes it; nothing ever unlikes it here.
-    func catchUp(_ postID: UUID, liked: Bool) {
-        guard let index = posts.firstIndex(where: { $0.id == postID }) else { return }
-        var post = posts.remove(at: index)
-        post.isUnseen = false
-        if liked && !post.likedByMe {
-            post.likedByMe = true
-            post.likes += 1
-        }
-        posts.insert(post, at: 0)
-    }
 
     func toggleLike(_ postID: UUID) {
         withPost(postID) { post in
