@@ -28,7 +28,7 @@ The action overlay (`.imFloatingActions`, `IMActionGrid`) IS the app's main navi
 - Every view stays mounted (`.imKeepsPlace(isShowing:)`) with its own navigation path.
 - It sits on top and goes away. Opening and closing it changes nothing underneath.
 - A view tile switches to that view and closes the remote. A view you leave stays as you left it, page and scroll position included, for when you come back.
-- Views and actions share the remote, and the current view's tile is ringed (`active:`).
+- Views and actions share the remote, and the current view's tile is inverted (`active:`).
 - It can hold live controls that work without closing it, in the same place they sit on the page (Music's transport).
 - The same buttons stay in the same places wherever you are. Rows hold 2, 3 or 4 tiles.
 - A page may carry a shortcut to a view (Social's bell) as long as the remote reaches that view too.
