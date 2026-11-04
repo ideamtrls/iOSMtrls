@@ -30,7 +30,7 @@ struct SocialAlertsView: View {
                                 }
                         }
                     }
-                    .imCard(padding: EdgeInsets(), fill: .frosted)
+                    .imCard(padding: EdgeInsets())
                     .padding(.horizontal, IMTheme.Spacing.lg)
                 }
             }

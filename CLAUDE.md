@@ -19,7 +19,7 @@ This project's working context lives in `Digest/`, with one file per category of
 | Digest file | Read this when… |
 | ----------- | --------------- |
 | `Digest/Conventions.md` | adding or changing ANY public API — naming, the `IM`/`im` prefix, init parameter order, string-convenience slots, style protocol vs wrapper view, `Sendable`/`nonisolated`, flat-widget rules, 44 pt hit areas, UIKit bridges, or the motion policy |
-| `Digest/Patterns.md` | composing screens or building an app or scene — the framework's opinions: color under frosted cards, the remote as main navigation, folding, press and hold |
+| `Digest/Patterns.md` | composing screens or building an app or scene — the framework's opinions: color under cards, the remote as main navigation, folding, press and hold |
 | `Digest/Foundations.md` | touching tokens, colors, spacing, radii, typography, elevation, hairlines, the frosted fill, `IMTheme`/`IMTokens`, `IMSemantic`, the Reduce Motion resolvers, `.imStatusBarEdge`, or the page and section headers — anything under `Sources/Foundations/` |
 | `Digest/Actions.md` | working on buttons & button styles, the FAB (`.imFloatingActions`), icon/card/action-grid buttons, or `IMActionGrid`/`IMFormActions`/`IMCardActionRow` — anything under `Sources/Actions/` |
 | `Digest/Inputs.md` | working on text inputs, the UIKit text bridge, `.imFocused`, or the flat-row date/color pickers, toggles, sliders, and steppers and their `imPickerRow` recipe — `Sources/Inputs/` |

@@ -66,7 +66,7 @@ struct SocialProfileView: View {
         }
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity)
-        .imCard(fill: .frosted)
+        .imCard()
         .padding(.horizontal, IMTheme.Spacing.lg)
     }
 
@@ -117,7 +117,7 @@ struct SocialProfileView: View {
                         }
                     }
                 }
-                .imCard(fill: .frosted)
+                .imCard()
             }
         }
         .padding(.top, IMTheme.Spacing.md)
@@ -130,7 +130,7 @@ struct SocialProfileView: View {
             LabeledContent("Website", value: user.website)
         }
         .labeledContentStyle(.imRow)
-        .imCard(fill: .frosted)
+        .imCard()
         .padding(.top, IMTheme.Spacing.md)
     }
 }

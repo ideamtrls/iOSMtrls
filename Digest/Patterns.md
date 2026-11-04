@@ -1,7 +1,7 @@
 ---
-scope: The framework's opinions about how to compose its parts into a screen — color under frosted cards, the remote, folding, and press and hold. Patterns store taste; they are recipes over existing components, not new widgets.
+scope: The framework's opinions about how to compose its parts into a screen — color under cards, the remote, folding, and press and hold. Patterns store taste; they are recipes over existing components, not new widgets.
 globs: [Sources/DataDisplay/ArtBackdrop.swift, Sources/Actions/FloatingActionButton.swift, Sources/Overlays/ActionsOverlay.swift, Sources/Inputs/DatePicker.swift]
-keywords: [pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, frosted, row-level backdrop, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
+keywords: [pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
 updated: 2026-11-03
 ---
 
@@ -9,15 +9,15 @@ updated: 2026-11-03
 
 How iOSMtrls wants a screen put together. A pattern is an opinion over existing parts: when you build an app, follow these before inventing a layout. Reference screens: kitkat (a vertical video app) and the Showcase scenes.
 
-## Color under frosted cards
+## Color under cards
 
 Any view with cards sits on heavily blurred pictures relevant to the app. The pictures supply the color variation.
 
 - **Color lives at the row level.** Each row has its own picture behind it, and that picture scrolls with the row. Nothing behind the page swaps as you scroll.
 - **Colors blur into each other.** There is never a visible line between two rows' colors, so the pictures are laid out as one layer and blurred together.
-- **Cards on the backdrop are frosted** (`fill: .frosted`), so the color comes through. Their buttons are frosted too.
-- **What floats above the page stays solid:** remote tiles, the + button, the back button, a press-and-hold preview.
-- **Rows go inside a frosted card** on these views. Full-width flat rows would cut the color into strips.
+- **Solid or frosted cards are each app's choice**, not part of the pattern. Music's are frosted (`fill: .frosted`), with frosted buttons to match; Social's are solid.
+- **What floats above the page is always solid:** remote tiles, the + button, the back button, a press-and-hold preview.
+- **Rows go inside a card** on these views. Full-width flat rows would cut the color into strips.
 - **Views with no pictures of their own still get color.** Decoration is not a substitute: use real pictures, never drawn shapes.
 - **Text is white art text** (`imArtText()`) on darkened pictures.
 
@@ -51,10 +51,10 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 ## Where the scenes stand
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
-- **Social** follows color (Feed and Alerts at the row level, frosted cards) and the remote. Most of its portraits are black and white, so its color is weaker than Music's. The Profile's `IMTabs` strip is still solid.
+- **Social** follows color (Feed and Alerts at the row level, solid cards) and the remote. Most of its portraits are black and white, so its color is weaker than Music's. The Profile's `IMTabs` strip is still solid.
 - **Photos, Shop and Social** keep each view's place. Calendar and Account still swap their root views out, so a view there loses its scroll position.
 - **Social's post menu** opens from a hold, and its "More" button stays because a hold on a text post is hard to discover.
-- **Known gaps on art backdrops:** Social has no light status bar (Music has its own private one), so a dark clock can sit on dark art in light mode, and frosted cards scrolled under the status bar stay partly legible behind the clock.
+- **Known gap on art backdrops:** Social has no light status bar (Music has its own private one), so a dark clock can sit on dark art in light mode.
 - **Folding** under docked media exists only in the kitkat mockups.
 
 ## See also
