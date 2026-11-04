@@ -142,11 +142,6 @@ struct SocialSamples {
 
     static func make() -> SocialSamples {
         // The newest posts.
-        let u1 = SocialPost(
-            authorID: "aturing",
-            text: "Played my paper chess machine against a friend this afternoon. I was the machine, flipping through the rules by hand for every move. It lost, slowly, and every blunder followed the rules exactly.",
-            topic: .chess, timestamp: "58m", likes: 61, reposts: 8
-        )
         let u2 = SocialPost(
             authorID: "cshannon",
             text: "Draft of the computer chess paper is out. There are about 10¹²⁰ possible games, so a machine can't list them all. It has to choose, the way a player does. @countess saw this coming.",
@@ -161,11 +156,6 @@ struct SocialSamples {
             authorID: "bliskov",
             text: "CLU has iterators now. Wrote one this morning, and the loop that uses it reads exactly like the loop I meant.",
             topic: .languages, timestamp: "15m", likes: 39, reposts: 6
-        )
-        let u5 = SocialPost(
-            authorID: "amazinggrace",
-            text: "I was told a computer couldn't understand English. A few years later, FLOW-MATIC was reading it every day, payroll and all.",
-            topic: .languages, timestamp: "6m", likes: 23, reposts: 4
         )
 
         // The rest of the feed, newest first.
@@ -191,55 +181,20 @@ struct SocialSamples {
             imageAspectRatio: 4 / 5,
             timestamp: "5h", likes: 31, reposts: 4
         )
-        let l4 = SocialPost(
-            authorID: "cshannon",
-            text: "Juggling on the unicycle again in the hallway. Useful for thinking about information loss — every dropped pin is a bit you can't get back.",
-            topic: .information, timestamp: "7h", likes: 167, reposts: 14
-        )
-        let l5 = SocialPost(
-            authorID: "dknuth",
-            text: "Mailed another batch of $2.56 reward checks this morning, one hexadecimal dollar for each error found in my books. Most get framed instead of cashed.",
-            topic: .bugs, timestamp: "9h", likes: 203, reposts: 25
-        )
         let l6 = SocialPost(
             authorID: "aturing",
             text: "The question \"can machines think?\" is meaningless without first defining what we mean by thinking. Spent the afternoon on a more tractable replacement.",
             topic: .information, timestamp: "12h", likes: 134, reposts: 22
-        )
-        let l7 = SocialPost(
-            authorID: "dmr",
-            text: "Spent the morning convincing a colleague that void* is not an admission of defeat. It's a contract that says: I'll know the type at the boundary.",
-            topic: .languages, timestamp: "1d", likes: 64, reposts: 7
         )
         let l8 = SocialPost(
             authorID: "jvn",
             text: "Stored-program architecture sketch on the back of a napkin at lunch. The whole thing fits on one page if you don't draw the bus.",
             topic: .engines, timestamp: "1d", likes: 210, reposts: 41
         )
-        let l9 = SocialPost(
-            authorID: "kjohnson",
-            text: "Recomputed the Mercury trajectory by hand to double-check the IBM. Numbers agreed. Glenn says he won't fly unless I confirm.",
-            topic: .space, timestamp: "2d", likes: 88, reposts: 27
-        )
-        let l10 = SocialPost(
-            authorID: "dmr",
-            text: "Late night at the PDP-11 with Ken again. The Teletype is slow; the ideas aren't. The system gets a little bigger every night.",
-            topic: .engines, timestamp: "2d", likes: 97, reposts: 12
-        )
-        let l11 = SocialPost(
-            authorID: "bliskov",
-            text: "If S is a subtype of T, anywhere a T is expected an S should work without surprises. Re-derived the principle on the whiteboard with the seminar group today.",
-            topic: .languages, timestamp: "3d", likes: 76, reposts: 9
-        )
         let l12 = SocialPost(
             authorID: "countess",
             text: "Note G is finished: the full table of operations for the Engine to compute the Bernoulli numbers. Mr. Babbage thinks my notes run longer than the paper they annotate. They do.",
             topic: .engines, timestamp: "4d", likes: 156, reposts: 21
-        )
-        let l13 = SocialPost(
-            authorID: "dknuth",
-            text: "Premature optimization is still the root of all evil — but mature optimization, after profiling, is the only path to a fast inner loop.",
-            topic: .languages, timestamp: "5d", likes: 245, reposts: 36
         )
 
         let turingOnAda = SocialReply(
@@ -266,10 +221,6 @@ struct SocialSamples {
                         text: "First actual bug. The logbook entry will outlive us all.", timestamp: "2h"),
             SocialReply(postID: l2.id, authorID: "dknuth",
                         text: "Filed under: literal debugging.", timestamp: "1h"),
-            SocialReply(postID: l4.id, authorID: "jvn",
-                        text: "Channel capacity of a hallway juggler — there's a paper in that.", timestamp: "6h"),
-            SocialReply(postID: l4.id, authorID: "kjohnson",
-                        text: "The dropped pins are recoverable if you model the bounce.", timestamp: "5h"),
             SocialReply(postID: l6.id, authorID: "cshannon",
                         text: "Define the game, then play it. Imitation seems tractable.", timestamp: "10h"),
             SocialReply(postID: l6.id, authorID: "bliskov",
@@ -277,8 +228,6 @@ struct SocialSamples {
             SocialReply(postID: l8.id, authorID: "dmr",
                         text: "One page, no bus. Sounds like a spec I'd actually read.", timestamp: "20h"),
             jvnOnNoteG,
-            SocialReply(postID: l13.id, authorID: "amazinggrace",
-                        text: "Profile first. A nanosecond saved in the wrong loop is still wasted.", timestamp: "4d")
         ]
 
         let notifications = [
@@ -318,7 +267,7 @@ struct SocialSamples {
 
         return SocialSamples(
             users: users,
-            posts: [u5, u4, u3, u2, u1, l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12, l13],
+            posts: [u4, u3, u2, l1, l2, l3, l6, l8, l12],
             replies: replies,
             notifications: notifications,
             refreshPool: refreshPool
