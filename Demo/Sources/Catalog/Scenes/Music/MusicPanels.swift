@@ -12,9 +12,8 @@ import iOSMtrls
 
 /// An artist: their photo full-bleed below the bar at its own shape, so the
 /// whole of it shows, over their name and counts; Play and Shuffle over
-/// their songs; then their albums as art entries. The backdrop follows the
-/// entry most in view (`MusicEntriesInView`): the photo while the hero is,
-/// then each album's cover.
+/// their songs; then their albums as art entries. The hero carries the photo's
+/// color and each album its cover's (`imArtRow`), blending down the page.
 struct MusicArtistPage: View {
     let artistID: String
     let model: MusicModel

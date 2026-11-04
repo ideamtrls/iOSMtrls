@@ -2,7 +2,7 @@
 scope: Buttons and button styles, the floating action button and its scene hub, icon/card/action-grid buttons, and the action-menu containers — the tappable action primitives of iOSMtrls
 globs: [Sources/Actions/ActionGrid.swift, Sources/Actions/ActionGridButton.swift, Sources/Actions/Buttons.swift, Sources/Actions/CardActionRow.swift, Sources/Actions/CardButton.swift, Sources/Actions/FloatingActionButton.swift, Sources/Actions/FormActions.swift, Sources/Actions/IconButton.swift]
 keywords: [IMPrimaryButtonStyle, IMSecondaryButtonStyle, IMGhostButtonStyle, imPrimary, imSecondary, imGhost, fill, IMSurfaceFill, frosted, press feedback, pressFade, IMTheme.ActionGrid, tileHeight, IMGlyphPressStyle, imElevatedSurface, controlForeground, IMCardButton, active, activeTint, card action row, imMinimumHitArea, Large Content Viewer, IMActionGridButton, selectionRingWidth, glyph box, caption alignment, IMActionGrid, IMActionGridRow, IMFormActions, IMCardActionRow, IMFloatingActionButton, FAB, diameter, lift, drag, hold task, resetTouch, imFloatingActions, IMOverlayActivePreferenceKey, overlays beat the FAB, resolvedOrNil, IMIconButton, IMIconButtonSize, isEnabled, disabled modifier]
-updated: 2026-11-03
+updated: 2026-11-04
 ---
 
 # Actions

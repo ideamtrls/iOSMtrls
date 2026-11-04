@@ -95,6 +95,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUI/ToggleStyle/imRow``
 - ``IMRowToggleStyle``
 - ``SwiftUI/DatePickerStyle/imRow``
+- ``SwiftUICore/View/imDatePickerTitle(_:)``
 - ``IMRowDatePickerStyle``
 
 ### Selection
@@ -115,6 +116,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imPanel(isPresented:title:trailing:content:)``
 - ``SwiftUICore/View/imPanelChrome(title:)``
 - ``SwiftUICore/View/imPanelChrome(title:trailing:)``
+- ``SwiftUICore/View/imKeepsPlace(isShowing:)``
 - ``SwiftUICore/View/imArtPanelChrome(title:subtitle:isScrolled:)``
 - ``IMToolbar``
 - ``IMToolbarButton``
@@ -192,6 +194,8 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMRemoteImageFallback``
 - ``SwiftUICore/View/imArtBackdrop()``
 - ``SwiftUICore/View/imArtBackdrop(crossfading:)``
+- ``SwiftUICore/View/imArtRow(substrate:)``
+- ``SwiftUICore/View/imArtRows()``
 - ``SwiftUICore/View/imArtText()``
 - ``IMTimeline``
 - ``IMTimelineRow``

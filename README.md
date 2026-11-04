@@ -110,13 +110,14 @@ scene-root view, not to a sub-component.
 | Inputs | `IMTextField`, `IMSecureField`, `IMSearchField`, `IMTextEditor` | Single-line, password, search, and multiline text inputs. |
 | | `IMFieldLabel` | Micro-label above an input that can't label itself. |
 | | `IMSlider`, `IMStepper`, `IMColorPicker` | Flat row widgets for values and colors. |
-| | `.toggleStyle(.imRow)`, `.datePickerStyle(.imRow)` | Row styles for stock `Toggle` and `DatePicker`. |
+| | `.toggleStyle(.imRow)`, `.datePickerStyle(.imRow)` | Row styles for stock `Toggle` and `DatePicker`. A date picker opens over the blurred screen, named by `.imDatePickerTitle`. |
 | Selection | `IMSegmentedControl`, `IMMenuPicker` | Single choice from a segmented strip or a menu. |
 | | `IMChipGroup` | Wrapping flow of multi-select chips. |
 | | `IMFlowLayout` | Wrapping row layout for tags, chips, and other pills. |
 | | `IMCalendar` | Month grid with today, selection, and event markers. |
 | | `IMSelectionMark`, `.imSelectionCheck(_:)` | Corner checkmark for a selectable photo or album tile. |
 | Navigation | `.imPanel`, `.imPanelChrome` | Styled native navigation pushes with a floating title bar. |
+| | `.imKeepsPlace` | Keeps a root view where it was while another shows. |
 | | `.imArtPanelChrome` | Panel chrome over art: the back chip beside a title and subtitle, on a dark frosted strip once scrolled. |
 | | `IMToolbar`, `IMToolbarButton` | Top action strip of round surface chips. |
 | | `IMTabs` | In-page tab strip that switches content. |
@@ -146,6 +147,7 @@ scene-root view, not to a sub-component.
 | | `IMTag` | Tinted status or category pill. |
 | | `IMRemoteImage` | Cached async image with a fallback. |
 | | `.imArtBackdrop`, `.imArtText` | Heavy, saturated blur of art behind a screen, and the white text that sits on it. |
+| | `.imArtRow`, `.imArtRows` | The same color at the row level: it scrolls with each row and blends into its neighbors. |
 | | `IMTimeline` | Vertical rail of timeline entries. |
 | | `IMCardStack` | Stack of swipeable cards. |
 | | `IMCarousel` | Horizontal pager that shows the neighboring cards. |

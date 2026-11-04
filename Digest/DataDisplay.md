@@ -2,7 +2,7 @@
 scope: Read-only display primitives — avatars, tags, badges, timelines, remote images, the art backdrop and art text — plus their shared image plumbing
 globs: [Sources/DataDisplay/ArtBackdrop.swift, Sources/DataDisplay/Avatar.swift, Sources/DataDisplay/Badge.swift, Sources/DataDisplay/RemoteImage.swift, Sources/DataDisplay/Tag.swift, Sources/DataDisplay/Timeline.swift, Sources/Internal/ContentHelpers.swift, Sources/Internal/ImagePipeline.swift]
 keywords: [imArtBackdrop, imArtText, imArtRow, imArtRows, row-level backdrop, art backdrop, art text, wash, contrast, crossfading, IMAvatar, initials, IMTag, IMTagTint, IMFlowLayout, wrapping tags, IMSemantic, IMBadge, numberColor, relative luminance, badge Dynamic Type, imHeaderTreatment, IMRemoteImage, IMRemoteImageFallback, accessibilityLabel, decorative image, IMAsyncImageContent, IMImagePipeline, image cache, ContentHelpers, IMTimeline, IMTimelineRow, IMTimelinePosition, IMTimelineDot, IMTimelineLabel, imTimelineFirstLine, declared first line, marker centering, djb2]
-updated: 2026-11-03
+updated: 2026-11-04
 ---
 
 # DataDisplay

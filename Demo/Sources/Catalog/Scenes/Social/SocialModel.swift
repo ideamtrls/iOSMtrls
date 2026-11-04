@@ -43,7 +43,7 @@ enum SocialComposeMode: Hashable {
 final class SocialModel {
     // Data
     private(set) var users: [SocialUser]
-    /// Catch up first, oldest to newest, then the feed, newest to oldest.
+    /// Newest first.
     private(set) var posts: [SocialPost]
     private(set) var replies: [SocialReply]
     private(set) var notifications: [SocialNotification]

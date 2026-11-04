@@ -2,7 +2,7 @@
 scope: The Demo's Social scene — computing's pioneers posting as if they had phones: the feed, alerts, profiles, compose and search — its model, samples, surfaces and copy.
 globs: [Demo/Sources/Catalog/Scenes/Social/SocialAlerts.swift, Demo/Sources/Catalog/Scenes/Social/SocialCompose.swift, Demo/Sources/Catalog/Scenes/Social/SocialData.swift, Demo/Sources/Catalog/Scenes/Social/SocialFeed.swift, Demo/Sources/Catalog/Scenes/Social/SocialMenu.swift, Demo/Sources/Catalog/Scenes/Social/SocialModel.swift, Demo/Sources/Catalog/Scenes/Social/SocialPostDetail.swift, Demo/Sources/Catalog/Scenes/Social/SocialPostMenu.swift, Demo/Sources/Catalog/Scenes/Social/SocialPostViews.swift, Demo/Sources/Catalog/Scenes/Social/SocialProfile.swift, Demo/Sources/Catalog/Scenes/Social/SocialScene.swift, Demo/Sources/Catalog/Scenes/Social/SocialSearch.swift]
 keywords: [SocialScene, SocialModel, SocialRoute, SocialData, SocialSamples, SocialTopic, SocialComposeMode, SocialAlertFilter, SocialPostMenu, PostIdentityHeader, SocialPostRow, SocialArt, socialArtFallback, imArtRow, mute the person]
-updated: 2026-11-03
+updated: 2026-11-04
 ---
 
 # Social Scene

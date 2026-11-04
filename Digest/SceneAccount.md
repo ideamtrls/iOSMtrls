@@ -2,7 +2,7 @@
 scope: The Demo's Account scene — Margin's onboarding, sign-in and two-factor flow, stand-in requests and their cancellation, profile and settings — its model, surfaces and copy.
 globs: [Demo/Sources/Catalog/Scenes/Account/AccountHelp.swift, Demo/Sources/Catalog/Scenes/Account/AccountIntro.swift, Demo/Sources/Catalog/Scenes/Account/AccountModel.swift, Demo/Sources/Catalog/Scenes/Account/AccountProfile.swift, Demo/Sources/Catalog/Scenes/Account/AccountScene.swift, Demo/Sources/Catalog/Scenes/Account/AccountSettings.swift, Demo/Sources/Catalog/Scenes/Account/AccountSetup.swift, Demo/Sources/Catalog/Scenes/Account/AccountSignIn.swift, Demo/Sources/Catalog/Scenes/Account/AccountTwoFactor.swift]
 keywords: [AccountScene, AccountModel, AccountPhase, AccountProfile, AccountSettings, AccountReaderFont, AccountArticle, AccountStepPage, AccountSetupForm, Margin, two-factor, workGeneration, cancelPendingWork, IMSection rows]
-updated: 2026-11-03
+updated: 2026-11-04
 ---
 
 # Account Scene
@@ -29,7 +29,7 @@ Onboarding, sign-in, and settings for **Margin**, a fictional read-later app. An
 - **`AccountSettings.swift`** — `AccountSettings` on `AccountPage`: `IMPageHeader("Settings")` over six `IMSection(…, style: .rows, inset: false)` groups (the page gutter insets the cards; a group's footer sits under its card). Groups: **Account** (`.imRow` `LabeledContent` Email = the account's email, Plan "Free"), **Notifications** (`.imRow` Toggles Push alerts, Email digest, Mentions only; footer on what Mentions only does), **Reading** (`IMMenuPicker("Reader font", …, options: AccountReaderFont.allCases, display: \.title)` — Serif, Sans, Mono, default Serif; state only), **Privacy** (Toggles Private account, Show activity; footer on what a private account shares), **Storage** (a single `.imBar` row: `ProgressView(value: 0.42)` labeled "Used" with the readout "2.1 GB of 5 GB", the bar's own label and readout carrying the values), **About** (`LabeledContent` Version "1.0 (42)"); the row styles (`.labeledContentStyle(.imRow)`, `.toggleStyle(.imRow)`) go on each group. Then a centered `Sign Out` (`.imGhost`, `role: .destructive`) → `confirmSignOut()`.
 - **`AccountHelp.swift`** — `AccountHelpSheet`, under the sheet's "Help" title: four `DisclosureGroup`s styled `.imCard` (the sign-in code, resetting a password, changing the email, deleting the account) in a `ScrollView` that the content-height sheet hugs.
 
-FAB: signed out `[Help, Exit]` (2-up); signed in `[Profile, Settings]` over `[Help, Exit]`. Profile/Settings switch `currentView` inside `imInstantSwitch` and close the menu outside it; Help opens the Help sheet.
+FAB: signed out `[Help, Exit]` (2-up); signed in `[Profile, Settings]` over `[Help, Exit]`. Profile/Settings carry `active:` on the view showing, stay mounted through `.imKeepsPlace(isShowing:)`, switch `currentView` inside `imInstantSwitch` and close the menu outside it; Help opens the Help sheet.
 
 ## See also
 - `DemoScenes.md` — the rules every scene follows (navigation, titles, the FAB hub, action grids, row stacks).

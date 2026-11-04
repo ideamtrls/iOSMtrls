@@ -162,7 +162,7 @@ public struct CalendarScene: View {
             IMActionGridButton(systemImage: "calendar", title: "Month", active: currentView == .month) {
                 resetToMonthView()
             },
-            // Swaps in the months view, opened at the displayed month's year.
+            // Swaps in the months view, as it was left.
             // The menu dismissal stays outside the wrap so its fade plays.
             IMActionGridButton(systemImage: "calendar.badge.clock", title: "Years", active: currentView == .months) {
                 imInstantSwitch {

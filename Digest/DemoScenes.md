@@ -2,7 +2,7 @@
 scope: The rules all six Demo scenes (Social, Music, Photos, Calendar, Shop, Account) share — navigation and route enums, no nav chrome, the status-bar edge, the Exit tile, titles and casing, sheet titles and discard guards, the light/dark chip, the FAB hub, action grid rows, and row stacks.
 globs: []
 keywords: [Scenes, scene rules, Scenes vs Pages, ShowcasePages, fullScreenCover, NavigationStack, route enum, imPanelChrome, imStatusBarEdge, safeAreaBar, status bar, scroll edge, Exit tile, sheet titles, imDiscardGuard, SceneAppearanceButton, light/dark switch, FAB, imFloatingActions, IMActionGridRow, imInstantSwitch, imCrossfade, IMSection rows, titles and casing, flat rows]
-updated: 2026-11-03
+updated: 2026-11-04
 ---
 
 # Demo Scenes

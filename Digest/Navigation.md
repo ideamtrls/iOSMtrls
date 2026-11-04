@@ -2,7 +2,7 @@
 scope: Navigation chrome — styled native panel pushes, toolbars, page indicators, and tabs
 globs: [Sources/Navigation/KeepsPlace.swift, Sources/Navigation/PageIndicator.swift, Sources/Navigation/Panel.swift, Sources/Navigation/Tabs.swift, Sources/Navigation/Toolbar.swift]
 keywords: [imKeepsPlace, root views, scroll position, imPanel, imPanelChrome, imArtPanelChrome, IMArtPanelTitleBar, IMArtBarStrip, IMPanelBackButton, back chip, imPanelBar, safeAreaBar, isScrolled, scrollEdgeEffectStyle, scrollEdgeEffectHidden, IMPanelTitleBar, IMToolbar, IMToolbarButton, IMToolbarButtonSize, IMToolbarChipMetrics, prominent, navigationDestination, IMPageIndicator, imClampIndex, IMTabs, IMTab, IMTabsBuilder, IMTabStrip, buildExpression, conditional tabs, underline, matchedGeometryEffect, contentSwapSpring, isSelected, _disfavoredOverload, trailing closure, page dots, titleBarInsets]
-updated: 2026-11-03
+updated: 2026-11-04
 ---
 
 # Navigation

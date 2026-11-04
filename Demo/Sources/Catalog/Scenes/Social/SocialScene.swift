@@ -1,7 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// Social — a feed with a catch-up deck, alerts, and profiles. One
+/// Social — a feed, alerts, and profiles. One
 /// `@Observable` `SocialModel` owns the posts, people, alerts, navigation
 /// and every overlay. A `NavigationStack` on the model's `path` roots the
 /// Feed and Alerts views (swapped instantly from the FAB); the post detail

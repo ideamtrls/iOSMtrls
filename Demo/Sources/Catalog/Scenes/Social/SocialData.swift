@@ -51,7 +51,6 @@ struct SocialPost: Identifiable, Hashable {
     var reposts: Int
     var likedByMe: Bool
     var repostedByMe: Bool
-    /// Waiting in Catch up; a seen post sits in the feed.
 
     init(
         authorID: String,
@@ -130,8 +129,7 @@ struct SocialNotification: Identifiable, Hashable {
 
 // MARK: - Samples
 
-/// Everything the scene starts with, built once. Posts list Catch up first,
-/// oldest to newest, then the feed, newest to oldest.
+/// Everything the scene starts with, built once. Posts list newest first.
 struct SocialSamples {
     let users: [SocialUser]
     let posts: [SocialPost]
