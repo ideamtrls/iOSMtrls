@@ -118,7 +118,7 @@ public struct IMCarousel<Item, ID, Content>: View where ID: Hashable, Content: V
                 .gesture(dragGesture)
                 // Single animation authority for index-driven page shifts — drives
                 // both the drag-commit snap AND external/programmatic `currentIndex`
-                // changes (a "next" button, an `IMPageIndicator` tap) with one
+                // changes (a "next" button) with one
                 // package-owned curve. Softened to `overlayFade` under Reduce Motion.
                 // The drag onEnded never animates this change itself, so there's
                 // no second curve to fight it.

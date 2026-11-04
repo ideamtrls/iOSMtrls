@@ -14,7 +14,7 @@ import SwiftUI
 ///
 /// The generic `Label` slot lets callers supply icons, attributed strings,
 /// or composite views for the leading area while keeping the fixed treatment
-/// — headline font, primary foreground — applied in the generic body. The
+/// — headline font, primary foreground — applied by `IMPickerRowStack`. The
 /// trailing value + chevron cluster is always fixed. The string convenience
 /// init renders the label as plain `Text` — use it when the label is just a
 /// title. Like `SwiftUI.Picker`, the string form leads with the title.

@@ -6,31 +6,40 @@ layout, lists, feedback, overlays, data display) and the design tokens behind th
 parameter reorders are allowed), and **every public symbol iOSMtrls adds carries the
 `IM`/`im` prefix**.
 
-<!-- memorymtrls:start -->
+<!-- digestmtrls:start -->
 
-## Memory
+## Digest
 
-This project's working context lives in `Memory/`, with one file per category of context. The table below maps task level concerns to the context file(s) that cover it.
+This project's working context lives in `Digest/`, with one file per category of context. The table below maps task level concerns to the context file(s) that cover it.
 
-**IMPORTANT: Before starting a task, scan this table. If any rows match the task, read the relevant memory files, and then start the task.** Read only the rows that match. Context window efficiency is gained by not reading irrelevant context; if nothing matches, proceed without reading any.
+**IMPORTANT: Before starting a task, scan this table. If any rows match the task, read the relevant digest files, and then start the task. If you're unsure about a row, read only the first 6 lines of its file, the frontmatter, and decide from those.** Read only the rows that match. Context window efficiency is gained by not reading irrelevant context; if nothing matches, proceed without reading any.
 
-**IMPORTANT: Before finishing a task that changed how an area works, update that area's memory file.** Keep edits surgical and bump `updated`. Memory files describe the current state of the system — what *is*, never what *was*. Do not narrate the change ("previously", "no longer", "moved from…"); rewrite the affected text as if the current state had always been true. If the work created a new area with no matching file, tell the user rather than inventing a category.
+**IMPORTANT: Before finishing a task that changed how an area works or where its code lives, update that area's digest file.** Keep edits surgical and bump `updated`. Digest files describe the current state of the system — what *is*, never what *was*. Do not narrate the change ("previously", "no longer", "moved from…"); rewrite the affected text as if the current state had always been true. If the work created a new area with no matching file, tell the user rather than inventing a category.
 
-| Memory file | Read this when… |
+| Digest file | Read this when… |
 | ----------- | --------------- |
-| `Memory/Conventions.md` | adding or changing ANY public API — naming, `public init` parameter order, the `IM`/`im` prefix rule, string-convenience content slots, choosing a style protocol vs a wrapper view, `Sendable`/strict-concurrency expectations, or the motion policy (`withAnimation`, Reduce Motion) and its enforcement doctrine |
-| `Memory/Foundations.md` | touching design tokens, colors, spacing, radii, the two-layer shadow/elevation, hairlines, the inverted-layering look, `IMTheme`/`IMTokens` theming, or `IMPageHeader`/`IMSectionHeader` — anything under `Sources/Foundations/` |
-| `Memory/Actions.md` | working on buttons & button styles, the FAB (`IMFloatingActionButton`, `.imFloatingActions`), icon/card/action-grid buttons, or the action-menu containers (`IMActionGrid`, `IMFormActions`, `IMCardActionRow`) — anything under `Sources/Actions/` |
-| `Memory/Inputs.md` | working on text inputs (`IMTextField`, `IMSecureField`, `IMSearchField`, `IMTextEditor`, the UIKit text bridge), or the flat-row date/color pickers, toggles, sliders, and steppers and their shared `imPickerRow` recipe — `Sources/Inputs/` plus `TextFieldBridge`/`PickerRow` |
-| `Memory/Selection.md` | working on choosing among options — segmented control, menu picker, chip groups, the month calendar, or selection marks/rings — anything under `Sources/Selection/` |
-| `Memory/Navigation.md` | working on panels (`.imPanel`, `.imPanelChrome`), toolbars and `IMToolbarButton`, page indicators, or tabs — anything under `Sources/Navigation/` |
-| `Memory/Layout.md` | working on the static frames — `.imCard()`, `IMSection`, the card disclosure style, or `IMDivider` — and nested-surface (`imSurfaceStyle`) behavior — anything under `Sources/Layout/` |
-| `Memory/Lists.md` | working on list rows/cards, drag-to-reorder lists (`IMListRow`, `IMListCard`, the card-vs-row reorderable variants), swipeable rows with trailing actions, or the `LabeledContent` row style |
-| `Memory/Feedback.md` | working on banners, toasts, the loading overlay, empty states, skeletons/shimmer, or the ProgressView styles (`imSpinner`, `imBar`) — anything under `Sources/Feedback/` |
-| `Memory/Overlays.md` | working on sheets, alerts, the actions overlay, backdrop blur/paused backdrop, or any shared overlay rule — the scene-root attachment rule, `IMOverlayActivePreferenceKey`, drag-dismiss, `IMModalBackdrop`, Reduce Motion for presentations |
-| `Memory/DataDisplay.md` | working on read-only display — avatars, tags, badges, timelines, remote images and the image pipeline — or card stacks and carousels (the gesture/paging math, `IndexClamp`, `HorizontalPanGesture`) and the shared collection contract |
-| `Memory/Demo.md` | adding or porting a component page in the catalog app (the exact recipe), the sidebar/split-view browser, `CatalogCategory`/`ComponentEntry` registry, the `ComponentPage` scaffold (examples + code regions, playground, parameters, accessibility, related), stage layouts, the overlay demo host (`OverlayDemoLauncher`), inspection controls, debug launch arguments, or regenerating the Demo Xcode project (XcodeGen, `project.yml`, app icon) |
-| `Memory/DemoScenes.md` | working on the demo's Account, Calendar, Photos, Music, Shop, or Social scenes — shared scene rules, FAB action grids, scene navigation/state, the Music scene's streamed jmsdnns.com catalog (anything under `Demo/Sources/Catalog/Scenes/`) |
-| `Memory/Build.md` | building or running the package or Demo, XcodeGen, simulators, documentation policy, or setting up tests/CI |
+| `Digest/Conventions.md` | adding or changing ANY public API — naming, the `IM`/`im` prefix, init parameter order, string-convenience slots, style protocol vs wrapper view, `Sendable`/`nonisolated`, flat-widget rules, 44 pt hit areas, UIKit bridges, or the motion policy |
+| `Digest/Foundations.md` | touching tokens, colors, spacing, radii, typography, elevation, hairlines, the frosted fill, `IMTheme`/`IMTokens`, `IMSemantic`, the Reduce Motion resolvers, `.imStatusBarEdge`, or the page and section headers — anything under `Sources/Foundations/` |
+| `Digest/Actions.md` | working on buttons & button styles, the FAB (`.imFloatingActions`), icon/card/action-grid buttons, or `IMActionGrid`/`IMFormActions`/`IMCardActionRow` — anything under `Sources/Actions/` |
+| `Digest/Inputs.md` | working on text inputs, the UIKit text bridge, `.imFocused`, or the flat-row date/color pickers, toggles, sliders, and steppers and their `imPickerRow` recipe — `Sources/Inputs/` |
+| `Digest/Selection.md` | working on choosing among options — segmented control, menu picker, chip groups and `IMFlowLayout`, the month calendar, or selection marks — anything under `Sources/Selection/` |
+| `Digest/Navigation.md` | working on panels (`.imPanel`, `.imPanelChrome`, `.imArtPanelChrome`), toolbars, page indicators, or tabs — anything under `Sources/Navigation/` |
+| `Digest/Layout.md` | working on `.imCard()`, the `.imRowPadding()` row recipe, `IMSection`, the card disclosure, `IMDivider`, nested surfaces (`imSurfaceStyle`), or row stacking at accessibility text sizes — anything under `Sources/Layout/` |
+| `Digest/Lists.md` | working on list rows/cards, the card-vs-row reorderable lists, swipeable rows, or the `LabeledContent` row style — anything under `Sources/Lists/` |
+| `Digest/Feedback.md` | working on banners, toasts, the loading overlay, empty states, skeletons/shimmer, or the ProgressView styles — anything under `Sources/Feedback/` |
+| `Digest/Overlays.md` | working on sheets, alerts, the actions overlay, backdrop blur/paused backdrop, or any shared overlay rule — scene-root attachment, `IMOverlayActivePreferenceKey`, drag-dismiss, `IMModalBackdrop`, Reduce Motion for presentations |
+| `Digest/DataDisplay.md` | working on avatars, tags, badges, timelines, remote images and the image pipeline, or the art backdrop and art text |
+| `Digest/Collections.md` | working on card stacks or carousels, their gesture/paging math, `imClampIndex`, `IMHorizontalPanGesture`, or the shared collection contract |
+| `Digest/Demo.md` | adding a component page to the catalog (the exact recipe), or working on the split-view browser, the registry, the `ComponentPage` scaffold, stage layouts, `OverlayDemoLauncher`, inspection controls, debug launch arguments, or the app icon |
+| `Digest/DemoScenes.md` | working on any of the demo's six scenes — the rules they share; read it alongside that scene's file |
+| `Digest/SceneSocial.md` | working on the Social scene — feed, Catch up deck, alerts, profiles, compose, search |
+| `Digest/SceneMusic.md` | working on the Music scene — streamed catalog, playback, covers, queue, Player, art backdrops |
+| `Digest/ScenePhotos.md` | working on the Photos scene — library, filters, select mode, albums, detail, Info sheet |
+| `Digest/SceneCalendar.md` | working on the Calendar scene — events and repeats, agenda, day peek, event form, months view |
+| `Digest/SceneShop.md` | working on the Shop scene — catalog, quick add, bag, checkout, order tracking |
+| `Digest/SceneAccount.md` | working on the Account scene — onboarding, sign-in, two-factor, profile, settings |
+| `Digest/Build.md` | building or running the package or Demo, XcodeGen and `project.yml`, simulators, the motion-policy grep, or the DocC catalog and README |
+| `Digest/Testing.md` | writing or running tests, recording snapshot references, the snapshot harness, or CI |
+| `Digest/Notes.md` | writing a plan, spec, or scratch notes (these go in `.notes/`, which is gitignored) |
 
-<!-- memorymtrls:end -->
+<!-- digestmtrls:end -->

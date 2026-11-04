@@ -77,8 +77,8 @@ public struct IMCardStack<Item, ID, Content>: View where ID: Hashable, Content: 
 
     // MARK: - Per-fling tuning
     //
-    // Bespoke geometry and motion, deliberately *not* tokenized (NOTES.md
-    // calls this out): the stack's physicality is tuned as one piece —
+    // Bespoke geometry and motion, deliberately *not* tokenized: the stack's
+    // physicality is tuned as one piece —
     // depth peek, tilt, commit thresholds, and the fling ease all lean on
     // each other, and shouldn't drift under theme overrides.
 

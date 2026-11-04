@@ -169,6 +169,29 @@ private struct TitledSheetScreen: View {
     }
 }
 
+private struct Shortcut {
+    let action: String
+    let keys: String
+
+    static let all = [
+        Shortcut(action: "New note", keys: "⌘N"),
+        Shortcut(action: "New folder", keys: "⇧⌘N"),
+        Shortcut(action: "Search", keys: "⌘F"),
+        Shortcut(action: "Search all notes", keys: "⌥⌘F"),
+        Shortcut(action: "Pin note", keys: "⌘P"),
+        Shortcut(action: "Duplicate note", keys: "⌘D"),
+        Shortcut(action: "Checklist", keys: "⇧⌘L"),
+        Shortcut(action: "Table", keys: "⌥⌘T"),
+        Shortcut(action: "Bold", keys: "⌘B"),
+        Shortcut(action: "Italic", keys: "⌘I"),
+        Shortcut(action: "Heading", keys: "⇧⌘H"),
+        Shortcut(action: "Insert link", keys: "⌘K"),
+        Shortcut(action: "Show attachments", keys: "⌘1"),
+        Shortcut(action: "Delete note", keys: "⌘⌫"),
+    ]
+}
+// end example
+
 // example: Page surface
 private struct PageSurfaceSheetScreen: View {
     @State private var showsSettings = false
@@ -194,29 +217,6 @@ private struct PageSurfaceSheetScreen: View {
             }
         }
     }
-}
-// end example
-
-private struct Shortcut {
-    let action: String
-    let keys: String
-
-    static let all = [
-        Shortcut(action: "New note", keys: "⌘N"),
-        Shortcut(action: "New folder", keys: "⇧⌘N"),
-        Shortcut(action: "Search", keys: "⌘F"),
-        Shortcut(action: "Search all notes", keys: "⌥⌘F"),
-        Shortcut(action: "Pin note", keys: "⌘P"),
-        Shortcut(action: "Duplicate note", keys: "⌘D"),
-        Shortcut(action: "Checklist", keys: "⇧⌘L"),
-        Shortcut(action: "Table", keys: "⌥⌘T"),
-        Shortcut(action: "Bold", keys: "⌘B"),
-        Shortcut(action: "Italic", keys: "⌘I"),
-        Shortcut(action: "Heading", keys: "⇧⌘H"),
-        Shortcut(action: "Insert link", keys: "⌘K"),
-        Shortcut(action: "Show attachments", keys: "⌘1"),
-        Shortcut(action: "Delete note", keys: "⌘⌫"),
-    ]
 }
 // end example
 

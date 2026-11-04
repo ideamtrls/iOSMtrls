@@ -129,6 +129,9 @@ extension IMSlider where Leading == EmptyView, Trailing == EmptyView {
 
 extension IMSlider where Trailing == EmptyView {
     /// Creates a slider with a leading decoration and no trailing decoration.
+    /// Disfavored so a lone unlabeled closure fills the trailing slot; spell
+    /// `leading:` to use this form.
+    @_disfavoredOverload
     public init(
         value: Binding<Double>,
         in range: ClosedRange<Double>,

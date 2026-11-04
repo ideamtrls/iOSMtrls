@@ -13,7 +13,7 @@ public enum IMElevation: Sendable, Hashable {
     /// Default surface elevation: cards, filled buttons, toolbar chips,
     /// action grid buttons.
     case low
-    /// Deeper lift for bottom sheets (`IMSheet`) and prominent overlays —
+    /// Deeper lift for bottom sheets (`.imSheet`) and prominent overlays —
     /// sits higher off the page than a `.low` row card.
     case medium
     /// Text-legibility shadow for floating labels (`IMSectionHeader`) that

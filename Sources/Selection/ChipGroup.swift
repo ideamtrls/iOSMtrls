@@ -9,7 +9,7 @@ import SwiftUI
 /// Visual mechanics + selection — the primitive owns the layout and the
 /// tap-to-toggle plumbing, and writes through `selection`. The label per item
 /// is supplied by the caller either as a string keypath or as a custom-view
-/// closure; the chip's visual treatment (capsule, tint, selected ring) is
+/// closure; the chip's visual treatment (capsule, tint, hairline) is
 /// fixed so all consumers look consistent.
 ///
 /// Like `ForEach`, chips key on an `id:` key path, or on the items' own `id`

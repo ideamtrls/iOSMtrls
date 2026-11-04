@@ -9,9 +9,9 @@ import SwiftUI
 /// `DisclosureGroupStyle` is publicly conformable, so this is the idiomatic
 /// extension point — applied via `.disclosureGroupStyle(.imCard)`.
 ///
-/// Header and body carry the same `.lg`/`.md` internal padding as other
-/// surface-card primitives (inputs, toggles, pickers); `.imCard()` provides
-/// the chrome and propagates `.flat` to nested descendants.
+/// The header carries the row recipe (`.imRowPadding()`), like inputs, toggles,
+/// and pickers, and the body its own `spacing.lg`/`spacing.md` padding;
+/// `.imCard()` provides the chrome and propagates `.flat` to nested descendants.
 ///
 /// ```
 /// DisclosureGroup("Advanced", isExpanded: $expanded) {
@@ -37,10 +37,9 @@ extension DisclosureGroupStyle where Self == IMCardDisclosureGroupStyle {
 /// `Motion.presentSpring` so the content reveal breathes without lagging the chevron.
 private let disclosureToggleSpring: Animation = .spring(response: 0.35, dampingFraction: 0.86)
 
-/// Inner View struct holding the disclosure layout. Header and body sections
-/// carry their own card-margin padding unconditionally — the `.frame(minHeight:)`
-/// absorbs that padding when content is short, so the visible row matches the
-/// height of other surface-card primitives (inputs, pickers, toggles).
+/// Inner View struct holding the disclosure layout. The header carries the row
+/// recipe, so it matches the inset and height of the rows around it (inputs,
+/// pickers, toggles); the body carries its own padding.
 private struct DisclosureBody: View {
     let configuration: IMCardDisclosureGroupStyle.Configuration
     @Environment(\.imTokens) private var tokens

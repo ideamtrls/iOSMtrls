@@ -84,6 +84,6 @@ jobs:
       - name: Motion policy (Demo never hand-rolls animation)
         run: |
           if grep -rnE 'withAnimation|\.animation\(|\.transition\(|withTransaction\(' Demo/Sources | grep -v 'TimelineView(\.animation'; then
-            echo "::error::Demo/Sources hand-rolls animation — use native containers or imInstantSwitch / .imCrossfade (Memory/Conventions.md)."
+            echo "::error::Demo/Sources hand-rolls animation — use native containers or imInstantSwitch / .imCrossfade (Digest/Conventions.md)."
             exit 1
           fi

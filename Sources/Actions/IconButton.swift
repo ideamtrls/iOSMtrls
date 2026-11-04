@@ -37,7 +37,7 @@ import SwiftUI
 /// - `IMToolbarButton`: 36×36 round chip with surface fill and elevation,
 ///   for toolbars and panel title bars.
 /// - `IMActionGridButton`: 76pt tall tile with icon and label for the grids
-///   inside `IMActionsOverlay`.
+///   inside `.imActionsOverlay`.
 /// - `IMFloatingActionButton`: 56pt circular FAB with a fixed plus icon.
 public struct IMIconButton: View {
     public let systemImage: String

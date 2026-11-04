@@ -4,8 +4,8 @@ import SwiftUI
 ///
 /// The two states the modal overlays actually need — named instead of
 /// overloading an optional closure. `.blocking` swallows input but never
-/// dismisses (`IMAlert`, `IMLoadingOverlay`); `.dismiss` adds tap-outside,
-/// downward-drag, and VoiceOver/keyboard escape dismissal (`IMActionsOverlay`).
+/// dismisses (`.imAlert`, `.imLoadingOverlay`); `.dismiss` adds tap-outside,
+/// downward-drag, and VoiceOver/keyboard escape dismissal (`.imActionsOverlay`).
 enum IMModalDismissMode {
     /// Blocks input to whatever's underneath without ever dismissing — the
     /// alert (forces a yes/no) and the loading overlay (waits on async work).
@@ -19,8 +19,8 @@ enum IMModalDismissMode {
 /// content: a pure `IMBackdropBlur` (no vibrancy tint), the dark-mode-only
 /// `IMDarkScrim`, a full-screen catcher, and the `.isModal` VoiceOver trait.
 ///
-/// **Internal.** `IMAlert`, `IMLoadingOverlay`, and `IMActionsOverlay` each
-/// present it through their own `.imX` modifier, supplying ONLY their content,
+/// **Internal.** `.imAlert`, `.imLoadingOverlay`, and `.imActionsOverlay` each
+/// present it, supplying ONLY their content,
 /// that content's transition, and their present animation — the backdrop
 /// layers, their order and opacities, the catcher, and the modal trait live
 /// here once so a change to the modal look happens in a single place.

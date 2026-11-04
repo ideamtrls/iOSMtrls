@@ -6,8 +6,8 @@ import SwiftUI
 /// the frosted surface (`IMSurfaceFill`). The content itself is never
 /// clipped — full-bleed children extend past the rounded corners.
 ///
-/// This is the raw form `IMListRow` and `IMActionGridButton` already implement
-/// inline. Use it when you want the same floating-surface treatment around a
+/// `IMSection`, `IMListCard`, and `IMActionGridButton` build on this modifier.
+/// Use it when you want the same floating-surface treatment around a
 /// custom layout without re-deriving fill / radius / shadow.
 ///
 /// Honors the inherited `\.imSurfaceStyle` environment value:

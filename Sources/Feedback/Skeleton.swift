@@ -33,8 +33,8 @@ import SwiftUI
 /// sweeping over a `IMTheme.separator` base, looping every 1.2s (static under
 /// Reduce Motion).
 public enum IMSkeleton {
-    /// Rounded rectangle placeholder. Width defaults to `.infinity` (fill the
-    /// available width); height controls the line/block thickness.
+    /// Rounded rectangle placeholder. A `nil` width (the default) fills the
+    /// available width; height controls the line/block thickness.
     /// `cornerRadius: nil` defaults to the inherited small-radius token.
     public static func rect(
         width: CGFloat? = nil,

@@ -115,7 +115,8 @@ public struct IMActionGridButton<Label: View>: View {
 
 // MARK: - String/systemImage convenience
 
-/// Internal label view used by the string/systemImage convenience init.
+/// Label view used by the string/systemImage convenience init; public only so
+/// that init's constraint can name it.
 /// Renders the fixed icon-above-title layout with the system's standard sizing.
 public struct IMActionGridButtonStringLabel: View {
     let systemImage: String

@@ -18,5 +18,5 @@ xcuserdata/
 # Source of truth is Demo/project.yml, which IS tracked.
 Demo/Demo.xcodeproj/
 
-# MemoryMtrls — personal workflow scratch (plans, specs, notes); not shared.
+# DigestMtrls — personal workflow scratch (plans, specs, notes); not shared.
 .notes/

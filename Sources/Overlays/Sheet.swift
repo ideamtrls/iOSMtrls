@@ -1,7 +1,7 @@
 import SwiftUI
 
-// `.imSheet(isPresented:height:title:content:)` /
-// `.imSheet(item:height:title:content:)` — modal companion to `IMPanel`. A
+// `.imSheet(isPresented:height:title:surface:content:)` /
+// `.imSheet(item:height:title:surface:content:)` — modal companion to `.imPanel`. A
 // content card with a drag handle that slides up from the bottom, optionally
 // titled under the handle; downward drag-to-dismiss shares
 // `.imActionsOverlay`'s dismiss-threshold token. Tap outside the card also
