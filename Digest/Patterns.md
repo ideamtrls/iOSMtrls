@@ -52,10 +52,10 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 ## Where the scenes stand
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
-- **Social** follows color (Feed and Alerts at the row level, solid cards) and the remote. Most of its portraits are black and white, so its color is weaker than Music's. The Profile's `IMTabs` strip is still solid.
+- **Social** follows color (Feed and Alerts at the row level, solid cards) and the remote. Most of its portraits are black and white, so its color is weaker than Music's. The Profile's `IMTabs` strip is solid.
 - **Calendar** follows color: a picture of each month's weather behind the month view and behind each row of the Years view.
 - **Every scene** marks the current view and keeps each view's place.
-- **Social's post menu** opens from a hold, and its "More" button stays because a hold on a text post is hard to discover.
+- **Social's post menu** opens from a hold or its "More" button, since a hold on a text post is hard to discover.
 - **Known gap on art backdrops:** Social has no light status bar (Music has its own private one), so a dark clock can sit on dark art in light mode.
 - **Folding** under docked media exists only in the kitkat mockups.
 
