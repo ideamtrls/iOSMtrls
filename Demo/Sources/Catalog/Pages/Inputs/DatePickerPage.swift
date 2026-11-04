@@ -8,7 +8,7 @@ struct DatePickerPage: View {
         title: "Date Picker",
         summary: "Flat row with date and time pills",
         systemImage: "calendar.badge.clock",
-        keywords: ["IMRowDatePickerStyle", "imRow", "datePickerStyle", "DatePicker", "date", "time", "displayedComponents", "pill", "popover", "calendar", "wheel"],
+        keywords: ["IMRowDatePickerStyle", "imRow", "datePickerStyle", "DatePicker", "date", "time", "displayedComponents", "pill", "overlay", "imDatePickerTitle", "calendar", "wheel"],
         related: ["calendar", "toggle", "colorPicker", "calendarScene"]
     ) { DatePickerPage() }
 
@@ -39,6 +39,7 @@ struct DatePickerPage: View {
                 Example("Disabled") {
                     // example: Disabled
                     DatePicker("Starts", selection: .constant(Date()))
+                        .imDatePickerTitle("Starts")
                         .datePickerStyle(.imRow)
                         .disabled(true)
                         .imCard()
@@ -61,7 +62,7 @@ struct DatePickerPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
-        .init(".datePickerStyle(_:)", type: "IMRowDatePickerStyle", "Pass `.imRow`. Leading headline label, trailing date and time pills with 22 pt above and below them. Each pill shows its part in full (“Nov 1, 2026”, “9:41 AM”) and opens the system calendar or time wheel in a popover."),
+        .init(".datePickerStyle(_:)", type: "IMRowDatePickerStyle", "Pass `.imRow`. Leading headline label, trailing date and time pills with 22 pt above and below them. Each pill shows its part in full (“Nov 1, 2026”, “9:41 AM”) and opens the field’s name and the system picker over the blurred screen."),
         .init("title", type: "String", "The `DatePicker`'s own title. Shown as a headline; also names the control for VoiceOver."),
         .init("selection", type: "Binding<Date>", "The chosen date."),
         .init("in", type: "ClosedRange<Date> / PartialRangeFrom<Date> / PartialRangeThrough<Date>", default: "unbounded", "Earliest and latest selectable dates, read from the `DatePicker` itself. The calendar and wheel offer nothing outside it."),
@@ -71,9 +72,9 @@ struct DatePickerPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The title, then each pill as a button named by its text (“Nov 1, 2026”, “9:41 AM”); a pill on its own reads “Date Picker” or “Time Picker” with its text as the value, as the system pill does. Double-tap opens the system calendar or time wheel in a popover; a disabled pill reads as dimmed."),
+        .voiceOver("The title, then each pill as a button named by its text (“Nov 1, 2026”, “9:41 AM”); a pill on its own reads “Date Picker” or “Time Picker” with its text as the value, as the system pill does. Double-tap opens the field’s name and the system picker over the blurred screen."),
         .dynamicType("The label uses the headline style and wraps; the pills use the body style and grow with text size. At accessibility sizes the pills move under the label, aligned with its leading edge, the time pill under the date pill when the two don't fit one line."),
-        .reduceMotion("No motion of its own. The popover uses the system presentation."),
+        .reduceMotion("The overlay fades in, with no movement."),
     ]
 }
 
@@ -82,6 +83,7 @@ private struct PreviewDatePicker: View {
 
     var body: some View {
         DatePicker("Starts", selection: $date)
+            .imDatePickerTitle("Starts")
             .datePickerStyle(.imRow)
     }
 }
@@ -92,6 +94,7 @@ private struct FlatDatePicker: View {
 
     var body: some View {
         DatePicker("Starts", selection: $date)
+            .imDatePickerTitle("Starts")
             .datePickerStyle(.imRow)
             .background(IMTheme.Surface.primary)
     }
@@ -104,6 +107,7 @@ private struct CardDatePicker: View {
 
     var body: some View {
         DatePicker("Starts", selection: $date)
+            .imDatePickerTitle("Starts")
             .datePickerStyle(.imRow)
             .imCard()
     }
@@ -118,8 +122,10 @@ private struct FlatDatePickers: View {
     var body: some View {
         VStack(spacing: 0) {
             DatePicker("Starts", selection: $starts)
+                .imDatePickerTitle("Starts")
             IMDivider(inset: IMTheme.Spacing.lg)
             DatePicker("Ends", selection: $ends)
+                .imDatePickerTitle("Ends")
         }
         .datePickerStyle(.imRow)
         .background(IMTheme.Surface.primary)
@@ -135,8 +141,10 @@ private struct CardDatePickers: View {
     var body: some View {
         VStack(spacing: 0) {
             DatePicker("Starts", selection: $starts)
+                .imDatePickerTitle("Starts")
             IMDivider(inset: IMTheme.Spacing.lg)
             DatePicker("Ends", selection: $ends)
+                .imDatePickerTitle("Ends")
         }
         .datePickerStyle(.imRow)
         .imCard()
@@ -150,6 +158,7 @@ private struct BirthdayPicker: View {
 
     var body: some View {
         DatePicker("Birthday", selection: $birthday, displayedComponents: .date)
+            .imDatePickerTitle("Birthday")
             .datePickerStyle(.imRow)
             .imCard()
     }
@@ -162,6 +171,7 @@ private struct AlarmPicker: View {
 
     var body: some View {
         DatePicker("Alarm", selection: $alarm, displayedComponents: .hourAndMinute)
+            .imDatePickerTitle("Alarm")
             .datePickerStyle(.imRow)
             .imCard()
     }
@@ -174,6 +184,7 @@ private struct UpcomingPicker: View {
 
     var body: some View {
         DatePicker("Pickup", selection: $pickup, in: Date()..., displayedComponents: .date)
+            .imDatePickerTitle("Pickup")
             .datePickerStyle(.imRow)
             .imCard()
     }

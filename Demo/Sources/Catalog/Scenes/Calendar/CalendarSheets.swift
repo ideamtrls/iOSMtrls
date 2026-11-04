@@ -88,7 +88,9 @@ struct EventSheetView: View {
         IMSection("Time", style: .rows, elevation: .none, inset: false) {
             Toggle("All-day", isOn: $draft.isAllDay)
             DatePicker("Starts", selection: $draft.start, displayedComponents: dateComponents)
+                .imDatePickerTitle("Starts")
             DatePicker("Ends", selection: $draft.end, in: draft.start..., displayedComponents: dateComponents)
+                .imDatePickerTitle("Ends")
         }
         .toggleStyle(.imRow)
         .datePickerStyle(.imRow)

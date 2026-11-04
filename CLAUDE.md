@@ -19,6 +19,7 @@ This project's working context lives in `Digest/`, with one file per category of
 | Digest file | Read this when… |
 | ----------- | --------------- |
 | `Digest/Conventions.md` | adding or changing ANY public API — naming, the `IM`/`im` prefix, init parameter order, string-convenience slots, style protocol vs wrapper view, `Sendable`/`nonisolated`, flat-widget rules, 44 pt hit areas, UIKit bridges, or the motion policy |
+| `Digest/Patterns.md` | composing screens or building an app or scene — the framework's opinions: color under frosted cards, the remote as main navigation, folding, press and hold |
 | `Digest/Foundations.md` | touching tokens, colors, spacing, radii, typography, elevation, hairlines, the frosted fill, `IMTheme`/`IMTokens`, `IMSemantic`, the Reduce Motion resolvers, `.imStatusBarEdge`, or the page and section headers — anything under `Sources/Foundations/` |
 | `Digest/Actions.md` | working on buttons & button styles, the FAB (`.imFloatingActions`), icon/card/action-grid buttons, or `IMActionGrid`/`IMFormActions`/`IMCardActionRow` — anything under `Sources/Actions/` |
 | `Digest/Inputs.md` | working on text inputs, the UIKit text bridge, `.imFocused`, or the flat-row date/color pickers, toggles, sliders, and steppers and their `imPickerRow` recipe — `Sources/Inputs/` |
@@ -38,7 +39,7 @@ This project's working context lives in `Digest/`, with one file per category of
 | `Digest/SceneCalendar.md` | working on the Calendar scene — events and repeats, agenda, day peek, event form, months view |
 | `Digest/SceneShop.md` | working on the Shop scene — catalog, quick add, bag, checkout, order tracking |
 | `Digest/SceneAccount.md` | working on the Account scene — onboarding, sign-in, two-factor, profile, settings |
-| `Digest/Build.md` | building or running the package or Demo, XcodeGen and `project.yml`, simulators, the motion-policy grep, or the DocC catalog and README |
+| `Digest/Build.md` | building or running the package or Demo, XcodeGen and `project.yml`, simulators, the motion-policy grep, the DocC catalog and README, or the web collection page in `Site/` |
 | `Digest/Testing.md` | writing or running tests, recording snapshot references, the snapshot harness, or CI |
 | `Digest/Notes.md` | writing a plan, spec, or scratch notes (these go in `.notes/`, which is gitignored) |
 

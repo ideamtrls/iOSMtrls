@@ -1,12 +1,10 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Artists root, and the pieces it shares with the Artist page: the art
-/// entry (an art card over its name and counts, in white art text) and
-/// the tracker that picks which entry the backdrop follows. Both pages sit
-/// on an art backdrop of the entry most in view — the first at least half in
-/// view, or the last once it's wholly in view — which cross-fades when that
-/// entry changes.
+/// The Artists root, and the art entry it shares with the Artist page: an art
+/// card over its name, and an album's counts, in white art text. On both pages each entry
+/// carries its own colour (`imArtRow`), which scrolls with it and blends into
+/// its neighbors'.
 
 // MARK: - Artists home
 
@@ -17,17 +15,9 @@ import iOSMtrls
 struct MusicArtistsView: View {
     let model: MusicModel
 
-    @State private var inView = MusicEntriesInView<String>()
-
     var body: some View {
-        let artists = model.catalog?.artists ?? []
-        let backdrop = artists.first { $0.id == inView.active } ?? artists.first
-
         ZStack {
-            IMRemoteImage(url: backdrop?.imageURL, cornerRadius: 0) {
-                musicBackdropFallback
-            }
-            .imArtBackdrop(crossfading: backdrop?.id)
+            musicBackdropFallback.ignoresSafeArea()
 
             ScrollView {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
@@ -47,8 +37,12 @@ struct MusicArtistsView: View {
                         } else {
                             VStack(spacing: IMTheme.Spacing.xl) {
                                 ForEach(catalog.artists) { artist in
-                                    entry(artist, in: catalog)
-                                        .musicBackdropEntry(artist.id, order: catalog.artists.map(\.id), in: $inView)
+                                    entry(artist)
+                                        .imArtRow {
+                                            IMRemoteImage(url: artist.imageURL, cornerRadius: 0) {
+                                                musicBackdropFallback
+                                            }
+                                        }
                                 }
                             }
                         }
@@ -57,17 +51,17 @@ struct MusicArtistsView: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.top, IMTheme.Spacing.lg)
                 .padding(.bottom, musicFabClearance)
+                .imArtRows()
             }
             .imStatusBarEdge()
         }
     }
 
-    private func entry(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
+    private func entry(_ artist: MusicArtist) -> some View {
         MusicArtEntry(
             art: artist.imageURL,
             aspectRatio: artist.imageAspectRatio,
             title: artist.name,
-            detail: musicArtistSummary(artist, in: catalog),
             isPlaying: model.currentArtist?.id == artist.id,
             target: .artist(artist),
             model: model
@@ -82,16 +76,16 @@ struct MusicArtistsView: View {
 /// One artist or album: the art card — an artist's photo at its own
 /// `aspectRatio`, an album's square cover (its embedded `cover` once it's
 /// read) — carrying the now-playing badge while it's the playing
-/// entry, over its name (20 bold) and counts (15 medium) in art text, inset
+/// entry, over its name (20 bold) and any detail (15 medium) in art text, inset
 /// `lg` within the card's edges. A tap runs `action`; press and hold opens
-/// the queue menu on `target`. VoiceOver reads one button: the name, the
-/// counts, and "Now playing" while it plays.
+/// the queue menu on `target`. VoiceOver reads one button: the name, any
+/// detail, and "Now playing" while it plays.
 struct MusicArtEntry: View {
     let art: URL?
     var cover: UIImage?
     var aspectRatio: CGFloat = 1
     let title: String
-    let detail: String
+    var detail: String?
     let isPlaying: Bool
     let target: MusicQueueTarget
     let model: MusicModel
@@ -110,8 +104,10 @@ struct MusicArtEntry: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.title3.bold())
-                    Text(detail)
-                        .font(.subheadline.weight(.medium))
+                    if let detail {
+                        Text(detail)
+                            .font(.subheadline.weight(.medium))
+                    }
                 }
                 .imArtText()
                 .padding(.horizontal, IMTheme.Spacing.lg)
@@ -128,51 +124,6 @@ struct MusicArtEntry: View {
 /// "3 albums · 9 songs": an artist's album and song counts.
 func musicArtistSummary(_ artist: MusicArtist, in catalog: MusicCatalog) -> String {
     "\(musicCount(artist.albumIDs.count, "album")) · \(musicCount(catalog.tracks(by: artist).count, "song"))"
-}
-
-// MARK: - The entry the backdrop follows
-
-/// Which entry a page's backdrop follows: the first, in page order, at least
-/// half in view — or the last, once it's wholly in view. The last needs the
-/// exception: the FAB's clearance under it keeps the entry above it more than
-/// half in view even when the page is scrolled to its end. While no entry
-/// counts as in view (a push covering the page, say), `active` holds the
-/// last one that did.
-struct MusicEntriesInView<ID: Hashable> {
-    /// The entry the backdrop follows; `nil` until one reports.
-    private(set) var active: ID?
-    private var shown: Set<ID> = []
-
-    /// Records whether the entry `id` is in view. `order` is every entry's
-    /// id in page order.
-    mutating func update(_ id: ID, isInView: Bool, order: [ID]) {
-        if isInView {
-            shown.insert(id)
-        } else {
-            shown.remove(id)
-        }
-        if let last = order.last, shown.contains(last) {
-            active = last
-        } else if let firstShown = order.first(where: shown.contains) {
-            active = firstShown
-        }
-    }
-}
-
-extension View {
-    /// Reports this entry, `id` in a page whose entries are `order`, to the
-    /// page's backdrop tracker: in view while at least half of it shows, or,
-    /// for the last entry, while all of it does (all but a sliver, so a
-    /// fraction of a point can't keep it out).
-    func musicBackdropEntry<ID: Hashable>(
-        _ id: ID,
-        order: [ID],
-        in entries: Binding<MusicEntriesInView<ID>>
-    ) -> some View {
-        onScrollVisibilityChange(threshold: id == order.last ? 0.99 : 0.5) { isInView in
-            entries.wrappedValue.update(id, isInView: isInView, order: order)
-        }
-    }
 }
 
 // MARK: - Previews
