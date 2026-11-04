@@ -41,9 +41,9 @@ private let actionGridLabelInset: CGFloat = 6
 /// shadowless grids where per-tile shadows would stack into visual noise.
 ///
 /// **Active state** — defaults to `false`: the plain tile. Pass `active: true`
-/// to invert the tile, a primary-text fill under a label in the surface color,
-/// marking the current view on a remote or the chosen option in a filter grid
-/// (the tile doubles as a toggle). A disabled tile doesn't invert. (The `false` default *highlights when
+/// to draw an accent selection ring around the tile and tint the standard
+/// label with `Color.accentColor`, marking the chosen option in a filter grid
+/// (the tile doubles as a toggle). (The `false` default *highlights when
 /// true* — like `IMCardButton`, and the opposite of `IMIconButton`, whose
 /// `active` defaults to `true` and *mutes when false*.)
 public struct IMActionGridButton<Label: View>: View {
@@ -58,8 +58,8 @@ public struct IMActionGridButton<Label: View>: View {
     @Environment(\.imTokens) private var tokens
 
     /// Creates an action-grid tile with a custom label. The builder replaces
-    /// the standard icon-over-title interior; tile chrome, active inversion,
-    /// and disabled treatment still apply. Pass `elevation: .none` for shadowless
+    /// the standard icon-over-title interior; tile chrome, active ring, and
+    /// disabled treatment still apply. Pass `elevation: .none` for shadowless
     /// grids.
     public init(
         role: ButtonRole? = nil,
@@ -83,18 +83,17 @@ public struct IMActionGridButton<Label: View>: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: IMTheme.ActionGrid.tileHeight)
                 .padding(.horizontal, actionGridLabelInset)
-                .background {
-                    if active && isEnabled {
-                        // The inverted fill sits over the card's surface and
-                        // under the label. Radius comes from the ENVIRONMENT
-                        // tokens (not the static) so it tracks any `.imTokens`
-                        // override.
-                        RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous)
-                            .fill(IMTheme.Text.primary)
-                    }
-                }
                 .imCard(elevation: elevation)
                 .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
+                .overlay {
+                    if active {
+                        // Accent selection ring marks the chosen tile in a
+                        // filter grid. Radius comes from the ENVIRONMENT tokens
+                        // (not the static) so it tracks any `.imTokens` override.
+                        RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous)
+                            .strokeBorder(Color.accentColor, lineWidth: IMTheme.selectionRingWidth)
+                    }
+                }
                 // Whole-tile tap target. `.plain` hit-tests drawn pixels, so
                 // without this the tile is only tappable on the glyph/text
                 // whenever the surface fill isn't drawn (flat surface style).
@@ -105,12 +104,11 @@ public struct IMActionGridButton<Label: View>: View {
         .accessibilityLabel(accessibilityLabel)
     }
 
-    /// Label tint precedence: an active (and enabled) tile takes the surface
-    /// color, over its inverted fill;
+    /// Label tint precedence: an active (and enabled) tile takes the accent;
     /// everything else follows the shared control cascade — disabled greys to
     /// `Icon.disabled`, a `.destructive` role reddens, otherwise primary text.
     private var labelForeground: Color {
-        if active && isEnabled { return IMTheme.Surface.primary }
+        if active && isEnabled { return Color.accentColor }
         return IMTheme.controlForeground(enabled: isEnabled, role: role, semantic: tokens.semantic)
     }
 }

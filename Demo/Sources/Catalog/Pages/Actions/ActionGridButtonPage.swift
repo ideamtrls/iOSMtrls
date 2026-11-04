@@ -102,7 +102,7 @@ struct ActionGridButtonPage: View {
         .init("systemImage", type: "String", "SF Symbol name for the glyph above the title. String convenience init only."),
         .init("title", type: "String", "Caption under the glyph, one line, truncated if long. String convenience init only."),
         .init("role", type: "ButtonRole?", default: "nil", "`.destructive` tints the glyph and title with the destructive color."),
-        .init("active", type: "Bool", default: "false", "`true` inverts the tile: a primary-text fill under a label in the surface color. A disabled tile doesn’t invert."),
+        .init("active", type: "Bool", default: "false", "`true` draws an accent selection ring and tints the label with the accent color, marking the chosen tile in a filter grid."),
         .init("elevation", type: "IMElevation", default: ".low", "Shadow under the tile. `.none` for grids where per-tile shadows add noise."),
         .init("accessibilityLabel", type: "String?", default: "title", "What VoiceOver reads. The string init defaults it to `title`. Required on the custom label init, where its type is `String`."),
         .init("action", type: "() -> Void", "Runs when the tile is tapped."),
