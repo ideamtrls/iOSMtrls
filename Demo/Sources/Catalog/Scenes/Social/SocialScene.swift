@@ -64,11 +64,11 @@ public struct SocialScene: View {
     /// The Feed or Alerts over the backdrop. The root views carry their own
     /// page headers; pushed panels hide the bar again through `imPanelChrome`.
     private var rootContent: some View {
-        Group {
-            switch model.currentView {
-            case .feed: SocialFeedView(model: model)
-            case .alerts: SocialAlertsView(model: model)
-            }
+        ZStack {
+            SocialFeedView(model: model)
+                .imRemoteView(isShowing: model.currentView == .feed)
+            SocialAlertsView(model: model)
+                .imRemoteView(isShowing: model.currentView == .alerts)
         }
         .background {
             SocialBackdrop().ignoresSafeArea()

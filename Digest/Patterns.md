@@ -25,6 +25,7 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 
 The action overlay (`.imFloatingActions`, `IMActionGrid`) IS the app's main navigation, like a TV remote with big buttons for the views and actions the app needs. An app has as many views as it needs, not as many as fit on a tab bar.
 
+- Every view stays mounted (`.imRemoteView(isShowing:)`) with its own navigation path.
 - It sits on top and goes away. Opening and closing it changes nothing underneath.
 - A view tile switches to that view and closes the remote. A view you leave stays as you left it, page and scroll position included, for when you come back.
 - Views and actions share the remote, and the current view's tile is ringed (`active:`).
@@ -51,7 +52,7 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
 - **Social** has the ring and keeps each view's place. Its backdrop is still `SocialBackdrop`'s drawn shapes on solid cards, with flat rows on Alerts and the Post page.
-- **Photos and Shop** still reset a view's place on their view tiles.
+- **Photos, Shop and Social** keep each view's place. Calendar and Account still swap their root views out, so a view there loses its scroll position.
 - **Social's post menu** still opens from a "More" button rather than a hold.
 - **Folding** under docked media exists only in the kitkat mockups.
 

@@ -56,12 +56,10 @@ public struct PhotosScene: View {
         ZStack {
             IMTheme.Surface.page.ignoresSafeArea()
 
-            switch model.rootView {
-            case .library:
-                PhotosLibraryView(model: model)
-            case .albums:
-                PhotosAlbumsView(model: model)
-            }
+            PhotosLibraryView(model: model)
+                .imRemoteView(isShowing: model.rootView == .library)
+            PhotosAlbumsView(model: model)
+                .imRemoteView(isShowing: model.rootView == .albums)
         }
     }
 

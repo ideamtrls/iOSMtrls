@@ -63,14 +63,12 @@ public struct ShopScene: View {
         ZStack {
             IMTheme.Surface.page.ignoresSafeArea()
 
-            switch model.currentView {
-            case .shop:
-                ShopHomeView(model: model)
-            case .bag:
-                ShopBagView(model: model)
-            case .orders:
-                ShopOrdersView(model: model)
-            }
+            ShopHomeView(model: model)
+                .imRemoteView(isShowing: model.currentView == .shop)
+            ShopBagView(model: model)
+                .imRemoteView(isShowing: model.currentView == .bag)
+            ShopOrdersView(model: model)
+                .imRemoteView(isShowing: model.currentView == .orders)
         }
     }
 

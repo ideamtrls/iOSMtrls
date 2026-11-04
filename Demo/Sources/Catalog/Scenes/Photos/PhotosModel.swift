@@ -95,14 +95,19 @@ final class PhotosModel {
 
     // Navigation
     var rootView: PhotosRootView = .library
-    var path: [PhotosRoute] = [] {
-        didSet {
+    /// The showing view's panels. Each view keeps its own, so it comes back
+    /// as it was left.
+    var path: [PhotosRoute] {
+        get { paths[rootView, default: []] }
+        set {
+            paths[rootView] = newValue
             // Popping an album's panel ends a selection made in it.
-            if case .album(let id)? = selecting, !path.contains(.album(id)) {
+            if case .album(let id)? = selecting, !newValue.contains(.album(id)) {
                 endSelecting()
             }
         }
     }
+    private var paths: [PhotosRootView: [PhotosRoute]] = [:]
     /// The page the open detail shows, an index into its route's ids.
     var detailIndex = 0
     var filter: PhotoFilter = .all {
@@ -273,12 +278,11 @@ final class PhotosModel {
         path.append(.album(id))
     }
 
-    /// A root-view tile: lands on `view` with the panels popped and select
-    /// mode over, instantly. The menu closes outside the switch, so its fade
+    /// A root-view tile: lands on `view` as it was left, with select mode
+    /// over, instantly. The menu closes outside the switch, so its fade
     /// plays over the swapped view.
     func switchTo(_ view: PhotosRootView) {
         imInstantSwitch {
-            path = []
             endSelecting()
             rootView = view
         }

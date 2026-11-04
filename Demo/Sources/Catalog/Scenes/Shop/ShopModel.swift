@@ -34,7 +34,13 @@ final class ShopModel {
     private(set) var isLoading = true
 
     var currentView: ShopView = .shop
-    var path: [ShopRoute] = []
+    /// The showing view's panels. Each view keeps its own, so it comes back
+    /// as it was left.
+    var path: [ShopRoute] {
+        get { paths[currentView, default: []] }
+        set { paths[currentView] = newValue }
+    }
+    private var paths: [ShopView: [ShopRoute]] = [:]
     var filter: ShopFilter = .all
     var featuredIndex = 0
 
@@ -139,12 +145,11 @@ final class ShopModel {
     // MARK: Navigation
 
     /// Closes the menu, which fades over the swapped root, then swaps the
-    /// root instantly and pops to it.
+    /// root instantly. Each view keeps its own panels.
     func switchTo(_ view: ShopView) {
         showingMenu = false
         imInstantSwitch {
             currentView = view
-            path = []
         }
     }
 
