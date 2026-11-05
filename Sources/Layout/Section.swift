@@ -55,6 +55,7 @@ public struct IMSection<Content: View>: View {
     public let inset: Bool
     public let style: Style
     public let elevation: IMElevation
+    public let fill: IMSurfaceFill
     /// The section's content block, built once at init.
     public let content: Content
     @Environment(\.imTokens) private var tokens
@@ -63,6 +64,7 @@ public struct IMSection<Content: View>: View {
     /// content; `style` picks the block card, the full-bleed flat block, or
     /// the card of rows; `elevation` sets the card's shadow for `.card` and
     /// `.rows` (`.none` draws a flat card; the `.flat` style ignores it);
+    /// `fill` makes those cards solid or frosted (`.flat` ignores it too);
     /// `inset: false` drops the horizontal screen-edge padding. The `content`
     /// builder runs here, so the section stores the built view.
     public init(
@@ -70,6 +72,7 @@ public struct IMSection<Content: View>: View {
         footer: String? = nil,
         style: Style = .card,
         elevation: IMElevation = .low,
+        fill: IMSurfaceFill = .solid,
         inset: Bool = true,
         @ViewBuilder content: () -> Content
     ) {
@@ -78,6 +81,7 @@ public struct IMSection<Content: View>: View {
         self.inset = inset
         self.style = style
         self.elevation = elevation
+        self.fill = fill
         self.content = content()
     }
 
@@ -103,7 +107,7 @@ public struct IMSection<Content: View>: View {
         case .card:
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .imCard(padding: tokens.blockInsets, elevation: elevation)
+                .imCard(padding: tokens.blockInsets, elevation: elevation, fill: fill)
                 .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         case .flat:
             // Full-bleed surface fill, no rounded corners, no elevation —
@@ -120,7 +124,7 @@ public struct IMSection<Content: View>: View {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .imCard(elevation: elevation)
+            .imCard(elevation: elevation, fill: fill)
             .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         }
     }

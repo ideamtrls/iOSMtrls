@@ -147,6 +147,7 @@ scene-root view, not to a sub-component.
 | | `IMTag` | Tinted status or category pill. |
 | | `IMRemoteImage` | Cached async image with a fallback. |
 | | `.imArtBackdrop`, `.imArtText` | Heavy, saturated blur of art behind a screen, and the white text that sits on it. |
+| | `.imPageBackdrop` | A picture as a whole app's background, lighter in light mode and darker in dark mode, with adjustable blur and washes. |
 | | `.imArtRow`, `.imArtRows` | The same color at the row level: it scrolls with each row and blends into its neighbors. |
 | | `IMTimeline` | Vertical rail of timeline entries. |
 | | `IMCardStack` | Stack of swipeable cards. |

@@ -8,7 +8,7 @@ struct ArtBackdropPage: View {
         title: "Art Backdrop",
         summary: "Heavy, saturated blur of art behind a screen",
         systemImage: "photo.artframe",
-        keywords: ["imArtBackdrop", "imArtText", "crossfading", "blur", "saturation", "wash", "cover", "album", "artwork", "backdrop"],
+        keywords: ["imArtBackdrop", "imArtText", "imPageBackdrop", "page backdrop", "crossfading", "blur", "saturation", "wash", "cover", "album", "artwork", "backdrop"],
         related: ["musicScene", "pausedBackdrop", "remoteImage", "panel"]
     ) { ArtBackdropPage() }
 
@@ -49,6 +49,10 @@ struct ArtBackdropPage: View {
     }
 
     static let parameters: [ComponentParameter] = [
+        .init(
+            ".imPageBackdrop(blur:lightWash:darkWash:)", type: "some View",
+            "A picture as a whole app's background: this backdrop, lighter in light mode and darker in dark mode, with `Text.primary` on it. Lower `blur` to keep the subject recognizable, and the washes to let more show through. `crossfading:` dissolves to new content."
+        ),
         .init(
             ".imArtBackdrop()", type: "some View",
             "Turns the receiver into the backdrop: blurred very heavily with opaque edges, saturated, then dimmed by a black wash that is heavier in dark mode. Apply it to a substrate that fills its frame, usually an `IMRemoteImage` with `cornerRadius: 0`."

@@ -109,6 +109,10 @@ struct SectionPage: View {
             "The card's shadow for `.card` and `.rows`, passed to `.imCard(elevation:)`. `.none` draws a flat card (fill and radius kept; dark mode keeps its hairline). The `.flat` style ignores it."
         ),
         .init(
+            "fill", type: "IMSurfaceFill", default: ".solid",
+            "Whether the card of `.card` and `.rows` is solid or frosted, passed to `.imCard(fill:)`. Use `.frosted` over a picture. The `.flat` style ignores it."
+        ),
+        .init(
             "inset", type: "Bool", default: "true",
             "Pads the header, footer, and card by `spacing.lg` horizontally. `false` removes it for hosts that are already inset. A flat block stays full-bleed either way."
         ),

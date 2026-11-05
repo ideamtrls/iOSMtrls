@@ -196,6 +196,8 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imArtBackdrop(crossfading:)``
 - ``SwiftUICore/View/imArtRow(substrate:)``
 - ``SwiftUICore/View/imArtRows()``
+- ``SwiftUICore/View/imPageBackdrop(blur:lightWash:darkWash:)``
+- ``SwiftUICore/View/imPageBackdrop(crossfading:blur:lightWash:darkWash:)``
 - ``SwiftUICore/View/imArtText()``
 - ``IMTimeline``
 - ``IMTimelineRow``

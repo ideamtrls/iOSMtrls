@@ -66,6 +66,43 @@ extension View {
         modifier(IMArtBackdropCrossfadeModifier(id: id))
     }
 
+    /// A picture as a whole app's background: the art backdrop, lifted toward
+    /// white in light mode and pushed toward black in dark mode, so it suits
+    /// the appearance. Text on it uses `IMTheme.Text.primary`, not `imArtText()`,
+    /// and cards over it are usually frosted.
+    ///
+    /// By default the picture reads only as its colors. Lower `blur` to keep
+    /// its subject recognizable, and lower `lightWash` and `darkWash`, from 0
+    /// to 1, to let more of it show through. Check text on it when you do: a
+    /// sharper, stronger picture gives text less to stand on.
+    ///
+    /// ```swift
+    /// IMRemoteImage(url: url, cornerRadius: 0) { IMTheme.Surface.page }
+    ///     .imPageBackdrop()
+    ///
+    /// IMRemoteImage(url: beans, cornerRadius: 0) { IMTheme.Surface.page }
+    ///     .imPageBackdrop(blur: 8, lightWash: 0.5, darkWash: 0.4)
+    /// ```
+    public func imPageBackdrop(
+        blur: CGFloat = 120,
+        lightWash: Double = 0.6,
+        darkWash: Double = 0.45
+    ) -> some View {
+        modifier(IMArtBackdropModifier(blur: blur, saturation: pageBackdropSaturation(blur: blur)))
+            .modifier(IMPageBackdropWash(lightWash: lightWash, darkWash: darkWash))
+    }
+
+    /// The page backdrop, dissolving to new content when `id` changes.
+    public func imPageBackdrop<ID: Hashable>(
+        crossfading id: ID,
+        blur: CGFloat = 120,
+        lightWash: Double = 0.6,
+        darkWash: Double = 0.45
+    ) -> some View {
+        modifier(IMArtBackdropCrossfadeModifier(id: id, blur: blur, saturation: pageBackdropSaturation(blur: blur)))
+            .modifier(IMPageBackdropWash(lightWash: lightWash, darkWash: darkWash))
+    }
+
     /// Styles text that sits directly on an art backdrop: white, with a tight
     /// and a soft black shadow so its edges hold over the brightest colours.
     /// Apply it to a `Text` or to a stack of them.
@@ -74,10 +111,36 @@ extension View {
     }
 }
 
+/// The saturation boost makes up for the color a heavy blur averages away, so
+/// it fades out as the blur comes down; a sharp picture keeps its own color.
+private func pageBackdropSaturation(blur: CGFloat) -> Double {
+    let share = min(max(Double(blur / artBackdropBlurRadius), 0), 1)
+    return 1 + (artBackdropSaturation - 1) * share
+}
+
+/// Takes an art backdrop toward the page's appearance: lighter in light mode,
+/// darker in dark mode.
+private struct IMPageBackdropWash: ViewModifier {
+    let lightWash: Double
+    let darkWash: Double
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            (colorScheme == .dark ? Color.black.opacity(darkWash) : Color.white.opacity(lightWash))
+                .ignoresSafeArea()
+        }
+    }
+}
+
 /// Static art backdrop: the receiver run through the recipe.
 private struct IMArtBackdropModifier: ViewModifier {
+    var blur: CGFloat = artBackdropBlurRadius
+    var saturation: Double = artBackdropSaturation
+
     func body(content: Content) -> some View {
-        IMArtBackdropRecipe { content }
+        IMArtBackdropRecipe(blur: blur, saturation: saturation) { content }
     }
 }
 
@@ -86,12 +149,14 @@ private struct IMArtBackdropModifier: ViewModifier {
 /// Reduce Motion drops the dissolve to an instant swap.
 private struct IMArtBackdropCrossfadeModifier<ID: Hashable>: ViewModifier {
     let id: ID
+    var blur: CGFloat = artBackdropBlurRadius
+    var saturation: Double = artBackdropSaturation
 
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        IMArtBackdropRecipe {
+        IMArtBackdropRecipe(blur: blur, saturation: saturation) {
             ZStack {
                 content
                     .id(id)
@@ -107,11 +172,15 @@ private struct IMArtBackdropCrossfadeModifier<ID: Hashable>: ViewModifier {
 /// caller's layout), clipped, blurred with opaque edges, saturated, then
 /// washed with black. Full-bleed, untouchable, and hidden from VoiceOver.
 private struct IMArtBackdropRecipe<Substrate: View>: View {
+    let blur: CGFloat
+    let saturation: Double
     let substrate: Substrate
 
     @Environment(\.colorScheme) private var colorScheme
 
-    init(@ViewBuilder substrate: () -> Substrate) {
+    init(blur: CGFloat, saturation: Double, @ViewBuilder substrate: () -> Substrate) {
+        self.blur = blur
+        self.saturation = saturation
         self.substrate = substrate()
     }
 
@@ -119,8 +188,8 @@ private struct IMArtBackdropRecipe<Substrate: View>: View {
         Color.clear
             .overlay { substrate }
             .clipped()
-            .blur(radius: artBackdropBlurRadius, opaque: true)
-            .saturation(artBackdropSaturation)
+            .blur(radius: blur, opaque: true)
+            .saturation(saturation)
             .overlay {
                 Color.black.opacity(colorScheme == .dark ? artBackdropDarkWash : artBackdropLightWash)
             }

@@ -2,7 +2,7 @@
 scope: Static layout frames — .imCard(), the .imRowPadding() row recipe, IMSection, the card disclosure, and IMDivider — plus nested-surface behavior and row stacking at accessibility sizes
 globs: [Sources/Layout/Card.swift, Sources/Layout/Disclosure.swift, Sources/Layout/Divider.swift, Sources/Layout/Section.swift]
 keywords: [imCard, fill, IMSurfaceFill, frosted, imRowPadding, imCardCornerRadius, NamedCoordinateSpace.imCard, containerShape, row recipe, 64 pt row, rowVerticalPadding, RowPaddingModifier, RowPaddingTests, accessibility sizes, isAccessibilitySize, dynamicTypeSize, stacked trailing content, AdaptiveLayoutSnapshotTests, IMPickerRowStack, imElevatedSurface, imFlatRowSurface, IMSection, IMSection.Style, rows style, row card, SectionRowsPreviewContent, IMCardDisclosureGroupStyle, disclosureToggleSpring, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, double padding, stacked shadows, square fill over rounded corners, hairline]
-updated: 2026-11-03
+updated: 2026-11-05
 ---
 
 # Layout
@@ -27,7 +27,7 @@ Static frames a screen lives *inside* — "I sit here." Always-present chrome co
 
 The one-line floating-card modifier: a continuous-corner `RoundedRectangle` **background fill** in `IMTheme.Surface.primary` (there is no content clip — full-bleed children can overflow the rounded corners), and the elevated treatment applied through the shared internal `.imElevatedSurface(shape, elevation:, fill:)` helper — the fill casting the two-layer drop shadow via `.imElevation(_:)` (default `.low`) from the shape, never from the content, plus a **dark-mode-only** hairline; the fused recipe (color, width, placement, dark-mode conditionality) lives in `Foundations.md`. Radius defaults to `tokens.radius.lg`. Pass `padding:` to inset content (`.imBlock` for a prose or block card); omit if the caller already pads. Signature: `.imCard(padding: EdgeInsets? = nil, radius: CGFloat? = nil, elevation: IMElevation = .low, fill: IMSurfaceFill = .solid)`.
 
-**`fill:` — solid or frosted.** `.solid` (default) is the opaque `Surface.primary` card above. `.frosted` is glass for a card over artwork or photos, drawn by `imElevatedSurface`; the recipe and the colors content on it uses are in `Foundations.md`. The fill changes nothing else — padding, radius, the nesting contract, the corner-radius environment, and the `.imCard` coordinate space are the same. Preview/snapshot: `FrostedCardPreviewContent` (`SurfacesSnapshotTests.testFrostedCard`); catalog: the Card page's Fill group, "Frosted" over a photo.
+`IMSection(fill:)` and `.imCard(fill:)` on the card disclosure pass their fill through to this card. **`fill:` — solid or frosted.** `.solid` (default) is the opaque `Surface.primary` card above. `.frosted` is glass for a card over artwork or photos, drawn by `imElevatedSurface`; the recipe and the colors content on it uses are in `Foundations.md`. The fill changes nothing else — padding, radius, the nesting contract, the corner-radius environment, and the `.imCard` coordinate space are the same. Preview/snapshot: `FrostedCardPreviewContent` (`SurfacesSnapshotTests.testFrostedCard`); catalog: the Card page's Fill group, "Frosted" over a photo.
 
 Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 - `.elevated` (default at a screen root): draws its `fill` (above) + applies `padding`.

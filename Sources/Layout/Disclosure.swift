@@ -20,6 +20,9 @@ import SwiftUI
 /// .disclosureGroupStyle(.imCard)
 /// ```
 public struct IMCardDisclosureGroupStyle: DisclosureGroupStyle {
+    /// The card's fill: solid, or frosted over artwork or photos.
+    var fill: IMSurfaceFill = .solid
+
     nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
@@ -29,8 +32,15 @@ public struct IMCardDisclosureGroupStyle: DisclosureGroupStyle {
 
 extension DisclosureGroupStyle where Self == IMCardDisclosureGroupStyle {
     /// Surface-card disclosure: rotating chevron header that toggles a content
-    /// slot below, all inside one `.imCard()`.
+    /// slot below, all inside one `.imCard(fill: fill)`.
     public static var imCard: IMCardDisclosureGroupStyle { .init() }
+
+    /// The card disclosure with a solid or frosted card.
+    public static func imCard(fill: IMSurfaceFill) -> IMCardDisclosureGroupStyle {
+        var style = IMCardDisclosureGroupStyle()
+        style.fill = fill
+        return style
+    }
 }
 
 /// Bespoke expand/collapse spring — sits between `Motion.snapSpring` and
