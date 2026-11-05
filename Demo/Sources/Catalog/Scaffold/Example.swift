@@ -61,10 +61,10 @@ struct Example<Content: View>: View {
     }
 }
 
-/// One setup shown both ways an app places it:
-/// **Flat** — a strip on `Surface.primary` running edge to edge of the
-/// screen (`.fullBleed`) — and **Card** — the same setup in a bare
-/// `.imCard()`, floating within the page gutters.
+/// One setup shown both ways an app places it, unlabeled, flat first: a
+/// strip on `Surface.primary` running edge to edge of the screen
+/// (`.fullBleed`), then the same setup in a bare `.imCard()`, floating within
+/// the page gutters.
 ///
 /// The content brings its own container (`.background(IMTheme.Surface.primary)`
 /// or `.imCard()`). Scroll and present targets are `<title> / Flat` and
@@ -113,14 +113,12 @@ struct ExamplePair<Flat: View, Card: View>: View {
 
     private func half(_ side: PairSide, @ViewBuilder content: () -> some View) -> some View {
         let id = side.targetID(title)
-        return PairHalf(side) {
-            ExampleBody(layout: side.layout, target: id, content: content)
-        }
-        .id(id.lowercased())
+        return ExampleBody(layout: side.layout, target: id, content: content)
+            .id(id.lowercased())
     }
 }
 
-/// The Preview's flat + card pair: the same two labelled placements as an
+/// The Preview's flat + card pair: the same two unlabeled placements as an
 /// `ExamplePair`. Pages get it from
 /// `ComponentPage(…) { flat } card: { card } …`.
 struct StagePair<Flat: View, Card: View>: View {
@@ -129,8 +127,8 @@ struct StagePair<Flat: View, Card: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-            PairHalf(.flat) { Stage(PairSide.flat.layout) { flat } }
-            PairHalf(.card) { Stage(PairSide.card.layout) { card } }
+            Stage(PairSide.flat.layout) { flat }
+            Stage(PairSide.card.layout) { card }
         }
     }
 }
@@ -146,26 +144,6 @@ private enum PairSide: String {
     /// `Labeled / Flat` for a titled pair, `Flat` for an untitled one.
     func targetID(_ title: String?) -> String {
         title.map { "\($0) / \(rawValue)" } ?? rawValue
-    }
-}
-
-/// A pair half: its placement's name over its demo.
-private struct PairHalf<Content: View>: View {
-    let side: PairSide
-    let content: Content
-
-    init(_ side: PairSide, @ViewBuilder content: () -> Content) {
-        self.side = side
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
-            Text(side.rawValue)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(IMTheme.Text.secondary)
-            content
-        }
     }
 }
 
@@ -194,8 +172,8 @@ private struct ExampleBody<Content: View>: View {
 /// either floats on the page background within the page gutters, or runs
 /// edge to edge as a flat region.
 enum StageLayout: Sendable {
-    /// Directly on the page background, within the page gutters, centered,
-    /// with nothing around it. Surfaces (cards, filled buttons, chips) float
+    /// Directly on the page background, within the page gutters, leading-
+    /// aligned, with nothing around it. Surfaces (cards, filled buttons, chips) float
     /// the way an app places them; flat content brings its own `.imCard()`.
     case floating
     /// Out past the page gutters, edge to edge of the screen: a flat strip
@@ -259,8 +237,8 @@ struct PageSection<Content: View>: View {
 }
 
 extension View {
-    /// Places demo content per `layout`: full width within the gutters
-    /// (`.floating`), widened past them by the page gutter on each side
+    /// Places demo content per `layout`: full width within the gutters,
+    /// leading-aligned (`.floating`), widened past them by the page gutter on each side
     /// (`.fullBleed`, `.wide`), or widened, backed by `Surface.primary`, and
     /// clipped (`.fill`). Nothing else is clipped, so shadows fall onto the
     /// page.
@@ -268,7 +246,7 @@ extension View {
     fileprivate func staged(_ layout: StageLayout) -> some View {
         switch layout {
         case .floating:
-            frame(maxWidth: .infinity)
+            frame(maxWidth: .infinity, alignment: .leading)
         case .fullBleed, .wide:
             frame(maxWidth: .infinity)
                 .padding(.horizontal, -StageLayout.pageGutter)

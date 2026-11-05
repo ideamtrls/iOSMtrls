@@ -1,0 +1,318 @@
+import SwiftUI
+
+// The spotlight: one element brought up close over the blurred screen — a
+// held item over the things to do with it, or a date field's name over its
+// picker. The trigger varies (a long press through `.imHoldable`, a tap on a
+// date pill); the presentation is one layout, `IMSpotlightLayout`, so every
+// element in focus looks and behaves the same: solid, low on the screen, and
+// gone again on a tap outside, a drag down, or the escape gesture.
+//
+// Presentation surfaces are modifier-only: `.imSpotlight` is the public
+// entry, and the layout stays internal.
+
+extension View {
+    /// Brings one item into the spotlight over the receiver: the screen
+    /// blurs (the modal backdrop every iOSMtrls overlay shares), and the item
+    /// sits up close on a solid card, low on the screen where the remote's
+    /// tiles sit, with an optional section-header title above it and an
+    /// optional row of tiles below it.
+    ///
+    /// Setting `item` non-nil presents; a tap outside, a drag down, or the
+    /// VoiceOver escape gesture sets it back to `nil`, and so should each
+    /// tile's action. Attach to your scene-root view so the blur covers the
+    /// full screen. Open it from a press and hold with `.imHoldable(onHold:)`.
+    ///
+    /// The card is always solid, whatever the scene's surfaces are: a
+    /// frosted card or a translucent row comes up opaque, so the thing in
+    /// focus is the clearest thing on the screen. Give `content` its own
+    /// padding; a card it brings is nested in the spotlight's and draws
+    /// nothing. The card hugs the content's width and centers. When large
+    /// text makes it taller than the room above the tiles, it scrolls.
+    ///
+    /// While presented it reports `true` through
+    /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
+    /// hub fades its button out of the way.
+    ///
+    /// - Parameters:
+    ///   - item: The item in focus. Non-nil presents.
+    ///   - title: A section header above the card — a field's name, a
+    ///     day — or `nil` (the default) for none. A held item usually needs
+    ///     none: it is the thing you were just touching.
+    ///   - content: The item up close.
+    ///   - actions: What to do with it: one `IMActionGridRow` of two to four
+    ///     tiles, at the `IMActionGrid` insets.
+    public func imSpotlight<Item, Content: View, Actions: View>(
+        item: Binding<Item?>,
+        title: @escaping (Item) -> String? = { _ in nil },
+        @ViewBuilder content: @escaping (Item) -> Content,
+        @ViewBuilder actions: @escaping (Item) -> Actions
+    ) -> some View {
+        modifier(IMSpotlightModifier(item: item, title: title, spotlightContent: content, actions: actions))
+    }
+
+    /// The spotlight with no tiles: the item up close, under an optional
+    /// title, until a tap outside.
+    public func imSpotlight<Item, Content: View>(
+        item: Binding<Item?>,
+        title: @escaping (Item) -> String? = { _ in nil },
+        @ViewBuilder content: @escaping (Item) -> Content
+    ) -> some View {
+        imSpotlight(item: item, title: title, content: content) { _ in EmptyView() }
+    }
+
+    /// Press and hold: calls `onHold` once the receiver has been held for
+    /// half a second, with a light impact as the hold registers — the
+    /// trigger for an item's `.imSpotlight`.
+    ///
+    /// The hold runs ahead of the receiver's own tap, so a hold cancels the
+    /// tap and a tap (which ends before the hold) still does the item's main
+    /// thing. A vertical drag that starts on the item still scrolls: the
+    /// hold fails once the touch moves. Pass `isEnabled: false` to leave the
+    /// receiver tap-only.
+    ///
+    /// The hold is a touch gesture: give VoiceOver the same actions on the
+    /// item directly with `.accessibilityActions`.
+    public func imHoldable(isEnabled: Bool = true, onHold: @escaping () -> Void) -> some View {
+        modifier(IMHoldableModifier(isEnabled: isEnabled, onHold: onHold))
+    }
+}
+
+/// `.imHoldable`'s gesture and haptic.
+private struct IMHoldableModifier: ViewModifier {
+    let isEnabled: Bool
+    let onHold: () -> Void
+
+    /// Bumped on every hold, to play the impact.
+    @State private var holds = 0
+
+    func body(content: Content) -> some View {
+        content
+            // Ahead of the receiver's tap: a hold cancels it, and a tap ends
+            // the hold early.
+            .highPriorityGesture(
+                LongPressGesture().onEnded { _ in
+                    holds += 1
+                    onHold()
+                },
+                isEnabled: isEnabled
+            )
+            .sensoryFeedback(.impact(weight: .light), trigger: holds)
+    }
+}
+
+/// `.imSpotlight`'s presenter: the shared dismissable `IMModalBackdrop` over
+/// `IMSpotlightLayout`, fading in and out as one on `overlayFade`.
+private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>: ViewModifier {
+    @Binding var item: Item?
+    let title: (Item) -> String?
+    let spotlightContent: (Item) -> SpotlightContent
+    let actions: (Item) -> Actions
+
+    @Environment(\.imTokens) private var tokens
+
+    func body(content: Content) -> some View {
+        content
+            // Up the tree, ORed in, like every overlay's report.
+            .transformPreference(IMOverlayActivePreferenceKey.self) { $0 = $0 || item != nil }
+            .overlay {
+                ZStack {
+                    if let item {
+                        // The removed backdrop keeps the item it last drew,
+                        // so the card fades out with its content intact.
+                        IMModalBackdrop(dismiss: .dismiss(onDismiss: { self.item = nil })) {
+                            IMSpotlightLayout(title: title(item)) {
+                                spotlightContent(item)
+                            } actions: {
+                                actions(item)
+                            }
+                        }
+                        .transition(.opacity)
+                    }
+                }
+                // A gentle ease already, so it reads the same under Reduce
+                // Motion.
+                .animation(tokens.motion.overlayFade, value: item != nil)
+            }
+    }
+}
+
+/// The spotlight's layout, over the shared `IMModalBackdrop` blur: an
+/// optional section-header title, the element on a solid card, and an
+/// optional row of tiles, low on the screen where the remote's tiles sit.
+///
+/// **Internal.** `.imSpotlight` and the picker rows' `imFieldSpotlight` (the
+/// date, color and menu pickers, which present from inside sheets through a
+/// full-screen cover) both lay out through it, so every element in focus
+/// looks the same.
+///
+/// - The card and the tiles are always solid: the card draws `fill: .solid`,
+///   and the whole layout sits under an explicit `.elevated` surface style,
+///   whatever the scene set around it (a date pill inside a card hands its
+///   cover the card's `.flat`). A card the content
+///   brings is nested in it and draws nothing (`Layout.md`).
+/// - The content brings its own padding; the card adds none. The card hugs
+///   the content's width and centers.
+/// - The tiles sit at the `IMActionGrid` insets, `spacing.xxl` above the
+///   bottom, the card `spacing.md` above them. When large text makes the
+///   card taller than the room above the tiles, it scrolls.
+/// - The strip above stays empty, so a tap or a drag down there reaches the
+///   backdrop's dismissal catcher.
+struct IMSpotlightLayout<Focus: View, Actions: View>: View {
+    let title: String?
+    let focus: Focus
+    let actions: Actions
+
+    @Environment(\.imTokens) private var tokens
+
+    init(
+        title: String? = nil,
+        @ViewBuilder focus: () -> Focus,
+        @ViewBuilder actions: () -> Actions
+    ) {
+        self.title = title
+        self.focus = focus()
+        self.actions = actions()
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: tokens.spacing.xxl)
+            VStack(spacing: tokens.spacing.md) {
+                VStack(alignment: .leading, spacing: tokens.spacing.md) {
+                    if let title {
+                        IMSectionHeader(title)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                    ViewThatFits(in: .vertical) {
+                        card
+                        ScrollView {
+                            card
+                        }
+                        .scrollBounceBehavior(.basedOnSize)
+                    }
+                }
+                .padding(.horizontal, tokens.spacing.lg)
+                if Actions.self != EmptyView.self {
+                    actions
+                        .padding(.horizontal, tokens.spacing.lg)
+                }
+            }
+            .padding(.bottom, tokens.spacing.xxl)
+            // Ahead of the spacer, so the card gets the whole height above
+            // the tiles before the spacer takes what's left.
+            .layoutPriority(1)
+        }
+        // Card and tiles solid whatever surface style reached here: a date
+        // pill inside a card hands its cover the card's `.flat`, which would
+        // leave the tiles with no fill.
+        .imSurfaceStyle(.elevated)
+    }
+
+    private var card: some View {
+        focus
+            .imCard(padding: EdgeInsets(), fill: .solid)
+            // Its own height, not the room offered.
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+extension IMSpotlightLayout where Actions == EmptyView {
+    /// An element in focus with no tiles under it.
+    init(title: String? = nil, @ViewBuilder focus: () -> Focus) {
+        self.init(title: title, focus: focus) { EmptyView() }
+    }
+}
+
+// MARK: - A field in the spotlight
+
+extension View {
+    /// A field's picker in the spotlight: the field's name over its picker on
+    /// the solid card, no tiles, until a tap outside, a drag down or escape.
+    ///
+    /// **Internal**, for the picker rows (`.imRow` dates, `IMColorPicker`,
+    /// `IMMenuPicker`). They sit inside sheets and cards, where a scene-root
+    /// `.imSpotlight` can't reach, so this presents through an unanimated
+    /// full-screen cover with a clear background — above everything, a sheet
+    /// included — and fades the backdrop in itself. Open it with
+    /// `imInstantSwitch { isPresented = true }`, so the cover adds no motion of
+    /// its own; it closes the same way.
+    func imFieldSpotlight<Content: View>(
+        isPresented: Binding<Bool>,
+        title: String?,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        fullScreenCover(isPresented: isPresented) {
+            IMFieldSpotlight(title: title, content: content) {
+                imInstantSwitch { isPresented.wrappedValue = false }
+            }
+            .presentationBackground(.clear)
+        }
+    }
+}
+
+/// `imFieldSpotlight`'s cover content: the dismissable `IMModalBackdrop`
+/// over `IMSpotlightLayout`, fading in on `overlayFade`.
+private struct IMFieldSpotlight<Content: View>: View {
+    let title: String?
+    let content: () -> Content
+    let onDismiss: () -> Void
+
+    @State private var isShowing = false
+    @Environment(\.imTokens) private var tokens
+
+    var body: some View {
+        IMModalBackdrop(dismiss: .dismiss(onDismiss: onDismiss)) {
+            IMSpotlightLayout(title: title) {
+                content()
+            }
+        }
+        .opacity(isShowing ? 1 : 0)
+        .animation(tokens.motion.overlayFade, value: isShowing)
+        .onAppear { isShowing = true }
+    }
+}
+
+// MARK: - Previews
+
+/// A held row in the spotlight over a frosted list: the row comes up solid
+/// over two tiles.
+struct SpotlightPreviewContent: View {
+    var title: String? = nil
+    @State private var held: String? = "Reasoning about reasoning"
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(["Reasoning about reasoning", "Cache-warm policies", "Long context vs. retrieval"], id: \.self) { name in
+                    IMListRow(title: name, subtitle: "Latent Notes")
+                        .imHoldable { held = name }
+                }
+            }
+            .imCard(fill: .frosted)
+            .padding(IMTheme.Spacing.lg)
+        }
+        .background(IMTheme.Surface.page)
+        .imSpotlight(item: $held, title: { _ in title }) { name in
+            IMListRow(title: name, subtitle: "Latent Notes")
+        } actions: { _ in
+            IMActionGridRow(
+                IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share") {},
+                IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) {}
+            )
+        }
+    }
+}
+
+#Preview("imSpotlight") {
+    SpotlightPreviewContent()
+}
+
+#Preview("imSpotlight · Dark") {
+    SpotlightPreviewContent()
+        .preferredColorScheme(.dark)
+}
+
+#Preview("imSpotlight · Title") {
+    SpotlightPreviewContent(title: "Saved")
+}

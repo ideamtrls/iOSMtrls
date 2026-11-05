@@ -20,14 +20,6 @@ struct TextFieldPage: View {
             PreviewField()
                 .imCard()
         } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair {
-                    FlatField()
-                } card: {
-                    CardField()
-                }
-            }
-
             ExampleGroup("Keyboards") {
                 Example("Email address") {
                     EmailField()
@@ -96,24 +88,6 @@ private struct PreviewField: View {
 
     var body: some View {
         IMTextField(text: $name, placeholder: "Full name", autocapitalization: .words)
-    }
-}
-
-private struct FlatField: View {
-    @State private var name = ""
-
-    var body: some View {
-        IMTextField(text: $name, placeholder: "Full name")
-            .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardField: View {
-    @State private var name = ""
-
-    var body: some View {
-        IMTextField(text: $name, placeholder: "Full name")
-            .imCard()
     }
 }
 

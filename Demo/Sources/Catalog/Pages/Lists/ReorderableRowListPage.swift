@@ -65,8 +65,6 @@ private extension [Track] {
         .init(id: 1, title: "Reasoning about reasoning", show: "Latent Notes"),
         .init(id: 2, title: "Cache-warm policies", show: "Distributed Diaries"),
         .init(id: 3, title: "What \"agentic\" really means", show: "Latent Notes"),
-        .init(id: 4, title: "Long context vs. retrieval", show: "Distributed Diaries"),
-        .init(id: 5, title: "Speculative decoding, plain", show: "The Inference Hour"),
     ]
 }
 
@@ -75,15 +73,10 @@ private struct FlatLongPress: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Long-press a row, then drag it.")
-                .font(.caption)
-                .foregroundStyle(IMTheme.Text.secondary)
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                .padding(.vertical, IMTheme.Spacing.sm)
             IMReorderableRowList($queue) { track in
                 IMListRow(title: track.title, subtitle: track.show)
             }
-            .frame(height: 340)
+            .frame(height: 252)
         }
         .background(IMTheme.Surface.primary)
     }
@@ -94,15 +87,10 @@ private struct CardLongPress: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Long-press a row, then drag it.")
-                .font(.caption)
-                .foregroundStyle(IMTheme.Text.secondary)
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                .padding(.vertical, IMTheme.Spacing.sm)
             IMReorderableRowList($queue) { track in
                 IMListRow(title: track.title, subtitle: track.show)
             }
-            .frame(height: 340)
+            .frame(height: 252)
         }
         .imCard()
     }
@@ -115,9 +103,6 @@ private struct FlatEdit: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Tap Edit, then drag the handles.")
-                    .font(.caption)
-                    .foregroundStyle(IMTheme.Text.secondary)
                 Spacer()
                 Button(editMode.isEditing ? "Done" : "Edit") {
                     editMode = editMode.isEditing ? .inactive : .active
@@ -129,7 +114,7 @@ private struct FlatEdit: View {
             IMReorderableRowList($queue, editMode: $editMode) { track in
                 IMListRow(title: track.title, subtitle: track.show)
             }
-            .frame(height: 340)
+            .frame(height: 252)
         }
         .background(IMTheme.Surface.primary)
     }
@@ -142,9 +127,6 @@ private struct CardEdit: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Tap Edit, then drag the handles.")
-                    .font(.caption)
-                    .foregroundStyle(IMTheme.Text.secondary)
                 Spacer()
                 Button(editMode.isEditing ? "Done" : "Edit") {
                     editMode = editMode.isEditing ? .inactive : .active
@@ -156,7 +138,7 @@ private struct CardEdit: View {
             IMReorderableRowList($queue, editMode: $editMode) { track in
                 IMListRow(title: track.title, subtitle: track.show)
             }
-            .frame(height: 340)
+            .frame(height: 252)
         }
         .imCard()
     }
@@ -167,11 +149,6 @@ private struct FlatSwipeToRemove: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Swipe a row left to remove it.")
-                .font(.caption)
-                .foregroundStyle(IMTheme.Text.secondary)
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                .padding(.vertical, IMTheme.Spacing.sm)
             IMReorderableRowList($queue, actions: { track in
                 [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {
                     queue.removeAll { $0.id == track.id }
@@ -179,7 +156,7 @@ private struct FlatSwipeToRemove: View {
             }) { track in
                 IMListRow(title: track.title, subtitle: track.show)
             }
-            .frame(height: 340)
+            .frame(height: 252)
         }
         .background(IMTheme.Surface.primary)
     }
@@ -190,11 +167,6 @@ private struct CardSwipeToRemove: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Swipe a row left to remove it.")
-                .font(.caption)
-                .foregroundStyle(IMTheme.Text.secondary)
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                .padding(.vertical, IMTheme.Spacing.sm)
             IMReorderableRowList($queue, actions: { track in
                 [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {
                     queue.removeAll { $0.id == track.id }
@@ -202,7 +174,7 @@ private struct CardSwipeToRemove: View {
             }) { track in
                 IMListRow(title: track.title, subtitle: track.show)
             }
-            .frame(height: 340)
+            .frame(height: 252)
         }
         .imCard()
     }

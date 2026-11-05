@@ -45,12 +45,14 @@ Secondary content folds into single rows that open in place, so you never leave 
 
 The remote for one specific thing. Holding an item blurs the screen and shows a solid preview card of it with 2 or 3 tiles of things to do with it, low on the screen where the remote's tiles sit.
 
+- **The library owns it:** `.imHoldable(onHold:)` is the hold and its haptic, `.imSpotlight(item:content:actions:)` the presentation (`Overlays.md`). The held item always comes up solid, whatever it was on the screen — a frosted card on a backdrop, a translucent row over art — so the thing in focus is the clearest thing on the screen.
+
 - A tap still does the item's main thing, and a vertical drag that starts on it still scrolls.
 - The hold gives a light haptic. VoiceOver users get the same actions directly on the item.
 - Nothing underneath changes unless you pick a tile.
 - A visible button opens it only where people wouldn't otherwise find it.
 
-**Dates and times work the same way.** Tapping a date or time blurs the whole screen and shows the field's name as a header above its widget. Date and time sit together, as Apple's do, so it stays open until you tap away and changes apply as you make them. A date-only field shows just the calendar.
+**Every picker works the same way** — the same spotlight, opened by a tap instead of a hold, titled, because a field needs naming where a held item doesn't, and with no tiles. Tapping a date, a color or a menu row blurs the whole screen and shows the field's name as a header above its widget: the calendar (date and time together, as Apple's do; a date-only field shows just the calendar), Apple's full color picker, or the menu's options with the current one checked. Dates and colors stay open until you tap away, and changes apply as you make them; picking a menu option closes it.
 
 ## Where the scenes stand
 

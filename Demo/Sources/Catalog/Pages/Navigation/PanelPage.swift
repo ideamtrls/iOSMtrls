@@ -14,16 +14,13 @@ struct PanelPage: View {
 
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            ProjectList()
+            // A small app of its own: a root screen, and the panels it pushes.
+            // The catalog page is itself a pushed panel, so a push demoed
+            // inline would look like the page it came from.
+            OverlayDemoLauncher("Open Panel Demo") { ProjectsScreen() }
         } examples: {
             ExampleGroup("Variants") {
-                Example("Push an item") { ProjectList() }
-                Example("With a trailing accessory") { MessageList() }
                 Example("Over art") { AlbumLink() }
-            }
-
-            ExampleGroup("States") {
-                Example("Presented by a flag") { SettingsLink() }
             }
         }
     }
@@ -83,71 +80,95 @@ private struct Project: Hashable, Identifiable {
     let id: Int
     let name: String
     let summary: String
+    let tasks: [String]
 
     static let all = [
-        Project(id: 1, name: "Atlas", summary: "12 tasks open, 3 due this week"),
-        Project(id: 2, name: "Beacon", summary: "5 tasks open, none due"),
+        Project(id: 1, name: "Atlas", summary: "3 tasks open, 1 due this week", tasks: ["Draft the launch plan", "Review the beta cutlist", "Book the venue"]),
+        Project(id: 2, name: "Beacon", summary: "2 tasks open, none due", tasks: ["Sketch the onboarding", "Pick a typeface"]),
+        Project(id: 3, name: "Cinder", summary: "1 task open, due today", tasks: ["Send the final invoice"]),
     ]
 }
 
-private struct ProjectList: View {
+private struct ProjectsScreen: View {
     @State private var selected: Project?
-
-    var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            ForEach(Project.all) { project in
-                Button(project.name) {
-                    selected = project
-                }
-                .buttonStyle(.imSecondary)
-            }
-        }
-        .imPanel(item: $selected) { project in
-            project.name
-        } content: { project in
-            VStack(spacing: IMTheme.Spacing.sm) {
-                Text(project.summary)
-                    .foregroundStyle(IMTheme.Text.secondary)
-                Spacer()
-            }
-            .padding(IMTheme.Spacing.lg)
-        }
-    }
-}
-
-private struct Message: Hashable {
-    let subject: String
-}
-
-private struct MessageList: View {
-    @State private var selected: Message?
-
-    var body: some View {
-        Button("Open Message", action: { selected = Message(subject: "Launch plan") })
-            .buttonStyle(.imSecondary)
-            .imPanel(item: $selected) { _ in
-                "Message"
-            } trailing: { _ in
-                IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: share)
-            } content: { message in
-                Text("Re: \(message.subject)")
-                    .padding(IMTheme.Spacing.lg)
-            }
-    }
-}
-
-private struct SettingsLink: View {
     @State private var showsSettings = false
 
     var body: some View {
-        Button("Settings") {
-            showsSettings = true
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
+                    IMPageHeader("Projects")
+                        .padding(.horizontal, IMTheme.Spacing.lg)
+                    VStack(spacing: 0) {
+                        ForEach(Project.all) { project in
+                            Button {
+                                selected = project
+                            } label: {
+                                IMListRow(title: project.name, subtitle: project.summary, showsChevron: true)
+                            }
+                            .buttonStyle(.plain)
+                            if project.id != Project.all.last?.id {
+                                IMDivider(inset: IMTheme.Spacing.lg)
+                            }
+                        }
+                    }
+                    .imCard()
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    Button("Settings") { showsSettings = true }
+                        .buttonStyle(.imSecondary)
+                        .padding(.horizontal, IMTheme.Spacing.lg)
+                }
+                .padding(.vertical, IMTheme.Spacing.lg)
+            }
+            .background(IMTheme.Surface.page)
+            .toolbar(.hidden, for: .navigationBar)
+            // Pushed by an item: the title and the accessory read the project.
+            .imPanel(item: $selected) { project in
+                project.name
+            } trailing: { _ in
+                IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: share)
+            } content: { project in
+                ProjectDetail(project: project)
+            }
+            // Pushed by a flag, for a panel with no value to carry.
+            .imPanel(isPresented: $showsSettings, title: "Settings") {
+                SettingsDetail()
+            }
         }
-        .buttonStyle(.imSecondary)
-        .imPanel(isPresented: $showsSettings, title: "Settings") {
-            Text("Notifications, privacy, and account.")
-                .padding(IMTheme.Spacing.lg)
+        // The demo screen starts below the launcher's Close Demo button.
+        // Padding, not safe-area padding: the stack's bars ignore that.
+        .padding(.top, 44)
+    }
+}
+
+private struct ProjectDetail: View {
+    let project: Project
+
+    var body: some View {
+        ScrollView {
+            IMSection("Open tasks", footer: project.summary, style: .rows) {
+                ForEach(project.tasks, id: \.self) { task in
+                    IMListRow(title: task)
+                }
+            }
+            .padding(.vertical, IMTheme.Spacing.lg)
         }
+        .background(IMTheme.Surface.page)
+    }
+}
+
+private struct SettingsDetail: View {
+    var body: some View {
+        ScrollView {
+            IMSection("Notifications", style: .rows) {
+                Toggle("Due dates", isOn: .constant(true))
+                    .toggleStyle(.imRow)
+                Toggle("Comments", isOn: .constant(false))
+                    .toggleStyle(.imRow)
+            }
+            .padding(.vertical, IMTheme.Spacing.lg)
+        }
+        .background(IMTheme.Surface.page)
     }
 }
 

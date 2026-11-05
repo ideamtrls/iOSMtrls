@@ -129,7 +129,7 @@ struct ColorPage: View {
 
     static let parameters: [ComponentParameter] = [
         .init("IMTheme.Surface.primary", type: "Color", "Fill for floating surfaces. Pure white in light mode, pure black in dark mode."),
-        .init("IMTheme.Surface.page", type: "Color", "The page behind surfaces. Light gray (242, 242, 247) in light mode, off-black (12, 12, 13) in dark mode."),
+        .init("IMTheme.Surface.page", type: "Color", "The page behind surfaces. Light gray (242, 242, 247) in light mode, off-black (20, 20, 22) in dark mode."),
         .init("IMTheme.Text.primary", type: "Color", "Default text and icon color."),
         .init("IMTheme.Text.secondary", type: "Color", "Subtitles, captions, and supporting copy."),
         .init("IMTheme.Icon.muted", type: "Color", "Quiet glyphs, like a text field's clear button."),

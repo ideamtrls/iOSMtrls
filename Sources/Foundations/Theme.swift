@@ -20,13 +20,13 @@ public enum IMTheme {
 
         /// Page background behind floating surfaces. Light mode uses Apple's
         /// `secondarySystemBackground` (RGB 242,242,247). Dark mode uses a
-        /// custom off-black (RGB 12,12,13) — deliberately darker than Apple's
-        /// lifted gray elevation tone (28,28,30), kept just barely above pure
-        /// black so the pure-black `Surface.primary` cards still register as
-        /// floating layers via their drop shadow.
+        /// custom off-black (RGB 20,20,22) — deliberately darker than Apple's
+        /// lifted gray elevation tone (28,28,30), and light enough above pure
+        /// black that the pure-black `Surface.primary` cards stand out against
+        /// it, while still registering as floating layers via their drop shadow.
         public static let page = Color(uiColor: UIColor { trait in
             trait.userInterfaceStyle == .dark
-                ? UIColor(red: 12/255, green: 12/255, blue: 13/255, alpha: 1)
+                ? UIColor(red: 20/255, green: 20/255, blue: 22/255, alpha: 1)
                 : UIColor.secondarySystemBackground
         })
     }
@@ -158,7 +158,7 @@ public enum IMTheme {
         /// Trait-adaptive: light mode keeps the soft 10% cast onto the
         /// light-gray page; dark mode runs far stronger because a black
         /// shadow must register against the near-black `Surface.page`
-        /// (RGB 12,12,13). Used directly by `IMElevation` — most callers
+        /// (RGB 20,20,22). Used directly by `IMElevation` — most callers
         /// should use `.imElevation(.low)` instead.
         public static let near = adaptiveBlack(dark: 0.55, light: 0.10)
 
@@ -190,13 +190,13 @@ public enum IMTheme {
     /// Selection-ring stroke color for selected rows / cards. Asymmetric by
     /// design: light mode uses `systemGray3` (~`rgba(199,199,204)`), a soft
     /// gray that sits gently on the white surface. Dark mode uses
-    /// `systemGray5` (~`rgba(44,44,46)`), a near-surface dark gray that adds
-    /// just enough definition against pure-black `Surface.primary` without
+    /// `systemGray4` (~`rgba(58,58,60)`), a dark gray bright enough to
+    /// define pure-black `Surface.primary` against the dark page without
     /// glowing. Selection should feel like a quiet hint of state, not a
     /// border that fights the card.
     public static let selectionRing = Color(uiColor: UIColor { trait in
         trait.userInterfaceStyle == .dark
-            ? UIColor.systemGray5
+            ? UIColor.systemGray4
             : UIColor.systemGray3
     })
 

@@ -50,7 +50,7 @@ Category folders: `Foundations`, `Actions`, `Inputs`, `Selection`, `Navigation`,
 
 `ComponentPage(entry, parameters:, accessibility:, previewLayout:) { preview } examples: { … }` (`previewLayout` is a `StageLayout`, default `.floating`). A component that lives flat or in a card previews both: `ComponentPage(entry, parameters:, accessibility:) { flat } card: { card } examples: { … }` makes the Preview a `StagePair`. Builders run in `init`; the page holds no state. Top to bottom, in a `ScrollView` on `IMTheme.Surface.page`, content capped at 720 pt wide (iPad) and centered:
 
-1. **Title + summary** — nav title `entry.title` (large); `entry.summary` in `.title3` secondary, then a `Label(category.title, systemImage:)` footnote.
+1. **Title + summary** — nav title `entry.title` (large); `entry.summary` in `.title3` secondary, nothing else — the category shows in the sidebar, not on the page.
 2. **Preview** — the default setup on a `Stage(previewLayout)`, or the flat + card `StagePair`.
 3. **Examples** — the `examples` slot: `ExampleGroup`s of `Example`s and `ExamplePair`s, in one block with `.id("examples")` that keeps the page's `.xxl` section rhythm.
 4. **Parameters** — `ParameterTable` (hidden when empty).
@@ -62,8 +62,8 @@ Building blocks (`Scaffold/`):
 - **`Stage(layout) { }`** — the component placed directly on the page per its `StageLayout` (below), with no frame around it. Surfaces (buttons, cards) sit bare, the way an app places them; flat widgets (rows, inputs, pickers) get their container (`.imCard()`, `IMSection`, a `Surface.primary` strip) inside the example code itself.
 - **`ExampleGroup("Variants") { }`** — a `PageSection` of examples, `.xl` apart.
 - **`Example("Title", layout:) { }`** — title (`.subheadline` semibold), the live content placed per `layout` (default `.floating`, through the private `ExampleBody`). `.id(title.lowercased())`; sets `\.catalogTarget` to its title for its live content.
-- **`ExamplePair("Title") { flat } card: { card }`** — one setup shown both ways an app places it, a footnote-semibold secondary **Flat** label over the `flat` content at `.fullBleed`, then a **Card** label over the `card` content at `.floating`, `.lg` apart under the optional title. The content brings its own container — `.background(IMTheme.Surface.primary)` in the flat region (none for a component that paints that fill itself, like `.imBar`), `.imCard()` in the card one. Its scroll and present targets are `<Title> / Flat` and `<Title> / Card`; an untitled `ExamplePair { … } card: { … }` (a page's one plain setup) uses `Flat` and `Card`. Each half carries a lowercased `.id` and a `\.catalogTarget` of that target; a titled pair also ids itself with its lowercased title.
-- **`StagePair`** — the Preview form of the pair (same labels and placements), built by `ComponentPage(…) { flat } card: { card }`.
+- **`ExamplePair("Title") { flat } card: { card }`** — one setup shown both ways an app places it, unlabeled — the `flat` content at `.fullBleed`, then the `card` content at `.floating`, `.lg` apart under the optional title (a strip and a card need no caption to tell them apart). The content brings its own container — `.background(IMTheme.Surface.primary)` in the flat region (none for a component that paints that fill itself, like `.imBar`), `.imCard()` in the card one. Its scroll and present targets are `<Title> / Flat` and `<Title> / Card`; an untitled `ExamplePair { … } card: { … }` (a page's one plain setup) uses `Flat` and `Card`. Each half carries a lowercased `.id` and a `\.catalogTarget` of that target; a titled pair also ids itself with its lowercased title.
+- **`StagePair`** — the Preview form of the pair (same unlabeled placements), built by `ComponentPage(…) { flat } card: { card }`.
 - **`ParameterTable`** — stacked rows on compact width (name, type, purpose, "Default …"), a four-column `Grid` (Name · Type · Default · Purpose) on regular width, in a bare `.imCard()`. Each parameter follows the row rule: a stacked entry is padded with `.imRowPadding()` with `IMDivider(inset: IMTheme.Spacing.lg)` between; grid cells each carry `IMTheme.rowVerticalPadding` top and bottom (`rowCell()`) and the grid the 16 pt sides.
 - **`AccessibilityNotes`** — icon column + topic + note per row, each padded with `.imRowPadding()`, `IMDivider(inset: IMTheme.Spacing.lg)` between, in a bare `.imCard()`.
 - **`RelatedLinks`** — chevron `IMListRow`s (Showcase targets show `ShowcaseGlyph`), `IMDivider`s between, in a bare `.imCard()` (no clip — rows in a card paint no fill of their own, so the corners stay round); taps call `openEntry`.
@@ -77,7 +77,7 @@ Every stage takes a `StageLayout`:
 
 | Layout | Placement | Use it for |
 |---|---|---|
-| `.floating` (default) | full width within the page gutters, centered, no padding | surfaces, and flat content wrapped in its `.imCard()` — option (b) |
+| `.floating` (default) | full width within the page gutters, leading-aligned, no padding — a row of tiles or chips starts at the leading gutter | surfaces, and flat content wrapped in its `.imCard()` — option (b) |
 | `.fullBleed` | widened past the gutters by `StageLayout.pageGutter` on each side, so it runs edge to edge of the screen (of the 720 pt column on iPad) | option (a): flat strips whose content carries `.background(IMTheme.Surface.primary)` — the Flat half of every pair. An example's Code attaches below as a flat region |
 | `.wide` | widened past the gutters exactly like `.fullBleed` | a component that carries its own side insets and floats its own surfaces — the action grid's preview and examples (its tiles land on the gutters). |
 | `.fill` | edge to edge like `.fullBleed`, on a `Surface.primary` band the scaffold paints, clipped to it | content that is itself a small screen — the FAB page's `SceneFrame` scenes and `HubStage`. The band is the screen; the framing view carries only a fixed height |
@@ -86,7 +86,7 @@ Pages pick it with `ComponentPage(…, previewLayout: .fill)`, and `Example("Tit
 
 ### Screen-level overlays — `OverlayDemoLauncher`
 
-`.imBanner`, `.imToast`, `.imLoadingOverlay`, `.imSheet`, `.imAlert`, and `.imActionsOverlay` cover the screen only on a scene-root view (`Overlays.md`), and an example sits inside a scrolling page. So every overlay example is a small private **screen** view whose root carries the real modifier, and its declaration is the example's code region:
+`.imBanner`, `.imToast`, `.imLoadingOverlay`, `.imSheet`, `.imAlert`, `.imActionsOverlay`, and `.imSpotlight` cover the screen only on a scene-root view (`Overlays.md`), and an example sits inside a scrolling page. So every overlay example is a small private **screen** view whose root carries the real modifier, and its declaration is the example's code region:
 
 ```swift
 Example("Success") {
@@ -110,7 +110,7 @@ private struct ProfileScreen: View {
 
 `OverlayDemoLauncher(_ title = "Try It") { screen }` (a page's Preview names it: `"Open Banner Demo"`) is an `.imSecondary` button that presents the screen in a `.fullScreenCover` on `Surface.page`, re-applying `.catalogInspection()`. A **Close Demo** `.imGhost` button sits in the top leading corner and disappears while any overlay is up — the launcher reads `IMOverlayActivePreferenceKey` with `overlayPreferenceValue`, the signal the FAB hub uses — so it never covers the overlay on show. Each presentation starts the screen with fresh state. The page holds no overlay state and no region carries a "put this on the root view" comment.
 
-Other full-screen demos use the launcher too: Page Header's "On a bar-less screen" and Reorderable Card List's "Inside a scrolling page" have no overlay, and add `.safeAreaPadding(.top, 44)` in the `Example` closure so the screen starts below Close Demo. Motion's "presentSpring: toast" replay is the one overlay without a launcher, with `.imToast` on its Replay button. `.imPanel` examples sit inline as well, since the catalog's detail `NavigationStack` hosts their pushes.
+Other full-screen demos use the launcher too: Page Header's "On a bar-less screen" and Reorderable Card List's "Inside a scrolling page" have no overlay, and add `.safeAreaPadding(.top, 44)` in the `Example` closure so the screen starts below Close Demo. Motion's "presentSpring: toast" replay is the one overlay without a launcher, with `.imToast` on its Replay button. The Panel page's Preview is a launcher too: a catalog page is itself a pushed panel, so a push demoed inline would look like the page it came from. Its `ProjectsScreen` owns a `NavigationStack` (legal inside the cover), starts below Close Demo with `.padding(.top, 44)` (a `NavigationStack`'s bars ignore safe-area padding), and pushes an item panel (with a trailing accessory) and a flag panel from a root screen with a page header. Its "Over art" example pushes inline, on the catalog's detail `NavigationStack`: the art chrome reads as its own screen.
 
 `catalogAutoPresent($isPresented)` (`OverlayDemoLauncher.swift`) is the screenshot hook: on appear it sets the binding once, after 800 ms, when `-catalogPresent` names the view's `\.catalogTarget`. The launcher uses it; so does any catalog-owned demo view outside a code region that shows an overlay inline (the FAB page's `HubStage` opens its menu). Never put it inside a region.
 
@@ -181,7 +181,7 @@ The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy it
            } examples: { … }
    ```
 
-5. **Examples.** Groups are short nouns, in this order when present: Surfaces (the flat + card pairs of the plain setups), Variants, Sizes, States, then component-specific ones (Layouts, Content, …), with Composition last. Token pages group by token family instead (Elevation's Levels, Motion's Springs, Spacing's Stacks).
+5. **Examples.** Groups are short nouns, in this order when present: Surfaces (flat + card pairs of setups the Preview doesn't already show), Variants, Sizes, States, then component-specific ones (Layouts, Content, …), with Composition last. Token pages group by token family instead (Elevation's Levels, Motion's Springs, Spacing's Stacks).
    ```swift
    Example("Primary") {
        Button("Save", action: save)
@@ -189,7 +189,7 @@ The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy it
    }
    ```
    - An example holds the component plus its container when it needs one (`.imCard()` around a flat row); sample data and small sample views stay at file scope (`orderSteps`, `RecipeCard`, `ContactRow`).
-   - Hand-built rows — a title or title + subtitle, a label/value or title + trailing accessory line, a one-line readout — flat or in a card, carry `.imRowPadding()` so their text inset and padding match the library rows (list rows, labeled content, inputs, pickers, toggles — all on the same row recipe): `Text("Project Atlas").imRowPadding().imCard()`, or `.background(IMTheme.Surface.primary)` for a flat strip. A two-line row is the row's two lines — a `.headline` title over a `.caption` secondary subtitle in `VStack(alignment: .leading, spacing: 2)`, 22 pt above and below like every row (the Card page's Project Atlas cards, its "Custom row beside library rows", Color's "Hierarchy", Toggle's "Title and detail", and title + subtitle `IMListCard` content). Several stack in `VStack(spacing: 0)` with `IMDivider(inset: IMTheme.Spacing.lg)` between — the one divider inset for every kind of row. A small caption hint above a row in the same container (Swipeable Row, Reorderable Row List) isn't a row: it pads `.padding(.horizontal, IMTheme.Spacing.lg)` and `.padding(.vertical, IMTheme.Spacing.sm)`. `.imCard(padding: .imBlock)` is for block content: prose, composite cards, component specimens (avatars, tags, badges), and centered specimens of a surface property (elevation, radius, nesting) — and for token specimens whose point is a spacing or padding value itself (the Card page's `padding:` examples, the Spacing page's stacks).
+   - Hand-built rows — a title or title + subtitle, a label/value or title + trailing accessory line, a one-line readout — flat or in a card, carry `.imRowPadding()` so their text inset and padding match the library rows (list rows, labeled content, inputs, pickers, toggles — all on the same row recipe): `Text("Project Atlas").imRowPadding().imCard()`, or `.background(IMTheme.Surface.primary)` for a flat strip. A two-line row is the row's two lines — a `.headline` title over a `.caption` secondary subtitle in `VStack(alignment: .leading, spacing: 2)`, 22 pt above and below like every row (the Card page's Project Atlas cards, its "Custom row beside library rows", Color's "Hierarchy", Toggle's "Title and detail", and title + subtitle `IMListCard` content). Several stack in `VStack(spacing: 0)` with `IMDivider(inset: IMTheme.Spacing.lg)` between — the one divider inset for every kind of row. A demo carries no caption hint or marker that restates its example title or what the picture already shows ("Long-press a row, then drag it." under "Long-press to reorder"); text inside a launcher's full screen is that screen's content and stays. `.imCard(padding: .imBlock)` is for block content: prose, composite cards, component specimens (avatars, tags, badges), and centered specimens of a surface property (elevation, radius, nesting) — and for token specimens whose point is a spacing or padding value itself (the Card page's `padding:` examples, the Spacing page's stacks).
    - Stand-in actions are `private func save() {}` at file scope, as in `Button("Save", action: save)`.
    - Leading SF Symbols in row demos (`IMListRow`'s `leading:`) sit in a fixed `.frame(width: 28)` column, so titles line up down a stack whatever each glyph's width (List Row, Swipeable Row, and `RelatedLinks` follow it).
    - Stateful example → a `private struct` view in the same file, and the `Example` closure just instantiates it:
@@ -199,7 +199,7 @@ The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy it
      private struct TermsGate: View { @State private var hasAgreed = false … }
      ```
    - Screen-level overlays (banner, toast, loading overlay, sheet, alert, actions overlay): the example is a screen view whose root carries the real modifier, and the `Example` closure is `OverlayDemoLauncher { ThatScreen() }` (see "Screen-level overlays" above).
-   - Flat or card → `ExamplePair`, flat half first: inline in the closure when stateless (Avatar, Tag, Timeline), its own `private struct` when stateful. A pair showing one variant or state sits in that group (Avatar's "Photo" in Variants, Button Styles' "Disabled" in States). The plain setup goes in a **Surfaces** group: one pair per page untitled, several with titles (`"Labeled"`, `"Stacked"` — a stack of rows separated by `IMDivider(inset: IMTheme.Spacing.lg)`):
+   - Flat or card → `ExamplePair`, flat half first: inline in the closure when stateless (Avatar, Tag, Timeline), its own `private struct` when stateful. A pair showing one variant or state sits in that group (Avatar's "Photo" in Variants, Button Styles' "Disabled" in States). The Preview already shows the plain setup both ways, so a **Surfaces** group holds only other setups, each a titled pair (`"Labeled"`, `"Stacked"` — a stack of rows separated by `IMDivider(inset: IMTheme.Spacing.lg)`):
      ```swift
      ExampleGroup("Surfaces") {
          ExamplePair("Labeled") {
@@ -224,7 +224,7 @@ The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy it
      private struct CardLabeledSlider: View { … .imCard() … }
      // end example
      ```
-     Reference pages: the Inputs pages (Text Field, Secure Field, Search Field, Text Editor, Slider, Stepper, Toggle, Date Picker, Color Picker) and Selection's Calendar.
+     Reference pages: Slider, Stepper, Toggle, Date Picker and Color Picker; Text Field, Secure Field, Search Field, Text Editor, Calendar, Tabs and Page Indicator show their one setup in the Preview pair alone, with no Surfaces group.
    - Stage fit (the demo rule above): self-surfaced content and carded flat content float (default); a flat strip that spans the screen → `Example(…, layout: .fullBleed)`; a self-inset component whose surfaces float edge to edge (the action grid) → `layout: .wide`; content that is itself a small screen → `layout: .fill` (and `previewLayout:` for the preview). Never negative padding, a frame, or a box.
    - Sizes run largest → smallest. Use theme tokens (`IMTheme.Spacing.*`, `IMTheme.Text.secondary`, `IMTheme.Semantic.*`), never raw values or SwiftUI default colors.
 

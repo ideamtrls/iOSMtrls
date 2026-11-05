@@ -46,10 +46,10 @@ public struct SocialScene: View {
         }
         // After the sheets, so the delete alert covers them.
         .imAlert(item: $model.alert)
-        .imActionsOverlay(isPresented: postMenuPresented) {
-            if let post = model.postMenuPost {
-                SocialPostMenu(post: post, model: model)
-            }
+        .imSpotlight(item: postMenuPost) { post in
+            SocialPostPreview(post: post, model: model)
+        } actions: { post in
+            SocialPostTiles(post: post, model: model)
         }
         .imFloatingActions(
             isPresented: $model.showingMenu,
@@ -75,10 +75,10 @@ public struct SocialScene: View {
     }
 
     /// The post menu is up while it has a post; dismissing it clears it.
-    private var postMenuPresented: Binding<Bool> {
+    private var postMenuPost: Binding<SocialPost?> {
         Binding(
-            get: { model.postMenuID != nil },
-            set: { if !$0 { model.postMenuID = nil } }
+            get: { model.postMenuPost },
+            set: { if $0 == nil { model.postMenuID = nil } }
         )
     }
 }

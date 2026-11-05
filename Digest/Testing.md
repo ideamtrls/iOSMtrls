@@ -2,7 +2,7 @@
 scope: The XCTest and snapshot suite and CI — running and re-recording tests, the rendering contract, what each test file covers, hostless window and accessibility techniques, and the GitHub Actions workflow.
 globs: [.github/workflows/ci.yml, Tests/iOSMtrlsTests/Snapshots/AdaptiveLayoutSnapshotTests.swift, Tests/iOSMtrlsTests/Snapshots/CollectionsSnapshotTests.swift, Tests/iOSMtrlsTests/Snapshots/ContentSnapshotTests.swift, Tests/iOSMtrlsTests/Snapshots/ControlsSnapshotTests.swift, Tests/iOSMtrlsTests/Snapshots/FoundationsSnapshotTests.swift, Tests/iOSMtrlsTests/Snapshots/ListsSnapshotTests.swift, Tests/iOSMtrlsTests/Snapshots/SurfacesSnapshotTests.swift, Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift]
 keywords: [tests, XCTest, hostless, snapshot, swift-snapshot-testing, assertComponentSnapshots, PreviewContent, rendering contract, reference images, __Snapshots__, re-record, TEST_RUNNER_SNAPSHOT_TESTING_RECORD, IM_SNAPSHOT_EXACT, GeometryRecorder, off-screen window, ci, github actions]
-updated: 2026-11-03
+updated: 2026-11-05
 ---
 
 # Testing
@@ -36,7 +36,7 @@ passes its own list where it needs another (`[.light]`, `[.accessibilityText]`,
 - `FoundationsSnapshotTests` — elevation, hairline, the `.imTokens` override.
 - `SurfacesSnapshotTests` — frames (card, frosted card, disclosure, panels,
   section, toolbar) and overlays (sheet, banner, toast, alert, actions and
-  loading overlays, backdrops).
+  loading overlays, the spotlight, backdrops).
 - `ControlsSnapshotTests` — buttons, the action grid, the floating action hub,
   text inputs, pickers.
 - `ListsSnapshotTests` — list rows and cards, both reorderable lists, the

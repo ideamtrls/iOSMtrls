@@ -164,20 +164,12 @@ private extension View {
 private struct ShopQuickAddModifier: ViewModifier {
     let product: ShopProduct
     let model: ShopModel
-    /// Bumped on every hold, to fire the haptic.
-    @State private var holds = 0
 
     func body(content: Content) -> some View {
         content
-            // Ahead of the button's tap: a hold opens the overlay and cancels
-            // the tap; a tap ends the hold early and opens the product.
-            .highPriorityGesture(
-                LongPressGesture().onEnded { _ in
-                    holds += 1
-                    model.showQuickAdd(product.id)
-                }
-            )
-            .sensoryFeedback(.impact(weight: .light), trigger: holds)
+            // A hold opens the overlay and cancels the tap; a tap ends the
+            // hold early and opens the product.
+            .imHoldable { model.showQuickAdd(product.id) }
             // SwiftUI lists these actions last-first, so the sizes are
             // written largest first for VoiceOver to offer 250 g first.
             .accessibilityActions {

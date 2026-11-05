@@ -177,6 +177,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imAlert(item:)``
 - ``IMAlert``
 - ``SwiftUICore/View/imActionsOverlay(isPresented:content:)``
+- ``SwiftUICore/View/imSpotlight(item:title:content:actions:)``
+- ``SwiftUICore/View/imSpotlight(item:title:content:)``
+- ``SwiftUICore/View/imHoldable(isEnabled:onHold:)``
 - ``IMBackdropBlur``
 - ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:)``
 - ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:crossfading:)``

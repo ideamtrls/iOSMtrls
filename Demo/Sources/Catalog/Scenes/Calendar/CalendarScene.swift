@@ -67,15 +67,13 @@ public struct CalendarScene: View {
             .imAlert(item: $alert)
             // The day peek: a held day's agenda over the blurred scene, above
             // its Add Event / Open Day row.
-            .imActionsOverlay(isPresented: peekPresented) {
-                if let day = peekDay {
-                    DayPeek(
-                        day: day,
-                        events: events,
-                        onAddEvent: { addEvent(on: day) },
-                        onOpenDay: { openDay(day) }
-                    )
-                }
+            .imSpotlight(item: $peekDay, title: { CalendarDates.dayHeading(for: $0) }) { day in
+                DayPeekAgenda(day: day, events: events)
+            } actions: { day in
+                DayPeekTiles(
+                    onAddEvent: { addEvent(on: day) },
+                    onOpenDay: { openDay(day) }
+                )
             }
             // The floating hub guarantees the FAB rule: the button fades out
             // of the way while the sheet, the alert, the toast, the day peek,
@@ -223,12 +221,6 @@ public struct CalendarScene: View {
         eventSheet.map { $0.event == nil ? "New Event" : "Edit Event" }
     }
 
-    private var peekPresented: Binding<Bool> {
-        Binding(
-            get: { peekDay != nil },
-            set: { if !$0 { peekDay = nil } }
-        )
-    }
 
     private var eventSheetPresented: Binding<Bool> {
         Binding(

@@ -47,15 +47,15 @@ struct MenuPickerPage: View {
         ),
         .init(
             "selection", type: "Binding<Value>",
-            "The selected option. Choosing a menu entry writes it here."
+            "The selected option. Choosing an option in the spotlight writes it here."
         ),
         .init(
             "options", type: "[Value]",
-            "The choices, in menu order. `Value` is `Hashable`."
+            "The choices, in the order the spotlight lists them. `Value` is `Hashable`."
         ),
         .init(
             "display", type: "(Value) -> String",
-            "Text for an option, used for both the menu entries and the trailing current-value readout."
+            "Text for an option, used for both its row in the spotlight and the trailing current-value readout."
         ),
         .init(
             "label", type: "() -> some View",
@@ -68,10 +68,10 @@ struct MenuPickerPage: View {
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The row is a system `Menu` button: VoiceOver reads the label and current value, and activating it opens the menu, where the current option shows a checkmark."),
+        .voiceOver("The row reads as one button with its label and current value. Activating it brings the options into the spotlight, under the field's name; each option is a button, the current one marked selected, and the escape gesture puts it away."),
         .dynamicType("The label and value scale with text size and the row grows to fit; the label uses the shared picker-row treatment. At accessibility sizes the value and chevron move under the label, aligned with its leading edge."),
-        .touchTarget("The whole row, padding included, opens the menu — not only the chevron."),
-        .reduceMotion("The menu presentation is the system's; the package adds no motion."),
+        .touchTarget("The whole row, padding included, opens the spotlight — not only the chevron. Each option is a full row, far above 44 pt."),
+        .reduceMotion("The spotlight fades in, with no movement, and closes instantly."),
     ]
 }
 

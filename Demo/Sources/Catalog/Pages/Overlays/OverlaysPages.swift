@@ -8,6 +8,7 @@ enum OverlaysPages {
         SheetPage.entry,
         AlertPage.entry,
         ActionsOverlayPage.entry,
+        SpotlightPage.entry,
         BackdropBlurPage.entry,
         PausedBackdropPage.entry,
     ]

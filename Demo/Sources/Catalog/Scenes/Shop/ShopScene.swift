@@ -45,10 +45,10 @@ public struct ShopScene: View {
         .imToast(item: $model.toast)
         // Over the checkout it places.
         .imLoadingOverlay(isPresented: $model.placingOrder, message: "Placing order…")
-        .imActionsOverlay(isPresented: $model.showingQuickAdd) {
-            if let product = model.quickAddProduct {
-                ShopQuickAddMenu(product: product, model: model)
-            }
+        .imSpotlight(item: quickAddProduct) { product in
+            ShopQuickAddPreview(product: product)
+        } actions: { product in
+            ShopQuickAddTiles(product: product, model: model)
         }
         .imFloatingActions(
             isPresented: $model.showingMenu,
@@ -86,6 +86,14 @@ public struct ShopScene: View {
         case .order(let id):
             ShopOrderPanel(orderID: id, model: model)
         }
+    }
+
+    /// The quick-add overlay is up while it shows; dismissing it closes it.
+    private var quickAddProduct: Binding<ShopProduct?> {
+        Binding(
+            get: { model.showingQuickAdd ? model.quickAddProduct : nil },
+            set: { if $0 == nil { model.showingQuickAdd = false } }
+        )
     }
 }
 

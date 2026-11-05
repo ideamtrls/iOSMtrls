@@ -69,10 +69,7 @@ private struct PostCard: View {
         .contentShape(Rectangle())
         .onTapGesture { model.openPost(post.id) }
         // Press and hold opens the post menu, as "More" does.
-        .onLongPressGesture { model.showPostMenu(post.id) }
-        .sensoryFeedback(.impact(weight: .light), trigger: model.postMenuID) { _, new in
-            new == post.id
-        }
+        .imHoldable { model.showPostMenu(post.id) }
     }
 
     private var actionRow: some View {

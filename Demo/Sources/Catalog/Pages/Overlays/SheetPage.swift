@@ -114,13 +114,40 @@ private struct FullHeightSheetScreen: View {
     }
 }
 
+private struct Note: Identifiable {
+    let id: Int
+    let title: String
+    let updated: String
+    let isThisWeek: Bool
+}
+
 private struct ContentHeightSheetScreen: View {
     @State private var showsFilters = false
+    @State private var onlyThisWeek = false
+    private let notes = [
+        Note(id: 1, title: "Meeting agenda", updated: "Today", isThisWeek: true),
+        Note(id: 2, title: "Quarterly goals", updated: "Oct 12", isThisWeek: false),
+        Note(id: 3, title: "Reading notes", updated: "Yesterday", isThisWeek: true),
+        Note(id: 4, title: "Recipe ideas", updated: "Sep 30", isThisWeek: false),
+    ]
+
+    private var shown: [Note] {
+        onlyThisWeek ? notes.filter(\.isThisWeek) : notes
+    }
 
     var body: some View {
-        VStack {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            VStack(spacing: 0) {
+                ForEach(shown) { note in
+                    IMListRow(title: note.title, subtitle: "Updated \(note.updated)")
+                    if note.id != shown.last?.id {
+                        IMDivider(inset: IMTheme.Spacing.lg)
+                    }
+                }
+            }
+            .imCard()
             Button("Filters") { showsFilters = true }
-                .buttonStyle(.imPrimary)
+                .buttonStyle(.imSecondary)
         }
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -128,12 +155,13 @@ private struct ContentHeightSheetScreen: View {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                 Text("Filters")
                     .font(.title3.weight(.semibold))
-                Text("Show only items updated this week.")
-                    .foregroundStyle(IMTheme.Text.secondary)
-                Button("Apply") { showsFilters = false }
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                Toggle("Updated this week", isOn: $onlyThisWeek)
+                    .toggleStyle(.imRow)
+                Button("Done") { showsFilters = false }
                     .buttonStyle(.imPrimary)
+                    .padding(.horizontal, IMTheme.Spacing.lg)
             }
-            .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
         }
     }

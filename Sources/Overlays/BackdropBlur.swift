@@ -5,7 +5,7 @@ import UIKit
 ///
 /// SwiftUI `Material`s and UIKit's `.systemXxxMaterial` blur styles are blur
 /// *plus* an adaptive gray tint calibrated to Apple's standard dark surface
-/// (~RGB 28,28,30). Our `IMTheme.Surface.page` sits below that at 12,12,13, so
+/// (~RGB 28,28,30). Our `IMTheme.Surface.page` sits below that at 20,20,22, so
 /// the tint reads as a brightness *lift* — exactly wrong for a modal overlay,
 /// which should feel like the world is dimming behind it. This primitive
 /// bypasses the tint and renders only the blur, so the substrate's own
@@ -132,7 +132,7 @@ private final class PureBlurView: UIVisualEffectView {
 
 /// Dark-mode-only full-screen black scrim that pairs with `IMBackdropBlur` on
 /// modal overlays. The pure-blur backdrop in dark mode shows
-/// `IMTheme.Surface.page` (12,12,13) verbatim — readable but not demoted
+/// `IMTheme.Surface.page` (20,20,22) verbatim — readable but not demoted
 /// enough to feel "the world is paused." Layering pure `Color.black` over the
 /// blur pulls the apparent brightness below the substrate without inventing a
 /// new color. Light mode doesn't need this — 242,242,247 reads as a demoted

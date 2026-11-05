@@ -20,14 +20,6 @@ struct CalendarPage: View {
             MonthCalendar()
                 .imCard()
         } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair {
-                    FlatCalendar()
-                } card: {
-                    CardCalendar()
-                }
-            }
-
             ExampleGroup("States") {
                 Example("Without markers") { PlainCalendar() }
             }
@@ -93,28 +85,6 @@ private struct MonthCalendar: View {
 
     var body: some View {
         IMCalendar(month: selectedDay, selection: $selectedDay, markers: sampleMarkers)
-    }
-}
-
-private struct FlatCalendar: View {
-    @State private var selectedDay = Date()
-
-    var body: some View {
-        IMCalendar(month: selectedDay, selection: $selectedDay) { day in
-            Calendar.current.component(.day, from: day) % 5 == 0 ? 2 : 0
-        }
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardCalendar: View {
-    @State private var selectedDay = Date()
-
-    var body: some View {
-        IMCalendar(month: selectedDay, selection: $selectedDay) { day in
-            Calendar.current.component(.day, from: day) % 5 == 0 ? 2 : 0
-        }
-        .imCard()
     }
 }
 

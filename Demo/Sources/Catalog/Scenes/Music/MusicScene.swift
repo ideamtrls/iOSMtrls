@@ -68,8 +68,10 @@ public struct MusicScene: View {
         }
         // Over the sheet, so a toast is never hidden behind it.
         .imToast(item: $model.toast)
-        .imActionsOverlay(isPresented: queueMenuPresented) {
-            MusicQueueMenu(model: model)
+        .imSpotlight(item: queueMenuTarget) { target in
+            MusicQueuePreview(target: target, model: model)
+        } actions: { target in
+            MusicQueueTiles(target: target, model: model)
         }
         .imFloatingActions(
             isPresented: $model.showingMenu,
@@ -86,10 +88,10 @@ public struct MusicScene: View {
 
     /// The queue menu is up while it has a target; dismissing it clears the
     /// target.
-    private var queueMenuPresented: Binding<Bool> {
+    private var queueMenuTarget: Binding<MusicQueueTarget?> {
         Binding(
-            get: { model.queueMenuTarget != nil },
-            set: { if !$0 { model.queueMenuTarget = nil } }
+            get: { model.queueMenuTarget },
+            set: { model.queueMenuTarget = $0 }
         )
     }
 

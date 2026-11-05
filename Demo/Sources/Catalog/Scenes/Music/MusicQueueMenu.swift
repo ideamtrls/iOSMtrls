@@ -1,43 +1,24 @@
 import SwiftUI
 import iOSMtrls
 
-/// The press-and-hold menu, laid out like the Calendar day peek: a preview
-/// card of what you held, riding just above its tile row, which sits where
-/// the FAB menu's rows sit (the `IMActionGrid` insets). A song gets a 2-up
-/// `[Play, Add to Queue]`; an album or an artist gets a 3-up
-/// `[Play, Shuffle, Queue]`, one word a tile, with Queue read as "Add to
-/// Queue".
-struct MusicQueueMenu: View {
+/// The press-and-hold menu's two halves, which the scene brings into the
+/// spotlight (`.imSpotlight`, solid and low on the screen): the held target
+/// up close, and its tiles. A song gets a 2-up `[Play, Add to Queue]`; an
+/// album or an artist gets a 3-up `[Play, Shuffle, Queue]`, one word a tile,
+/// with Queue read as "Add to Queue".
+struct MusicQueuePreview: View {
+    let target: MusicQueueTarget
     let model: MusicModel
 
     /// The preview's art: a size up from the rows' thumbnails.
     private static let previewArtSize: CGFloat = 56
 
+    /// The held target: its art, then its name over one line of what it
+    /// holds.
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: IMTheme.Spacing.xxl)
-            if let target = model.queueMenuTarget {
-                VStack(spacing: IMTheme.Spacing.md) {
-                    preview(target)
-                    tiles(target)
-                }
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                .padding(.bottom, IMTheme.Spacing.xxl)
-                // Ahead of the spacer, so the preview gets the whole height
-                // above the row before the spacer takes what's left.
-                .layoutPriority(1)
-            }
-        }
-    }
-
-    // MARK: - Preview
-
-    /// The held target in a solid card: its art, then its name over one
-    /// line of what it holds.
-    private func preview(_ target: MusicQueueTarget) -> some View {
         let summary = summary(of: target)
 
-        return IMListRow(
+        IMListRow(
             leading: { MusicThumb(url: summary.art, cover: summary.cover, size: Self.previewArtSize) },
             content: {
                 VStack(alignment: .leading, spacing: 2) {
@@ -52,7 +33,6 @@ struct MusicQueueMenu: View {
             }
         )
         .accessibilityElement(children: .combine)
-        .imCard()
     }
 
     /// The preview's art (with a song's or album's embedded cover), name and
@@ -76,10 +56,14 @@ struct MusicQueueMenu: View {
         }
     }
 
-    // MARK: - Tiles
+}
 
-    @ViewBuilder
-    private func tiles(_ target: MusicQueueTarget) -> some View {
+/// The held target's tiles.
+struct MusicQueueTiles: View {
+    let target: MusicQueueTarget
+    let model: MusicModel
+
+    var body: some View {
         switch target {
         case .track:
             IMActionGridRow(
@@ -113,8 +97,8 @@ struct MusicQueueMenu: View {
 // MARK: - Press and hold
 
 extension View {
-    /// Press and hold opens the queue menu on `target`, with a light tap of
-    /// haptics, and cancels the tap underneath. VoiceOver gets the menu's
+    /// Press and hold (`.imHoldable`, with its light haptic) opens the queue
+    /// menu on `target`, and cancels the tap underneath. VoiceOver gets the menu's
     /// actions directly: Play and Shuffle for artists and albums (a song's
     /// tap already plays it), and Add to Queue.
     func musicQueueMenu(_ target: MusicQueueTarget, model: MusicModel) -> some View {
@@ -125,20 +109,10 @@ extension View {
 private struct MusicQueueMenuModifier: ViewModifier {
     let target: MusicQueueTarget
     let model: MusicModel
-    /// Bumped on every hold, to fire the haptic.
-    @State private var holds = 0
 
     func body(content: Content) -> some View {
         content
-            // Ahead of the button's tap: a hold opens the menu and cancels
-            // the tap; a tap ends the hold early and plays or opens.
-            .highPriorityGesture(
-                LongPressGesture().onEnded { _ in
-                    holds += 1
-                    model.queueMenuTarget = target
-                }
-            )
-            .sensoryFeedback(.impact(weight: .light), trigger: holds)
+            .imHoldable { model.queueMenuTarget = target }
             // SwiftUI lists these actions last-first, so they're written in
             // reverse for VoiceOver to offer Play, Shuffle, then Add to Queue.
             .accessibilityActions {

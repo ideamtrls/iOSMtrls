@@ -199,71 +199,47 @@ struct AgendaMoreLabel: View {
 /// How many events a day peek lists before folding the rest into "+2 more".
 private let peekEventLimit = 4
 
-/// The day peek — what pressing and holding a day shows over the blurred
-/// scene, like a context-menu preview: the day's heading over a compact
-/// agenda card (its first four events, the now marker among them on today,
-/// then "+2 more"; "Nothing scheduled" on a clear day), above an
-/// `[Add Event, Open Day]` row. The row sits where the FAB menu's rows sit
-/// (the `IMActionGrid` insets), and the preview rides just above it; when
-/// large text makes the preview taller than the room above the row, it
-/// scrolls. Pure — the scene owns the held day and what the tiles do.
-struct DayPeek: View {
+/// The day peek's two halves, which the scene brings into the spotlight
+/// (`.imSpotlight`, solid and low on the screen, under the day's heading)
+/// when a day is held — like a context-menu preview: a compact agenda (its
+/// first four events, the now marker among them on today, then "+2 more";
+/// "Nothing scheduled" on a clear day), and an `[Add Event, Open Day]` row.
+/// Pure — the scene owns the held day and what the tiles do.
+struct DayPeekAgenda: View {
     let day: Date
     let events: [EventData]
+
+    /// The same timeline the month view lists under the grid.
+    var body: some View {
+        TimelineView(.everyMinute) { context in
+            let entries = AgendaEntry.compactAgenda(
+                for: day,
+                events: events,
+                now: context.date,
+                limit: peekEventLimit
+            )
+            if entries.isEmpty {
+                IMEmptyState(
+                    "Nothing scheduled",
+                    systemImage: "calendar",
+                    description: "No events on this day."
+                )
+                .frame(maxWidth: .infinity)
+            } else {
+                AgendaTimeline(entries: entries, onSelectEvent: nil)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.imBlock)
+    }
+}
+
+/// The held day's tiles.
+struct DayPeekTiles: View {
     let onAddEvent: () -> Void
     let onOpenDay: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
-            Spacer(minLength: IMTheme.Spacing.xxl)
-            VStack(spacing: IMTheme.Spacing.md) {
-                ViewThatFits(in: .vertical) {
-                    preview
-                    ScrollView {
-                        preview
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                }
-                actionRow
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-            }
-            .padding(.bottom, IMTheme.Spacing.xxl)
-            // Ahead of the spacer, so the preview gets the whole height above
-            // the row before the spacer takes what's left.
-            .layoutPriority(1)
-        }
-    }
-
-    /// The day's heading over its compact agenda in a flat card — the same
-    /// heading and timeline the month view lists under the grid. Inset
-    /// by the page gutter.
-    private var preview: some View {
-        IMSection(CalendarDates.dayHeading(for: day), elevation: .none, inset: false) {
-            TimelineView(.everyMinute) { context in
-                let entries = AgendaEntry.compactAgenda(
-                    for: day,
-                    events: events,
-                    now: context.date,
-                    limit: peekEventLimit
-                )
-                if entries.isEmpty {
-                    IMEmptyState(
-                        "Nothing scheduled",
-                        systemImage: "calendar",
-                        description: "No events on this day."
-                    )
-                    .frame(maxWidth: .infinity)
-                } else {
-                    AgendaTimeline(entries: entries, onSelectEvent: nil)
-                }
-            }
-        }
-        // Its own height, not the room offered.
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, IMTheme.Spacing.lg)
-    }
-
-    private var actionRow: some View {
         IMActionGridRow(
             IMActionGridButton(systemImage: "calendar.badge.plus", title: "Add Event") {
                 onAddEvent()

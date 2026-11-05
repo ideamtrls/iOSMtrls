@@ -67,8 +67,6 @@ private extension [TaskItem] {
         .init(id: 1, title: "Draft inference-hour outline", due: "Today", tint: .destructive),
         .init(id: 2, title: "Review beta build cutlist", due: "Mon", tint: .warning),
         .init(id: 3, title: "Coffee with Grace", due: "Wed", tint: .info),
-        .init(id: 4, title: "Send conference abstract", due: "Fri", tint: .info),
-        .init(id: 5, title: "Reply to Marcus", due: "Aug 14", tint: .info),
     ]
 
     static let today: [TaskItem] = [
@@ -76,9 +74,6 @@ private extension [TaskItem] {
         .init(id: 2, title: "Review beta build cutlist", due: "10:30 AM", tint: .warning),
         .init(id: 3, title: "Coffee with Grace", due: "Noon", tint: .info),
         .init(id: 4, title: "Draft inference-hour outline", due: "2:00 PM", tint: .info),
-        .init(id: 5, title: "Reply to Marcus", due: "3:30 PM", tint: .info),
-        .init(id: 6, title: "Book flights for October", due: "5:00 PM", tint: .info),
-        .init(id: 7, title: "Water the plants", due: "Evening", tint: .info),
     ]
 }
 
@@ -92,13 +87,13 @@ private struct TaskBoard: View {
                 IMTag(task.due, systemImage: "calendar", tint: task.tint)
             }
         }
-        .frame(height: 420)
+        .scrollDisabled(true)
         .accessibilityHint("Long-press a card, then drag it.")
     }
 }
 
 private struct SimpleCards: View {
-    @State private var names = ["Inbox", "Today", "Upcoming", "Someday"]
+    @State private var names = ["Inbox", "Today", "Upcoming"]
 
     var body: some View {
         IMReorderableCardList($names, id: \.self) { name in
@@ -106,7 +101,7 @@ private struct SimpleCards: View {
                 Text(name).font(.headline)
             }
         }
-        .frame(height: 280)
+        .scrollDisabled(true)
         .accessibilityHint("Long-press a card, then drag it.")
     }
 }

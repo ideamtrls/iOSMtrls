@@ -44,9 +44,6 @@ public struct IMCalendar: View {
     /// `nil` (the default) leaves days tap-only.
     public let onLongPress: ((Date) -> Void)?
 
-    /// Counts holds, so each one plays the impact.
-    @State private var holds = 0
-
     @Environment(\.imTokens) private var tokens
 
     // Read the calendar from the environment (not `Calendar.current`) so the
@@ -143,16 +140,12 @@ public struct IMCalendar: View {
                         .equatable()
                     }
                     .buttonStyle(.plain)
-                    // Ahead of the button's tap: a hold calls `onLongPress`
-                    // and cancels the tap, so it doesn't also select; a tap
-                    // ends the hold early and selects. Off without one.
-                    .highPriorityGesture(
-                        LongPressGesture().onEnded { _ in
-                            holds += 1
-                            onLongPress?(day.date)
-                        },
-                        isEnabled: onLongPress != nil
-                    )
+                    // The shared press and hold: ahead of the button's tap, so
+                    // a hold calls `onLongPress` and doesn't also select; a
+                    // tap ends the hold early and selects. Off without one.
+                    .imHoldable(isEnabled: onLongPress != nil) {
+                        onLongPress?(day.date)
+                    }
                     .accessibilityActions {
                         if let onLongPress {
                             Button("Preview") { onLongPress(day.date) }
@@ -163,7 +156,6 @@ public struct IMCalendar: View {
                 }
             }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: holds)
     }
 
     // MARK: - Calendar math

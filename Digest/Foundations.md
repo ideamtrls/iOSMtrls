@@ -57,13 +57,13 @@ A single component mixes both: `IMFilledButtonBody` (`Buttons.swift`) reads `tok
 The POV: floating surfaces (cards, pills, circles) are *lighter* than the page in light mode and *darker* than Apple's stock dark surfaces in dark mode. Shadows cast onto the substrate — which is why **the page substrate is tuned, not the cards**.
 
 - `IMTheme.Surface.primary` = `Color(uiColor: .systemBackground)` — pure white (light) / pure black (dark). The floating surface itself. NOT a lifted variant of the page; it's inverted from typical Apple layering and sits on top of brighter content.
-- `IMTheme.Surface.page` = adaptive: **light** = Apple `secondarySystemBackground` (RGB 242,242,247); **dark** = a custom off-black `UIColor(red: 12/255, green: 12/255, blue: 13/255)`. The dark page is deliberately darker than Apple's lifted-gray dark tone (≈28,28,30) and kept just barely above pure black, so the pure-black `Surface.primary` cards still register as floating layers via their drop shadow.
+- `IMTheme.Surface.page` = adaptive: **light** = Apple `secondarySystemBackground` (RGB 242,242,247); **dark** = a custom off-black `UIColor(red: 20/255, green: 20/255, blue: 22/255)` (`#141416`). The dark page sits midway between pure black and Apple's lifted-gray dark tone (≈28,28,30): light enough that the pure-black `Surface.primary` cards stand out against it, dark enough that they still register as floating layers via their drop shadow.
 
 ## Two-layer shadow recipe & `.imElevation(_:)` (`Elevation.swift`)
 
 Every elevation is TWO stacked `.shadow()` calls (near + far) so the cast feels physical, not "Photoshoppy": a tight near shadow close to the surface plus a softer, wider far shadow. Colors live in `IMTheme.Shadow`:
 
-- `Shadow.near` and `Shadow.far` are **trait-adaptive dynamic colors** built by a single private `adaptiveBlack(dark:light:)` helper (a black `UIColor` whose alpha switches on `userInterfaceStyle`): light mode `0.10`/`0.08`; dark mode **`0.55`/`0.45`** — black shadows must register on the RGB(12,12,13) dark page where a 0.10 shadow is invisible.
+- `Shadow.near` and `Shadow.far` are **trait-adaptive dynamic colors** built by a single private `adaptiveBlack(dark:light:)` helper (a black `UIColor` whose alpha switches on `userInterfaceStyle`): light mode `0.10`/`0.08`; dark mode **`0.55`/`0.45`** — black shadows must register on the RGB(20,20,22) dark page where a 0.10 shadow is invisible.
 - `Shadow.textNear` = `0.12`; `Shadow.textFar` = `0.10` (tighter/darker, for glyph legibility; these are NOT adaptive — text shadows are always light-weight).
 
 `IMElevation` (a `Sendable, Hashable` enum) cases and their (radius, y) per layer:
@@ -85,7 +85,7 @@ Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this
 
 ## Selection ring (asymmetric adaptive) — `IMTheme.selectionRing`
 
-`Color(uiColor:)` that is **asymmetrically** adaptive: **dark** = `systemGray5` (≈44,44,46, a near-surface dark gray that defines against pure-black `Surface.primary` without glowing); **light** = `systemGray3` (≈199,199,204, soft on white). Symmetric opacity would look harsh in one direction. Selection should read as a quiet hint of state, not a border that fights the card. This is also the DEFAULT color of `.imHairline` and the timeline dot's default tint.
+`Color(uiColor:)` that is **asymmetrically** adaptive: **dark** = `systemGray4` (≈58,58,60, `#3A3A3C`, a dark gray bright enough to define pure-black `Surface.primary` against the dark page without glowing); **light** = `systemGray3` (≈199,199,204, soft on white). Symmetric opacity would look harsh in one direction. Selection should read as a quiet hint of state, not a border that fights the card. This is also the DEFAULT color of `.imHairline` and the timeline dot's default tint.
 
 `IMTheme.selectionRingWidth` = `hairlineWidth * 3` (1.5pt) — the stroke width for a *selected* row/tile's ring (`IMListRow` in `selectionRing`, `IMActionGridButton` in the accent color) and for `IMSelectionMark`'s white ring, 3× the plain hairline so "chosen" reads clearly without becoming a heavy border. Distinct from `hairlineWidth` (0.5), which is the resting outline width.
 

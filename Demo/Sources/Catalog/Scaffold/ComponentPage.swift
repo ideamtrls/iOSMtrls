@@ -136,15 +136,10 @@ struct ComponentPage<Preview: View, Examples: View>: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            Text(entry.summary)
-                .font(.title3)
-                .foregroundStyle(IMTheme.Text.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Label(entry.category.title, systemImage: entry.category.systemImage)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(IMTheme.Text.secondary)
-        }
-        .padding(.horizontal, IMTheme.Spacing.lg)
+        Text(entry.summary)
+            .font(.title3)
+            .foregroundStyle(IMTheme.Text.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.horizontal, IMTheme.Spacing.lg)
     }
 }

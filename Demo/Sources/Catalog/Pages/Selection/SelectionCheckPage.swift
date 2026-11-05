@@ -29,8 +29,6 @@ struct SelectionCheckPage: View {
                 }
                 Example("The mark alone") {
                     IMSelectionMark()
-                        .padding(IMTheme.Spacing.md)
-                        .background(.indigo.gradient, in: Circle())
                 }
             }
 

@@ -23,14 +23,6 @@ struct PageIndicatorPage: View {
                 .frame(maxWidth: .infinity)
                 .imCard(padding: .imBlock)
         } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair {
-                    FlatIndicator()
-                } card: {
-                    CardIndicator()
-                }
-            }
-
             ExampleGroup("Variants") {
                 Example("Three pages") {
                     IMPageIndicator(count: 3, currentIndex: 0)
@@ -68,23 +60,6 @@ struct PageIndicatorPage: View {
         .reduceMotion("The active dot's growth uses the carousel's paging spring normally and a gentle fade with Reduce Motion on, so it still settles with the content."),
         .contrast("The active dot is `IMTheme.Text.primary`; inactive dots are `IMTheme.Text.secondary` at 35 percent. The active dot ignores `.tint()`."),
     ]
-}
-
-private struct FlatIndicator: View {
-    var body: some View {
-        IMPageIndicator(count: 5, currentIndex: 2)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, IMTheme.Spacing.lg)
-            .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardIndicator: View {
-    var body: some View {
-        IMPageIndicator(count: 5, currentIndex: 2)
-            .frame(maxWidth: .infinity)
-            .imCard(padding: .imBlock)
-    }
 }
 
 private struct OnboardingPager: View {

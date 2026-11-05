@@ -20,14 +20,6 @@ struct TabsPage: View {
             PreviewTabs()
                 .imCard()
         } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair {
-                    FlatTabs()
-                } card: {
-                    CardTabs()
-                }
-            }
-
             ExampleGroup("Variants") {
                 Example("Custom labels") { IconTabs() }
             }
@@ -93,52 +85,6 @@ private struct PreviewTabs: View {
             }
         }
         .frame(height: 140)
-    }
-}
-
-private struct FlatTabs: View {
-    @State private var selection = "overview"
-
-    var body: some View {
-        IMTabs(selection: $selection) {
-            IMTab(id: "overview", label: "Overview") {
-                Text("12 tasks open, 3 due this week.")
-                    .padding(IMTheme.Spacing.lg)
-            }
-            IMTab(id: "activity", label: "Activity") {
-                Text("Ada Lovelace closed 4 tasks today.")
-                    .padding(IMTheme.Spacing.lg)
-            }
-            IMTab(id: "files", label: "Files") {
-                Text("8 files, 24 MB.")
-                    .padding(IMTheme.Spacing.lg)
-            }
-        }
-        .frame(height: 140)
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardTabs: View {
-    @State private var selection = "overview"
-
-    var body: some View {
-        IMTabs(selection: $selection) {
-            IMTab(id: "overview", label: "Overview") {
-                Text("12 tasks open, 3 due this week.")
-                    .padding(IMTheme.Spacing.lg)
-            }
-            IMTab(id: "activity", label: "Activity") {
-                Text("Ada Lovelace closed 4 tasks today.")
-                    .padding(IMTheme.Spacing.lg)
-            }
-            IMTab(id: "files", label: "Files") {
-                Text("8 files, 24 MB.")
-                    .padding(IMTheme.Spacing.lg)
-            }
-        }
-        .frame(height: 140)
-        .imCard()
     }
 }
 

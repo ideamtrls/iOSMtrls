@@ -41,9 +41,10 @@ private let actionGridLabelInset: CGFloat = 6
 /// shadowless grids where per-tile shadows would stack into visual noise.
 ///
 /// **Active state** — defaults to `false`: the plain tile. Pass `active: true`
-/// to draw an accent selection ring around the tile and tint the standard
-/// label with `Color.accentColor`, marking the chosen option in a filter grid
-/// (the tile doubles as a toggle). (The `false` default *highlights when
+/// to draw an accent selection ring around the tile, tint the standard
+/// label with `Color.accentColor`, and drop the tile's shadow so it sits
+/// pressed into the grid, marking the chosen option in a filter grid (the
+/// tile doubles as a toggle). (The `false` default *highlights when
 /// true* — like `IMCardButton`, and the opposite of `IMIconButton`, whose
 /// `active` defaults to `true` and *mutes when false*.)
 public struct IMActionGridButton<Label: View>: View {
@@ -83,7 +84,8 @@ public struct IMActionGridButton<Label: View>: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: IMTheme.ActionGrid.tileHeight)
                 .padding(.horizontal, actionGridLabelInset)
-                .imCard(elevation: elevation)
+                // An active tile casts no shadow, so it reads pressed.
+                .imCard(elevation: active ? .none : elevation)
                 .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
                 .overlay {
                     if active {

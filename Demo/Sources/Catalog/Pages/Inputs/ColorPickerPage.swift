@@ -44,14 +44,14 @@ struct ColorPickerPage: View {
     static let parameters: [ComponentParameter] = [
         .init("label", type: "String", "Visible leading title (headline). Also names the swatch for VoiceOver."),
         .init("selection", type: "Binding<Color>", "The chosen color."),
-        .init("supportsOpacity", type: "Bool", default: "true", "Passed to the system sheet. `false` hides its opacity slider."),
+        .init("supportsOpacity", type: "Bool", default: "true", "Passed to Apple's picker in the spotlight. `false` hides its opacity slider."),
         .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row's spacing for everything below it."),
     ]
 
     static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads the label as a color well button. The label is handed to the native picker, so the swatch is named even though the text is drawn separately."),
+        .voiceOver("The row reads as one button: the label, valued with the color's name (“dark red”). Activating it brings the field's name and Apple's color picker into the spotlight; the escape gesture puts it away."),
         .dynamicType("The label uses the headline style and wraps; the row grows with it, keeping 22 pt above and below. The swatch keeps its system size."),
-        .reduceMotion("No motion of its own. The picker sheet is the system's."),
+        .reduceMotion("The spotlight fades in, with no movement, and closes instantly."),
     ]
 }
 

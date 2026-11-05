@@ -78,11 +78,6 @@ private struct Message: Identifiable {
 private struct PreviewRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Swipe the row left to reveal its actions.")
-                .font(.caption)
-                .foregroundStyle(IMTheme.Text.secondary)
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                .padding(.vertical, IMTheme.Spacing.sm)
             IMSwipeableRow(actions: [
                 IMSwipeAction("Archive", systemImage: "archivebox.fill", tint: IMTheme.Semantic.info, action: archive),
                 IMSwipeAction("Delete", systemImage: "trash.fill", role: .destructive, action: delete),

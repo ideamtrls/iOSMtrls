@@ -109,9 +109,9 @@ scene-root view, not to a sub-component.
 | | `IMFormActions` | The Save and Delete button row that closes a form sheet. |
 | Inputs | `IMTextField`, `IMSecureField`, `IMSearchField`, `IMTextEditor` | Single-line, password, search, and multiline text inputs. |
 | | `IMFieldLabel` | Micro-label above an input that can't label itself. |
-| | `IMSlider`, `IMStepper`, `IMColorPicker` | Flat row widgets for values and colors. |
+| | `IMSlider`, `IMStepper`, `IMColorPicker` | Flat row widgets for values and colors; the color row opens Apple's picker in the spotlight. |
 | | `.toggleStyle(.imRow)`, `.datePickerStyle(.imRow)` | Row styles for stock `Toggle` and `DatePicker`. A date picker opens over the blurred screen, named by `.imDatePickerTitle`. |
-| Selection | `IMSegmentedControl`, `IMMenuPicker` | Single choice from a segmented strip or a menu. |
+| Selection | `IMSegmentedControl`, `IMMenuPicker` | Single choice from a segmented strip, or from options the row brings into the spotlight. |
 | | `IMChipGroup` | Wrapping flow of multi-select chips. |
 | | `IMFlowLayout` | Wrapping row layout for tags, chips, and other pills. |
 | | `IMCalendar` | Month grid with today, selection, and event markers. |
@@ -141,6 +141,7 @@ scene-root view, not to a sub-component.
 | | `.imDiscardGuard(_:)` | Inside a sheet's content: while there are unsaved changes, a drag, a tap outside, or escape asks "Discard Changes?" before closing. |
 | | `.imAlert(item:)` | Blocking confirmation dialog. |
 | | `.imActionsOverlay(isPresented:)` | Blurred full-screen layer for a menu of actions. |
+| | `.imSpotlight(item:)`, `.imHoldable(onHold:)` | One element up close, always solid, over the blur, with optional title and tiles; opened by a press and hold or a tap. |
 | | `IMBackdropBlur`, `.imPausedBackdrop` | Gaussian backdrop blur and the paused-world blur-plus-scrim. |
 | Data Display | `IMAvatar` | Photo or initials in a circle or rounded square. |
 | | `IMBadge`, `.imBadge` | Dot or count badge. |

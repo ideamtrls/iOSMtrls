@@ -23,8 +23,8 @@ one. Everything else rides the SwiftUI environment, and every component reads it
 - ``IMTheme/Surface/primary`` is the floating-surface fill: `systemBackground`, which is pure
   white in light mode and pure black in dark mode.
 - ``IMTheme/Surface/page`` is the page behind those surfaces: `secondarySystemBackground` in
-  light mode and RGB 12, 12, 13 in dark mode, just above black so black cards still read as
-  lifted.
+  light mode and RGB 20, 20, 22 in dark mode, far enough above black that black cards stand out
+  against it.
 - ``IMTheme/Shadow`` holds the near and far layers that ``IMElevation`` composes. Both are
   stronger in dark mode, where a black shadow has to register against a near-black page.
 - ``IMTheme/hairlineWidth`` (0.5 pt) and ``IMTheme/selectionRing`` define the outline drawn by

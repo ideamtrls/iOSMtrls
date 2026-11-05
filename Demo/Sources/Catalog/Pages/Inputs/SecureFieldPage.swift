@@ -20,14 +20,6 @@ struct SecureFieldPage: View {
             PreviewField()
                 .imCard()
         } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair {
-                    FlatField()
-                } card: {
-                    CardField()
-                }
-            }
-
             ExampleGroup("Variants") {
                 Example("Custom placeholder") {
                     PinField()
@@ -80,24 +72,6 @@ private struct PreviewField: View {
 
     var body: some View {
         IMSecureField(text: $password)
-    }
-}
-
-private struct FlatField: View {
-    @State private var password = ""
-
-    var body: some View {
-        IMSecureField(text: $password)
-            .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardField: View {
-    @State private var password = ""
-
-    var body: some View {
-        IMSecureField(text: $password)
-            .imCard()
     }
 }
 

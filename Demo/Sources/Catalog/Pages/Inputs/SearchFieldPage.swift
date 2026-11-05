@@ -20,14 +20,6 @@ struct SearchFieldPage: View {
             PreviewField()
                 .imCard()
         } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair {
-                    FlatField()
-                } card: {
-                    CardField()
-                }
-            }
-
             ExampleGroup("Content") {
                 Example("Custom placeholder") {
                     PlaceholderField()
@@ -74,24 +66,6 @@ private struct PreviewField: View {
 
     var body: some View {
         IMSearchField(text: $query)
-    }
-}
-
-private struct FlatField: View {
-    @State private var query = ""
-
-    var body: some View {
-        IMSearchField(text: $query)
-            .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardField: View {
-    @State private var query = ""
-
-    var body: some View {
-        IMSearchField(text: $query)
-            .imCard()
     }
 }
 

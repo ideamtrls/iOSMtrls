@@ -102,16 +102,12 @@ private struct IMDatePickerPills: View {
         // One set of pills in one layout, so each pill keeps its identity
         // when the time pill wraps.
         IMDatePickerPillsLayout(wraps: dynamicTypeSize.isAccessibilitySize) { pills }
-            .fullScreenCover(isPresented: $isPresented) {
-                IMDatePickerOverlay(
+            .imFieldSpotlight(isPresented: $isPresented, title: title) {
+                IMDatePickerSpotlightPicker(
                     selection: $selection,
                     range: range,
-                    components: components,
-                    title: title
-                ) {
-                    imInstantSwitch { isPresented = false }
-                }
-                .presentationBackground(.clear)
+                    components: components
+                )
             }
     }
 
@@ -149,51 +145,31 @@ private struct IMDatePickerPills: View {
     }
 }
 
-/// What a pill opens: the blurred screen with the field's name as a section
-/// header over the system picker on a solid card, low on the screen where the remote's tiles sit. The
-/// cover carries no motion of its own, so the backdrop fades in here.
-private struct IMDatePickerOverlay: View {
+/// What a pill opens in the field spotlight (`imFieldSpotlight`): the system
+/// picker, padded `spacing.lg` on the solid card under the field's name —
+/// the calendar, with the time row when the components hold both, or the
+/// wheel for a time alone.
+private struct IMDatePickerSpotlightPicker: View {
     @Binding var selection: Date
     let range: ClosedRange<Date>
     let components: DatePickerComponents
-    let title: String?
-    let onDismiss: () -> Void
 
-    @State private var isShowing = false
     @Environment(\.imTokens) private var tokens
 
     var body: some View {
-        IMModalBackdrop(dismiss: .dismiss(onDismiss: onDismiss)) {
-            VStack(alignment: .leading, spacing: tokens.spacing.sm) {
-                if let title {
-                    IMSectionHeader(title)
-                        .accessibilityAddTraits(.isHeader)
-                }
-                picker
-                    .padding(tokens.spacing.lg)
-                    .imCard(padding: EdgeInsets())
+        Group {
+            if components.contains(.date) {
+                DatePicker("", selection: $selection, in: range, displayedComponents: components)
+                    .datePickerStyle(.graphical)
+                    .labelsHidden()
+            } else {
+                DatePicker("", selection: $selection, in: range, displayedComponents: components)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity)
             }
-            .padding(.horizontal, tokens.spacing.lg)
-            .padding(.bottom, tokens.spacing.xxl)
-            .frame(maxHeight: .infinity, alignment: .bottom)
         }
-        .opacity(isShowing ? 1 : 0)
-        .animation(tokens.motion.overlayFade, value: isShowing)
-        .onAppear { isShowing = true }
-    }
-
-    @ViewBuilder
-    private var picker: some View {
-        if components.contains(.date) {
-            DatePicker("", selection: $selection, in: range, displayedComponents: components)
-                .datePickerStyle(.graphical)
-                .labelsHidden()
-        } else {
-            DatePicker("", selection: $selection, in: range, displayedComponents: components)
-                .datePickerStyle(.wheel)
-                .labelsHidden()
-                .frame(maxWidth: .infinity)
-        }
+        .padding(tokens.spacing.lg)
     }
 }
 

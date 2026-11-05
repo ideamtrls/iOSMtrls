@@ -20,14 +20,6 @@ struct TextEditorPage: View {
             PreviewEditor()
                 .imCard()
         } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair {
-                    FlatEditor()
-                } card: {
-                    CardEditor()
-                }
-            }
-
             ExampleGroup("Sizes") {
                 Example("Taller minimum") {
                     TallEditor()
@@ -72,24 +64,6 @@ private struct PreviewEditor: View {
 
     var body: some View {
         IMTextEditor(text: $notes, placeholder: "Write a note…")
-    }
-}
-
-private struct FlatEditor: View {
-    @State private var notes = ""
-
-    var body: some View {
-        IMTextEditor(text: $notes, placeholder: "Write a note…")
-            .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardEditor: View {
-    @State private var notes = ""
-
-    var body: some View {
-        IMTextEditor(text: $notes, placeholder: "Write a note…")
-            .imCard()
     }
 }
 
