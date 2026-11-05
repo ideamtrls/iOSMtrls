@@ -24,13 +24,15 @@ struct ReorderableCardListPage: View {
                     SimpleCards()
                 }
             }
-            ExampleGroup("Composition") {
-                Example("Inside a scrolling page") {
-                    // The demo screen starts below the launcher's Close Demo
-                    // button.
-                    OverlayDemoLauncher {
-                        TodayScreen()
-                            .safeAreaPadding(.top, 44)
+            if !LaunchOptions.hidesLaunchers {
+                ExampleGroup("Composition") {
+                    Example("Inside a scrolling page") {
+                        // The demo screen starts below the launcher's Close Demo
+                        // button.
+                        OverlayDemoLauncher {
+                            TodayScreen()
+                                .safeAreaPadding(.top, 44)
+                        }
                     }
                 }
             }

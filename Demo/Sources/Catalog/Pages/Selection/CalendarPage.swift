@@ -32,9 +32,11 @@ struct CalendarPage: View {
                 Example("Without markers") { PlainCalendar() }
             }
 
-            ExampleGroup("Interaction") {
-                Example("Press and hold") {
-                    OverlayDemoLauncher { DayPreviewScreen() }
+            if !LaunchOptions.hidesLaunchers {
+                ExampleGroup("Interaction") {
+                    Example("Press and hold") {
+                        OverlayDemoLauncher { DayPreviewScreen() }
+                    }
                 }
             }
 
@@ -127,39 +129,78 @@ private struct PlainCalendar: View {
 
 private struct DayPreviewScreen: View {
     @State private var selectedDay = Date()
-    @State private var toast: IMToast.Item?
-    /// Event count by day of the month.
-    private let schedule = [3: 1, 7: 3, 12: 2, 18: 1, 24: 3, 28: 2]
+    @State private var heldDay: Date?
+    /// Events by day of the month.
+    private let schedule = [
+        3: ["Design review"],
+        7: ["Standup", "Lunch with Grace Hopper", "Sprint demo"],
+        12: ["Standup", "Planning"],
+        18: ["Dentist"],
+        24: ["Sprint demo", "Planning", "Dinner"],
+        28: ["Standup", "Retro"],
+    ]
 
     var body: some View {
         IMCalendar(
             month: selectedDay,
             selection: $selectedDay,
-            markers: eventCount,
-            onLongPress: { day in
-                toast = IMToast.Item(text: preview(of: day), systemImage: "calendar")
-            }
+            markers: { events(on: $0).count },
+            onLongPress: { heldDay = $0 }
         )
         .imCard()
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imToast(item: $toast)
-    }
-
-    private func eventCount(on day: Date) -> Int {
-        schedule[Calendar.current.component(.day, from: day), default: 0]
-    }
-
-    /// “Thu, Nov 12 · 2 events”
-    private func preview(of day: Date) -> String {
-        let date = day.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
-        let count = eventCount(on: day)
-        let events = switch count {
-        case 0: "Nothing scheduled"
-        case 1: "1 event"
-        default: "\(count) events"
+        .imActionsOverlay(isPresented: Binding(
+            get: { heldDay != nil },
+            set: { if !$0 { heldDay = nil } }
+        )) {
+            if let heldDay {
+                VStack(spacing: IMTheme.Spacing.md) {
+                    Spacer(minLength: IMTheme.Spacing.xxl)
+                    peek(heldDay)
+                        .padding(.horizontal, IMTheme.Spacing.lg)
+                    IMActionGridRow(
+                        IMActionGridButton(systemImage: "calendar.badge.plus", title: "Add Event") {
+                            self.heldDay = nil
+                        },
+                        IMActionGridButton(systemImage: "calendar.badge.checkmark", title: "Open Day") {
+                            selectedDay = heldDay
+                            self.heldDay = nil
+                        }
+                    )
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                }
+                .padding(.bottom, IMTheme.Spacing.xxl)
+            }
         }
-        return "\(date) · \(events)"
+    }
+
+    /// The held day's heading over its events, on a solid card.
+    private func peek(_ day: Date) -> some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+            Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day()))
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+            let dayEvents = events(on: day)
+            if dayEvents.isEmpty {
+                Text("Nothing scheduled")
+                    .font(.subheadline)
+                    .foregroundStyle(IMTheme.Text.secondary)
+            } else {
+                ForEach(dayEvents, id: \.self) { event in
+                    Text(event)
+                        .font(.subheadline)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(IMTheme.Spacing.lg)
+        .imCard(padding: EdgeInsets())
+    }
+
+    private func events(on day: Date) -> [String] {
+        schedule[Calendar.current.component(.day, from: day)] ?? []
     }
 }
 

@@ -59,12 +59,14 @@ struct PageHeaderPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
                 }
-                Example("On a bar-less screen") {
-                    // The demo screen starts below the launcher's Close Demo
-                    // button.
-                    OverlayDemoLauncher {
-                        ReadingListScreen()
-                            .safeAreaPadding(.top, 44)
+                if !LaunchOptions.hidesLaunchers {
+                    Example("On a bar-less screen") {
+                        // The demo screen starts below the launcher's Close Demo
+                        // button.
+                        OverlayDemoLauncher {
+                            ReadingListScreen()
+                                .safeAreaPadding(.top, 44)
+                        }
                     }
                 }
             }

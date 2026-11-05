@@ -75,9 +75,11 @@ struct ActionGridPage: View {
                 }
             }
 
-            ExampleGroup("Composition") {
-                Example("In an actions overlay") {
-                    OverlayDemoLauncher { NotesScreen() }
+            if !LaunchOptions.hidesLaunchers {
+                ExampleGroup("Composition") {
+                    Example("In an actions overlay") {
+                        OverlayDemoLauncher { NotesScreen() }
+                    }
                 }
             }
         }
