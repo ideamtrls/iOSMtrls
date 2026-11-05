@@ -85,6 +85,8 @@ public struct IMSection<Content: View>: View {
         self.content = content()
     }
 
+    @Environment(\.imSectionTextForeground) private var sectionTextForeground
+
     public var body: some View {
         VStack(alignment: .leading, spacing: tokens.spacing.md) {
             IMSectionHeader(title)
@@ -95,7 +97,7 @@ public struct IMSection<Content: View>: View {
             if let footer {
                 Text(footer)
                     .font(.footnote)
-                    .foregroundStyle(IMTheme.Text.secondary)
+                    .foregroundStyle(sectionTextForeground ?? IMTheme.Text.secondary)
                     .padding(.horizontal, inset ? tokens.spacing.lg : 0)
             }
         }

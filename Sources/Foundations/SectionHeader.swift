@@ -25,6 +25,8 @@ public struct IMSectionHeader<Content: View>: View {
     /// Caller-supplied label content rendered inside the header treatment.
     @ViewBuilder public let content: Content
 
+    @Environment(\.imSectionTextForeground) private var foreground
+
     /// Creates a section header with fully custom content. The
     /// `typography.sectionHeader` font, `IMTheme.Text.secondary` foreground,
     /// and `.imElevation(.text)` shadow are applied by the generic body; the
@@ -34,7 +36,23 @@ public struct IMSectionHeader<Content: View>: View {
     }
 
     public var body: some View {
-        content.imHeaderTreatment(\.sectionHeader, foreground: IMTheme.Text.secondary)
+        content.imHeaderTreatment(\.sectionHeader, foreground: foreground ?? IMTheme.Text.secondary)
+    }
+}
+
+extension EnvironmentValues {
+    /// The color of section headers and `IMSection` footers; `nil` keeps
+    /// `IMTheme.Text.secondary`.
+    @Entry public var imSectionTextForeground: Color? = nil
+}
+
+extension View {
+    /// Sets the color of the section headers and `IMSection` footers inside
+    /// this view. Use `IMTheme.Text.primary` where they sit directly on a sharp
+    /// picture, whose light and dark patches leave the default secondary text
+    /// too faint.
+    public func imSectionTextForeground(_ color: Color) -> some View {
+        environment(\.imSectionTextForeground, color)
     }
 }
 

@@ -65,7 +65,7 @@ private struct ShopProductPage: View {
                     .foregroundStyle(IMTheme.Text.primary)
                 Text(priceLine)
                     .font(.title3.monospacedDigit())
-                    .foregroundStyle(IMTheme.Text.secondary)
+                    .foregroundStyle(IMTheme.Text.primary)
             }
         }
     }

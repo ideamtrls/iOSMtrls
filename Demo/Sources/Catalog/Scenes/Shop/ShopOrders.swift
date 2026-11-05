@@ -78,7 +78,7 @@ struct ShopOrderPanel: View {
                     HStack {
                         Text("Placed \(order.longDate)")
                             .font(.subheadline)
-                            .foregroundStyle(IMTheme.Text.secondary)
+                            .foregroundStyle(IMTheme.Text.primary)
                         Spacer()
                         IMTag(status.title, tint: status.tint)
                     }

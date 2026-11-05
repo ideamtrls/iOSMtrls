@@ -20,7 +20,7 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 - **Everything else on a page is one or the other.** An app picks solid or frosted for its cards, tabs and page buttons, and doesn't mix them.
 - **It needs rows.** A screen built as a grid has no rows to carry color and doesn't use this pattern.
 - **An app can use one branded backdrop instead.** Social puts the same gradient behind every screen, so it always looks like itself. The solid-control rule still applies.
-- **A picture as a whole app's background** goes through `.imPageBackdrop()`, which is lighter in light mode and darker in dark mode, with adjustable blur and washes. Text on it uses `Text.primary`. Calendar and Photos use the default heavy blur, so a picture reads as its colors; Shop lowers it so its beans read as beans.
+- **A picture as a whole app's background** goes through `.imPageBackdrop()`, which is lighter in light mode and darker in dark mode, with adjustable blur and washes. Text on it uses `Text.primary`; `.imSectionTextForeground` sets that for section headers and footers on a sharp picture. Calendar and Photos use the default heavy blur, so a picture reads as its colors; Shop lowers it so its beans read as beans.
 - **Rows go inside a card** on these views. Full-width flat rows would cut the color into strips.
 - **Views with no pictures of their own still get color.** Decoration is not a substitute: use real pictures, never drawn shapes.
 - **Text is white art text** (`imArtText()`) on darkened pictures.
