@@ -19,8 +19,6 @@ struct StepperPage: View {
         } card: {
             PreviewStepper()
                 .imCard()
-        } playground: {
-            StepperPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair("Titled") {
@@ -162,34 +160,4 @@ private struct IconLabelStepper: View {
         }
         .imCard()
     }
-}
-
-/// Step and upper bound, live.
-private struct StepperPlayground: View {
-    @State private var step = Step.one
-    @State private var upper = Upper.twelve
-    @State private var value = 2
-
-    var body: some View {
-        Playground {
-            IMStepper("Guests", value: $value, in: 0...upper.rawValue, step: step.rawValue)
-                .imCard()
-        } controls: {
-            PlaygroundRow("Step") {
-                IMSegmentedControl(
-                    selection: $step,
-                    options: Step.allCases.map { .init(label: "\($0.rawValue)", value: $0) }
-                )
-            }
-            PlaygroundRow("Maximum") {
-                IMSegmentedControl(
-                    selection: $upper,
-                    options: Upper.allCases.map { .init(label: "\($0.rawValue)", value: $0) }
-                )
-            }
-        }
-    }
-
-    enum Step: Int, CaseIterable { case one = 1, two = 2, five = 5 }
-    enum Upper: Int, CaseIterable { case six = 6, twelve = 12, thirty = 30 }
 }

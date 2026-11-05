@@ -15,8 +15,6 @@ struct BannerPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             OverlayDemoLauncher("Open Banner Demo") { ProfileScreen() }
-        } playground: {
-            BannerPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Info") {
@@ -220,91 +218,3 @@ private struct SuggestionScreen: View {
     }
 }
 
-// MARK: - Playground
-
-/// Style, title, message, and duration, live. The launched screen and the
-/// generated code are built from the same values.
-private struct BannerPlayground: View {
-    @State private var style = Style.info
-    @State private var title = "Sync Complete"
-    @State private var hasMessage = true
-    @State private var seconds = 4
-
-    var body: some View {
-        Playground {
-            OverlayDemoLauncher {
-                PlaygroundScreen(
-                    title: title,
-                    message: hasMessage ? Self.message : nil,
-                    style: style.value,
-                    duration: .seconds(seconds)
-                )
-            }
-        } controls: {
-            IMMenuPicker("Style", selection: $style, options: Style.allCases, display: \.title)
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Title")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $title, placeholder: "Banner title", autocapitalization: .words)
-            }
-            Toggle("Message", isOn: $hasMessage)
-                .toggleStyle(.imRow)
-            IMStepper("Duration (seconds)", value: $seconds, in: 1...10)
-        }
-    }
-
-    private static let message = "All your changes are up to date."
-
-    private func trailingComma(_ more: Bool) -> String { more ? "," : "" }
-
-    /// The generated code's screen, live.
-    private struct PlaygroundScreen: View {
-        let title: String
-        let message: String?
-        let style: IMBanner.Style
-        let duration: Duration
-
-        @State private var banner: IMBanner.Item?
-
-        var body: some View {
-            Button("Show Banner") {
-                banner = IMBanner.Item(title: title, message: message, style: style, duration: duration)
-            }
-            .buttonStyle(.imPrimary)
-            .padding(IMTheme.Spacing.lg)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .imBanner(item: $banner)
-        }
-    }
-
-    enum Style: CaseIterable {
-        case info, success, warning, destructive
-
-        var title: String {
-            switch self {
-            case .info: "Info"
-            case .success: "Success"
-            case .warning: "Warning"
-            case .destructive: "Destructive"
-            }
-        }
-
-        var accessor: String {
-            switch self {
-            case .info: "info"
-            case .success: "success"
-            case .warning: "warning"
-            case .destructive: "destructive"
-            }
-        }
-
-        var value: IMBanner.Style {
-            switch self {
-            case .info: .info
-            case .success: .success
-            case .warning: .warning
-            case .destructive: .destructive
-            }
-        }
-    }
-}

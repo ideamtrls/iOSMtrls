@@ -22,8 +22,6 @@ struct BadgePage: View {
             PreviewBadges()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .imCard(padding: .imBlock)
-        } playground: {
-            BadgePlayground()
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Dot") {
@@ -195,49 +193,5 @@ private struct PreviewBadges: View {
     private var bell: some View {
         Image(systemName: "bell")
             .font(.title)
-    }
-}
-
-/// Dot or count, the count itself, and tint, live.
-private struct BadgePlayground: View {
-    @State private var kind = Kind.count
-    @State private var count = 5
-    @State private var usesInfoTint = false
-
-    var body: some View {
-        Playground {
-            host
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .imCard(padding: .imBlock)
-        } controls: {
-            PlaygroundRow("Kind") {
-                IMSegmentedControl(
-                    selection: $kind,
-                    options: Kind.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            if kind == .count {
-                IMStepper("Count", value: $count, in: 0...120)
-            }
-            Toggle("Info tint", isOn: $usesInfoTint)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    @ViewBuilder
-    private var host: some View {
-        let tint: Color? = usesInfoTint ? IMTheme.Semantic.info : nil
-        switch kind {
-        case .dot:
-            Image(systemName: "bell").font(.largeTitle).imBadge(tint: tint)
-        case .count:
-            Image(systemName: "bell").font(.largeTitle).imBadge(count: count, tint: tint)
-        }
-    }
-
-    enum Kind: CaseIterable {
-        case dot, count
-
-        var title: String { self == .dot ? "Dot" : "Count" }
     }
 }

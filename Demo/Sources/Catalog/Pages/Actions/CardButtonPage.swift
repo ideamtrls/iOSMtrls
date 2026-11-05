@@ -23,8 +23,6 @@ struct CardButtonPage: View {
                 .padding(IMTheme.Spacing.lg)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .imCard()
-        } playground: {
-            CardButtonPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Icon with count") {
@@ -277,64 +275,5 @@ private struct CardRow: View {
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .imCard()
-    }
-}
-
-/// Count, active, and tint, live.
-private struct CardButtonPlayground: View {
-    @State private var showsCount = true
-    @State private var isActive = false
-    @State private var tint = Tint.info
-
-    var body: some View {
-        Playground {
-            IMCardButton(
-                systemImage: "heart.fill",
-                label: showsCount ? "48" : nil,
-                active: isActive,
-                activeTint: tint.color,
-                accessibilityLabel: "Like",
-                action: like
-            )
-            .padding(IMTheme.Spacing.lg)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .imCard()
-        } controls: {
-            Toggle("Count", isOn: $showsCount)
-                .toggleStyle(.imRow)
-            Toggle("Active", isOn: $isActive)
-                .toggleStyle(.imRow)
-            PlaygroundRow("Active tint") {
-                IMSegmentedControl(
-                    selection: $tint,
-                    options: Tint.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-    }
-
-    enum Tint: CaseIterable {
-        case info, destructive
-
-        var title: String {
-            switch self {
-            case .info: "Info"
-            case .destructive: "Destructive"
-            }
-        }
-
-        var color: Color {
-            switch self {
-            case .info: IMTheme.Semantic.info
-            case .destructive: IMTheme.destructive
-            }
-        }
-
-        var accessor: String {
-            switch self {
-            case .info: "IMTheme.Semantic.info"
-            case .destructive: "IMTheme.destructive"
-            }
-        }
     }
 }

@@ -15,8 +15,6 @@ struct PausedBackdropPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             PausedPreview(scrim: .modal, blurRadius: IMTheme.Overlay.blurRadius)
-        } playground: {
-            PausedBackdropPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Modal scrim") {
@@ -105,7 +103,7 @@ private struct CrossfadingBackdrop: View {
     }
 }
 
-/// Preview and playground share this view.
+/// The preview view.
 private struct PausedPreview: View {
     let scrim: IMPausedScrim
     let blurRadius: CGFloat
@@ -123,29 +121,6 @@ private struct PausedPreview: View {
         }
         .frame(height: 180)
         .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
-    }
-}
-
-/// Scrim and blur radius, live.
-private struct PausedBackdropPlayground: View {
-    @State private var scrim = IMPausedScrim.modal
-    @State private var blurRadius = IMTheme.Overlay.blurRadius
-
-    var body: some View {
-        Playground {
-            PausedPreview(scrim: scrim, blurRadius: blurRadius)
-        } controls: {
-            PlaygroundRow("Scrim") {
-                IMSegmentedControl(
-                    selection: $scrim,
-                    options: [
-                        .init(label: "Modal", value: IMPausedScrim.modal),
-                        .init(label: "Page", value: IMPausedScrim.page),
-                    ]
-                )
-            }
-            IMSlider(value: $blurRadius.asDouble, in: 0...60, label: "Blur radius")
-        }
     }
 }
 

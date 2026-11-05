@@ -16,8 +16,6 @@ struct PageHeaderPage: View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             IMPageHeader("Library")
                 .foundationsStrip()
-        } playground: {
-            PageHeaderPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Title string", layout: .fullBleed) {
@@ -103,34 +101,5 @@ private struct ReadingListScreen: View {
         // The header scrolls away with the rows, so there is no bar above
         // them: soften what scrolls under the status bar.
         .imStatusBarEdge()
-    }
-}
-
-/// Title and an optional leading symbol, live.
-private struct PageHeaderPlayground: View {
-    @State private var title = "Library"
-    @State private var showsIcon = false
-
-    var body: some View {
-        Playground(layout: .fullBleed) {
-            Group {
-                if showsIcon {
-                    IMPageHeader {
-                        Label(title, systemImage: "books.vertical")
-                    }
-                } else {
-                    IMPageHeader(title)
-                }
-            }
-            .foundationsStrip()
-        } controls: {
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Title")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $title, placeholder: "Title", autocapitalization: .words)
-            }
-            Toggle("Leading symbol", isOn: $showsIcon)
-                .toggleStyle(.imRow)
-        }
     }
 }

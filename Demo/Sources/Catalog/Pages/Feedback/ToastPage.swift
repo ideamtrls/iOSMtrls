@@ -15,8 +15,6 @@ struct ToastPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             OverlayDemoLauncher("Open Toast Demo") { ShareScreen() }
-        } playground: {
-            ToastPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Text only") {
@@ -165,91 +163,3 @@ private struct ReaderScreen: View {
     }
 }
 
-// MARK: - Playground
-
-/// Anchor, text, icon, and duration, live. The launched screen and the
-/// generated code are built from the same values.
-private struct ToastPlayground: View {
-    @State private var choice = Choice.center
-    @State private var text = "Link copied"
-    @State private var hasIcon = true
-    @State private var seconds = 2
-
-    var body: some View {
-        Playground {
-            OverlayDemoLauncher {
-                PlaygroundScreen(
-                    text: text,
-                    systemImage: hasIcon ? "link" : nil,
-                    duration: .seconds(seconds),
-                    anchor: choice.value
-                )
-            }
-        } controls: {
-            PlaygroundRow("Anchor") {
-                IMSegmentedControl(
-                    selection: $choice,
-                    options: Choice.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Text")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $text, placeholder: "Toast text", autocapitalization: .sentences)
-            }
-            Toggle("Icon", isOn: $hasIcon)
-                .toggleStyle(.imRow)
-            IMStepper("Duration (seconds)", value: $seconds, in: 1...10)
-        }
-    }
-
-    private func trailingComma(_ more: Bool) -> String { more ? "," : "" }
-
-    /// The generated code's screen, live.
-    private struct PlaygroundScreen: View {
-        let text: String
-        let systemImage: String?
-        let duration: Duration
-        let anchor: IMToast.Anchor
-
-        @State private var toast: IMToast.Item?
-
-        var body: some View {
-            Button("Show Toast") {
-                toast = IMToast.Item(text: text, systemImage: systemImage, duration: duration)
-            }
-            .buttonStyle(.imPrimary)
-            .padding(IMTheme.Spacing.lg)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .imToast(item: $toast, anchor: anchor)
-        }
-    }
-
-    enum Choice: CaseIterable {
-        case leading, center, trailing
-
-        var title: String {
-            switch self {
-            case .leading: "Leading"
-            case .center: "Center"
-            case .trailing: "Trailing"
-            }
-        }
-
-        var accessor: String {
-            switch self {
-            case .leading: "leading"
-            case .center: "center"
-            case .trailing: "trailing"
-            }
-        }
-
-        var value: IMToast.Anchor {
-            switch self {
-            case .leading: .leading
-            case .center: .center
-            case .trailing: .trailing
-            }
-        }
-    }
-}

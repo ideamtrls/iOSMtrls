@@ -15,8 +15,6 @@ struct ChipGroupPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             GenreChips()
-        } playground: {
-            ChipGroupPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Custom label") { MoodChips() }
@@ -158,37 +156,4 @@ private struct FilterCard: View {
         .padding(IMTheme.Spacing.lg)
         .imCard()
     }
-}
-
-/// Label style, spacing, and chip count, live.
-private struct ChipGroupPlayground: View {
-    @State private var showsIcons = false
-    @State private var wideSpacing = false
-    @State private var count = 6
-    @State private var picked: Set<Int> = [2, 4]
-
-    private var shown: [Genre] { Array(genres.prefix(count)) }
-
-    var body: some View {
-        Playground {
-            Group {
-                if showsIcons {
-                    IMChipGroup(shown, selection: $picked, spacing: spacing) { genre in
-                        Label(genre.name, systemImage: "music.note")
-                    }
-                } else {
-                    IMChipGroup(shown, label: \.name, selection: $picked, spacing: spacing)
-                }
-            }
-        } controls: {
-            IMStepper("Chips", value: $count, in: 2...8)
-            Toggle("Icon labels", isOn: $showsIcons)
-                .toggleStyle(.imRow)
-            Toggle("Wide spacing", isOn: $wideSpacing)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    private var spacing: CGFloat? { wideSpacing ? IMTheme.Spacing.lg : nil }
-    private var spacingArgument: String { wideSpacing ? ", spacing: IMTheme.Spacing.lg" : "" }
 }

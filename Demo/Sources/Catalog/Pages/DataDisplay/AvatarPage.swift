@@ -22,8 +22,6 @@ struct AvatarPage: View {
             PreviewAvatars()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .imCard(padding: .imBlock)
-        } playground: {
-            AvatarPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Photo") {
@@ -188,115 +186,6 @@ private struct PreviewAvatars: View {
             IMAvatar(url: photoURL(seed: "ada"), name: "Ada Lovelace", size: .lg)
             IMAvatar(url: nil, name: "Grace Hopper", size: .lg)
             IMAvatar(url: nil, name: "Alan Turing", size: .lg)
-        }
-    }
-}
-
-/// Photo or initials, size, shape, and name, live.
-private struct AvatarPlayground: View {
-    @State private var source = Source.initials
-    @State private var size = Size.lg
-    @State private var shape = Shape.circle
-    @State private var name = "Ada Lovelace"
-
-    var body: some View {
-        Playground {
-            IMAvatar(
-                url: source == .photo ? photoURL(seed: "ada") : nil,
-                name: name.isEmpty ? nil : name,
-                size: size.value,
-                shape: shape.value
-            )
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .imCard(padding: .imBlock)
-        } controls: {
-            PlaygroundRow("Source") {
-                IMSegmentedControl(
-                    selection: $source,
-                    options: Source.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            PlaygroundRow("Size") {
-                IMSegmentedControl(
-                    selection: $size,
-                    options: Size.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            PlaygroundRow("Shape") {
-                IMSegmentedControl(
-                    selection: $shape,
-                    options: Shape.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Name")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $name, placeholder: "Full name", autocapitalization: .words)
-            }
-        }
-    }
-
-    enum Source: CaseIterable {
-        case initials, photo
-
-        var title: String { self == .photo ? "Photo" : "Initials" }
-    }
-
-    enum Size: CaseIterable {
-        case lg, md, sm
-
-        var title: String {
-            switch self {
-            case .lg: "Large"
-            case .md: "Medium"
-            case .sm: "Small"
-            }
-        }
-
-        var value: IMAvatar.Size {
-            switch self {
-            case .lg: .lg
-            case .md: .md
-            case .sm: .sm
-            }
-        }
-
-        /// `nil` at the default (`.md`).
-        var argument: String? {
-            switch self {
-            case .lg: "size: .lg"
-            case .md: nil
-            case .sm: "size: .sm"
-            }
-        }
-    }
-
-    enum Shape: CaseIterable {
-        case circle, small, medium
-
-        var title: String {
-            switch self {
-            case .circle: "Circle"
-            case .small: "Square S"
-            case .medium: "Square M"
-            }
-        }
-
-        var value: IMAvatar.Shape {
-            switch self {
-            case .circle: .circle
-            case .small: .square(cornerRadius: IMTheme.Radius.sm)
-            case .medium: .square(cornerRadius: IMTheme.Radius.md)
-            }
-        }
-
-        /// `nil` at the default (`.circle`).
-        var argument: String? {
-            switch self {
-            case .circle: nil
-            case .small: "shape: .square(cornerRadius: IMTheme.Radius.sm)"
-            case .medium: "shape: .square(cornerRadius: IMTheme.Radius.md)"
-            }
         }
     }
 }

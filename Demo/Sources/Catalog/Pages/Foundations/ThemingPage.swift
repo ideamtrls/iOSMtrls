@@ -25,8 +25,6 @@ struct ThemingPage: View {
                             $0.spacing.sm = 16
                         }
             }
-        } playground: {
-            ThemingPlayground()
         } examples: {
             ExampleGroup("Overrides") {
                 Example("One token") {
@@ -151,98 +149,3 @@ private struct BrandedScene: View {
     }
 }
 
-// MARK: - Playground
-
-/// Info tint, large radius, and chip spacing, live.
-private struct ThemingPlayground: View {
-    @State private var tint = Tint.blue
-    @State private var radius = RadiusChoice.standard
-    @State private var spacing = SpacingChoice.standard
-
-    var body: some View {
-        Playground {
-            TokenSpecimen()
-                .imTokens {
-                    $0.semantic.info = tint.color
-                    $0.radius.lg = radius.value
-                    $0.spacing.sm = spacing.value
-                }
-        } controls: {
-            IMMenuPicker("Info tint", selection: $tint, options: Tint.allCases, display: \.title)
-            PlaygroundRow("Card radius") {
-                IMSegmentedControl(
-                    selection: $radius,
-                    options: RadiusChoice.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            PlaygroundRow("Chip gap") {
-                IMSegmentedControl(
-                    selection: $spacing,
-                    options: SpacingChoice.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-    }
-
-    enum Tint: CaseIterable {
-        case blue, teal, purple, orange
-
-        var title: String {
-            switch self {
-            case .blue: "Blue (standard)"
-            case .teal: "Teal"
-            case .purple: "Purple"
-            case .orange: "Orange"
-            }
-        }
-
-        var color: Color {
-            switch self {
-            case .blue: IMTheme.Semantic.info
-            case .teal: .teal
-            case .purple: .purple
-            case .orange: .orange
-            }
-        }
-    }
-
-    enum RadiusChoice: CaseIterable {
-        case sharp, standard, round
-
-        var title: String {
-            switch self {
-            case .sharp: "4"
-            case .standard: "16"
-            case .round: "28"
-            }
-        }
-
-        var value: CGFloat {
-            switch self {
-            case .sharp: 4
-            case .standard: IMTheme.Radius.lg
-            case .round: 28
-            }
-        }
-    }
-
-    enum SpacingChoice: CaseIterable {
-        case standard, wide, wider
-
-        var title: String {
-            switch self {
-            case .standard: "8"
-            case .wide: "16"
-            case .wider: "24"
-            }
-        }
-
-        var value: CGFloat {
-            switch self {
-            case .standard: IMTheme.Spacing.sm
-            case .wide: 16
-            case .wider: 24
-            }
-        }
-    }
-}

@@ -23,8 +23,6 @@ struct IconButtonPage: View {
                 .padding(IMTheme.Spacing.lg)
                 .frame(maxWidth: .infinity)
                 .imCard()
-        } playground: {
-            IconButtonPlayground()
         } examples: {
             ExampleGroup("Sizes") {
                 ExamplePair("Large, medium, small") {
@@ -299,99 +297,5 @@ private struct CardTransport: View {
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity)
         .imCard()
-    }
-}
-
-/// Size, active, disabled, and badge, live.
-private struct IconButtonPlayground: View {
-    @State private var size = Size.medium
-    @State private var isActive = true
-    @State private var isDisabled = false
-    @State private var badge = Badge.none
-
-    var body: some View {
-        Playground {
-            IMIconButton(
-                systemImage: "bell",
-                size: size.value,
-                active: isActive,
-                badge: badge.content,
-                badgeTint: IMTheme.destructive,
-                accessibilityLabel: "Notifications",
-                action: openNotifications
-            )
-            .disabled(isDisabled)
-            .padding(IMTheme.Spacing.lg)
-            .frame(maxWidth: .infinity)
-            .imCard()
-        } controls: {
-            PlaygroundRow("Size") {
-                IMSegmentedControl(
-                    selection: $size,
-                    options: Size.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            IMMenuPicker("Badge", selection: $badge, options: Badge.allCases, display: \.title)
-            Toggle("Active", isOn: $isActive)
-                .toggleStyle(.imRow)
-            Toggle("Disabled", isOn: $isDisabled)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    enum Size: CaseIterable {
-        case large, medium, small
-
-        var title: String {
-            switch self {
-            case .large: "Large"
-            case .medium: "Medium"
-            case .small: "Small"
-            }
-        }
-
-        var accessor: String {
-            switch self {
-            case .large: "large"
-            case .medium: "medium"
-            case .small: "small"
-            }
-        }
-
-        var value: IMIconButtonSize {
-            switch self {
-            case .large: .large
-            case .medium: .medium
-            case .small: .small
-            }
-        }
-    }
-
-    enum Badge: CaseIterable {
-        case none, dot, count
-
-        var title: String {
-            switch self {
-            case .none: "None"
-            case .dot: "Dot"
-            case .count: "Count"
-            }
-        }
-
-        var content: IMBadge.Content? {
-            switch self {
-            case .none: nil
-            case .dot: .dot
-            case .count: .count(3)
-            }
-        }
-
-        var argument: String? {
-            switch self {
-            case .none: nil
-            case .dot: ".dot"
-            case .count: ".count(3)"
-            }
-        }
     }
 }

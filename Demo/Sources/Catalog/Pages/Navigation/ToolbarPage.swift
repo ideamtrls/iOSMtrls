@@ -20,8 +20,6 @@ struct ToolbarPage: View {
                 IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose", action: compose)
             }
             .background(IMTheme.Surface.primary)
-        } playground: {
-            ToolbarPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Title with both edges", layout: .fullBleed) {
@@ -117,36 +115,3 @@ private func openMenu() {}
 private func compose() {}
 private func goBack() {}
 private func search() {}
-
-/// Title and edge clusters, live.
-private struct ToolbarPlayground: View {
-    @State private var hasTitle = true
-    @State private var hasLeading = true
-    @State private var hasTrailing = true
-
-    var body: some View {
-        Playground(layout: .fullBleed) {
-            toolbar
-                .frame(minHeight: 56)
-                .background(IMTheme.Surface.primary)
-        } controls: {
-            Toggle("Title", isOn: $hasTitle)
-                .toggleStyle(.imRow)
-            Toggle("Leading button", isOn: $hasLeading)
-                .toggleStyle(.imRow)
-            Toggle("Trailing button", isOn: $hasTrailing)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    @ViewBuilder
-    private var toolbar: some View {
-        let menu = IMToolbarButton(systemImage: "line.3.horizontal", accessibilityLabel: "Menu", action: openMenu)
-        let write = IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose", action: compose)
-        IMToolbar(
-            leading: { if hasLeading { menu } },
-            trailing: { if hasTrailing { write } },
-            center: { if hasTitle { Text("Inbox").font(.headline).foregroundStyle(IMTheme.Text.primary) } }
-        )
-    }
-}

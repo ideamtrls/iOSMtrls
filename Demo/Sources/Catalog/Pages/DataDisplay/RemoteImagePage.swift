@@ -22,8 +22,6 @@ struct RemoteImagePage: View {
             PreviewRemoteImage()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .imCard(padding: .imBlock)
-        } playground: {
-            RemoteImagePlayground()
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Loaded image") {
@@ -251,39 +249,6 @@ struct RemoteImagePage: View {
 }
 
 private let mountainURL = URL(string: "https://picsum.photos/seed/mountain/400")
-
-/// Source, square or full-width, size, corner radius, and content mode, live.
-private struct RemoteImagePlayground: View {
-    @State private var loadsImage = true
-    @State private var fillsWidth = false
-    @State private var size = 140
-    @State private var rounded = true
-    @State private var fits = false
-
-    var body: some View {
-        Playground {
-            IMRemoteImage(
-                url: loadsImage ? mountainURL : nil,
-                size: fillsWidth ? nil : CGFloat(size),
-                cornerRadius: rounded ? IMTheme.Radius.lg : nil,
-                contentMode: fits ? .fit : .fill
-            )
-            .frame(height: fillsWidth ? CGFloat(size) : nil)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .imCard(padding: .imBlock)
-        } controls: {
-            Toggle("Load image", isOn: $loadsImage)
-                .toggleStyle(.imRow)
-            Toggle("Fill the width", isOn: $fillsWidth)
-                .toggleStyle(.imRow)
-            Toggle("Large corner radius", isOn: $rounded)
-                .toggleStyle(.imRow)
-            Toggle("Fit", isOn: $fits)
-                .toggleStyle(.imRow)
-            IMStepper(fillsWidth ? "Height" : "Size", value: $size, in: 60...200, step: 20)
-        }
-    }
-}
 
 private struct PreviewRemoteImage: View {
     var body: some View {

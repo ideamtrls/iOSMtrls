@@ -189,7 +189,7 @@ private struct ExampleBody<Content: View>: View {
     }
 }
 
-/// Where a demo — the Preview, the Playground's preview, an example's live
+/// Where a demo — the Preview, an example's live
 /// content — sits on the page. There is never a box around it: a demo
 /// either floats on the page background within the page gutters, or runs
 /// edge to edge as a flat region.
@@ -284,6 +284,6 @@ extension View {
 extension EnvironmentValues {
     /// What `-catalogPresent` matches for the demos in this subtree: the
     /// enclosing example's title, else the enclosing section's lowercased
-    /// title (`preview`, `playground`, a group).
+    /// title (`preview`, a group).
     @Entry var catalogTarget = ""
 }

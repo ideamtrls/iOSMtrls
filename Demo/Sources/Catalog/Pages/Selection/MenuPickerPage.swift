@@ -19,8 +19,6 @@ struct MenuPickerPage: View {
         } card: {
             SortRow()
                 .imCard()
-        } playground: {
-            MenuPickerPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair("Custom label") {
@@ -191,43 +189,6 @@ private struct CardSection: View {
             )
         }
         .imCard()
-    }
-}
-
-/// Option count and label style, live.
-private struct MenuPickerPlayground: View {
-    @State private var optionCount = 3
-    @State private var showsIcon = false
-    @State private var selection = "Newest"
-
-    private static let all = ["Newest", "Oldest", "A–Z", "Most Played", "Recently Added"]
-
-    private var options: [String] { Array(Self.all.prefix(optionCount)) }
-
-    var body: some View {
-        Playground {
-            Group {
-                if showsIcon {
-                    IMMenuPicker(
-                        selection: $selection,
-                        options: options,
-                        display: { $0 }
-                    ) {
-                        Label("Sort by", systemImage: "arrow.up.arrow.down")
-                    }
-                } else {
-                    IMMenuPicker("Sort by", selection: $selection, options: options, display: { $0 })
-                }
-            }
-            .imCard()
-            .onChange(of: optionCount) {
-                if !options.contains(selection) { selection = options[0] }
-            }
-        } controls: {
-            IMStepper("Options", value: $optionCount, in: 2...5)
-            Toggle("Icon label", isOn: $showsIcon)
-                .toggleStyle(.imRow)
-        }
     }
 }
 

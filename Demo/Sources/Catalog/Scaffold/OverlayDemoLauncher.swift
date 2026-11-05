@@ -32,7 +32,7 @@ import iOSMtrls
 /// uses — so it never sits on top of the overlay being shown. Each
 /// presentation starts the screen with fresh state.
 ///
-/// `-catalogPresent <example title>` (or `preview` / `playground`) opens the
+/// `-catalogPresent <example title>` (or `preview`) opens the
 /// matching launcher's screen on launch.
 struct OverlayDemoLauncher<Screen: View>: View {
     private let title: String
@@ -70,7 +70,7 @@ struct OverlayDemoLauncher<Screen: View>: View {
 extension View {
     /// Debug hook for screenshots: sets `isPresented` to `true` shortly after
     /// this view appears when `-catalogPresent` names its example (or its
-    /// section — `preview`, `playground`). At most one demo per launch.
+    /// section — `preview`). At most one demo per launch.
     ///
     /// For catalog-owned demo views (`OverlayDemoLauncher`, a page's preview
     /// scene).

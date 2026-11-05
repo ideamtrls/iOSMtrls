@@ -18,8 +18,6 @@ struct FloatingActionButtonPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fill) {
             HubStage(alignment: .center, bottomInset: 0, isDisabled: false)
-        } playground: {
-            FloatingActionButtonPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 // The hub fills the scene it's attached to, so each example
@@ -90,7 +88,7 @@ private struct SceneFrame<Content: View>: View {
     }
 }
 
-/// The preview and playground scene, driven by the playground's options.
+/// The preview scene.
 private struct HubStage: View {
     let alignment: HorizontalAlignment
     let bottomInset: CGFloat
@@ -136,7 +134,7 @@ private struct HubStage: View {
             }
             .disabled(isDisabled)
         }
-        // `-catalogPresent preview` (or `playground`) opens the menu.
+        // `-catalogPresent preview` opens the menu.
         .catalogAutoPresent($showsMenu)
     }
 }
@@ -277,61 +275,3 @@ private struct LoadingScreen: View {
     }
 }
 
-// MARK: - Playground
-
-/// Alignment, bottom inset, and disabled, live on the hub.
-private struct FloatingActionButtonPlayground: View {
-    @State private var alignment = Placement.center
-    @State private var liftsAboveToolbar = false
-    @State private var isDisabled = false
-
-    var body: some View {
-        Playground(layout: .fill) {
-            HubStage(
-                alignment: alignment.value,
-                bottomInset: liftsAboveToolbar ? 72 : 0,
-                isDisabled: isDisabled
-            )
-            .id(alignment)
-        } controls: {
-            PlaygroundRow("Alignment") {
-                IMSegmentedControl(
-                    selection: $alignment,
-                    options: Placement.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            Toggle("Bottom inset", isOn: $liftsAboveToolbar)
-                .toggleStyle(.imRow)
-            Toggle("Disabled", isOn: $isDisabled)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    enum Placement: CaseIterable {
-        case leading, center, trailing
-
-        var title: String {
-            switch self {
-            case .leading: "Leading"
-            case .center: "Center"
-            case .trailing: "Trailing"
-            }
-        }
-
-        var accessor: String {
-            switch self {
-            case .leading: "leading"
-            case .center: "center"
-            case .trailing: "trailing"
-            }
-        }
-
-        var value: HorizontalAlignment {
-            switch self {
-            case .leading: .leading
-            case .center: .center
-            case .trailing: .trailing
-            }
-        }
-    }
-}

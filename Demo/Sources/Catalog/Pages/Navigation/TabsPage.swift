@@ -19,8 +19,6 @@ struct TabsPage: View {
         } card: {
             PreviewTabs()
                 .imCard()
-        } playground: {
-            TabsPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair {
@@ -202,87 +200,6 @@ private struct ConditionalTabs: View {
         .onChange(of: showsDrafts) {
             if !showsDrafts && selection == "drafts" {
                 selection = "posts"
-            }
-        }
-    }
-}
-
-/// Tab count and label style, live.
-private struct TabsPlayground: View {
-    @State private var labels = Labels.text
-    @State private var tabCount = 3
-    @State private var selection = "overview"
-
-    var body: some View {
-        Playground {
-            IMTabs(selection: $selection) {
-                for tab in visibleTabs {
-                    switch labels {
-                    case .text:
-                        IMTab(id: tab.id, label: tab.title) { pane(tab.title) }
-                    case .icons:
-                        IMTab(id: tab.id) { pane(tab.title) } label: { icon(tab.title, tab.symbol) }
-                    }
-                }
-            }
-            .frame(height: 110)
-            .imCard()
-        } controls: {
-            PlaygroundRow("Tabs") {
-                IMSegmentedControl(
-                    selection: $tabCount,
-                    options: [2, 3, 4].map { .init(label: "\($0)", value: $0) }
-                )
-            }
-            PlaygroundRow("Labels") {
-                IMSegmentedControl(
-                    selection: $labels,
-                    options: Labels.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-        // Dropping the selected tab: fall back to the first one.
-        .onChange(of: tabCount) {
-            if !visibleTabs.contains(where: { $0.id == selection }) {
-                selection = Self.allTabs[0].id
-            }
-        }
-    }
-
-    private var visibleTabs: ArraySlice<PlaygroundTab> {
-        Self.allTabs.prefix(tabCount)
-    }
-
-    private static let allTabs = [
-        PlaygroundTab(id: "overview", title: "Overview", symbol: "house"),
-        PlaygroundTab(id: "activity", title: "Activity", symbol: "bolt"),
-        PlaygroundTab(id: "files", title: "Files", symbol: "folder"),
-        PlaygroundTab(id: "members", title: "Members", symbol: "person.2"),
-    ]
-
-    private func pane(_ title: String) -> some View {
-        Text(title)
-            .padding(IMTheme.Spacing.lg)
-    }
-
-    private func icon(_ title: String, _ symbol: String) -> some View {
-        Label(title, systemImage: symbol)
-            .font(.subheadline.weight(.semibold))
-    }
-
-    struct PlaygroundTab {
-        let id: String
-        let title: String
-        let symbol: String
-    }
-
-    enum Labels: CaseIterable {
-        case text, icons
-
-        var title: String {
-            switch self {
-            case .text: "Text"
-            case .icons: "Icons"
             }
         }
     }

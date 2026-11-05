@@ -19,8 +19,6 @@ struct TextEditorPage: View {
         } card: {
             PreviewEditor()
                 .imCard()
-        } playground: {
-            TextEditorPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair {
@@ -126,55 +124,5 @@ private struct LabeledEditor: View {
             IMTextEditor(text: $notes, placeholder: "Anything the team should know")
                 .imCard()
         }
-    }
-}
-
-/// Placeholder and height range, live.
-private struct TextEditorPlayground: View {
-    @State private var text = ""
-    @State private var placeholder = "Write a note…"
-    @State private var minHeight = MinHeight.standard
-    @State private var maxHeight = MaxHeight.standard
-
-    var body: some View {
-        Playground {
-            IMTextEditor(
-                text: $text,
-                placeholder: placeholder,
-                minHeight: minHeight.rawValue,
-                maxHeight: max(maxHeight.rawValue, minHeight.rawValue)
-            )
-            .imCard()
-        } controls: {
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Placeholder")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $placeholder, placeholder: "Placeholder text")
-            }
-            PlaygroundRow("Min height") {
-                IMSegmentedControl(
-                    selection: $minHeight,
-                    options: MinHeight.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            PlaygroundRow("Max height") {
-                IMSegmentedControl(
-                    selection: $maxHeight,
-                    options: MaxHeight.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-    }
-
-    enum MinHeight: CGFloat, CaseIterable {
-        case compact = 60, standard = 100, tall = 180
-
-        var title: String { "\(Int(rawValue))" }
-    }
-
-    enum MaxHeight: CGFloat, CaseIterable {
-        case short = 140, standard = 240, tall = 360
-
-        var title: String { "\(Int(rawValue))" }
     }
 }

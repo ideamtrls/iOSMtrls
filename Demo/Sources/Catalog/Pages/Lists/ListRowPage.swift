@@ -19,8 +19,6 @@ struct ListRowPage: View {
         } card: {
             PreviewRows()
                 .imCard()
-        } playground: {
-            ListRowPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair("Title only") {
@@ -316,64 +314,5 @@ private struct CardOneLine: View {
         )
         .lineLimit(1)
         .imCard()
-    }
-}
-
-/// Subtitle, leading icon, trailing tag, chevron, selection, and the line
-/// limit, live.
-private struct ListRowPlayground: View {
-    @State private var title = "Notifications"
-    @State private var hasSubtitle = true
-    @State private var hasLeading = true
-    @State private var hasTrailing = false
-    @State private var showsChevron = true
-    @State private var isSelected = false
-    @State private var isOneLine = false
-
-    var body: some View {
-        Playground {
-            row
-                .lineLimit(isOneLine ? 1 : nil)
-                .imCard()
-        } controls: {
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Title")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $title, placeholder: "Row title", autocapitalization: .words)
-            }
-            Toggle("Subtitle", isOn: $hasSubtitle).toggleStyle(.imRow)
-            Toggle("Leading icon", isOn: $hasLeading).toggleStyle(.imRow)
-            Toggle("Trailing tag", isOn: $hasTrailing).toggleStyle(.imRow)
-            Toggle("Chevron", isOn: $showsChevron).toggleStyle(.imRow)
-            Toggle("Selected", isOn: $isSelected).toggleStyle(.imRow)
-            Toggle("One line", isOn: $isOneLine).toggleStyle(.imRow)
-        }
-    }
-
-    @ViewBuilder
-    private var row: some View {
-        let subtitle = hasSubtitle ? "Alerts and sounds" : nil
-        switch (hasLeading, hasTrailing) {
-        case (true, true):
-            IMListRow(title: title, subtitle: subtitle, isSelected: isSelected, showsChevron: showsChevron, leading: {
-                leadingIcon
-            }, trailing: {
-                IMTag("On", tint: .success)
-            })
-        case (true, false):
-            IMListRow(title: title, subtitle: subtitle, isSelected: isSelected, showsChevron: showsChevron, leading: {
-                leadingIcon
-            })
-        case (false, true):
-            IMListRow(title: title, subtitle: subtitle, isSelected: isSelected, showsChevron: showsChevron) {
-                IMTag("On", tint: .success)
-            }
-        case (false, false):
-            IMListRow(title: title, subtitle: subtitle, isSelected: isSelected, showsChevron: showsChevron)
-        }
-    }
-
-    private var leadingIcon: some View {
-        Image(systemName: "bell.fill").foregroundStyle(IMTheme.Semantic.destructive)
     }
 }

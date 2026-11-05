@@ -19,8 +19,6 @@ struct DividerPage: View {
         } card: {
             PreviewDividers()
                 .imCard()
-        } playground: {
-            DividerPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair("Full width") {
@@ -128,59 +126,5 @@ private struct CardRowDividers: View {
                 .toggleStyle(.imRow)
         }
         .imCard()
-    }
-}
-
-/// The leading inset, live.
-private struct DividerPlayground: View {
-    @State private var inset = Inset.none
-
-    var body: some View {
-        Playground {
-            VStack(spacing: 0) {
-                Text("Inbox")
-                    .imRowPadding()
-                IMDivider(inset: inset.value)
-                Text("Archive")
-                    .imRowPadding()
-            }
-            .foregroundStyle(IMTheme.Text.primary)
-            .imCard()
-        } controls: {
-            PlaygroundRow("Inset") {
-                IMSegmentedControl(
-                    selection: $inset,
-                    options: Inset.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-    }
-
-    enum Inset: CaseIterable {
-        case none, row, wide
-
-        var title: String {
-            switch self {
-            case .none: "None"
-            case .row: "Row"
-            case .wide: "Wide"
-            }
-        }
-
-        var value: CGFloat {
-            switch self {
-            case .none: 0
-            case .row: IMTheme.Spacing.lg
-            case .wide: 48
-            }
-        }
-
-        var argument: String {
-            switch self {
-            case .none: ""
-            case .row: "inset: IMTheme.Spacing.lg"
-            case .wide: "inset: 48"
-            }
-        }
     }
 }

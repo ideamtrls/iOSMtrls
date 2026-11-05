@@ -19,8 +19,6 @@ struct SecureFieldPage: View {
         } card: {
             PreviewField()
                 .imCard()
-        } playground: {
-            SecureFieldPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair {
@@ -165,28 +163,6 @@ private struct NewPasswordForm: View {
                     .foregroundStyle(IMTheme.Semantic.destructive)
                     .padding(.horizontal, IMTheme.Spacing.lg)
             }
-        }
-    }
-}
-
-/// Placeholder and reveal button, live.
-private struct SecureFieldPlayground: View {
-    @State private var text = ""
-    @State private var placeholder = "Password"
-    @State private var showsReveal = true
-
-    var body: some View {
-        Playground {
-            IMSecureField(text: $text, placeholder: placeholder, showRevealButton: showsReveal)
-                .imCard()
-        } controls: {
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Placeholder")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $placeholder, placeholder: "Placeholder text", autocapitalization: .words)
-            }
-            Toggle("Reveal button", isOn: $showsReveal)
-                .toggleStyle(.imRow)
         }
     }
 }

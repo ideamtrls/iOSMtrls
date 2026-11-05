@@ -6,10 +6,10 @@ import Foundation
 /// - `-catalogEntry <id>` — open that entry on launch (a Showcase id opens
 ///   its scene).
 /// - `-catalogScrollTo <target>` — scroll the opened page to a section
-///   (`preview`, `playground`, `examples`, `parameters`, `accessibility`,
+///   (`preview`, `examples`, `parameters`, `accessibility`,
 ///   `related`), an example group's title, or an example's title.
 /// - `-catalogPresent <target>` — present the demo in that example (or in
-///   the `preview` / `playground` section) once the page appears: an
+///   the `preview` section) once the page appears: an
 ///   `OverlayDemoLauncher` opens its screen, a `catalogAutoPresent` view
 ///   shows its overlay.
 /// - `-shopFillsCheckout YES` — the Shop scene's Checkout opens with its

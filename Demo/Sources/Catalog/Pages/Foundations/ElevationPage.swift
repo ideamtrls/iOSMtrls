@@ -19,8 +19,6 @@ struct ElevationPage: View {
                 FoundationsElevationChip(name: ".low", level: .low)
                 FoundationsElevationChip(name: ".none", level: .none)
             }
-        } playground: {
-            ElevationPlayground()
         } examples: {
             ExampleGroup("Levels") {
                 Example("Medium: sheets and prominent overlays") {
@@ -86,74 +84,4 @@ struct ElevationPage: View {
         .contrast("Shadows are depth cues, not boundaries. In dark mode an elevated card also gets a hairline so a black card still separates from the page."),
         .reduceMotion("No motion."),
     ]
-}
-
-/// Level and corner radius, live.
-private struct ElevationPlayground: View {
-    @State private var level = Level.low
-    @State private var radius = Radius.lg
-
-    var body: some View {
-        Playground {
-            RoundedRectangle(cornerRadius: radius.value, style: .continuous)
-                .fill(IMTheme.Surface.primary)
-                .frame(width: 140, height: 84)
-                .imElevation(level.elevation)
-        } controls: {
-            PlaygroundRow("Level") {
-                IMSegmentedControl(
-                    selection: $level,
-                    options: Level.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            PlaygroundRow("Radius") {
-                IMSegmentedControl(
-                    selection: $radius,
-                    options: Radius.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-    }
-
-    enum Level: CaseIterable {
-        case medium, low, none, text
-
-        var title: String {
-            switch self {
-            case .medium: "medium"
-            case .low: "low"
-            case .none: "none"
-            case .text: "text"
-            }
-        }
-
-        var elevation: IMElevation {
-            switch self {
-            case .medium: .medium
-            case .low: .low
-            case .none: .none
-            case .text: .text
-            }
-        }
-    }
-
-    enum Radius: CaseIterable {
-        case lg, md, sm
-
-        var title: String {
-            switch self {
-            case .lg: "lg"
-            case .md: "md"
-            case .sm: "sm"
-            }
-        }
-
-        var value: CGFloat {
-            switch self {
-            case .lg: IMTheme.Radius.lg
-            case .md: IMTheme.Radius.md
-            case .sm: IMTheme.Radius.sm
-            }
-        }
-    }
 }

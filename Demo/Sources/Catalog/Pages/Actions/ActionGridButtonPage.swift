@@ -19,8 +19,6 @@ struct ActionGridButtonPage: View {
                 IMActionGridButton(systemImage: "doc.on.doc", title: "Copy", action: copy)
                 IMActionGridButton(systemImage: "pin", title: "Pin", action: pin)
             }
-        } playground: {
-            ActionGridButtonPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Icon over title") {
@@ -132,65 +130,5 @@ private struct FilterTiles: View {
 
     private enum Filter {
         case all, starred, archived
-    }
-}
-
-/// Role, active, disabled, and elevation, live.
-private struct ActionGridButtonPlayground: View {
-    @State private var role = Role.noRole
-    @State private var isActive = false
-    @State private var isDisabled = false
-    @State private var hasShadow = true
-    @State private var title = "Share"
-
-    var body: some View {
-        Playground {
-            IMActionGridButton(
-                systemImage: "square.and.arrow.up",
-                title: title,
-                role: role.buttonRole,
-                active: isActive,
-                elevation: hasShadow ? .low : .none,
-                action: share
-            )
-            .disabled(isDisabled)
-            .frame(maxWidth: 140)
-        } controls: {
-            PlaygroundRow("Role") {
-                IMSegmentedControl(
-                    selection: $role,
-                    options: Role.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            Toggle("Active", isOn: $isActive)
-                .toggleStyle(.imRow)
-            Toggle("Shadow", isOn: $hasShadow)
-                .toggleStyle(.imRow)
-            Toggle("Disabled", isOn: $isDisabled)
-                .toggleStyle(.imRow)
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Title")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $title, placeholder: "Tile title", autocapitalization: .words)
-            }
-        }
-    }
-
-    enum Role: CaseIterable {
-        case noRole, destructive
-
-        var title: String {
-            switch self {
-            case .noRole: "None"
-            case .destructive: "Destructive"
-            }
-        }
-
-        var buttonRole: ButtonRole? {
-            switch self {
-            case .noRole: nil
-            case .destructive: .destructive
-            }
-        }
     }
 }

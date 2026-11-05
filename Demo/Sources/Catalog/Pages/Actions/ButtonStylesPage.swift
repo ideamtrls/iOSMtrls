@@ -23,8 +23,6 @@ struct ButtonStylesPage: View {
                 .padding(IMTheme.Spacing.lg)
                 .frame(maxWidth: .infinity)
                 .imCard()
-        } playground: {
-            ButtonStylesPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Primary") {
@@ -271,97 +269,6 @@ private struct TermsGate: View {
             Button("Continue", action: save)
                 .buttonStyle(.imPrimary)
                 .disabled(!hasAgreed)
-        }
-    }
-}
-
-/// Style, role, disabled, and label, live.
-private struct ButtonStylesPlayground: View {
-    @State private var style = Style.primary
-    @State private var role = Role.noRole
-    @State private var isDisabled = false
-    @State private var label = "Continue"
-
-    var body: some View {
-        Playground {
-            styled(Button(label, role: role.buttonRole, action: save))
-                .disabled(isDisabled)
-                .padding(IMTheme.Spacing.lg)
-                .frame(maxWidth: .infinity)
-                .imCard()
-        } controls: {
-            PlaygroundRow("Style") {
-                IMSegmentedControl(
-                    selection: $style,
-                    options: Style.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            IMMenuPicker("Role", selection: $role, options: Role.allCases, display: \.title)
-            Toggle("Disabled", isOn: $isDisabled)
-                .toggleStyle(.imRow)
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Label")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $label, placeholder: "Button label", autocapitalization: .words)
-            }
-        }
-    }
-
-    @ViewBuilder
-    private func styled(_ button: Button<Text>) -> some View {
-        switch style {
-        case .primary: button.buttonStyle(.imPrimary)
-        case .secondary: button.buttonStyle(.imSecondary)
-        case .ghost: button.buttonStyle(.imGhost)
-        }
-    }
-
-    enum Style: CaseIterable {
-        case primary, secondary, ghost
-
-        var title: String {
-            switch self {
-            case .primary: "Primary"
-            case .secondary: "Secondary"
-            case .ghost: "Ghost"
-            }
-        }
-
-        var accessor: String {
-            switch self {
-            case .primary: "imPrimary"
-            case .secondary: "imSecondary"
-            case .ghost: "imGhost"
-            }
-        }
-    }
-
-    enum Role: CaseIterable {
-        case noRole, cancel, destructive
-
-        var title: String {
-            switch self {
-            case .noRole: "None"
-            case .cancel: "Cancel"
-            case .destructive: "Destructive"
-            }
-        }
-
-        var buttonRole: ButtonRole? {
-            switch self {
-            case .noRole: nil
-            case .cancel: .cancel
-            case .destructive: .destructive
-            }
-        }
-
-        /// The `role:` argument as it appears in code.
-        var argument: String {
-            switch self {
-            case .noRole: ""
-            case .cancel: ", role: .cancel"
-            case .destructive: ", role: .destructive"
-            }
         }
     }
 }

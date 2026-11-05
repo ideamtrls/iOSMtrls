@@ -5,15 +5,14 @@ import iOSMtrls
 ///
 /// 1. navigation title (the component name) and the one-line summary
 /// 2. **Preview** — the default setup, live, on a stage
-/// 3. **Playground** — optional live configurator (`Playground`)
-/// 4. **Examples** — `ExampleGroup`s ("Variants", "Sizes", "States", …) of
+/// 3. **Examples** — `ExampleGroup`s ("Variants", "Sizes", "States", …) of
 ///    `Example`s and `ExamplePair`s
-/// 5. **Parameters** — `ComponentParameter` rows
-/// 6. **Accessibility** — `AccessibilityNote`s
-/// 7. **Related** — links built from `entry.related`
+/// 4. **Parameters** — `ComponentParameter` rows
+/// 5. **Accessibility** — `AccessibilityNote`s
+/// 6. **Related** — links built from `entry.related`
 ///
 /// Every slot builder runs once, in `init`. The page holds no state; examples
-/// and the playground own theirs.
+/// own theirs.
 ///
 /// Screen-level overlays (banner, toast, sheet, …) demo through
 /// `OverlayDemoLauncher`: the example is a small screen whose
@@ -24,13 +23,12 @@ import iOSMtrls
 /// card previews both: pass a second `card:` closure and the Preview becomes
 /// a `StagePair` — the first closure edge to edge as "Flat", the `card:` one
 /// floating within the gutters as "Card".
-struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: View {
+struct ComponentPage<Preview: View, Examples: View>: View {
     let entry: ComponentEntry
     let parameters: [ComponentParameter]
     let accessibility: [AccessibilityNote]
     /// The Preview section's content: a `Stage`, or a `StagePair`.
     let preview: Preview
-    let playground: PlaygroundContent?
     let examples: Examples
     let related: RelatedLinks
 
@@ -40,7 +38,6 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
         accessibility: [AccessibilityNote],
         previewLayout: StageLayout = .floating,
         @ViewBuilder preview: () -> Content,
-        @ViewBuilder playground: () -> PlaygroundContent,
         @ViewBuilder examples: () -> Examples
     ) where Preview == Stage<Content> {
         self.init(
@@ -48,7 +45,6 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
             parameters: parameters,
             accessibility: accessibility,
             preview: Stage(previewLayout, content: preview),
-            playground: playground(),
             examples: examples()
         )
     }
@@ -60,7 +56,6 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
         accessibility: [AccessibilityNote],
         @ViewBuilder preview flat: () -> Flat,
         @ViewBuilder card: () -> Card,
-        @ViewBuilder playground: () -> PlaygroundContent,
         @ViewBuilder examples: () -> Examples
     ) where Preview == StagePair<Flat, Card> {
         self.init(
@@ -68,7 +63,6 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
             parameters: parameters,
             accessibility: accessibility,
             preview: StagePair(flat: flat(), card: card()),
-            playground: playground(),
             examples: examples()
         )
     }
@@ -78,14 +72,12 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
         parameters: [ComponentParameter],
         accessibility: [AccessibilityNote],
         preview: Preview,
-        playground: PlaygroundContent?,
         examples: Examples
     ) {
         self.entry = entry
         self.parameters = parameters
         self.accessibility = accessibility
         self.preview = preview
-        self.playground = playground
         self.examples = examples
         self.related = RelatedLinks(ids: entry.related)
     }
@@ -97,10 +89,6 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
                     header
 
                     PageSection("Preview") { preview }
-
-                    if let playground {
-                        PageSection("Playground") { playground }
-                    }
 
                     // One block so `-catalogScrollTo examples` has a target;
                     // the groups keep the page's section rhythm.
@@ -158,45 +146,5 @@ struct ComponentPage<Preview: View, PlaygroundContent: View, Examples: View>: Vi
                 .foregroundStyle(IMTheme.Text.secondary)
         }
         .padding(.horizontal, IMTheme.Spacing.lg)
-    }
-}
-
-extension ComponentPage where PlaygroundContent == Never {
-    /// A page without a Playground — for components with no real options.
-    init<Content: View>(
-        _ entry: ComponentEntry,
-        parameters: [ComponentParameter],
-        accessibility: [AccessibilityNote],
-        previewLayout: StageLayout = .floating,
-        @ViewBuilder preview: () -> Content,
-        @ViewBuilder examples: () -> Examples
-    ) where Preview == Stage<Content> {
-        self.init(
-            entry,
-            parameters: parameters,
-            accessibility: accessibility,
-            preview: Stage(previewLayout, content: preview),
-            playground: nil,
-            examples: examples()
-        )
-    }
-
-    /// A page without a Playground whose Preview shows the flat + card pair.
-    init<Flat: View, Card: View>(
-        _ entry: ComponentEntry,
-        parameters: [ComponentParameter],
-        accessibility: [AccessibilityNote],
-        @ViewBuilder preview flat: () -> Flat,
-        @ViewBuilder card: () -> Card,
-        @ViewBuilder examples: () -> Examples
-    ) where Preview == StagePair<Flat, Card> {
-        self.init(
-            entry,
-            parameters: parameters,
-            accessibility: accessibility,
-            preview: StagePair(flat: flat(), card: card()),
-            playground: nil,
-            examples: examples()
-        )
     }
 }

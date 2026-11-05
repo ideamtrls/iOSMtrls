@@ -23,8 +23,6 @@ struct SectionPage: View {
             IMSection("Account", footer: "Changes take effect at next sign-in.", inset: false) {
                 AccountFields()
             }
-        } playground: {
-            SectionPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair("Notifications") {
@@ -186,59 +184,6 @@ private struct AccountFields: View {
             Text("Ada Lovelace")
                 .font(.body)
                 .foregroundStyle(IMTheme.Text.primary)
-        }
-    }
-}
-
-/// Style, footer, and inset, live.
-private struct SectionPlayground: View {
-    @State private var style = Style.card
-    @State private var hasFooter = true
-    @State private var isInset = true
-
-    var body: some View {
-        Playground(layout: .fullBleed) {
-            IMSection(
-                "Account",
-                footer: hasFooter ? "Changes take effect at next sign-in." : nil,
-                style: style.value,
-                inset: isInset
-            ) {
-                AccountFields(isRow: style == .rows)
-            }
-            .padding(.vertical, style == .flat ? IMTheme.Spacing.md : 0)
-            .background(style == .flat ? IMTheme.Surface.primary : .clear)
-        } controls: {
-            PlaygroundRow("Style") {
-                IMSegmentedControl(
-                    selection: $style,
-                    options: Style.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            Toggle("Footer", isOn: $hasFooter)
-                .toggleStyle(.imRow)
-            Toggle("Inset", isOn: $isInset)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    enum Style: CaseIterable {
-        case card, flat, rows
-
-        var title: String {
-            switch self {
-            case .card: "Card"
-            case .flat: "Flat"
-            case .rows: "Rows"
-            }
-        }
-
-        var value: IMSection<AccountFields>.Style {
-            switch self {
-            case .card: .card
-            case .flat: .flat
-            case .rows: .rows
-            }
         }
     }
 }

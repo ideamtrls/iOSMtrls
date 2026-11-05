@@ -19,8 +19,6 @@ struct ProgressPage: View {
         } card: {
             PreviewProgress()
                 .imCard()
-        } playground: {
-            ProgressPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Spinner") {
@@ -186,65 +184,6 @@ private struct PreviewProgress: View {
                 Text("60%")
             }
             .progressViewStyle(.imBar)
-        }
-    }
-}
-
-/// Style, label, and bar value, live.
-private struct ProgressPlayground: View {
-    @State private var style = Style.spinner
-    @State private var label = "Loading"
-    @State private var value = 0.6
-
-    var body: some View {
-        Playground {
-            switch style {
-            case .spinner:
-                ProgressView { Text(label) }
-                    .progressViewStyle(.imSpinner)
-            case .compact:
-                ProgressView { Text(label) }
-                    .progressViewStyle(.imSpinner(compact: true))
-                    .frame(maxWidth: .infinity)
-                    .imCard(padding: .imBlock)
-            case .bar:
-                ProgressView(value: value) {
-                    Text(label)
-                } currentValueLabel: {
-                    Text(percent)
-                }
-                .progressViewStyle(.imBar)
-                .imCard()
-            }
-        } controls: {
-            PlaygroundRow("Style") {
-                IMSegmentedControl(
-                    selection: $style,
-                    options: Style.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Label")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $label, placeholder: "Label", autocapitalization: .sentences)
-            }
-            if style == .bar {
-                IMSlider(value: $value, in: 0...1, label: "Value")
-            }
-        }
-    }
-
-    private var percent: String { "\(Int((value * 100).rounded()))%" }
-
-    enum Style: CaseIterable {
-        case spinner, compact, bar
-
-        var title: String {
-            switch self {
-            case .spinner: "Spinner"
-            case .compact: "Compact"
-            case .bar: "Bar"
-            }
         }
     }
 }

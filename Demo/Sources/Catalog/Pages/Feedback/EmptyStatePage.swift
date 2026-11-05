@@ -22,8 +22,6 @@ struct EmptyStatePage: View {
             PreviewEmptyState()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .imCard(padding: .imBlock)
-        } playground: {
-            EmptyStatePlayground()
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Title only") {
@@ -209,75 +207,5 @@ private struct PreviewEmptyState: View {
             description: "New messages will appear here.",
             action: .init(title: "Compose", systemImage: "square.and.pencil", action: compose)
         )
-    }
-}
-
-/// Icon, copy, and action, live.
-private struct EmptyStatePlayground: View {
-    @State private var icon = Icon.tray
-    @State private var title = "No Messages"
-    @State private var hasDescription = true
-    @State private var hasAction = true
-
-    var body: some View {
-        Playground {
-            preview
-                .frame(maxWidth: .infinity)
-                .imCard(padding: .imBlock)
-        } controls: {
-            IMMenuPicker("Icon", selection: $icon, options: Icon.allCases, display: \.title)
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Title")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $title, placeholder: "Title", autocapitalization: .words)
-            }
-            Toggle("Description", isOn: $hasDescription)
-                .toggleStyle(.imRow)
-            Toggle("Action", isOn: $hasAction)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    @ViewBuilder private var preview: some View {
-        if hasAction {
-            IMEmptyState(
-                title,
-                systemImage: icon.symbol,
-                description: hasDescription ? Self.description : nil,
-                action: .init(title: "Compose", action: compose)
-            )
-        } else {
-            IMEmptyState(
-                title,
-                systemImage: icon.symbol,
-                description: hasDescription ? Self.description : nil
-            )
-        }
-    }
-
-    private static let description = "New messages will appear here."
-
-    private func trailingComma(_ more: Bool) -> String { more ? "," : "" }
-
-    enum Icon: CaseIterable {
-        case tray, search, photo, person
-
-        var title: String {
-            switch self {
-            case .tray: "Tray"
-            case .search: "Magnifier"
-            case .photo: "Photos"
-            case .person: "People"
-            }
-        }
-
-        var symbol: String {
-            switch self {
-            case .tray: "tray"
-            case .search: "magnifyingglass"
-            case .photo: "photo.on.rectangle"
-            case .person: "person.2"
-            }
-        }
     }
 }

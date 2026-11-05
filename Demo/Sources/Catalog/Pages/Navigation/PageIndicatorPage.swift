@@ -22,8 +22,6 @@ struct PageIndicatorPage: View {
             IMPageIndicator(count: 5, currentIndex: 2)
                 .frame(maxWidth: .infinity)
                 .imCard(padding: .imBlock)
-        } playground: {
-            PageIndicatorPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair {
@@ -110,25 +108,5 @@ private struct OnboardingPager: View {
         }
         .frame(maxWidth: .infinity)
         .imCard(padding: .imBlock)
-    }
-}
-
-/// Count and current index, live.
-private struct PageIndicatorPlayground: View {
-    @State private var count = 5
-    @State private var currentIndex = 2
-
-    var body: some View {
-        Playground {
-            IMPageIndicator(count: count, currentIndex: currentIndex)
-                .frame(maxWidth: .infinity)
-                .imCard(padding: .imBlock)
-        } controls: {
-            IMStepper("Pages", value: $count, in: 1...12)
-            IMStepper("Current page", value: $currentIndex, in: 0...(count - 1))
-        }
-        .onChange(of: count) {
-            currentIndex = min(currentIndex, count - 1)
-        }
     }
 }

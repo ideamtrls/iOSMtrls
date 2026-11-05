@@ -19,8 +19,6 @@ struct SelectionCheckPage: View {
                 PhotoTile(.indigo, isSelected: false)
                 PhotoTile(.orange, isSelected: true)
             }
-        } playground: {
-            SelectionCheckPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("On a tile") {
@@ -121,52 +119,6 @@ private struct PhotoPicker: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("Photo \(index + 1)")
-            }
-        }
-    }
-}
-
-/// Selected state and tile shape, live.
-private struct SelectionCheckPlayground: View {
-    @State private var isSelected = true
-    @State private var radius = Radius.md
-
-    var body: some View {
-        Playground {
-            RoundedRectangle(cornerRadius: radius.value, style: .continuous)
-                .fill(.teal.gradient)
-                .frame(width: 120, height: 120)
-                .imSelectionCheck(isSelected)
-        } controls: {
-            Toggle("Selected", isOn: $isSelected)
-                .toggleStyle(.imRow)
-            PlaygroundRow("Corner radius") {
-                IMSegmentedControl(
-                    selection: $radius,
-                    options: Radius.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-    }
-
-    enum Radius: CaseIterable {
-        case sm, md, lg
-
-        var title: String { accessor.uppercased() }
-
-        var accessor: String {
-            switch self {
-            case .sm: "sm"
-            case .md: "md"
-            case .lg: "lg"
-            }
-        }
-
-        var value: CGFloat {
-            switch self {
-            case .sm: IMTheme.Radius.sm
-            case .md: IMTheme.Radius.md
-            case .lg: IMTheme.Radius.lg
             }
         }
     }

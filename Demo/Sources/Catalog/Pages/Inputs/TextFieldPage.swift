@@ -19,8 +19,6 @@ struct TextFieldPage: View {
         } card: {
             PreviewField()
                 .imCard()
-        } playground: {
-            TextFieldPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair {
@@ -202,106 +200,5 @@ private struct ContactForm: View {
             .autocorrectionDisabled()
         }
         .imCard()
-    }
-}
-
-/// Placeholder, keyboard, capitalization, return key, and autocorrection, live.
-private struct TextFieldPlayground: View {
-    @State private var text = ""
-    @State private var placeholder = "Full name"
-    @State private var keyboard = Keyboard.standard
-    @State private var capitalization = Capitalization.sentences
-    @State private var returnKey = ReturnKey.standard
-    @State private var autocorrectionOff = false
-
-    var body: some View {
-        Playground {
-            IMTextField(
-                text: $text,
-                placeholder: placeholder,
-                keyboard: keyboard.value,
-                autocapitalization: capitalization.value,
-                returnKey: returnKey.value
-            )
-            .autocorrectionDisabled(autocorrectionOff)
-            .imCard()
-        } controls: {
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Placeholder")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $placeholder, placeholder: "Placeholder text", autocapitalization: .words)
-            }
-            IMMenuPicker("Keyboard", selection: $keyboard, options: Keyboard.allCases, display: \.title)
-            IMMenuPicker("Capitalization", selection: $capitalization, options: Capitalization.allCases, display: \.title)
-            IMMenuPicker("Return key", selection: $returnKey, options: ReturnKey.allCases, display: \.title)
-            Toggle("Autocorrection off", isOn: $autocorrectionOff)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    enum Keyboard: CaseIterable {
-        case standard, emailAddress, numberPad, url
-
-        var title: String {
-            switch self {
-            case .standard: "Default"
-            case .emailAddress: "Email address"
-            case .numberPad: "Number pad"
-            case .url: "URL"
-            }
-        }
-
-        var value: UIKeyboardType {
-            switch self {
-            case .standard: .default
-            case .emailAddress: .emailAddress
-            case .numberPad: .numberPad
-            case .url: .URL
-            }
-        }
-    }
-
-    enum Capitalization: CaseIterable {
-        case sentences, words, allCharacters, none
-
-        var title: String {
-            switch self {
-            case .sentences: "Sentences"
-            case .words: "Words"
-            case .allCharacters: "All characters"
-            case .none: "None"
-            }
-        }
-
-        var value: UITextAutocapitalizationType {
-            switch self {
-            case .sentences: .sentences
-            case .words: .words
-            case .allCharacters: .allCharacters
-            case .none: .none
-            }
-        }
-    }
-
-    enum ReturnKey: CaseIterable {
-        case standard, next, go, done
-
-        var title: String {
-            switch self {
-            case .standard: "Default"
-            case .next: "Next"
-            case .go: "Go"
-            case .done: "Done"
-            }
-        }
-
-        var value: UIReturnKeyType {
-            switch self {
-            case .standard: .default
-            case .next: .next
-            case .go: .go
-            case .done: .done
-            }
-        }
     }
 }

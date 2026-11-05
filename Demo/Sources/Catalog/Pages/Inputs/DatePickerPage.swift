@@ -19,8 +19,6 @@ struct DatePickerPage: View {
         } card: {
             PreviewDatePicker()
                 .imCard()
-        } playground: {
-            DatePickerPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair("Date and time") {
@@ -172,54 +170,5 @@ private struct UpcomingPicker: View {
             .imDatePickerTitle("Pickup")
             .datePickerStyle(.imRow)
             .imCard()
-    }
-}
-
-/// Displayed components, live.
-private struct DatePickerPlayground: View {
-    @State private var components = Components.both
-    @State private var futureOnly = false
-    @State private var date = Date()
-
-    var body: some View {
-        Playground {
-            DatePicker(
-                "Starts",
-                selection: $date,
-                in: (futureOnly ? Date() : Date.distantPast)...,
-                displayedComponents: components.value
-            )
-            .datePickerStyle(.imRow)
-            .imCard()
-        } controls: {
-            PlaygroundRow("Show") {
-                IMSegmentedControl(
-                    selection: $components,
-                    options: Components.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            Toggle("Future dates only", isOn: $futureOnly)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    enum Components: CaseIterable {
-        case both, date, time
-
-        var title: String {
-            switch self {
-            case .both: "Both"
-            case .date: "Date"
-            case .time: "Time"
-            }
-        }
-
-        var value: DatePickerComponents {
-            switch self {
-            case .both: [.date, .hourAndMinute]
-            case .date: .date
-            case .time: .hourAndMinute
-            }
-        }
     }
 }

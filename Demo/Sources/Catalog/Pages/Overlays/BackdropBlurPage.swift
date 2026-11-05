@@ -15,8 +15,6 @@ struct BackdropBlurPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             CrispAndBlurred(radius: IMTheme.Overlay.blurRadius)
-        } playground: {
-            BackdropBlurPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Crisp and blurred") {
@@ -81,19 +79,6 @@ private struct CrispAndBlurred: View {
                 IMBackdropBlur(radius: radius)
             }
             .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
-        }
-    }
-}
-
-/// Radius, live.
-private struct BackdropBlurPlayground: View {
-    @State private var radius = 20.0
-
-    var body: some View {
-        Playground {
-            CrispAndBlurred(radius: radius)
-        } controls: {
-            IMSlider(value: $radius, in: 0...60, label: "Radius")
         }
     }
 }

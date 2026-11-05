@@ -187,11 +187,7 @@ names such as `imPrimary`); on iPhone it collapses to a navigation stack.
 Each component has a documentation page:
 
 - **Preview**: the default setup, live.
-- **Playground** (for components with options): controls for those options, with the Swift
-  code for the current configuration regenerated as you change them.
-- **Examples**: variants, sizes, states, and compositions, each with a copyable code block. The
-  code shown is read from the page's own source file at runtime, so it is exactly the code
-  that runs. Screen-level overlays (banners, toasts, sheets, alerts) open in a full-screen demo
+- **Examples**: variants, sizes, states, and compositions, each shown live. Screen-level overlays (banners, toasts, sheets, alerts) open in a full-screen demo
   whose root carries the real modifier.
 - **Parameters**: every initializer argument and modifier, with its type, default, and purpose.
 - **Accessibility**: what VoiceOver reads, how the component handles Dynamic Type, and what it

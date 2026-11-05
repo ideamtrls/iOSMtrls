@@ -22,8 +22,6 @@ struct TagPage: View {
             PreviewTags()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .imCard(padding: .imBlock)
-        } playground: {
-            TagPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Tints") {
@@ -232,65 +230,6 @@ private struct PreviewTags: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: IMTheme.Spacing.sm) { tags }
             VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) { tags }
-        }
-    }
-}
-
-/// Tint, icon, and label, live.
-private struct TagPlayground: View {
-    @State private var tint = Tint.success
-    @State private var showsIcon = true
-    @State private var text = "Active"
-
-    var body: some View {
-        Playground {
-            IMTag(text, systemImage: showsIcon ? "checkmark.circle.fill" : nil, tint: tint.value)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .imCard(padding: .imBlock)
-        } controls: {
-            IMMenuPicker("Tint", selection: $tint, options: Tint.allCases, display: \.title)
-            Toggle("Icon", isOn: $showsIcon)
-                .toggleStyle(.imRow)
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Text")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $text, placeholder: "Tag text", autocapitalization: .words)
-            }
-        }
-    }
-
-    enum Tint: CaseIterable {
-        case neutral, info, success, warning, destructive
-
-        var title: String {
-            switch self {
-            case .neutral: "Neutral"
-            case .info: "Info"
-            case .success: "Success"
-            case .warning: "Warning"
-            case .destructive: "Destructive"
-            }
-        }
-
-        var value: IMTagTint {
-            switch self {
-            case .neutral: .neutral
-            case .info: .info
-            case .success: .success
-            case .warning: .warning
-            case .destructive: .destructive
-            }
-        }
-
-        /// `nil` at the default (`.neutral`).
-        var argument: String? {
-            switch self {
-            case .neutral: nil
-            case .info: "tint: .info"
-            case .success: "tint: .success"
-            case .warning: "tint: .warning"
-            case .destructive: "tint: .destructive"
-            }
         }
     }
 }

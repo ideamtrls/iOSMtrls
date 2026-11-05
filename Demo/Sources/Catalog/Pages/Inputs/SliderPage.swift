@@ -19,8 +19,6 @@ struct SliderPage: View {
         } card: {
             PreviewSlider()
                 .imCard()
-        } playground: {
-            SliderPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair("Labeled") {
@@ -249,61 +247,5 @@ private struct MediaScrubberSlider: View {
 
     private func time(_ seconds: Int) -> String {
         Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
-    }
-}
-
-/// Label and both ends, live.
-private struct SliderPlayground: View {
-    @State private var hasLabel = true
-    @State private var leading = End.icon
-    @State private var trailing = End.icon
-    @State private var value = 0.5
-
-    var body: some View {
-        Playground {
-            IMSlider(
-                value: $value,
-                in: 0...1,
-                label: hasLabel ? "Volume" : nil,
-                leading: leading.decoration(icon: "speaker.fill", text: "0"),
-                trailing: trailing.decoration(icon: "speaker.wave.3.fill", text: "100")
-            )
-            .imCard()
-        } controls: {
-            Toggle("Label", isOn: $hasLabel)
-                .toggleStyle(.imRow)
-            PlaygroundRow("Leading") {
-                IMSegmentedControl(
-                    selection: $leading,
-                    options: End.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            PlaygroundRow("Trailing") {
-                IMSegmentedControl(
-                    selection: $trailing,
-                    options: End.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-    }
-
-    enum End: CaseIterable {
-        case none, icon, text
-
-        var title: String {
-            switch self {
-            case .none: "None"
-            case .icon: "Icon"
-            case .text: "Text"
-            }
-        }
-
-        func decoration(icon: String, text: String) -> IMSliderDecoration? {
-            switch self {
-            case .none: nil
-            case .icon: .icon(icon)
-            case .text: .text(text)
-            }
-        }
     }
 }

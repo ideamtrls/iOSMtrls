@@ -19,8 +19,6 @@ struct CalendarPage: View {
         } card: {
             MonthCalendar()
                 .imCard()
-        } playground: {
-            CalendarPlayground()
         } examples: {
             ExampleGroup("Surfaces") {
                 ExamplePair {
@@ -195,68 +193,5 @@ private struct AgendaCalendar: View {
             }
             .imCard()
         }
-    }
-}
-
-/// Marker density and container, live.
-private struct CalendarPlayground: View {
-    @State private var selectedDay = Date()
-    @State private var density = Density.some
-    @State private var container = Container.card
-
-    var body: some View {
-        Playground {
-            switch container {
-            case .card:
-                calendarView.imCard()
-            case .flat:
-                calendarView.background(IMTheme.Surface.primary)
-            }
-        } controls: {
-            PlaygroundRow("Markers") {
-                IMSegmentedControl(
-                    selection: $density,
-                    options: Density.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            PlaygroundRow("Container") {
-                IMSegmentedControl(
-                    selection: $container,
-                    options: Container.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-        }
-    }
-
-    private var calendarView: some View {
-        IMCalendar(month: selectedDay, selection: $selectedDay) { day in
-            density.count(for: Calendar.current.component(.day, from: day))
-        }
-    }
-
-    enum Density: CaseIterable {
-        case none, some, many
-
-        var title: String {
-            switch self {
-            case .none: "None"
-            case .some: "Some"
-            case .many: "Many"
-            }
-        }
-
-        func count(for day: Int) -> Int {
-            switch self {
-            case .none: 0
-            case .some: day % 4 == 0 ? 1 : 0
-            case .many: day % 3
-            }
-        }
-    }
-
-    enum Container: CaseIterable {
-        case card, flat
-
-        var title: String { self == .card ? "Card" : "Flat" }
     }
 }

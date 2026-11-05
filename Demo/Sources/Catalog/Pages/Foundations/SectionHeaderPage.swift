@@ -16,8 +16,6 @@ struct SectionHeaderPage: View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
             IMSectionHeader("Recents")
                 .foundationsStrip()
-        } playground: {
-            SectionHeaderPlayground()
         } examples: {
             ExampleGroup("Variants") {
                 Example("Title string", layout: .fullBleed) {
@@ -75,37 +73,4 @@ struct SectionHeaderPage: View {
         .contrast("Semibold callout in `IMTheme.Text.secondary`, the system secondary label color. The soft text shadow aids legibility over blur but doesn't add contrast."),
         .reduceMotion("No motion."),
     ]
-}
-
-/// Title and an optional trailing count, live.
-private struct SectionHeaderPlayground: View {
-    @State private var title = "Recents"
-    @State private var showsCount = false
-
-    var body: some View {
-        Playground(layout: .fullBleed) {
-            Group {
-                if showsCount {
-                    IMSectionHeader {
-                        HStack {
-                            Text(title)
-                            Spacer()
-                            Text("12")
-                        }
-                    }
-                } else {
-                    IMSectionHeader(title)
-                }
-            }
-            .foundationsStrip()
-        } controls: {
-            VStack(alignment: .leading, spacing: 0) {
-                IMFieldLabel("Title")
-                    .padding(.top, IMTheme.Spacing.md)
-                IMTextField(text: $title, placeholder: "Title", autocapitalization: .words)
-            }
-            Toggle("Trailing count", isOn: $showsCount)
-                .toggleStyle(.imRow)
-        }
-    }
 }

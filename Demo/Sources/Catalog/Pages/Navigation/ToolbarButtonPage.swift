@@ -15,8 +15,6 @@ struct ToolbarButtonPage: View {
     var body: some View {
         ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
             IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose", action: compose)
-        } playground: {
-            ToolbarButtonPlayground()
         } examples: {
             ExampleGroup("Sizes") {
                 Example("Prominent") {
@@ -105,85 +103,3 @@ private func compose() {}
 private func play() {}
 private func delete() {}
 private func goBack() {}
-
-/// Size, role, and disabled state, live.
-private struct ToolbarButtonPlayground: View {
-    @State private var size = Size.regular
-    @State private var role = Role.noRole
-    @State private var isDisabled = false
-
-    var body: some View {
-        Playground {
-            IMToolbarButton(
-                systemImage: size.symbol,
-                size: size.value,
-                role: role.buttonRole,
-                accessibilityLabel: "Play",
-                action: play
-            )
-            .disabled(isDisabled)
-        } controls: {
-            PlaygroundRow("Size") {
-                IMSegmentedControl(
-                    selection: $size,
-                    options: Size.allCases.map { .init(label: $0.title, value: $0) }
-                )
-            }
-            IMMenuPicker("Role", selection: $role, options: Role.allCases, display: \.title)
-            Toggle("Disabled", isOn: $isDisabled)
-                .toggleStyle(.imRow)
-        }
-    }
-
-    enum Size: CaseIterable {
-        case regular, prominent
-
-        var title: String {
-            switch self {
-            case .regular: "Regular"
-            case .prominent: "Prominent"
-            }
-        }
-
-        var symbol: String { "play.fill" }
-
-        var value: IMToolbarButtonSize {
-            switch self {
-            case .regular: .regular
-            case .prominent: .prominent
-            }
-        }
-
-        var argument: String? {
-            switch self {
-            case .regular: nil
-            case .prominent: "size: .prominent"
-            }
-        }
-    }
-
-    enum Role: CaseIterable {
-        case noRole, destructive
-
-        var title: String {
-            switch self {
-            case .noRole: "None"
-            case .destructive: "Destructive"
-            }
-        }
-
-        var buttonRole: ButtonRole? {
-            switch self {
-            case .noRole: nil
-            case .destructive: .destructive
-            }
-        }
-
-        var argument: String? {
-            switch self {
-            case .noRole: nil
-            case .destructive: "role: .destructive"
-            }
-        }
-    }
-}
