@@ -6,8 +6,7 @@ import iOSMtrls
 ///
 /// Those overlays cover the screen only when they sit on a scene-root view,
 /// and an example sits inside a scrolling page. So an overlay example is a
-/// small "screen" view whose root carries the real modifier — its
-/// declaration is the example's code region — and this launcher presents it
+/// small "screen" view whose root carries the real modifier, and this launcher presents it
 /// full-screen, the way an app's scene root hosts it:
 ///
 /// ```swift
@@ -15,7 +14,6 @@ import iOSMtrls
 ///     OverlayDemoLauncher { SaveChangesScreen() }
 /// }
 /// …
-/// // example: Success
 /// private struct SaveChangesScreen: View {
 ///     @State private var banner: IMBanner.Item?
 ///
@@ -26,7 +24,6 @@ import iOSMtrls
 ///             .imBanner(item: $banner)
 ///     }
 /// }
-/// // end example
 /// ```
 ///
 /// The screen gets the page substrate and a Close Demo button in its top
@@ -76,7 +73,7 @@ extension View {
     /// section — `preview`, `playground`). At most one demo per launch.
     ///
     /// For catalog-owned demo views (`OverlayDemoLauncher`, a page's preview
-    /// scene) — never inside a code region.
+    /// scene).
     func catalogAutoPresent(_ isPresented: Binding<Bool>) -> some View {
         modifier(AutoPresentModifier(isPresented: isPresented))
     }

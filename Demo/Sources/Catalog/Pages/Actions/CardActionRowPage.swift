@@ -32,7 +32,6 @@ struct CardActionRowPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Counts and icons") {
-                    // example: Counts and icons
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                         Text("Counts cluster leading, icon-only actions trail.")
                             .font(.subheadline)
@@ -48,10 +47,8 @@ struct CardActionRowPage: View {
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard()
-                    // end example
                 }
                 Example("Icons only") {
-                    // example: Icons only
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                         Text("Without counts the row is a spacer and the trailing cluster.")
                             .font(.subheadline)
@@ -65,13 +62,11 @@ struct CardActionRowPage: View {
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard()
-                    // end example
                 }
             }
 
             ExampleGroup("States") {
                 Example("Toggle actions") {
-                    // example: Toggle actions
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                         Text("Active buttons take their tint.")
                             .font(.subheadline)
@@ -93,7 +88,6 @@ struct CardActionRowPage: View {
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard()
-                    // end example
                 }
             }
         }

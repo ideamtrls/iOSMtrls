@@ -101,7 +101,6 @@ private struct PreviewField: View {
     }
 }
 
-// example: Flat
 private struct FlatField: View {
     @State private var name = ""
 
@@ -110,9 +109,7 @@ private struct FlatField: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Card
 private struct CardField: View {
     @State private var name = ""
 
@@ -121,9 +118,7 @@ private struct CardField: View {
             .imCard()
     }
 }
-// end example
 
-// example: Email address
 private struct EmailField: View {
     @State private var email = ""
 
@@ -138,9 +133,7 @@ private struct EmailField: View {
         .imCard()
     }
 }
-// end example
 
-// example: Numbers
 private struct PhoneField: View {
     @State private var phone = ""
 
@@ -149,9 +142,7 @@ private struct PhoneField: View {
             .imCard()
     }
 }
-// end example
 
-// example: Web address
 private struct WebsiteField: View {
     @State private var website = ""
 
@@ -168,9 +159,7 @@ private struct WebsiteField: View {
         .imCard()
     }
 }
-// end example
 
-// example: With a field label
 private struct LabeledNameField: View {
     @State private var title = "Weekly sync"
 
@@ -182,9 +171,7 @@ private struct LabeledNameField: View {
         }
     }
 }
-// end example
 
-// example: Return advances a form
 private struct ContactForm: View {
     enum Field { case name, email }
 
@@ -217,7 +204,6 @@ private struct ContactForm: View {
         .imCard()
     }
 }
-// end example
 
 /// Placeholder, keyboard, capitalization, return key, and autocorrection, live.
 private struct TextFieldPlayground: View {
@@ -250,26 +236,7 @@ private struct TextFieldPlayground: View {
             IMMenuPicker("Return key", selection: $returnKey, options: ReturnKey.allCases, display: \.title)
             Toggle("Autocorrection off", isOn: $autocorrectionOff)
                 .toggleStyle(.imRow)
-        } code: {
-            "IMTextField("
-            for argument in arguments {
-                "    \(argument)"
-            }
-            ")"
-            if autocorrectionOff {
-                ".autocorrectionDisabled()"
-            }
-            ".imCard()"
         }
-    }
-
-    /// Init arguments in source order, with defaults left out.
-    private var arguments: [String] {
-        var lines = ["text: $text", "placeholder: \(placeholder.swiftLiteral)"]
-        if keyboard != .standard { lines.append("keyboard: \(keyboard.code)") }
-        if capitalization != .sentences { lines.append("autocapitalization: \(capitalization.code)") }
-        if returnKey != .standard { lines.append("returnKey: \(returnKey.code)") }
-        return lines.enumerated().map { $0.offset < lines.count - 1 ? $0.element + "," : $0.element }
     }
 
     enum Keyboard: CaseIterable {
@@ -290,15 +257,6 @@ private struct TextFieldPlayground: View {
             case .emailAddress: .emailAddress
             case .numberPad: .numberPad
             case .url: .URL
-            }
-        }
-
-        var code: String {
-            switch self {
-            case .standard: ".default"
-            case .emailAddress: ".emailAddress"
-            case .numberPad: ".numberPad"
-            case .url: ".URL"
             }
         }
     }
@@ -323,15 +281,6 @@ private struct TextFieldPlayground: View {
             case .none: .none
             }
         }
-
-        var code: String {
-            switch self {
-            case .sentences: ".sentences"
-            case .words: ".words"
-            case .allCharacters: ".allCharacters"
-            case .none: ".none"
-            }
-        }
     }
 
     enum ReturnKey: CaseIterable {
@@ -352,15 +301,6 @@ private struct TextFieldPlayground: View {
             case .next: .next
             case .go: .go
             case .done: .done
-            }
-        }
-
-        var code: String {
-            switch self {
-            case .standard: ".default"
-            case .next: ".next"
-            case .go: ".go"
-            case .done: ".done"
             }
         }
     }

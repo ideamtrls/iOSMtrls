@@ -98,7 +98,6 @@ private struct PreviewSlider: View {
     }
 }
 
-// example: Labeled / Flat
 private struct FlatLabeledSlider: View {
     @State private var volume = 0.6
 
@@ -107,9 +106,7 @@ private struct FlatLabeledSlider: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Labeled / Card
 private struct CardLabeledSlider: View {
     @State private var volume = 0.6
 
@@ -118,9 +115,7 @@ private struct CardLabeledSlider: View {
             .imCard()
     }
 }
-// end example
 
-// example: Icon ends / Flat
 private struct FlatIconSlider: View {
     @State private var brightness = 0.4
 
@@ -135,9 +130,7 @@ private struct FlatIconSlider: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Icon ends / Card
 private struct CardIconSlider: View {
     @State private var brightness = 0.4
 
@@ -152,9 +145,7 @@ private struct CardIconSlider: View {
         .imCard()
     }
 }
-// end example
 
-// example: Text ends / Flat
 private struct FlatTextSlider: View {
     @State private var radius = 40.0
 
@@ -169,9 +160,7 @@ private struct FlatTextSlider: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Text ends / Card
 private struct CardTextSlider: View {
     @State private var radius = 40.0
 
@@ -186,9 +175,7 @@ private struct CardTextSlider: View {
         .imCard()
     }
 }
-// end example
 
-// example: Stacked / Flat
 private struct FlatSliders: View {
     @State private var volume = 0.6
     @State private var bass = 30.0
@@ -205,9 +192,7 @@ private struct FlatSliders: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Stacked / Card
 private struct CardSliders: View {
     @State private var volume = 0.6
     @State private var bass = 30.0
@@ -224,9 +209,7 @@ private struct CardSliders: View {
         .imCard()
     }
 }
-// end example
 
-// example: Custom decoration
 private struct CustomDecorationSlider: View {
     @State private var temperature = 21.0
 
@@ -246,9 +229,7 @@ private struct CustomDecorationSlider: View {
         .imCard()
     }
 }
-// end example
 
-// example: Media scrubber
 private struct MediaScrubberSlider: View {
     private let duration = 223
     @State private var position = 62.0
@@ -270,7 +251,6 @@ private struct MediaScrubberSlider: View {
         Duration.seconds(seconds).formatted(.time(pattern: .minuteSecond))
     }
 }
-// end example
 
 /// Label and both ends, live.
 private struct SliderPlayground: View {
@@ -304,20 +284,6 @@ private struct SliderPlayground: View {
                     options: End.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "IMSlider("
-            "    value: $volume,"
-            "    in: 0...1" + (hasLabel || leading != .none || trailing != .none ? "," : "")
-            if hasLabel {
-                "    label: \"Volume\"" + (leading != .none || trailing != .none ? "," : "")
-            }
-            if leading != .none {
-                "    leading: \(leading.code(icon: "speaker.fill", text: "0"))" + (trailing != .none ? "," : "")
-            }
-            if trailing != .none {
-                "    trailing: \(trailing.code(icon: "speaker.wave.3.fill", text: "100"))"
-            }
-            ")"
         }
     }
 
@@ -337,14 +303,6 @@ private struct SliderPlayground: View {
             case .none: nil
             case .icon: .icon(icon)
             case .text: .text(text)
-            }
-        }
-
-        func code(icon: String, text: String) -> String {
-            switch self {
-            case .none: ""
-            case .icon: ".icon(\(icon.swiftLiteral))"
-            case .text: ".text(\(text.swiftLiteral))"
             }
         }
     }

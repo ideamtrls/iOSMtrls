@@ -162,7 +162,7 @@ private struct CatalogWelcome: View {
         IMEmptyState(
             "iOSMtrls",
             systemImage: "square.stack.3d.up",
-            description: "A SwiftUI design system for iOS. Pick a component to see it live, with its code, parameters, and accessibility notes."
+            description: "A SwiftUI design system for iOS. Pick a component to see it live, with its parameters and accessibility notes."
         )
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(IMTheme.Surface.page.ignoresSafeArea())

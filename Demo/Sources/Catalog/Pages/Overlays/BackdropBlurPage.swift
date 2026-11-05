@@ -20,7 +20,6 @@ struct BackdropBlurPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Crisp and blurred") {
-                    // example: Crisp and blurred
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 140)
 
@@ -30,22 +29,18 @@ struct BackdropBlurPage: View {
                         }
                         .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
                     }
-                    // end example
                 }
                 Example("Heavier blur") {
-                    // example: Heavier blur
                     ZStack {
                         IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 140)
                         IMBackdropBlur(radius: 40)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 Example("Foreground over the blur") {
-                    // example: Foreground over the blur
                     ZStack {
                         IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 180)
                         IMBackdropBlur()
@@ -54,7 +49,6 @@ struct BackdropBlurPage: View {
                             .foregroundStyle(.white)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
-                    // end example
                 }
             }
         }
@@ -100,12 +94,6 @@ private struct BackdropBlurPlayground: View {
             CrispAndBlurred(radius: radius)
         } controls: {
             IMSlider(value: $radius, in: 0...60, label: "Radius")
-        } code: {
-            "ZStack {"
-            "    IMRemoteImage(url: photoURL, size: 140)"
-            "    IMBackdropBlur(radius: \(Int(radius)))"
-            "}"
-            ".clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))"
         }
     }
 }

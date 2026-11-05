@@ -41,43 +41,34 @@ struct SectionPage: View {
 
             ExampleGroup("Content") {
                 Example("Rows") {
-                    // example: Rows
                     IMSection("Notifications", footer: "Email digest sends one summary a day.", style: .rows) {
                         Toggle("Push alerts", isOn: .constant(true))
                         Toggle("Email digest", isOn: .constant(false))
                     }
                     .toggleStyle(.imRow)
-                    // end example
                 }
                 Example("With a footer") {
-                    // example: With a footer
                     IMSection("Privacy", footer: "Analytics never include project names.", style: .rows) {
                         Toggle("Share usage data", isOn: .constant(false))
                             .toggleStyle(.imRow)
                     }
-                    // end example
                 }
                 Example("Flat card") {
-                    // example: Flat card
                     IMSection("Calendar", elevation: .none) {
                         Text("No shadow; the fill still lifts it off the page")
                             .foregroundStyle(IMTheme.Text.primary)
                     }
-                    // end example
                 }
                 Example("Without screen-edge inset") {
-                    // example: Without screen-edge inset
                     IMSection("Storage", inset: false) {
                         Text("2.4 GB of 5 GB used")
                             .foregroundStyle(IMTheme.Text.primary)
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 Example("Rows with dividers") {
-                    // example: Rows with dividers
                     IMSection("Team", style: .rows) {
                         Text("Ada Lovelace")
                             .imRowPadding()
@@ -85,7 +76,6 @@ struct SectionPage: View {
                         Text("Grace Hopper")
                             .imRowPadding()
                     }
-                    // end example
                 }
             }
         }
@@ -133,7 +123,6 @@ struct SectionPage: View {
     ]
 }
 
-// example: Notifications / Flat
 private struct FlatNotifications: View {
     var body: some View {
         IMSection("Notifications", style: .flat) {
@@ -144,9 +133,7 @@ private struct FlatNotifications: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Notifications / Card
 private struct CardNotifications: View {
     var body: some View {
         IMSection("Notifications", style: .rows, inset: false) {
@@ -155,9 +142,7 @@ private struct CardNotifications: View {
         }
     }
 }
-// end example
 
-// example: About / Flat
 private struct FlatAbout: View {
     var body: some View {
         IMSection("About", style: .flat) {
@@ -169,9 +154,7 @@ private struct FlatAbout: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: About / Card
 private struct CardAbout: View {
     var body: some View {
         IMSection("About", inset: false) {
@@ -181,7 +164,6 @@ private struct CardAbout: View {
         }
     }
 }
-// end example
 
 /// The display name as a block, or as a row (`isRow`, padded by the row
 /// recipe) for the `.rows` style.
@@ -237,31 +219,7 @@ private struct SectionPlayground: View {
                 .toggleStyle(.imRow)
             Toggle("Inset", isOn: $isInset)
                 .toggleStyle(.imRow)
-        } code: {
-            if extraArguments.isEmpty {
-                "IMSection(\"Account\") {"
-            } else {
-                "IMSection("
-                "    \"Account\","
-                "    \(extraArguments.joined(separator: ",\n    "))"
-                ") {"
-            }
-            if style == .rows {
-                "    // rows"
-            } else {
-                "    // content"
-            }
-            "}"
         }
-    }
-
-    private var extraArguments: [String] {
-        var arguments: [String] = []
-        if hasFooter { arguments.append("footer: \"Changes take effect at next sign-in.\"") }
-        if style == .flat { arguments.append("style: .flat") }
-        if style == .rows { arguments.append("style: .rows") }
-        if !isInset { arguments.append("inset: false") }
-        return arguments
     }
 
     enum Style: CaseIterable {

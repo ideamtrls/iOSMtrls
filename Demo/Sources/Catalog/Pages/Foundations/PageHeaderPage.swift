@@ -21,25 +21,20 @@ struct PageHeaderPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Title string", layout: .fullBleed) {
-                    // example: Title string
                     IMPageHeader("Library")
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
                 Example("Custom content", layout: .fullBleed) {
-                    // example: Custom content
                     IMPageHeader {
                         Label("Inbox", systemImage: "tray")
                     }
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
                 Example("With a trailing count", layout: .fullBleed) {
-                    // example: With a trailing count
                     IMPageHeader {
                         HStack {
                             Text("Messages")
@@ -52,13 +47,11 @@ struct PageHeaderPage: View {
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 Example("Above a row", layout: .fullBleed) {
-                    // example: Above a row
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                         IMPageHeader("Settings")
                         Toggle("Notifications", isOn: .constant(true))
@@ -67,7 +60,6 @@ struct PageHeaderPage: View {
                     .padding(.vertical, IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
                 Example("On a bar-less screen") {
                     // The demo screen starts below the launcher's Close Demo
@@ -94,7 +86,6 @@ struct PageHeaderPage: View {
     ]
 }
 
-// example: On a bar-less screen
 private struct ReadingListScreen: View {
     var body: some View {
         ScrollView {
@@ -114,7 +105,6 @@ private struct ReadingListScreen: View {
         .imStatusBarEdge()
     }
 }
-// end example
 
 /// Title and an optional leading symbol, live.
 private struct PageHeaderPlayground: View {
@@ -141,14 +131,6 @@ private struct PageHeaderPlayground: View {
             }
             Toggle("Leading symbol", isOn: $showsIcon)
                 .toggleStyle(.imRow)
-        } code: {
-            if showsIcon {
-                "IMPageHeader {"
-                "    Label(\(title.swiftLiteral), systemImage: \"books.vertical\")"
-                "}"
-            } else {
-                "IMPageHeader(\(title.swiftLiteral))"
-            }
         }
     }
 }

@@ -33,10 +33,8 @@ struct MotionPage: View {
                     SelectionFadeDemo()
                 }
                 Example("pressFade: button press") {
-                    // example: pressFade: button press
                     Button("Press and hold", action: save)
                         .buttonStyle(.imPrimary)
-                    // end example
                 }
                 Example("overlayFade: crossfade") {
                     CrossfadeDemo()
@@ -125,7 +123,6 @@ private struct MotionTokenTable: View {
 
 // MARK: - Replays
 
-// example: snapSpring: tabs underline
 private struct SnapSpringDemo: View {
     @State private var selection = "posts"
 
@@ -149,9 +146,7 @@ private struct SnapSpringDemo: View {
         }
     }
 }
-// end example
 
-// example: presentSpring: toast
 private struct PresentSpringDemo: View {
     @State private var toast: IMToast.Item?
 
@@ -163,9 +158,7 @@ private struct PresentSpringDemo: View {
         .imToast(item: $toast)
     }
 }
-// end example
 
-// example: modalSpring: carousel paging
 private struct ModalSpringDemo: View {
     struct Story: Identifiable {
         let id: Int
@@ -200,9 +193,7 @@ private struct ModalSpringDemo: View {
         }
     }
 }
-// end example
 
-// example: selectionFade: chip selection
 private struct SelectionFadeDemo: View {
     struct Genre: Identifiable {
         let id: String
@@ -223,9 +214,7 @@ private struct SelectionFadeDemo: View {
         }
     }
 }
-// end example
 
-// example: overlayFade: crossfade
 private struct CrossfadeDemo: View {
     @State private var isSignedIn = false
 
@@ -250,9 +239,7 @@ private struct CrossfadeDemo: View {
         }
     }
 }
-// end example
 
-// example: Instant switch
 private struct InstantSwitchDemo: View {
     @State private var showsSettings = false
 
@@ -276,4 +263,3 @@ private struct InstantSwitchDemo: View {
         }
     }
 }
-// end example

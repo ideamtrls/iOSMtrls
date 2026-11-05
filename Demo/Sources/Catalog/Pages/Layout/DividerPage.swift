@@ -37,7 +37,6 @@ struct DividerPage: View {
 
             ExampleGroup("Composition") {
                 Example("Between sections of a card") {
-                    // example: Between sections of a card
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                         Text("Order total")
                             .font(.headline)
@@ -47,7 +46,6 @@ struct DividerPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
         }
@@ -81,7 +79,6 @@ private struct PreviewDividers: View {
     }
 }
 
-// example: Full width / Flat
 private struct FlatTextDividers: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -94,9 +91,7 @@ private struct FlatTextDividers: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Full width / Card
 private struct CardTextDividers: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -109,9 +104,7 @@ private struct CardTextDividers: View {
         .imCard()
     }
 }
-// end example
 
-// example: Aligned with rows / Flat
 private struct FlatRowDividers: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -124,9 +117,7 @@ private struct FlatRowDividers: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Aligned with rows / Card
 private struct CardRowDividers: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -139,7 +130,6 @@ private struct CardRowDividers: View {
         .imCard()
     }
 }
-// end example
 
 /// The leading inset, live.
 private struct DividerPlayground: View {
@@ -163,8 +153,6 @@ private struct DividerPlayground: View {
                     options: Inset.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "IMDivider(\(inset.argument))"
         }
     }
 

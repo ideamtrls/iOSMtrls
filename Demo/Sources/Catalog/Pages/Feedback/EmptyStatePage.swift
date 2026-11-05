@@ -27,21 +27,16 @@ struct EmptyStatePage: View {
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Title only") {
-                    // example: Title only / Flat
                     IMEmptyState("No Favorites", systemImage: "heart")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Title only / Card
                     IMEmptyState("No Favorites", systemImage: "heart")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("With a description") {
-                    // example: With a description / Flat
                     IMEmptyState(
                         "No Results",
                         systemImage: "magnifyingglass",
@@ -50,9 +45,7 @@ struct EmptyStatePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: With a description / Card
                     IMEmptyState(
                         "No Results",
                         systemImage: "magnifyingglass",
@@ -60,10 +53,8 @@ struct EmptyStatePage: View {
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("With an action") {
-                    // example: With an action / Flat
                     IMEmptyState(
                         "No Albums",
                         systemImage: "photo.on.rectangle",
@@ -73,9 +64,7 @@ struct EmptyStatePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: With an action / Card
                     IMEmptyState(
                         "No Albums",
                         systemImage: "photo.on.rectangle",
@@ -84,10 +73,8 @@ struct EmptyStatePage: View {
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("With several actions") {
-                    // example: With several actions / Flat
                     IMEmptyState(
                         "No Contacts",
                         systemImage: "person.2",
@@ -101,9 +88,7 @@ struct EmptyStatePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: With several actions / Card
                     IMEmptyState(
                         "No Contacts",
                         systemImage: "person.2",
@@ -116,7 +101,6 @@ struct EmptyStatePage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
@@ -163,7 +147,6 @@ private func createAlbum() {}
 private func addContact() {}
 private func importContacts() {}
 
-// example: Replacing a list / Flat
 private struct FlatReminderList: View {
     @State private var reminders: [String] = []
 
@@ -190,9 +173,7 @@ private struct FlatReminderList: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Replacing a list / Card
 private struct CardReminderList: View {
     @State private var reminders: [String] = []
 
@@ -219,7 +200,6 @@ private struct CardReminderList: View {
         .imCard()
     }
 }
-// end example
 
 private struct PreviewEmptyState: View {
     var body: some View {
@@ -255,17 +235,6 @@ private struct EmptyStatePlayground: View {
                 .toggleStyle(.imRow)
             Toggle("Action", isOn: $hasAction)
                 .toggleStyle(.imRow)
-        } code: {
-            "IMEmptyState("
-            "    \(title.swiftLiteral),"
-            "    systemImage: \(icon.symbol.swiftLiteral)\(trailingComma(hasDescription || hasAction))"
-            if hasDescription {
-                "    description: \(Self.description.swiftLiteral)\(trailingComma(hasAction))"
-            }
-            if hasAction {
-                "    action: .init(title: \"Compose\", action: compose)"
-            }
-            ")"
         }
     }
 

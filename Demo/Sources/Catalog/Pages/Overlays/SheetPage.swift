@@ -85,7 +85,6 @@ struct SheetPage: View {
 
 // MARK: - Examples
 
-// example: Full height
 private struct FullHeightSheetScreen: View {
     @State private var isEditing = false
     @State private var name = ""
@@ -114,9 +113,7 @@ private struct FullHeightSheetScreen: View {
         }
     }
 }
-// end example
 
-// example: Content height
 private struct ContentHeightSheetScreen: View {
     @State private var showsFilters = false
 
@@ -141,9 +138,7 @@ private struct ContentHeightSheetScreen: View {
         }
     }
 }
-// end example
 
-// example: Title
 private struct TitledSheetScreen: View {
     @State private var showsShortcuts = false
 
@@ -190,9 +185,7 @@ private struct Shortcut {
         Shortcut(action: "Delete note", keys: "⌘⌫"),
     ]
 }
-// end example
 
-// example: Page surface
 private struct PageSurfaceSheetScreen: View {
     @State private var showsSettings = false
 
@@ -218,9 +211,7 @@ private struct PageSurfaceSheetScreen: View {
         }
     }
 }
-// end example
 
-// example: Presented by an item
 private struct Recipe: Identifiable {
     let id = UUID()
     let name: String
@@ -257,9 +248,7 @@ private struct ItemSheetScreen: View {
         }
     }
 }
-// end example
 
-// example: Asks before discarding
 private struct Reminder: Equatable {
     var title: String
     var isFlagged: Bool
@@ -306,4 +295,3 @@ private struct DiscardGuardSheetScreen: View {
         }
     }
 }
-// end example

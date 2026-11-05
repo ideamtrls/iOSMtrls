@@ -29,7 +29,6 @@ struct TypographyPage: View {
         } examples: {
             ExampleGroup("Hierarchy") {
                 Example("Article heading") {
-                    // example: Article heading
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                         Text("Harbor at Dawn")
                             .font(.title2.weight(.bold))
@@ -44,10 +43,8 @@ struct TypographyPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 Example("Row title and caption") {
-                    // example: Row title and caption
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Lisbon Trip")
                             .font(.headline)
@@ -58,13 +55,11 @@ struct TypographyPage: View {
                     }
                     .imRowPadding()
                     .imCard()
-                    // end example
                 }
             }
 
             ExampleGroup("Weights") {
                 Example("Emphasis") {
-                    // example: Emphasis
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                         Text("Regular body")
                             .font(.body)
@@ -76,19 +71,16 @@ struct TypographyPage: View {
                     .foregroundStyle(IMTheme.Text.primary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
             ExampleGroup("Monospaced") {
                 Example("Identifiers") {
-                    // example: Identifiers
                     Text("IMTheme.Spacing.lg")
                         .font(.subheadline.monospaced())
                         .foregroundStyle(IMTheme.Text.primary)
                         .imRowPadding()
                         .imCard()
-                    // end example
                 }
             }
         }

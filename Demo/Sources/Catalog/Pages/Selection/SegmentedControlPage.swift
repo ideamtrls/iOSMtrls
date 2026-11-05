@@ -24,7 +24,6 @@ struct SegmentedControlPage: View {
 
             ExampleGroup("States") {
                 Example("Disabled") {
-                    // example: Disabled
                     IMSegmentedControl(
                         selection: .constant("week"),
                         options: [
@@ -34,7 +33,6 @@ struct SegmentedControlPage: View {
                         ]
                     )
                     .disabled(true)
-                    // end example
                 }
             }
 
@@ -81,7 +79,6 @@ private struct RangePicker: View {
     }
 }
 
-// example: Two options
 private struct LayoutPicker: View {
     @State private var layout = "list"
 
@@ -95,9 +92,7 @@ private struct LayoutPicker: View {
         )
     }
 }
-// end example
 
-// example: Enum values
 private enum SortOrder: String, CaseIterable {
     case newest = "Newest"
     case oldest = "Oldest"
@@ -114,9 +109,7 @@ private struct SortOrderPicker: View {
         )
     }
 }
-// end example
 
-// example: Above a card
 private struct ActivityFilter: View {
     @State private var scope = "mine"
 
@@ -137,4 +130,3 @@ private struct ActivityFilter: View {
         }
     }
 }
-// end example

@@ -203,7 +203,7 @@ Six `Font` roles (`Sendable, Hashable`), each defaulting to its `IMTheme.Typogra
 | `rowTitle` | `IMListRowStringLabel` title, `IMRowLabeledContentStyle` label, `imPickerRowLabel()` (stepper, toggle, color/menu/date pickers), `IMSlider` label, `IMCardDisclosureGroupStyle` header, `IMTimelineLabel` title, banner title, `IMBarProgressViewStyle` label, the sheet title (`IMSheetTitleBar`) |
 | `body` | `IMRowLabeledContentStyle` value; filled (`.imPrimary` semibold / `.imSecondary` regular) and `.imGhost` (medium) labels as `body.weight(…)`; the `IMDatePickerPill` text (`body.monospacedDigit()` on the time pill) |
 | `caption` | list-row + timeline subtitles, banner message, `IMCardButton` label, `IMActionGridButtonStringLabel` title, `IMTagStringLabel` glyph + text and `IMChipGroup` chip label (`caption.weight(.semibold)`), `IMSpinnerProgressViewStyle` label, `IMSliderDecorationView` text (`caption.monospacedDigit()`) |
-| `code` | no library site; the catalog's `CodeBlock` reads it |
+| `code` | no library site |
 
 Sites that add emphasis apply it on top of the role (`caption.weight(.semibold)`), so an override keeps the emphasis. Deliberately **not** routed: text inputs (the UIKit-bridged fields take `UIFont.preferredFont(forTextStyle: .body)`, and `IMTextEditor`'s SwiftUI `.body` matches them); bar and dialog titles (`IMToolbar` title, `IMPanelTitleBar`, `IMAlert` title — not rows, stay `.headline`, unlike the sheet title above); `.subheadline`/`.footnote`/`.caption2`/`.title3` sites (no role); standalone glyph sizing (chevrons, swipe-action and selection-mark symbols, `.system(size:)` icons).
 

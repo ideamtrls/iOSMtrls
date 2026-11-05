@@ -27,7 +27,6 @@ struct RemoteImagePage: View {
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Loaded image") {
-                    // example: Loaded image / Flat
                     IMRemoteImage(
                         url: URL(string: "https://picsum.photos/seed/mountain/400"),
                         size: 120
@@ -35,47 +34,35 @@ struct RemoteImagePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Loaded image / Card
                     IMRemoteImage(
                         url: URL(string: "https://picsum.photos/seed/mountain/400"),
                         size: 120
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Fallback when the URL is missing") {
-                    // example: Fallback when the URL is missing / Flat
                     IMRemoteImage(url: nil, size: 120)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Fallback when the URL is missing / Card
                     IMRemoteImage(url: nil, size: 120)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Custom fallback symbol") {
-                    // example: Custom fallback symbol / Flat
                     IMRemoteImage(url: nil, size: 120, fallbackSystemImage: "mountain.2")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Custom fallback symbol / Card
                     IMRemoteImage(url: nil, size: 120, fallbackSystemImage: "mountain.2")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Custom fallback view") {
-                    // example: Custom fallback view / Flat
                     IMRemoteImage(url: nil, size: 120) {
                         ZStack {
                             IMTheme.neutralFill
@@ -87,9 +74,7 @@ struct RemoteImagePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Custom fallback view / Card
                     IMRemoteImage(url: nil, size: 120) {
                         ZStack {
                             IMTheme.neutralFill
@@ -100,13 +85,11 @@ struct RemoteImagePage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
             ExampleGroup("Sizes") {
                 ExamplePair("Corner radius and size") {
-                    // example: Corner radius and size / Flat
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMRemoteImage(
                             url: URL(string: "https://picsum.photos/seed/mountain/400"),
@@ -127,9 +110,7 @@ struct RemoteImagePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Corner radius and size / Card
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMRemoteImage(
                             url: URL(string: "https://picsum.photos/seed/mountain/400"),
@@ -149,10 +130,8 @@ struct RemoteImagePage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Any width and height") {
-                    // example: Any width and height / Flat
                     VStack(spacing: IMTheme.Spacing.sm) {
                         IMRemoteImage(
                             url: URL(string: "https://picsum.photos/seed/harbor/800/400"),
@@ -171,9 +150,7 @@ struct RemoteImagePage: View {
                     }
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Any width and height / Card
                     VStack(spacing: IMTheme.Spacing.sm) {
                         IMRemoteImage(
                             url: URL(string: "https://picsum.photos/seed/harbor/800/400"),
@@ -191,13 +168,11 @@ struct RemoteImagePage: View {
                         }
                     }
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
             ExampleGroup("Content") {
                 ExamplePair("Fit instead of fill") {
-                    // example: Fit instead of fill / Flat
                     IMRemoteImage(
                         url: URL(string: "https://picsum.photos/seed/mountain/600/300"),
                         size: 120,
@@ -206,9 +181,7 @@ struct RemoteImagePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Fit instead of fill / Card
                     IMRemoteImage(
                         url: URL(string: "https://picsum.photos/seed/mountain/600/300"),
                         size: 120,
@@ -216,10 +189,8 @@ struct RemoteImagePage: View {
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Accessibility label") {
-                    // example: Accessibility label / Flat
                     IMRemoteImage(
                         url: URL(string: "https://picsum.photos/seed/mountain/400"),
                         size: 120,
@@ -228,9 +199,7 @@ struct RemoteImagePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Accessibility label / Card
                     IMRemoteImage(
                         url: URL(string: "https://picsum.photos/seed/mountain/400"),
                         size: 120,
@@ -238,7 +207,6 @@ struct RemoteImagePage: View {
                     )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
         }
@@ -313,20 +281,7 @@ private struct RemoteImagePlayground: View {
             Toggle("Fit", isOn: $fits)
                 .toggleStyle(.imRow)
             IMStepper(fillsWidth ? "Height" : "Size", value: $size, in: 60...200, step: 20)
-        } code: {
-            codeText
         }
-    }
-
-    private var codeText: String {
-        var args = [
-            loadsImage ? "url: URL(string: \"https://picsum.photos/seed/mountain/400\")" : "url: nil",
-        ]
-        if !fillsWidth { args.append("size: \(size)") }
-        if rounded { args.append("cornerRadius: IMTheme.Radius.lg") }
-        if fits { args.append("contentMode: .fit") }
-        let call = "IMRemoteImage(\n" + args.map { "    " + $0 }.joined(separator: ",\n") + "\n)"
-        return fillsWidth ? call + "\n.frame(height: \(size))" : call
     }
 }
 

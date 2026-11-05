@@ -35,18 +35,14 @@ struct PageIndicatorPage: View {
 
             ExampleGroup("Variants") {
                 Example("Three pages") {
-                    // example: Three pages
                     IMPageIndicator(count: 3, currentIndex: 0)
                     .frame(maxWidth: .infinity)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 Example("Many pages") {
-                    // example: Many pages
                     IMPageIndicator(count: 9, currentIndex: 4)
                     .frame(maxWidth: .infinity)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
@@ -76,7 +72,6 @@ struct PageIndicatorPage: View {
     ]
 }
 
-// example: Flat
 private struct FlatIndicator: View {
     var body: some View {
         IMPageIndicator(count: 5, currentIndex: 2)
@@ -85,9 +80,7 @@ private struct FlatIndicator: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Card
 private struct CardIndicator: View {
     var body: some View {
         IMPageIndicator(count: 5, currentIndex: 2)
@@ -95,9 +88,7 @@ private struct CardIndicator: View {
             .imCard(padding: .imBlock)
     }
 }
-// end example
 
-// example: Under a pager
 private struct OnboardingPager: View {
     @State private var page = 0
     private let titles = ["Welcome", "Plan your week", "Stay on track"]
@@ -121,7 +112,6 @@ private struct OnboardingPager: View {
         .imCard(padding: .imBlock)
     }
 }
-// end example
 
 /// Count and current index, live.
 private struct PageIndicatorPlayground: View {
@@ -136,8 +126,6 @@ private struct PageIndicatorPlayground: View {
         } controls: {
             IMStepper("Pages", value: $count, in: 1...12)
             IMStepper("Current page", value: $currentIndex, in: 0...(count - 1))
-        } code: {
-            "IMPageIndicator(count: \(count), currentIndex: \(currentIndex))"
         }
         .onChange(of: count) {
             currentIndex = min(currentIndex, count - 1)

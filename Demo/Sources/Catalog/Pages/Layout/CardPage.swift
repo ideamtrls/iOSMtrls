@@ -20,7 +20,6 @@ struct CardPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Padded content") {
-                    // example: Padded content
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                         Text("Weekly report")
                             .font(.headline)
@@ -30,20 +29,16 @@ struct CardPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 Example("Wrapping a row that pads itself") {
-                    // example: Wrapping a row that pads itself
                     Toggle("Send weekly report", isOn: .constant(true))
                         .toggleStyle(.imRow)
                         .imCard()
-                    // end example
                 }
             }
 
             ExampleGroup("Padding") {
                 Example("Row and block padding") {
-                    // example: Row and block padding
                     VStack(spacing: IMTheme.Spacing.lg) {
                         Text("Row padding")
                             .imRowPadding()
@@ -52,13 +47,11 @@ struct CardPage: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .imCard(padding: .imBlock)
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("Elevation") {
                 Example("None, low, and medium") {
-                    // example: None, low, and medium
                     VStack(spacing: IMTheme.Spacing.lg) {
                         Text("No shadow")
                             .frame(maxWidth: .infinity)
@@ -70,13 +63,11 @@ struct CardPage: View {
                             .frame(maxWidth: .infinity)
                             .imCard(padding: .imBlock, elevation: .medium)
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("Radius") {
                 Example("Small, medium, and large") {
-                    // example: Small, medium, and large
                     HStack(spacing: IMTheme.Spacing.lg) {
                         Text("sm")
                             .frame(maxWidth: .infinity)
@@ -88,13 +79,11 @@ struct CardPage: View {
                             .frame(maxWidth: .infinity)
                             .imCard(padding: .imBlock, radius: IMTheme.Radius.lg)
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("Fill") {
                 Example("Frosted") {
-                    // example: Frosted
                     ZStack {
                         IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/800"), cornerRadius: IMTheme.Radius.lg)
                         VStack(alignment: .leading, spacing: 2) {
@@ -109,13 +98,11 @@ struct CardPage: View {
                         .padding(IMTheme.Spacing.lg)
                     }
                     .frame(height: 240)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 Example("Nested cards demote") {
-                    // example: Nested cards demote
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                         Text("Notifications")
                             .font(.headline)
@@ -128,10 +115,8 @@ struct CardPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 Example("Custom row beside library rows") {
-                    // example: Custom row beside library rows
                     VStack(spacing: 0) {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Weekly report")
@@ -146,7 +131,6 @@ struct CardPage: View {
                             .toggleStyle(.imRow)
                     }
                     .imCard()
-                    // end example
                 }
             }
         }
@@ -230,24 +214,6 @@ private struct CardPlayground: View {
                     options: Elevation.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "VStack(alignment: .leading, spacing: 2) {"
-            "    Text(\"Project Atlas\")"
-            "        .font(.headline)"
-            "    Text(\"12 tasks open, 3 due this week\")"
-            "        .font(.caption)"
-            "        .foregroundStyle(IMTheme.Text.secondary)"
-            "}"
-            if padding == .row {
-                ".imRowPadding()"
-            } else {
-                ".frame(maxWidth: .infinity, alignment: .leading)"
-            }
-            if let argument = arguments {
-                ".imCard(\(argument))"
-            } else {
-                ".imCard()"
-            }
         }
     }
 
@@ -267,11 +233,6 @@ private struct CardPlayground: View {
         } else {
             lines.frame(maxWidth: .infinity, alignment: .leading)
         }
-    }
-
-    private var arguments: String? {
-        let parts = [padding.argument, radius.argument, elevation.argument].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
     enum Padding: CaseIterable {

@@ -54,7 +54,6 @@ struct AlertPage: View {
 
 // MARK: - Examples
 
-// example: One button
 private struct OneButtonAlertScreen: View {
     @State private var alert: IMAlert.Item?
 
@@ -72,9 +71,7 @@ private struct OneButtonAlertScreen: View {
         .imAlert(item: $alert)
     }
 }
-// end example
 
-// example: Two buttons
 private struct TwoButtonAlertScreen: View {
     @State private var alert: IMAlert.Item?
     @State private var status = "Not published"
@@ -98,9 +95,7 @@ private struct TwoButtonAlertScreen: View {
         .imAlert(item: $alert)
     }
 }
-// end example
 
-// example: Destructive
 private struct DestructiveAlertScreen: View {
     @State private var alert: IMAlert.Item?
     @State private var status = "Project exists"
@@ -126,4 +121,3 @@ private struct DestructiveAlertScreen: View {
         .imAlert(item: $alert)
     }
 }
-// end example

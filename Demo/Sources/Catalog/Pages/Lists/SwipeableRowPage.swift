@@ -97,7 +97,6 @@ private struct PreviewRow: View {
     }
 }
 
-// example: Single action / Flat
 private struct FlatSingleAction: View {
     var body: some View {
         IMSwipeableRow(actions: [
@@ -108,9 +107,7 @@ private struct FlatSingleAction: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Single action / Card
 private struct CardSingleAction: View {
     var body: some View {
         IMSwipeableRow(actions: [
@@ -121,9 +118,7 @@ private struct CardSingleAction: View {
         .imCard()
     }
 }
-// end example
 
-// example: Archive and delete / Flat
 private struct FlatArchiveDelete: View {
     var body: some View {
         IMSwipeableRow(actions: [
@@ -135,9 +130,7 @@ private struct FlatArchiveDelete: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Archive and delete / Card
 private struct CardArchiveDelete: View {
     var body: some View {
         IMSwipeableRow(actions: [
@@ -149,9 +142,7 @@ private struct CardArchiveDelete: View {
         .imCard()
     }
 }
-// end example
 
-// example: Stacked rows / Flat
 private struct FlatStacked: View {
     private let messages: [Message] = [
         .init(id: 1, title: "Weekly digest", subtitle: "3 new highlights"),
@@ -175,9 +166,7 @@ private struct FlatStacked: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Stacked rows / Card
 private struct CardStacked: View {
     private let messages: [Message] = [
         .init(id: 1, title: "Weekly digest", subtitle: "3 new highlights"),
@@ -201,9 +190,7 @@ private struct CardStacked: View {
         .imCard()
     }
 }
-// end example
 
-// example: Observing open state / Flat
 private struct FlatObserved: View {
     @State private var isOpen = false
 
@@ -227,9 +214,7 @@ private struct FlatObserved: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Observing open state / Card
 private struct CardObserved: View {
     @State private var isOpen = false
 
@@ -253,4 +238,3 @@ private struct CardObserved: View {
         .imCard()
     }
 }
-// end example

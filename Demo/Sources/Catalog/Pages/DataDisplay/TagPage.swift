@@ -27,7 +27,6 @@ struct TagPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Tints") {
-                    // example: Tints / Flat
                     let tags = Group {
                         IMTag("Draft")
                         IMTag("In Review", tint: .info)
@@ -43,9 +42,7 @@ struct TagPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Tints / Card
                     let tags = Group {
                         IMTag("Draft")
                         IMTag("In Review", tint: .info)
@@ -60,10 +57,8 @@ struct TagPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("With an icon") {
-                    // example: With an icon / Flat
                     let planning = Group {
                         IMTag("Draft", systemImage: "pencil")
                         IMTag("In Review", systemImage: "eye", tint: .info)
@@ -87,9 +82,7 @@ struct TagPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: With an icon / Card
                     let planning = Group {
                         IMTag("Draft", systemImage: "pencil")
                         IMTag("In Review", systemImage: "eye", tint: .info)
@@ -112,10 +105,8 @@ struct TagPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Custom label") {
-                    // example: Custom label / Flat
                     IMTag(tint: .info) {
                         Text("v2.4.1")
                             .monospaced()
@@ -123,22 +114,18 @@ struct TagPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Custom label / Card
                     IMTag(tint: .info) {
                         Text("v2.4.1")
                             .monospaced()
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 ExamplePair("Beside a title") {
-                    // example: Beside a title / Flat
                     let title = Text("Spring Launch").font(.headline)
                     let tag = IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
                     // Side by side while they fit; stacked at large text sizes.
@@ -155,9 +142,7 @@ struct TagPage: View {
                     }
                     .imRowPadding()
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Beside a title / Card
                     let title = Text("Spring Launch").font(.headline)
                     let tag = IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
                     // Side by side while they fit; stacked at large text sizes.
@@ -174,10 +159,8 @@ struct TagPage: View {
                     }
                     .imRowPadding()
                     .imCard()
-                    // end example
                 }
                 ExamplePair("Wrapping") {
-                    // example: Wrapping / Flat
                     let topics = ["Science", "History", "Books", "Design", "Travel", "Food", "Technology"]
                     // A new line whenever the next tag doesn't fit.
                     IMFlowLayout {
@@ -188,9 +171,7 @@ struct TagPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Wrapping / Card
                     let topics = ["Science", "History", "Books", "Design", "Travel", "Food", "Technology"]
                     // A new line whenever the next tag doesn't fit.
                     IMFlowLayout {
@@ -200,7 +181,6 @@ struct TagPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
         }
@@ -276,16 +256,7 @@ private struct TagPlayground: View {
                     .padding(.top, IMTheme.Spacing.md)
                 IMTextField(text: $text, placeholder: "Tag text", autocapitalization: .words)
             }
-        } code: {
-            codeText
         }
-    }
-
-    private var codeText: String {
-        var args = [text.swiftLiteral]
-        if showsIcon { args.append("systemImage: \"checkmark.circle.fill\"") }
-        if let argument = tint.argument { args.append(argument) }
-        return "IMTag(" + args.joined(separator: ", ") + ")"
     }
 
     enum Tint: CaseIterable {

@@ -98,7 +98,6 @@ private struct PreviewTabs: View {
     }
 }
 
-// example: Flat
 private struct FlatTabs: View {
     @State private var selection = "overview"
 
@@ -121,9 +120,7 @@ private struct FlatTabs: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Card
 private struct CardTabs: View {
     @State private var selection = "overview"
 
@@ -146,9 +143,7 @@ private struct CardTabs: View {
         .imCard()
     }
 }
-// end example
 
-// example: Custom labels
 private struct IconTabs: View {
     @State private var selection = "photos"
 
@@ -173,9 +168,7 @@ private struct IconTabs: View {
         .imCard()
     }
 }
-// end example
 
-// example: Conditional tabs
 private struct ConditionalTabs: View {
     @State private var selection = "posts"
     @State private var showsDrafts = true
@@ -213,7 +206,6 @@ private struct ConditionalTabs: View {
         }
     }
 }
-// end example
 
 /// Tab count and label style, live.
 private struct TabsPlayground: View {
@@ -248,19 +240,6 @@ private struct TabsPlayground: View {
                     options: Labels.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "IMTabs(selection: $selection) {"
-            for tab in visibleTabs {
-                switch labels {
-                case .text:
-                    "    IMTab(id: \(tab.id.swiftLiteral), label: \(tab.title.swiftLiteral)) { … }"
-                case .icons:
-                    "    IMTab(id: \(tab.id.swiftLiteral)) { … } label: {"
-                    "        Label(\(tab.title.swiftLiteral), systemImage: \(tab.symbol.swiftLiteral))"
-                    "    }"
-                }
-            }
-            "}"
         }
         // Dropping the selected tab: fall back to the first one.
         .onChange(of: tabCount) {

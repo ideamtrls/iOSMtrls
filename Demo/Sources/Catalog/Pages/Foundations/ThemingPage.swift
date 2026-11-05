@@ -30,15 +30,12 @@ struct ThemingPage: View {
         } examples: {
             ExampleGroup("Overrides") {
                 Example("One token") {
-                    // example: One token
                     IMTag("Beta", systemImage: "sparkles", tint: .info)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
                         .imTokens { $0.semantic.info = .teal }
-                    // end example
                 }
                 Example("A subtree") {
-                    // example: A subtree
                     VStack(spacing: IMTheme.Spacing.md) {
                         Text("Brand corners")
                             .frame(maxWidth: .infinity)
@@ -48,7 +45,6 @@ struct ThemingPage: View {
                             .imCard(padding: .imBlock)
                     }
                     .imTokens { $0.radius.lg = 4 }
-                    // end example
                 }
                 Example("A whole set") {
                     BrandedScene()
@@ -57,7 +53,6 @@ struct ThemingPage: View {
 
             ExampleGroup("Locked signature") {
                 Example("Overrides leave surfaces alone") {
-                    // example: Overrides leave surfaces alone
                     Text("Same surface, same shadow")
                         .frame(maxWidth: .infinity)
                         .imCard(padding: .imBlock)
@@ -65,13 +60,11 @@ struct ThemingPage: View {
                             $0.radius.lg = 28
                             $0.spacing.lg = 24
                         }
-                    // end example
                 }
             }
 
             ExampleGroup("Surface style") {
                 Example("Nested card goes flat") {
-                    // example: Nested card goes flat
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                         Text("Outer card")
                             .font(.headline)
@@ -80,10 +73,8 @@ struct ThemingPage: View {
                             .imCard(padding: .imRow)
                     }
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 Example("Re-lifted inside") {
-                    // example: Re-lifted inside
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                         Text("Outer card")
                             .font(.headline)
@@ -93,7 +84,6 @@ struct ThemingPage: View {
                             .imSurfaceStyle(.elevated)
                     }
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
         }
@@ -142,7 +132,6 @@ private struct TokenSpecimen: View {
     }
 }
 
-// example: A whole set
 private struct BrandedScene: View {
     private static let brand: IMTokens = {
         var tokens = IMTokens.standard
@@ -161,7 +150,6 @@ private struct BrandedScene: View {
         .imTokens(Self.brand)
     }
 }
-// end example
 
 // MARK: - Playground
 
@@ -193,24 +181,7 @@ private struct ThemingPlayground: View {
                     options: SpacingChoice.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            if overrides.isEmpty {
-                "// Standard tokens: no override needed."
-            } else {
-                "content"
-                "    .imTokens {"
-                overrides
-                "    }"
-            }
         }
-    }
-
-    private var overrides: [String] {
-        var lines: [String] = []
-        if tint != .blue { lines.append("        $0.semantic.info = \(tint.code)") }
-        if radius != .standard { lines.append("        $0.radius.lg = \(Int(radius.value))") }
-        if spacing != .standard { lines.append("        $0.spacing.sm = \(Int(spacing.value))") }
-        return lines
     }
 
     enum Tint: CaseIterable {
@@ -231,15 +202,6 @@ private struct ThemingPlayground: View {
             case .teal: .teal
             case .purple: .purple
             case .orange: .orange
-            }
-        }
-
-        var code: String {
-            switch self {
-            case .blue: ".blue"
-            case .teal: ".teal"
-            case .purple: ".purple"
-            case .orange: ".orange"
             }
         }
     }

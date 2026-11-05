@@ -96,7 +96,6 @@ private struct MonthCalendar: View {
     }
 }
 
-// example: Flat
 private struct FlatCalendar: View {
     @State private var selectedDay = Date()
 
@@ -107,9 +106,7 @@ private struct FlatCalendar: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Card
 private struct CardCalendar: View {
     @State private var selectedDay = Date()
 
@@ -120,9 +117,7 @@ private struct CardCalendar: View {
         .imCard()
     }
 }
-// end example
 
-// example: Without markers
 private struct PlainCalendar: View {
     @State private var selectedDay = Date()
 
@@ -131,9 +126,7 @@ private struct PlainCalendar: View {
             .imCard()
     }
 }
-// end example
 
-// example: Press and hold
 private struct DayPreviewScreen: View {
     @State private var selectedDay = Date()
     @State private var toast: IMToast.Item?
@@ -171,9 +164,7 @@ private struct DayPreviewScreen: View {
         return "\(date) · \(events)"
     }
 }
-// end example
 
-// example: With the day's events
 private struct AgendaCalendar: View {
     @State private var selectedDay = Date()
     private let events: [Int: [String]] = [
@@ -206,7 +197,6 @@ private struct AgendaCalendar: View {
         }
     }
 }
-// end example
 
 /// Marker density and container, live.
 private struct CalendarPlayground: View {
@@ -234,24 +224,6 @@ private struct CalendarPlayground: View {
                     selection: $container,
                     options: Container.allCases.map { .init(label: $0.title, value: $0) }
                 )
-            }
-        } code: {
-            switch density {
-            case .none:
-                "IMCalendar(month: month, selection: $selectedDay)"
-            case .some:
-                "IMCalendar(month: month, selection: $selectedDay) { day in"
-                "    isBusy(day) ? 1 : 0"
-                "}"
-            case .many:
-                "IMCalendar(month: month, selection: $selectedDay) { day in"
-                "    eventCount(on: day)"
-                "}"
-            }
-            if container == .card {
-                ".imCard()"
-            } else {
-                ".background(IMTheme.Surface.primary)"
             }
         }
     }

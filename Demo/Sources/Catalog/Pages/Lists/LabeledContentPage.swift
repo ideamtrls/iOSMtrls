@@ -65,7 +65,6 @@ private struct PreviewRows: View {
     }
 }
 
-// example: Single row / Flat
 private struct FlatSingleRow: View {
     var body: some View {
         LabeledContent("Plan", value: "Pro")
@@ -73,9 +72,7 @@ private struct FlatSingleRow: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Single row / Card
 private struct CardSingleRow: View {
     var body: some View {
         LabeledContent("Plan", value: "Pro")
@@ -83,9 +80,7 @@ private struct CardSingleRow: View {
             .imCard()
     }
 }
-// end example
 
-// example: Custom value view / Flat
 private struct FlatCustomValue: View {
     var body: some View {
         LabeledContent("Status") {
@@ -95,9 +90,7 @@ private struct FlatCustomValue: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Custom value view / Card
 private struct CardCustomValue: View {
     var body: some View {
         LabeledContent("Status") {
@@ -107,9 +100,7 @@ private struct CardCustomValue: View {
         .imCard()
     }
 }
-// end example
 
-// example: Separated stack / Flat
 private struct FlatStack: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -123,9 +114,7 @@ private struct FlatStack: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Separated stack / Card
 private struct CardStack: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -139,4 +128,3 @@ private struct CardStack: View {
         .imCard()
     }
 }
-// end example

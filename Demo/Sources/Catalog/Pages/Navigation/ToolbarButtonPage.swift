@@ -20,60 +20,48 @@ struct ToolbarButtonPage: View {
         } examples: {
             ExampleGroup("Sizes") {
                 Example("Prominent") {
-                    // example: Prominent
                     IMToolbarButton(
                         systemImage: "play.fill",
                         size: .prominent,
                         accessibilityLabel: "Play",
                         action: play
                     )
-                    // end example
                 }
                 Example("Regular") {
-                    // example: Regular
                     IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose", action: compose)
-                    // end example
                 }
             }
 
             ExampleGroup("States") {
                 Example("Destructive") {
-                    // example: Destructive
                     IMToolbarButton(
                         systemImage: "trash",
                         role: .destructive,
                         accessibilityLabel: "Delete",
                         action: delete
                     )
-                    // end example
                 }
                 Example("Disabled") {
-                    // example: Disabled
                     IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose unavailable", action: compose)
                         .disabled(true)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 Example("In a toolbar", layout: .fullBleed) {
-                    // example: In a toolbar
                     IMToolbar(title: "Photos") {
                         IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
                     } trailing: {
                         IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: compose)
                     }
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
                 Example("Media transport") {
-                    // example: Media transport
                     HStack(spacing: IMTheme.Spacing.lg) {
                         IMToolbarButton(systemImage: "backward.fill", accessibilityLabel: "Previous", action: goBack)
                         IMToolbarButton(systemImage: "play.fill", size: .prominent, accessibilityLabel: "Play", action: play)
                         IMToolbarButton(systemImage: "forward.fill", accessibilityLabel: "Next", action: play)
                     }
-                    // end example
                 }
             }
         }
@@ -144,22 +132,6 @@ private struct ToolbarButtonPlayground: View {
             IMMenuPicker("Role", selection: $role, options: Role.allCases, display: \.title)
             Toggle("Disabled", isOn: $isDisabled)
                 .toggleStyle(.imRow)
-        } code: {
-            "IMToolbarButton("
-            "    systemImage: \"\(size.symbol)\","
-            if let argument = size.argument {
-                "    \(argument),"
-            }
-            if let argument = role.argument {
-                "    \(argument),"
-            }
-            "    accessibilityLabel: \"Play\""
-            ") {"
-            "    // action"
-            "}"
-            if isDisabled {
-                ".disabled(true)"
-            }
         }
     }
 

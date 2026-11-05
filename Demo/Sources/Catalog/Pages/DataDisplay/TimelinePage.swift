@@ -25,25 +25,20 @@ struct TimelinePage: View {
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Default dots") {
-                    // example: Default dots / Flat
                     IMTimeline(orderSteps) { step in
                         TimelineStepLabel(step: step)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Default dots / Card
                     IMTimeline(orderSteps) { step in
                         TimelineStepLabel(step: step)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Status tints") {
-                    // example: Status tints / Flat
                     IMTimeline(orderSteps, marker: { step in
                         IMTimelineDot(tint: step.tint)
                     }, content: { step in
@@ -52,9 +47,7 @@ struct TimelinePage: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Status tints / Card
                     IMTimeline(orderSteps, marker: { step in
                         IMTimelineDot(tint: step.tint)
                     }, content: { step in
@@ -62,10 +55,8 @@ struct TimelinePage: View {
                     })
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Avatar markers") {
-                    // example: Avatar markers / Flat
                     IMTimeline(teamActivity, marker: { event in
                         IMAvatar(url: nil, name: event.person, size: .sm)
                     }, content: { event in
@@ -74,9 +65,7 @@ struct TimelinePage: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Avatar markers / Card
                     IMTimeline(teamActivity, marker: { event in
                         IMAvatar(url: nil, name: event.person, size: .sm)
                     }, content: { event in
@@ -84,13 +73,11 @@ struct TimelinePage: View {
                     })
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 ExamplePair("Single rows") {
-                    // example: Single rows / Flat
                     VStack(spacing: 0) {
                         IMTimelineRow(title: "Order placed", subtitle: "9:41 AM", position: .first)
                         IMTimelineRow(title: "Shipped", subtitle: "2:15 PM", position: .middle, tint: IMTheme.Semantic.info)
@@ -99,9 +86,7 @@ struct TimelinePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Single rows / Card
                     VStack(spacing: 0) {
                         IMTimelineRow(title: "Order placed", subtitle: "9:41 AM", position: .first)
                         IMTimelineRow(title: "Shipped", subtitle: "2:15 PM", position: .middle, tint: IMTheme.Semantic.info)
@@ -109,10 +94,8 @@ struct TimelinePage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Custom row content") {
-                    // example: Custom row content / Flat
                     VStack(spacing: 0) {
                         IMTimelineRow(position: .first, tint: IMTheme.Semantic.success) {
                             HStack {
@@ -130,9 +113,7 @@ struct TimelinePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Custom row content / Card
                     VStack(spacing: 0) {
                         IMTimelineRow(position: .first, tint: IMTheme.Semantic.success) {
                             HStack {
@@ -149,10 +130,8 @@ struct TimelinePage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Caption first line") {
-                    // example: Caption first line / Flat
                     VStack(spacing: 0) {
                         IMTimelineRow(title: "Design review", subtitle: "10:00 – 11:00 AM", position: .first)
                         IMTimelineRow(position: .middle, tint: IMTheme.Semantic.destructive) {
@@ -173,9 +152,7 @@ struct TimelinePage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Caption first line / Card
                     VStack(spacing: 0) {
                         IMTimelineRow(title: "Design review", subtitle: "10:00 – 11:00 AM", position: .first)
                         IMTimelineRow(position: .middle, tint: IMTheme.Semantic.destructive) {
@@ -195,7 +172,6 @@ struct TimelinePage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
         }

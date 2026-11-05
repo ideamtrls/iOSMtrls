@@ -55,7 +55,6 @@ private func uploadPhoto() async { try? await Task.sleep(for: .seconds(2)) }
 
 // MARK: - Examples
 
-// example: Default message
 private struct FeedScreen: View {
     @State private var isLoading = false
 
@@ -73,9 +72,7 @@ private struct FeedScreen: View {
         .imLoadingOverlay(isPresented: $isLoading)
     }
 }
-// end example
 
-// example: Custom message
 private struct EditProfileScreen: View {
     @State private var isSaving = false
 
@@ -93,9 +90,7 @@ private struct EditProfileScreen: View {
         .imLoadingOverlay(isPresented: $isSaving, message: "Saving…")
     }
 }
-// end example
 
-// example: Upload
 private struct PhotoScreen: View {
     @State private var isUploading = false
 
@@ -113,4 +108,3 @@ private struct PhotoScreen: View {
         .imLoadingOverlay(isPresented: $isUploading, message: "Uploading photo…")
     }
 }
-// end example

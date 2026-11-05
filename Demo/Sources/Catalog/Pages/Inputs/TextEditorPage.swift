@@ -77,7 +77,6 @@ private struct PreviewEditor: View {
     }
 }
 
-// example: Flat
 private struct FlatEditor: View {
     @State private var notes = ""
 
@@ -86,9 +85,7 @@ private struct FlatEditor: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Card
 private struct CardEditor: View {
     @State private var notes = ""
 
@@ -97,9 +94,7 @@ private struct CardEditor: View {
             .imCard()
     }
 }
-// end example
 
-// example: Taller minimum
 private struct TallEditor: View {
     @State private var message = ""
 
@@ -108,9 +103,7 @@ private struct TallEditor: View {
             .imCard()
     }
 }
-// end example
 
-// example: Capped height
 private struct CappedEditor: View {
     @State private var summary = """
     Shipped the new onboarding flow, fixed the keyboard avoidance bug on small phones, \
@@ -123,9 +116,7 @@ private struct CappedEditor: View {
             .imCard()
     }
 }
-// end example
 
-// example: With a field label
 private struct LabeledEditor: View {
     @State private var notes = ""
 
@@ -137,7 +128,6 @@ private struct LabeledEditor: View {
         }
     }
 }
-// end example
 
 /// Placeholder and height range, live.
 private struct TextEditorPlayground: View {
@@ -173,22 +163,7 @@ private struct TextEditorPlayground: View {
                     options: MaxHeight.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "IMTextEditor("
-            for argument in arguments {
-                "    \(argument)"
-            }
-            ")"
-            ".imCard()"
         }
-    }
-
-    /// Init arguments in source order, with defaults left out.
-    private var arguments: [String] {
-        var lines = ["text: $text", "placeholder: \(placeholder.swiftLiteral)"]
-        if minHeight != .standard { lines.append("minHeight: \(Int(minHeight.rawValue))") }
-        if maxHeight != .standard { lines.append("maxHeight: \(Int(max(maxHeight.rawValue, minHeight.rawValue)))") }
-        return lines.enumerated().map { $0.offset < lines.count - 1 ? $0.element + "," : $0.element }
     }
 
     enum MinHeight: CGFloat, CaseIterable {

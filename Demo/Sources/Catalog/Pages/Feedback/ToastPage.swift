@@ -77,7 +77,6 @@ struct ToastPage: View {
 
 // MARK: - Examples
 
-// example: Text only
 private struct TasksScreen: View {
     @State private var toast: IMToast.Item?
 
@@ -91,9 +90,7 @@ private struct TasksScreen: View {
         .imToast(item: $toast)
     }
 }
-// end example
 
-// example: With an icon
 private struct ShareScreen: View {
     @State private var toast: IMToast.Item?
 
@@ -107,9 +104,7 @@ private struct ShareScreen: View {
         .imToast(item: $toast)
     }
 }
-// end example
 
-// example: Longer duration
 private struct QueueScreen: View {
     @State private var toast: IMToast.Item?
 
@@ -127,9 +122,7 @@ private struct QueueScreen: View {
         .imToast(item: $toast)
     }
 }
-// end example
 
-// example: Center
 private struct DraftScreen: View {
     @State private var toast: IMToast.Item?
 
@@ -143,9 +136,7 @@ private struct DraftScreen: View {
         .imToast(item: $toast, anchor: .center)
     }
 }
-// end example
 
-// example: Trailing corner
 private struct FavoritesScreen: View {
     @State private var toast: IMToast.Item?
 
@@ -159,9 +150,7 @@ private struct FavoritesScreen: View {
         .imToast(item: $toast, anchor: .trailing)
     }
 }
-// end example
 
-// example: Leading corner
 private struct ReaderScreen: View {
     @State private var toast: IMToast.Item?
 
@@ -175,7 +164,6 @@ private struct ReaderScreen: View {
         .imToast(item: $toast, anchor: .leading)
     }
 }
-// end example
 
 // MARK: - Playground
 
@@ -212,32 +200,6 @@ private struct ToastPlayground: View {
             Toggle("Icon", isOn: $hasIcon)
                 .toggleStyle(.imRow)
             IMStepper("Duration (seconds)", value: $seconds, in: 1...10)
-        } code: {
-            "struct ConfirmationScreen: View {"
-            "    @State private var toast: IMToast.Item?"
-            ""
-            "    var body: some View {"
-            "        Button(\"Show Toast\") {"
-            "            toast = IMToast.Item("
-            "                text: \(text.swiftLiteral)\(trailingComma(hasIcon || seconds != 2))"
-            if hasIcon {
-                "                systemImage: \"link\"\(trailingComma(seconds != 2))"
-            }
-            if seconds != 2 {
-                "                duration: .seconds(\(seconds))"
-            }
-            "            )"
-            "        }"
-            "        .buttonStyle(.imPrimary)"
-            "        .padding(IMTheme.Spacing.lg)"
-            "        .frame(maxWidth: .infinity, maxHeight: .infinity)"
-            if choice == .center {
-                "        .imToast(item: $toast)"
-            } else {
-                "        .imToast(item: $toast, anchor: .\(choice.accessor))"
-            }
-            "    }"
-            "}"
         }
     }
 

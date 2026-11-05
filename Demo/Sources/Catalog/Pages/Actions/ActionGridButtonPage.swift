@@ -24,17 +24,12 @@ struct ActionGridButtonPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Icon over title") {
-                    // example: Icon over title
                     IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share", action: share)
-                    // end example
                 }
                 Example("Destructive") {
-                    // example: Destructive
                     IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, action: delete)
-                    // end example
                 }
                 Example("Custom label") {
-                    // example: Custom label
                     IMActionGridButton(accessibilityLabel: "Storage, 80 percent full", action: share) {
                         VStack(spacing: IMTheme.Spacing.xs) {
                             Text("80%")
@@ -43,44 +38,36 @@ struct ActionGridButtonPage: View {
                                 .font(.caption)
                         }
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("States") {
                 Example("Active") {
-                    // example: Active
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMActionGridButton(systemImage: "line.3.horizontal.decrease", title: "All", active: true, action: showAll)
                         IMActionGridButton(systemImage: "star", title: "Starred", action: showStarred)
                     }
-                    // end example
                 }
                 Example("Filter tiles") { FilterTiles() }
                 Example("Disabled") {
-                    // example: Disabled
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMActionGridButton(systemImage: "archivebox", title: "Archive", action: archive)
                             .disabled(true)
                         IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, action: delete)
                             .disabled(true)
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("Layouts") {
                 Example("Shadowless") {
-                    // example: Shadowless
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share", elevation: .none, action: share)
                         IMActionGridButton(systemImage: "doc.on.doc", title: "Copy", elevation: .none, action: copy)
                         IMActionGridButton(systemImage: "pin", title: "Pin", elevation: .none, action: pin)
                     }
-                    // end example
                 }
                 Example("Rows of different sizes") {
-                    // example: Rows of different sizes
                     VStack(spacing: IMTheme.Spacing.md) {
                         HStack(spacing: IMTheme.Spacing.md) {
                             IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share", action: share)
@@ -92,7 +79,6 @@ struct ActionGridButtonPage: View {
                             IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, action: delete)
                         }
                     }
-                    // end example
                 }
             }
         }
@@ -127,7 +113,6 @@ private func archive() {}
 private func showAll() {}
 private func showStarred() {}
 
-// example: Filter tiles
 private struct FilterTiles: View {
     @State private var filter = Filter.all
 
@@ -149,7 +134,6 @@ private struct FilterTiles: View {
         case all, starred, archived
     }
 }
-// end example
 
 /// Role, active, disabled, and elevation, live.
 private struct ActionGridButtonPlayground: View {
@@ -189,26 +173,6 @@ private struct ActionGridButtonPlayground: View {
                     .padding(.top, IMTheme.Spacing.md)
                 IMTextField(text: $title, placeholder: "Tile title", autocapitalization: .words)
             }
-        } code: {
-            "IMActionGridButton("
-            argumentLines
-            ") {"
-            "    // action"
-            "}"
-            if isDisabled {
-                ".disabled(true)"
-            }
-        }
-    }
-
-    /// The init's arguments, one per line, comma-separated except the last.
-    private var argumentLines: [String] {
-        var arguments = ["systemImage: \"square.and.arrow.up\"", "title: \(title.swiftLiteral)"]
-        if role == .destructive { arguments.append("role: .destructive") }
-        if isActive { arguments.append("active: true") }
-        if !hasShadow { arguments.append("elevation: .none") }
-        return arguments.enumerated().map { index, argument in
-            "    " + argument + (index < arguments.count - 1 ? "," : "")
         }
     }
 

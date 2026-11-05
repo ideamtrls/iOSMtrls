@@ -28,16 +28,12 @@ struct ButtonStylesPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Primary") {
-                    // example: Primary
                     Button("Save", action: save)
                         .buttonStyle(.imPrimary)
-                    // end example
                 }
                 Example("Secondary") {
-                    // example: Secondary
                     Button("Save Draft", action: saveDraft)
                         .buttonStyle(.imSecondary)
-                    // end example
                 }
                 ExamplePair("Ghost") {
                     FlatGhost()
@@ -45,7 +41,6 @@ struct ButtonStylesPage: View {
                     CardGhost()
                 }
                 Example("Frosted") {
-                    // example: Frosted
                     ZStack {
                         IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/800"), cornerRadius: IMTheme.Radius.lg)
                         HStack(spacing: IMTheme.Spacing.md) {
@@ -57,7 +52,6 @@ struct ButtonStylesPage: View {
                         .padding(IMTheme.Spacing.lg)
                     }
                     .frame(height: 200)
-                    // end example
                 }
             }
 
@@ -79,14 +73,12 @@ struct ButtonStylesPage: View {
 
             ExampleGroup("Layouts") {
                 Example("Side by side") {
-                    // example: Side by side
                     HStack(spacing: IMTheme.Spacing.md) {
                         Button("Not Now", action: cancel)
                             .buttonStyle(.imSecondary)
                         Button("Continue", action: save)
                             .buttonStyle(.imPrimary)
                     }
-                    // end example
                 }
                 ExamplePair("Stacked with ghost") {
                     FlatStackedGhost()
@@ -158,7 +150,6 @@ private struct PreviewButtons: View {
     }
 }
 
-// example: Ghost / Flat
 private struct FlatGhost: View {
     var body: some View {
         Button("Cancel", action: cancel)
@@ -168,9 +159,7 @@ private struct FlatGhost: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Ghost / Card
 private struct CardGhost: View {
     var body: some View {
         Button("Cancel", action: cancel)
@@ -180,9 +169,7 @@ private struct CardGhost: View {
         .imCard()
     }
 }
-// end example
 
-// example: Disabled / Flat
 private struct FlatDisabled: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
@@ -199,9 +186,7 @@ private struct FlatDisabled: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Disabled / Card
 private struct CardDisabled: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
@@ -218,9 +203,7 @@ private struct CardDisabled: View {
         .imCard()
     }
 }
-// end example
 
-// example: Destructive / Flat
 private struct FlatDestructive: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
@@ -234,9 +217,7 @@ private struct FlatDestructive: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Destructive / Card
 private struct CardDestructive: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
@@ -250,9 +231,7 @@ private struct CardDestructive: View {
         .imCard()
     }
 }
-// end example
 
-// example: Stacked with ghost / Flat
 private struct FlatStackedGhost: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.sm) {
@@ -266,9 +245,7 @@ private struct FlatStackedGhost: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Stacked with ghost / Card
 private struct CardStackedGhost: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.sm) {
@@ -282,9 +259,7 @@ private struct CardStackedGhost: View {
         .imCard()
     }
 }
-// end example
 
-// example: Enabled by a condition
 private struct TermsGate: View {
     @State private var hasAgreed = false
 
@@ -299,7 +274,6 @@ private struct TermsGate: View {
         }
     }
 }
-// end example
 
 /// Style, role, disabled, and label, live.
 private struct ButtonStylesPlayground: View {
@@ -329,14 +303,6 @@ private struct ButtonStylesPlayground: View {
                 IMFieldLabel("Label")
                     .padding(.top, IMTheme.Spacing.md)
                 IMTextField(text: $label, placeholder: "Button label", autocapitalization: .words)
-            }
-        } code: {
-            "Button(\(label.swiftLiteral)\(role.argument)) {"
-            "    // action"
-            "}"
-            ".buttonStyle(.\(style.accessor))"
-            if isDisabled {
-                ".disabled(true)"
             }
         }
     }

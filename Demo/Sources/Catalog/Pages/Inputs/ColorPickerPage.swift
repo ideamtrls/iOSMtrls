@@ -63,7 +63,6 @@ private struct PreviewColorPicker: View {
     }
 }
 
-// example: Single row / Flat
 private struct FlatColorPicker: View {
     @State private var accent = Color.blue
 
@@ -72,9 +71,7 @@ private struct FlatColorPicker: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Single row / Card
 private struct CardColorPicker: View {
     @State private var accent = Color.blue
 
@@ -83,9 +80,7 @@ private struct CardColorPicker: View {
             .imCard()
     }
 }
-// end example
 
-// example: Stacked / Flat
 private struct FlatColorPickers: View {
     @State private var background = Color.indigo
     @State private var text = Color.white
@@ -99,9 +94,7 @@ private struct FlatColorPickers: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Stacked / Card
 private struct CardColorPickers: View {
     @State private var background = Color.indigo
     @State private var text = Color.white
@@ -115,9 +108,7 @@ private struct CardColorPickers: View {
         .imCard()
     }
 }
-// end example
 
-// example: Without opacity
 private struct OpaqueColorPicker: View {
     @State private var tag = Color.orange
 
@@ -126,4 +117,3 @@ private struct OpaqueColorPicker: View {
             .imCard()
     }
 }
-// end example

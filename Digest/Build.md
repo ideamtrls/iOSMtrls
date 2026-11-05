@@ -75,8 +75,7 @@ with `xcodebuild -project Demo.xcodeproj -scheme Demo -destination 'platform=iOS
 Key facts from
 `project.yml`: deployment target iOS 26.0; the `Demo` app target sources the
 `Demo/Sources` tree and depends on the local `iOSMtrls` package (`path: ..`);
-ships `Demo/Sources/Catalog/Pages` a second time as a blue-folder resources
-reference for the catalog's example-code regions (`Demo.md`); the app bundles no media beyond its
+the app bundles no media beyond its
 app icon — the Music scene streams its songs and loads its art from jmsdnns.com;
 universal (`TARGETED_DEVICE_FAMILY "1,2"`); automatic code signing
 (`CODE_SIGN_STYLE: Automatic`) — simulator builds need no signing team; bundle id

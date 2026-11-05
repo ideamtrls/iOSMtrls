@@ -24,25 +24,20 @@ struct SelectionCheckPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("On a tile") {
-                    // example: On a tile
                     RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
                         .fill(.teal.gradient)
                         .frame(width: 96, height: 96)
                         .imSelectionCheck(true)
-                    // end example
                 }
                 Example("The mark alone") {
-                    // example: The mark alone
                     IMSelectionMark()
                         .padding(IMTheme.Spacing.md)
                         .background(.indigo.gradient, in: Circle())
-                    // end example
                 }
             }
 
             ExampleGroup("States") {
                 Example("Light and dark photos") {
-                    // example: Light and dark photos
                     HStack(spacing: IMTheme.Spacing.md) {
                         RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
                             .fill(.white.gradient)
@@ -53,7 +48,6 @@ struct SelectionCheckPage: View {
                             .frame(width: 96, height: 96)
                             .imSelectionCheck(true)
                     }
-                    // end example
                 }
             }
 
@@ -103,7 +97,6 @@ private struct PhotoTile: View {
     }
 }
 
-// example: Selectable grid
 private struct PhotoPicker: View {
     private let photos: [Color] = [.teal, .indigo, .orange, .pink, .green, .purple]
     @State private var selected: Set<Int> = [0, 3]
@@ -132,7 +125,6 @@ private struct PhotoPicker: View {
         }
     }
 }
-// end example
 
 /// Selected state and tile shape, live.
 private struct SelectionCheckPlayground: View {
@@ -154,10 +146,6 @@ private struct SelectionCheckPlayground: View {
                     options: Radius.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "RoundedRectangle(cornerRadius: IMTheme.Radius.\(radius.accessor), style: .continuous)"
-            "    .fill(photo.gradient)"
-            "    .imSelectionCheck(\(isSelected))"
         }
     }
 

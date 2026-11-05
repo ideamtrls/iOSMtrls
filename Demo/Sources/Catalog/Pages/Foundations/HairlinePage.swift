@@ -23,56 +23,45 @@ struct HairlinePage: View {
         } examples: {
             ExampleGroup("Shapes") {
                 Example("Rounded rectangle") {
-                    // example: Rounded rectangle
                     Text("Card")
                         .frame(width: 160, height: 72)
                         .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
                         .imHairline(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-                    // end example
                 }
                 Example("Circle") {
-                    // example: Circle
                     Image(systemName: "plus")
                         .font(.title3.weight(.semibold))
                         .frame(width: 56, height: 56)
                         .background(IMTheme.Surface.primary, in: Circle())
                         .imHairline(Circle())
-                    // end example
                 }
                 Example("Capsule") {
-                    // example: Capsule
                     Text("Filter")
                         .font(.footnote.weight(.semibold))
                         .padding(.horizontal, IMTheme.Spacing.lg)
                         .padding(.vertical, IMTheme.Spacing.sm)
                         .background(IMTheme.Surface.primary, in: Capsule())
                         .imHairline(Capsule())
-                    // end example
                 }
             }
 
             ExampleGroup("Colors") {
                 Example("Selection ring (default)") {
-                    // example: Selection ring (default)
                     Circle()
                         .fill(IMTheme.Surface.primary)
                         .frame(width: 56, height: 56)
                         .imHairline(Circle())
-                    // end example
                 }
                 Example("Separator") {
-                    // example: Separator
                     Circle()
                         .fill(IMTheme.Surface.primary)
                         .frame(width: 56, height: 56)
                         .imHairline(Circle(), color: IMTheme.separator)
-                    // end example
                 }
             }
 
             ExampleGroup("Widths") {
                 Example("Selected ring") {
-                    // example: Selected ring
                     Text("Selected")
                         .frame(width: 160, height: 72)
                         .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous))
@@ -80,7 +69,6 @@ struct HairlinePage: View {
                             RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous),
                             width: IMTheme.selectionRingWidth
                         )
-                    // end example
                 }
             }
         }
@@ -135,11 +123,6 @@ private struct HairlinePlayground: View {
                     options: WidthChoice.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "\(shape.sample)"
-            "    .fill(IMTheme.Surface.primary)"
-            "    .frame(width: \(shape.frame))"
-            "    .imHairline(\(shape.sample)\(color.argument)\(width.argument))"
         }
     }
 

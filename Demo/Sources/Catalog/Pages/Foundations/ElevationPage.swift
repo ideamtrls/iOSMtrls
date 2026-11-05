@@ -24,34 +24,27 @@ struct ElevationPage: View {
         } examples: {
             ExampleGroup("Levels") {
                 Example("Medium: sheets and prominent overlays") {
-                    // example: Medium: sheets and prominent overlays
                     RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                         .fill(IMTheme.Surface.primary)
                         .frame(width: 140, height: 72)
                         .imElevation(.medium)
-                    // end example
                 }
                 Example("Low: cards and buttons") {
-                    // example: Low: cards and buttons
                     RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                         .fill(IMTheme.Surface.primary)
                         .frame(width: 140, height: 72)
                         .imElevation(.low)
-                    // end example
                 }
                 Example("None: dense grids") {
-                    // example: None: dense grids
                     RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                         .fill(IMTheme.Surface.primary)
                         .frame(width: 140, height: 72)
                         .imElevation(.none)
-                    // end example
                 }
             }
 
             ExampleGroup("Applying") {
                 Example("Cast by a background shape") {
-                    // example: Cast by a background shape
                     Text("Album")
                         .padding(IMTheme.Spacing.lg)
                         .background {
@@ -59,24 +52,19 @@ struct ElevationPage: View {
                                 .fill(IMTheme.Surface.primary)
                                 .imElevation(.low)
                         }
-                    // end example
                 }
                 Example("Card elevation") {
-                    // example: Card elevation
                     Text("Now Playing")
                         .frame(maxWidth: .infinity)
                         .imCard(padding: .imBlock, elevation: .medium)
-                    // end example
                 }
                 Example("Text legibility") {
-                    // example: Text legibility
                     Text("Floating label")
                         .font(.title3.weight(.bold))
                         .foregroundStyle(IMTheme.Text.primary)
                         .imElevation(.text)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
             }
         }
@@ -124,11 +112,6 @@ private struct ElevationPlayground: View {
                     options: Radius.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "RoundedRectangle(cornerRadius: IMTheme.Radius.\(radius.title), style: .continuous)"
-            "    .fill(IMTheme.Surface.primary)"
-            "    .frame(width: 140, height: 84)"
-            "    .imElevation(.\(level.title))"
         }
     }
 

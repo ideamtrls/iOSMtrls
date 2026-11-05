@@ -18,14 +18,12 @@ struct DisclosurePage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Collapsed by default") {
-                    // example: Collapsed by default
                     DisclosureGroup("Shipping details") {
                         Text("Standard delivery takes three to five business days.")
                             .font(.subheadline)
                             .foregroundStyle(IMTheme.Text.secondary)
                     }
                     .disclosureGroupStyle(.imCard)
-                    // end example
                 }
                 Example("Expanded by default") {
                     OpenByDefault()
@@ -34,7 +32,6 @@ struct DisclosurePage: View {
 
             ExampleGroup("Content") {
                 Example("Custom label") {
-                    // example: Custom label
                     DisclosureGroup {
                         Text("Your plan renews on the 1st of each month.")
                             .font(.subheadline)
@@ -43,13 +40,11 @@ struct DisclosurePage: View {
                         Label("Billing", systemImage: "creditcard")
                     }
                     .disclosureGroupStyle(.imCard)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 Example("A stack of groups") {
-                    // example: A stack of groups
                     VStack(spacing: IMTheme.Spacing.md) {
                         DisclosureGroup("How do I reset my password?") {
                             Text("Open Settings, then choose Account and tap Reset Password.")
@@ -63,7 +58,6 @@ struct DisclosurePage: View {
                         }
                     }
                     .disclosureGroupStyle(.imCard)
-                    // end example
                 }
             }
         }
@@ -109,7 +103,6 @@ private struct AdvancedOptions: View {
     }
 }
 
-// example: Expanded by default
 private struct OpenByDefault: View {
     @State private var isExpanded = true
 
@@ -122,4 +115,3 @@ private struct OpenByDefault: View {
         .disclosureGroupStyle(.imCard)
     }
 }
-// end example

@@ -66,7 +66,6 @@ private struct PreviewLabel: View {
     }
 }
 
-// example: Above a text field
 private struct TitleField: View {
     @State private var title = ""
 
@@ -78,9 +77,7 @@ private struct TitleField: View {
         }
     }
 }
-// end example
 
-// example: Above a text editor
 private struct NotesEditor: View {
     @State private var notes = ""
 
@@ -92,9 +89,7 @@ private struct NotesEditor: View {
         }
     }
 }
-// end example
 
-// example: Above a segmented control
 private struct PriorityPicker: View {
     @State private var priority = "normal"
 
@@ -113,9 +108,7 @@ private struct PriorityPicker: View {
         }
     }
 }
-// end example
 
-// example: A form
 private struct EventForm: View {
     @State private var title = ""
     @State private var location = ""
@@ -141,4 +134,3 @@ private struct EventForm: View {
         }
     }
 }
-// end example

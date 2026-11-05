@@ -26,7 +26,6 @@ struct SpacingPage: View {
         } examples: {
             ExampleGroup("Stacks") {
                 Example("Between sections") {
-                    // example: Between sections
                     VStack(spacing: IMTheme.Spacing.xl) {
                         Text("Profile")
                             .imRowPadding()
@@ -35,10 +34,8 @@ struct SpacingPage: View {
                             .imRowPadding()
                             .imCard()
                     }
-                    // end example
                 }
                 Example("Between rows") {
-                    // example: Between rows
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                         Text("Wi-Fi")
                         Text("Bluetooth")
@@ -46,23 +43,19 @@ struct SpacingPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 Example("Between a glyph and its label") {
-                    // example: Between a glyph and its label
                     HStack(spacing: IMTheme.Spacing.xs) {
                         Image(systemName: "mappin.circle.fill")
                         Text("Lisbon")
                     }
                     .imRowPadding()
                     .imCard()
-                    // end example
                 }
             }
 
             ExampleGroup("Padding") {
                 Example("Card interior") {
-                    // example: Card interior
                     Text("Interior at lg")
                         .padding(IMTheme.Spacing.lg)
                         .frame(maxWidth: .infinity)
@@ -70,16 +63,13 @@ struct SpacingPage: View {
                             IMTheme.Surface.primary,
                             in: RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                         )
-                    // end example
                 }
                 Example("Page margin", layout: .fullBleed) {
-                    // example: Page margin
                     Text("Margin at lg")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, IMTheme.Spacing.lg)
                         .padding(.vertical, IMTheme.Spacing.lg)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 }
             }
 
@@ -110,7 +100,6 @@ struct SpacingPage: View {
     ]
 }
 
-// example: Wider card spacing
 private struct SpacedStack: View {
     @Environment(\.imTokens) private var tokens
 
@@ -131,4 +120,3 @@ private struct WiderSpacing: View {
             .imTokens { $0.spacing.lg = 28 }
     }
 }
-// end example

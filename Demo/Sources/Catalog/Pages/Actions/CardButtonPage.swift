@@ -102,7 +102,6 @@ private struct PreviewActions: View {
     }
 }
 
-// example: Icon with count / Flat
 private struct FlatCount: View {
     var body: some View {
         IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
@@ -111,9 +110,7 @@ private struct FlatCount: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Icon with count / Card
 private struct CardCount: View {
     var body: some View {
         IMCardButton(systemImage: "bubble.left", label: "12", accessibilityLabel: "Reply", action: reply)
@@ -122,9 +119,7 @@ private struct CardCount: View {
         .imCard()
     }
 }
-// end example
 
-// example: Icon only / Flat
 private struct FlatIconOnly: View {
     var body: some View {
         IMCardButton(systemImage: "ellipsis", accessibilityLabel: "More", action: more)
@@ -133,9 +128,7 @@ private struct FlatIconOnly: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Icon only / Card
 private struct CardIconOnly: View {
     var body: some View {
         IMCardButton(systemImage: "ellipsis", accessibilityLabel: "More", action: more)
@@ -144,9 +137,7 @@ private struct CardIconOnly: View {
         .imCard()
     }
 }
-// end example
 
-// example: Custom label / Flat
 private struct FlatCustom: View {
     var body: some View {
         IMCardButton(accessibilityLabel: "Comments, 1.2 thousand", action: reply) {
@@ -158,9 +149,7 @@ private struct FlatCustom: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Custom label / Card
 private struct CardCustom: View {
     var body: some View {
         IMCardButton(accessibilityLabel: "Comments, 1.2 thousand", action: reply) {
@@ -172,9 +161,7 @@ private struct CardCustom: View {
         .imCard()
     }
 }
-// end example
 
-// example: Active / Flat
 private struct FlatActive: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.xl) {
@@ -199,9 +186,7 @@ private struct FlatActive: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Active / Card
 private struct CardActive: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.xl) {
@@ -226,9 +211,7 @@ private struct CardActive: View {
         .imCard()
     }
 }
-// end example
 
-// example: Toggled by tapping / Flat
 private struct FlatToggled: View {
     @State private var isLiked = false
     @State private var likeCount = 48
@@ -249,9 +232,7 @@ private struct FlatToggled: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Toggled by tapping / Card
 private struct CardToggled: View {
     @State private var isLiked = false
     @State private var likeCount = 48
@@ -272,9 +253,7 @@ private struct CardToggled: View {
         .imCard()
     }
 }
-// end example
 
-// example: Row of actions / Flat
 private struct FlatRow: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.xl) {
@@ -287,9 +266,7 @@ private struct FlatRow: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Row of actions / Card
 private struct CardRow: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.xl) {
@@ -302,7 +279,6 @@ private struct CardRow: View {
         .imCard()
     }
 }
-// end example
 
 /// Count, active, and tint, live.
 private struct CardButtonPlayground: View {
@@ -334,22 +310,6 @@ private struct CardButtonPlayground: View {
                     options: Tint.allCases.map { .init(label: $0.title, value: $0) }
                 )
             }
-        } code: {
-            "IMCardButton("
-            "    systemImage: \"heart.fill\","
-            if showsCount {
-                "    label: \"48\","
-            }
-            if isActive {
-                "    active: true,"
-                if tint != .info {
-                    "    activeTint: \(tint.accessor),"
-                }
-            }
-            "    accessibilityLabel: \"Like\""
-            ") {"
-            "    // action"
-            "}"
         }
     }
 

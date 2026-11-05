@@ -21,25 +21,20 @@ struct SectionHeaderPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Title string", layout: .fullBleed) {
-                    // example: Title string
                     IMSectionHeader("Recents")
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
                 Example("Custom content", layout: .fullBleed) {
-                    // example: Custom content
                     IMSectionHeader {
                         Label("Favorites", systemImage: "star.fill")
                     }
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
                 Example("With a trailing count", layout: .fullBleed) {
-                    // example: With a trailing count
                     IMSectionHeader {
                         HStack {
                             Text("Playlists")
@@ -50,13 +45,11 @@ struct SectionHeaderPage: View {
                     .padding(IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 Example("Above a row", layout: .fullBleed) {
-                    // example: Above a row
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
                         IMSectionHeader("Notifications")
                         Toggle("Allow Alerts", isOn: .constant(true))
@@ -65,7 +58,6 @@ struct SectionHeaderPage: View {
                     .padding(.vertical, IMTheme.Spacing.lg)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 }
             }
         }
@@ -114,18 +106,6 @@ private struct SectionHeaderPlayground: View {
             }
             Toggle("Trailing count", isOn: $showsCount)
                 .toggleStyle(.imRow)
-        } code: {
-            if showsCount {
-                "IMSectionHeader {"
-                "    HStack {"
-                "        Text(\(title.swiftLiteral))"
-                "        Spacer()"
-                "        Text(\"12\")"
-                "    }"
-                "}"
-            } else {
-                "IMSectionHeader(\(title.swiftLiteral))"
-            }
         }
     }
 }

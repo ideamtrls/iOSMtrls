@@ -15,13 +15,6 @@ targets:
     platform: iOS
     sources:
       - Sources
-      # Blue folder reference over the catalog page sources: the same .swift
-      # files `Sources` compiles also ship verbatim as Demo.app/Pages/, so each
-      # Example reads its own `// example:` region at runtime and the code it
-      # shows is always the code that runs. No script, no generated file.
-      - path: Sources/Catalog/Pages
-        type: folder
-        buildPhase: resources
     dependencies:
       - package: iOSMtrls
     info:

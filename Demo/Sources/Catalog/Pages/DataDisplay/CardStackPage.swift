@@ -130,7 +130,6 @@ private struct ReviewDeck: View {
     }
 }
 
-// example: Swipe readout
 private struct ReadoutDeck: View {
     @State private var deck = recipes
     @State private var lastSwipe = "Nothing yet"
@@ -166,9 +165,7 @@ private struct ReadoutDeck: View {
         }
     }
 }
-// end example
 
-// example: Two cards deep
 private struct ShallowDeck: View {
     @State private var deck = recipes
 
@@ -181,9 +178,7 @@ private struct ShallowDeck: View {
         .frame(height: 260)
     }
 }
-// end example
 
-// example: Bound to an index
 private struct StepDeck: View {
     @State private var index = 1
 
@@ -211,4 +206,3 @@ private struct StepDeck: View {
         }
     }
 }
-// end example

@@ -80,7 +80,6 @@ private extension [TaskItem] {
     ]
 }
 
-// example: Long-press a card to reorder
 private struct TaskBoard: View {
     @State private var tasks: [TaskItem] = .board
 
@@ -95,9 +94,7 @@ private struct TaskBoard: View {
         .accessibilityHint("Long-press a card, then drag it.")
     }
 }
-// end example
 
-// example: Title-only cards
 private struct SimpleCards: View {
     @State private var names = ["Inbox", "Today", "Upcoming", "Someday"]
 
@@ -111,9 +108,7 @@ private struct SimpleCards: View {
         .accessibilityHint("Long-press a card, then drag it.")
     }
 }
-// end example
 
-// example: Inside a scrolling page
 private struct TodayScreen: View {
     @State private var tasks: [TaskItem] = .today
 
@@ -165,4 +160,3 @@ private struct TodayScreen: View {
         tasks[index].isDone.toggle()
     }
 }
-// end example

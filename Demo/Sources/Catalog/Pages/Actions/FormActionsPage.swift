@@ -22,34 +22,28 @@ struct FormActionsPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Create") {
-                    // example: Create
                     IMFormActions {
                         Button("Save", action: save)
                     }
-                    // end example
                 }
                 Example("Edit") {
-                    // example: Edit
                     IMFormActions {
                         Button("Save", action: save)
                     } destructive: {
                         Button("Delete", role: .destructive, action: delete)
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("States") {
                 Example("Disabled until valid") { CreateForm() }
                 Example("Whole row disabled") {
-                    // example: Whole row disabled
                     IMFormActions {
                         Button("Save", action: save)
                     } destructive: {
                         Button("Delete", role: .destructive, action: delete)
                     }
                     .disabled(true)
-                    // end example
                 }
             }
 
@@ -78,7 +72,6 @@ struct FormActionsPage: View {
 private func save() {}
 private func delete() {}
 
-// example: Disabled until valid
 private struct CreateForm: View {
     @State private var title = ""
 
@@ -93,9 +86,7 @@ private struct CreateForm: View {
         }
     }
 }
-// end example
 
-// example: At the foot of a form
 private struct EditForm: View {
     @State private var title = "Write the quarterly update"
 
@@ -113,4 +104,3 @@ private struct EditForm: View {
         }
     }
 }
-// end example

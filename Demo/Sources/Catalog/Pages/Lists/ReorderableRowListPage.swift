@@ -70,7 +70,6 @@ private extension [Track] {
     ]
 }
 
-// example: Long-press to reorder / Flat
 private struct FlatLongPress: View {
     @State private var queue: [Track] = .queue
 
@@ -89,9 +88,7 @@ private struct FlatLongPress: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Long-press to reorder / Card
 private struct CardLongPress: View {
     @State private var queue: [Track] = .queue
 
@@ -110,9 +107,7 @@ private struct CardLongPress: View {
         .imCard()
     }
 }
-// end example
 
-// example: Edit button / Flat
 private struct FlatEdit: View {
     @State private var queue: [Track] = .queue
     @State private var editMode: EditMode = .inactive
@@ -139,9 +134,7 @@ private struct FlatEdit: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Edit button / Card
 private struct CardEdit: View {
     @State private var queue: [Track] = .queue
     @State private var editMode: EditMode = .inactive
@@ -168,9 +161,7 @@ private struct CardEdit: View {
         .imCard()
     }
 }
-// end example
 
-// example: Swipe to remove / Flat
 private struct FlatSwipeToRemove: View {
     @State private var queue: [Track] = .queue
 
@@ -193,9 +184,7 @@ private struct FlatSwipeToRemove: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Swipe to remove / Card
 private struct CardSwipeToRemove: View {
     @State private var queue: [Track] = .queue
 
@@ -218,4 +207,3 @@ private struct CardSwipeToRemove: View {
         .imCard()
     }
 }
-// end example

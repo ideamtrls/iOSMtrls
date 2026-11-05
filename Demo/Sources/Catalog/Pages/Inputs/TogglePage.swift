@@ -35,12 +35,10 @@ struct TogglePage: View {
 
             ExampleGroup("States") {
                 Example("Disabled") {
-                    // example: Disabled
                     Toggle("Sync over Cellular", isOn: .constant(true))
                         .toggleStyle(.imRow)
                         .disabled(true)
                         .imCard()
-                    // end example
                 }
             }
 
@@ -81,7 +79,6 @@ private struct PreviewToggle: View {
     }
 }
 
-// example: Single row / Flat
 private struct FlatToggle: View {
     @State private var isOn = true
 
@@ -91,9 +88,7 @@ private struct FlatToggle: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Single row / Card
 private struct CardToggle: View {
     @State private var isOn = true
 
@@ -103,9 +98,7 @@ private struct CardToggle: View {
             .imCard()
     }
 }
-// end example
 
-// example: Stacked / Flat
 private struct FlatToggles: View {
     @State private var push = true
     @State private var email = false
@@ -123,9 +116,7 @@ private struct FlatToggles: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Stacked / Card
 private struct CardToggles: View {
     @State private var push = true
     @State private var email = false
@@ -143,9 +134,7 @@ private struct CardToggles: View {
         .imCard()
     }
 }
-// end example
 
-// example: Title and detail
 private struct DetailedToggle: View {
     @State private var isOn = false
 
@@ -163,4 +152,3 @@ private struct DetailedToggle: View {
         .imCard()
     }
 }
-// end example

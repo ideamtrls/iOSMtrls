@@ -48,7 +48,6 @@ struct ActionsOverlayPage: View {
 
 // MARK: - Examples
 
-// example: Three tiles per row
 private struct ShareActionsScreen: View {
     @State private var showsActions = false
 
@@ -73,9 +72,7 @@ private struct ShareActionsScreen: View {
             }
     }
 }
-// end example
 
-// example: Mixed rows with a destructive tile
 private struct PhotoActionsScreen: View {
     @State private var showsActions = false
 
@@ -99,4 +96,3 @@ private struct PhotoActionsScreen: View {
             }
     }
 }
-// end example

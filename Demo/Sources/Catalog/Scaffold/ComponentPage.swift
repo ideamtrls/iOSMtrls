@@ -7,7 +7,7 @@ import iOSMtrls
 /// 2. **Preview** — the default setup, live, on a stage
 /// 3. **Playground** — optional live configurator (`Playground`)
 /// 4. **Examples** — `ExampleGroup`s ("Variants", "Sizes", "States", …) of
-///    `Example`s and `ExamplePair`s, each with its exact code
+///    `Example`s and `ExamplePair`s
 /// 5. **Parameters** — `ComponentParameter` rows
 /// 6. **Accessibility** — `AccessibilityNote`s
 /// 7. **Related** — links built from `entry.related`
@@ -16,7 +16,7 @@ import iOSMtrls
 /// and the playground own theirs.
 ///
 /// Screen-level overlays (banner, toast, sheet, …) demo through
-/// `OverlayDemoLauncher`: the example's code region is a small screen whose
+/// `OverlayDemoLauncher`: the example is a small screen whose
 /// root carries the real modifier, presented full-screen.
 ///
 /// `previewLayout` sets where the Preview sits (`StageLayout`); most pages

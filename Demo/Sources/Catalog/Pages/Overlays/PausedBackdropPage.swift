@@ -20,7 +20,6 @@ struct PausedBackdropPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Modal scrim") {
-                    // example: Modal scrim
                     ZStack {
                         Color.clear
                             .overlay {
@@ -33,10 +32,8 @@ struct PausedBackdropPage: View {
                     }
                     .frame(height: 180)
                     .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
-                    // end example
                 }
                 Example("Page wash") {
-                    // example: Page wash
                     ZStack {
                         Color.clear
                             .overlay {
@@ -49,7 +46,6 @@ struct PausedBackdropPage: View {
                     }
                     .frame(height: 180)
                     .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
-                    // end example
                 }
             }
 
@@ -86,7 +82,6 @@ struct PausedBackdropPage: View {
 
 // MARK: - Examples
 
-// example: Crossfading substrates
 private struct CrossfadingBackdrop: View {
     @State private var photo = 0
     private let seeds = ["orchard", "harbor", "glacier"]
@@ -109,7 +104,6 @@ private struct CrossfadingBackdrop: View {
         .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
     }
 }
-// end example
 
 /// Preview and playground share this view.
 private struct PausedPreview: View {
@@ -151,13 +145,6 @@ private struct PausedBackdropPlayground: View {
                 )
             }
             IMSlider(value: $blurRadius.asDouble, in: 0...60, label: "Blur radius")
-        } code: {
-            "photo"
-            if scrim == .page {
-                ".imPausedBackdrop(.page, blurRadius: \(Int(blurRadius)))"
-            } else {
-                ".imPausedBackdrop(blurRadius: \(Int(blurRadius)))"
-            }
         }
     }
 }

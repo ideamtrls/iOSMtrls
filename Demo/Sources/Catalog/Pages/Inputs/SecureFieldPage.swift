@@ -85,7 +85,6 @@ private struct PreviewField: View {
     }
 }
 
-// example: Flat
 private struct FlatField: View {
     @State private var password = ""
 
@@ -94,9 +93,7 @@ private struct FlatField: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Card
 private struct CardField: View {
     @State private var password = ""
 
@@ -105,9 +102,7 @@ private struct CardField: View {
             .imCard()
     }
 }
-// end example
 
-// example: Custom placeholder
 private struct PinField: View {
     @State private var passcode = ""
 
@@ -116,9 +111,7 @@ private struct PinField: View {
             .imCard()
     }
 }
-// end example
 
-// example: Without the reveal button
 private struct NoRevealField: View {
     @State private var password = "hunter2"
 
@@ -127,9 +120,7 @@ private struct NoRevealField: View {
             .imCard()
     }
 }
-// end example
 
-// example: Sign-in form
 private struct SignInForm: View {
     @State private var email = ""
     @State private var password = ""
@@ -155,9 +146,7 @@ private struct SignInForm: View {
         }
     }
 }
-// end example
 
-// example: Confirm a new password
 private struct NewPasswordForm: View {
     @State private var password = ""
     @State private var confirmation = ""
@@ -179,7 +168,6 @@ private struct NewPasswordForm: View {
         }
     }
 }
-// end example
 
 /// Placeholder and reveal button, live.
 private struct SecureFieldPlayground: View {
@@ -199,17 +187,6 @@ private struct SecureFieldPlayground: View {
             }
             Toggle("Reveal button", isOn: $showsReveal)
                 .toggleStyle(.imRow)
-        } code: {
-            "IMSecureField("
-            "    text: $password,"
-            if showsReveal {
-                "    placeholder: \(placeholder.swiftLiteral)"
-            } else {
-                "    placeholder: \(placeholder.swiftLiteral),"
-                "    showRevealButton: false"
-            }
-            ")"
-            ".imCard()"
         }
     }
 }

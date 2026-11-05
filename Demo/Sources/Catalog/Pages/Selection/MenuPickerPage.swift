@@ -90,7 +90,6 @@ private struct SortRow: View {
     }
 }
 
-// example: Custom label / Flat
 private struct FlatCustomLabel: View {
     @State private var sort = "Newest"
 
@@ -105,9 +104,7 @@ private struct FlatCustomLabel: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Custom label / Card
 private struct CardCustomLabel: View {
     @State private var sort = "Newest"
 
@@ -122,9 +119,7 @@ private struct CardCustomLabel: View {
         .imCard()
     }
 }
-// end example
 
-// example: Disabled / Flat
 private struct FlatDisabled: View {
     var body: some View {
         IMMenuPicker(
@@ -137,9 +132,7 @@ private struct FlatDisabled: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Disabled / Card
 private struct CardDisabled: View {
     var body: some View {
         IMMenuPicker(
@@ -152,9 +145,7 @@ private struct CardDisabled: View {
         .imCard()
     }
 }
-// end example
 
-// example: In a section / Flat
 private struct FlatSection: View {
     @State private var quality = "Standard"
     @State private var sleepTimer = "Off"
@@ -178,9 +169,7 @@ private struct FlatSection: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: In a section / Card
 private struct CardSection: View {
     @State private var quality = "Standard"
     @State private var sleepTimer = "Off"
@@ -204,7 +193,6 @@ private struct CardSection: View {
         .imCard()
     }
 }
-// end example
 
 /// Option count and label style, live.
 private struct MenuPickerPlayground: View {
@@ -239,23 +227,6 @@ private struct MenuPickerPlayground: View {
             IMStepper("Options", value: $optionCount, in: 2...5)
             Toggle("Icon label", isOn: $showsIcon)
                 .toggleStyle(.imRow)
-        } code: {
-            "IMMenuPicker("
-            if showsIcon {
-                "    selection: $sort,"
-                "    options: \(options.map(\.swiftLiteral).joined(separator: ", ").bracketed),"
-                "    display: { $0 }"
-                ") {"
-                "    Label(\"Sort by\", systemImage: \"arrow.up.arrow.down\")"
-                "}"
-            } else {
-                "    \"Sort by\","
-                "    selection: $sort,"
-                "    options: \(options.map(\.swiftLiteral).joined(separator: ", ").bracketed),"
-                "    display: { $0 }"
-                ")"
-            }
-            ".imCard()"
         }
     }
 }

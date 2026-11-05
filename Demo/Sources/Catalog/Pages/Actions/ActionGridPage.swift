@@ -31,17 +31,14 @@ struct ActionGridPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Row of two", layout: .wide) {
-                    // example: Row of two
                     IMActionGrid {
                         IMActionGridRow(
                             IMActionGridButton(systemImage: "square.and.pencil", title: "Compose", action: compose),
                             IMActionGridButton(systemImage: "magnifyingglass", title: "Search", action: search)
                         )
                     }
-                    // end example
                 }
                 Example("Row of three", layout: .wide) {
-                    // example: Row of three
                     IMActionGrid {
                         IMActionGridRow(
                             IMActionGridButton(systemImage: "list.bullet.rectangle", title: "Feed", action: openFeed),
@@ -49,10 +46,8 @@ struct ActionGridPage: View {
                             IMActionGridButton(systemImage: "rectangle.portrait.and.arrow.right", title: "Exit", action: signOut)
                         )
                     }
-                    // end example
                 }
                 Example("Row of four", layout: .wide) {
-                    // example: Row of four
                     IMActionGrid {
                         IMActionGridRow(
                             IMActionGridButton(systemImage: "square.and.arrow.down", title: "Save", action: compose),
@@ -61,13 +56,11 @@ struct ActionGridPage: View {
                             IMActionGridButton(systemImage: "ellipsis", title: "More", action: compose)
                         )
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("Layouts") {
                 Example("Stacked rows", layout: .wide) {
-                    // example: Stacked rows
                     IMActionGrid {
                         IMActionGridRow(
                             IMActionGridButton(systemImage: "square.and.pencil", title: "Compose", action: compose),
@@ -79,7 +72,6 @@ struct ActionGridPage: View {
                             IMActionGridButton(systemImage: "rectangle.portrait.and.arrow.right", title: "Exit", action: signOut)
                         )
                     }
-                    // end example
                 }
             }
 
@@ -111,7 +103,6 @@ private func openFeed() {}
 private func openAlerts() {}
 private func signOut() {}
 
-// example: In an actions overlay
 private struct NotesScreen: View {
     @State private var showsMenu = false
 
@@ -138,4 +129,3 @@ private struct NotesScreen: View {
         }
     }
 }
-// end example

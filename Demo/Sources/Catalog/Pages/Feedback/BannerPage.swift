@@ -88,7 +88,6 @@ struct BannerPage: View {
 
 // MARK: - Examples
 
-// example: Info
 private struct UpdatesScreen: View {
     @State private var banner: IMBanner.Item?
 
@@ -106,9 +105,7 @@ private struct UpdatesScreen: View {
         .imBanner(item: $banner)
     }
 }
-// end example
 
-// example: Success
 private struct ProfileScreen: View {
     @State private var banner: IMBanner.Item?
 
@@ -126,9 +123,7 @@ private struct ProfileScreen: View {
         .imBanner(item: $banner)
     }
 }
-// end example
 
-// example: Warning
 private struct StorageScreen: View {
     @State private var banner: IMBanner.Item?
 
@@ -146,9 +141,7 @@ private struct StorageScreen: View {
         .imBanner(item: $banner)
     }
 }
-// end example
 
-// example: Destructive
 private struct UploadScreen: View {
     @State private var banner: IMBanner.Item?
 
@@ -166,9 +159,7 @@ private struct UploadScreen: View {
         .imBanner(item: $banner)
     }
 }
-// end example
 
-// example: Title only
 private struct InboxScreen: View {
     @State private var banner: IMBanner.Item?
 
@@ -182,9 +173,7 @@ private struct InboxScreen: View {
         .imBanner(item: $banner)
     }
 }
-// end example
 
-// example: Longer duration
 private struct TrialScreen: View {
     @State private var banner: IMBanner.Item?
 
@@ -203,9 +192,7 @@ private struct TrialScreen: View {
         .imBanner(item: $banner)
     }
 }
-// end example
 
-// example: Tap to act
 private struct SuggestionScreen: View {
     @State private var banner: IMBanner.Item?
     @State private var name = ""
@@ -232,7 +219,6 @@ private struct SuggestionScreen: View {
         }
     }
 }
-// end example
 
 // MARK: - Playground
 
@@ -264,31 +250,6 @@ private struct BannerPlayground: View {
             Toggle("Message", isOn: $hasMessage)
                 .toggleStyle(.imRow)
             IMStepper("Duration (seconds)", value: $seconds, in: 1...10)
-        } code: {
-            "struct StatusScreen: View {"
-            "    @State private var banner: IMBanner.Item?"
-            ""
-            "    var body: some View {"
-            "        Button(\"Show Banner\") {"
-            "            banner = IMBanner.Item("
-            "                title: \(title.swiftLiteral)\(trailingComma(hasMessage || style != .info || seconds != 4))"
-            if hasMessage {
-                "                message: \(Self.message.swiftLiteral)\(trailingComma(style != .info || seconds != 4))"
-            }
-            if style != .info {
-                "                style: .\(style.accessor)\(trailingComma(seconds != 4))"
-            }
-            if seconds != 4 {
-                "                duration: .seconds(\(seconds))"
-            }
-            "            )"
-            "        }"
-            "        .buttonStyle(.imPrimary)"
-            "        .padding(IMTheme.Spacing.lg)"
-            "        .frame(maxWidth: .infinity, maxHeight: .infinity)"
-            "        .imBanner(item: $banner)"
-            "    }"
-            "}"
         }
     }
 

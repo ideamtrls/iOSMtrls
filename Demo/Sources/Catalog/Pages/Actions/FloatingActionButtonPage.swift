@@ -143,7 +143,6 @@ private struct HubStage: View {
 
 // MARK: - Examples
 
-// example: Hub with an actions menu
 private struct NotesScreen: View {
     @State private var showsMenu = false
     @State private var fabOffset: CGSize = .zero
@@ -185,9 +184,7 @@ private struct NotesScreen: View {
         }
     }
 }
-// end example
 
-// example: Resting on the leading edge
 private struct LeadingFABScreen: View {
     @State private var showsMenu = false
     @State private var fabOffset: CGSize = .zero
@@ -215,9 +212,7 @@ private struct LeadingFABScreen: View {
             }
     }
 }
-// end example
 
-// example: Lifted above a toolbar
 private struct ToolbarScreen: View {
     @State private var showsMenu = false
     @State private var fabOffset: CGSize = .zero
@@ -250,9 +245,7 @@ private struct ToolbarScreen: View {
         }
     }
 }
-// end example
 
-// example: Disabled while loading
 private struct LoadingScreen: View {
     @State private var showsMenu = false
     @State private var fabOffset: CGSize = .zero
@@ -283,7 +276,6 @@ private struct LoadingScreen: View {
         .disabled(isLoading)
     }
 }
-// end example
 
 // MARK: - Playground
 
@@ -312,31 +304,6 @@ private struct FloatingActionButtonPlayground: View {
                 .toggleStyle(.imRow)
             Toggle("Disabled", isOn: $isDisabled)
                 .toggleStyle(.imRow)
-        } code: {
-            "content"
-            "    .imFloatingActions("
-            "        isPresented: $showsMenu,"
-            if alignment != .center || liftsAboveToolbar {
-                "        offset: $fabOffset,"
-            } else {
-                "        offset: $fabOffset"
-            }
-            if alignment != .center {
-                if liftsAboveToolbar {
-                    "        alignment: .\(alignment.accessor),"
-                } else {
-                    "        alignment: .\(alignment.accessor)"
-                }
-            }
-            if liftsAboveToolbar {
-                "        bottomInset: 72"
-            }
-            "    ) {"
-            "        IMActionGrid { /* rows */ }"
-            "    }"
-            if isDisabled {
-                "    .disabled(true)"
-            }
         }
     }
 

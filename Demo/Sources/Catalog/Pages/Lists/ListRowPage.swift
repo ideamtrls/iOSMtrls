@@ -117,43 +117,34 @@ private struct PreviewRows: View {
     }
 }
 
-// example: Title only / Flat
 private struct FlatTitleOnly: View {
     var body: some View {
         IMListRow(title: "Account")
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Title only / Card
 private struct CardTitleOnly: View {
     var body: some View {
         IMListRow(title: "Account")
         .imCard()
     }
 }
-// end example
 
-// example: Title and subtitle / Flat
 private struct FlatTitleSubtitle: View {
     var body: some View {
         IMListRow(title: "Account", subtitle: "ada@example.com")
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Title and subtitle / Card
 private struct CardTitleSubtitle: View {
     var body: some View {
         IMListRow(title: "Account", subtitle: "ada@example.com")
         .imCard()
     }
 }
-// end example
 
-// example: Leading icon / Flat
 private struct FlatLeadingIcon: View {
     var body: some View {
         IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
@@ -164,9 +155,7 @@ private struct FlatLeadingIcon: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Leading icon / Card
 private struct CardLeadingIcon: View {
     var body: some View {
         IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
@@ -177,27 +166,21 @@ private struct CardLeadingIcon: View {
         .imCard()
     }
 }
-// end example
 
-// example: Navigation chevron / Flat
 private struct FlatChevron: View {
     var body: some View {
         IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Navigation chevron / Card
 private struct CardChevron: View {
     var body: some View {
         IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
         .imCard()
     }
 }
-// end example
 
-// example: Trailing tag / Flat
 private struct FlatTrailingTag: View {
     var body: some View {
         IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true) {
@@ -206,9 +189,7 @@ private struct FlatTrailingTag: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Trailing tag / Card
 private struct CardTrailingTag: View {
     var body: some View {
         IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true) {
@@ -217,9 +198,7 @@ private struct CardTrailingTag: View {
         .imCard()
     }
 }
-// end example
 
-// example: Selected / Flat
 private struct FlatSelected: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -230,9 +209,7 @@ private struct FlatSelected: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Selected / Card
 private struct CardSelected: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -243,9 +220,7 @@ private struct CardSelected: View {
         .imCard()
     }
 }
-// end example
 
-// example: Custom content / Flat
 private struct FlatCustomContent: View {
     var body: some View {
         IMListRow(showsChevron: true, leading: {
@@ -260,9 +235,7 @@ private struct FlatCustomContent: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Custom content / Card
 private struct CardCustomContent: View {
     var body: some View {
         IMListRow(showsChevron: true, leading: {
@@ -277,9 +250,7 @@ private struct CardCustomContent: View {
         .imCard()
     }
 }
-// end example
 
-// example: Separated stack / Flat
 private struct FlatStack: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -292,9 +263,7 @@ private struct FlatStack: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Separated stack / Card
 private struct CardStack: View {
     var body: some View {
         VStack(spacing: 0) {
@@ -307,9 +276,7 @@ private struct CardStack: View {
         .imCard()
     }
 }
-// end example
 
-// example: Wrapping / Flat
 private struct FlatWrapping: View {
     var body: some View {
         IMListRow(
@@ -319,9 +286,7 @@ private struct FlatWrapping: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Wrapping / Card
 private struct CardWrapping: View {
     var body: some View {
         IMListRow(
@@ -331,9 +296,7 @@ private struct CardWrapping: View {
         .imCard()
     }
 }
-// end example
 
-// example: One line / Flat
 private struct FlatOneLine: View {
     var body: some View {
         IMListRow(
@@ -344,9 +307,7 @@ private struct FlatOneLine: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: One line / Card
 private struct CardOneLine: View {
     var body: some View {
         IMListRow(
@@ -357,7 +318,6 @@ private struct CardOneLine: View {
         .imCard()
     }
 }
-// end example
 
 /// Subtitle, leading icon, trailing tag, chevron, selection, and the line
 /// limit, live.
@@ -387,36 +347,6 @@ private struct ListRowPlayground: View {
             Toggle("Chevron", isOn: $showsChevron).toggleStyle(.imRow)
             Toggle("Selected", isOn: $isSelected).toggleStyle(.imRow)
             Toggle("One line", isOn: $isOneLine).toggleStyle(.imRow)
-        } code: {
-            "IMListRow("
-            "    title: \(title.swiftLiteral),"
-            if hasSubtitle {
-                "    subtitle: \"Alerts and sounds\","
-            }
-            if isSelected {
-                "    isSelected: true,"
-            }
-            if showsChevron {
-                "    showsChevron: true,"
-            }
-            if hasLeading && hasTrailing {
-                "    leading: { Image(systemName: \"bell.fill\") },"
-                "    trailing: { IMTag(\"On\", tint: .success) }"
-                ")"
-            } else if hasLeading {
-                "    leading: { Image(systemName: \"bell.fill\") }"
-                ")"
-            } else if hasTrailing {
-                ") {"
-                "    IMTag(\"On\", tint: .success)"
-                "}"
-            } else {
-                ")"
-            }
-            if isOneLine {
-                ".lineLimit(1)"
-            }
-            ".imCard()"
         }
     }
 

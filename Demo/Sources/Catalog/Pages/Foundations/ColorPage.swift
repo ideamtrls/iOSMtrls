@@ -39,7 +39,6 @@ struct ColorPage: View {
         } examples: {
             ExampleGroup("Surfaces") {
                 Example("Card on the page") {
-                    // example: Card on the page
                     Text("Floating surface")
                         .padding(IMTheme.Spacing.lg)
                         .frame(maxWidth: .infinity)
@@ -48,13 +47,11 @@ struct ColorPage: View {
                             in: RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                         )
                         .imElevation(.low)
-                    // end example
                 }
             }
 
             ExampleGroup("Text & icon") {
                 Example("Hierarchy") {
-                    // example: Hierarchy
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Weekly summary")
                             .font(.headline)
@@ -65,10 +62,8 @@ struct ColorPage: View {
                     }
                     .imRowPadding()
                     .imCard()
-                    // end example
                 }
                 Example("Glyph states") {
-                    // example: Glyph states
                     HStack(spacing: IMTheme.Spacing.xl) {
                         Image(systemName: "bell")
                             .foregroundStyle(IMTheme.Text.primary)
@@ -80,13 +75,11 @@ struct ColorPage: View {
                     .font(.title2)
                     .imRowPadding()
                     .imCard()
-                    // end example
                 }
             }
 
             ExampleGroup("Semantic") {
                 Example("Fixed defaults") {
-                    // example: Fixed defaults
                     HStack(spacing: IMTheme.Spacing.lg) {
                         Label("Info", systemImage: "info.circle.fill")
                             .foregroundStyle(IMTheme.Semantic.info)
@@ -100,7 +93,6 @@ struct ColorPage: View {
                     .font(.footnote.weight(.medium))
                     .imRowPadding()
                     .imCard()
-                    // end example
                 }
                 Example("Follows overrides") {
                     TintedStatus()
@@ -109,7 +101,6 @@ struct ColorPage: View {
 
             ExampleGroup("Outlines") {
                 Example("Selection ring") {
-                    // example: Selection ring
                     Text("Selected")
                         .padding(IMTheme.Spacing.lg)
                         .frame(maxWidth: .infinity)
@@ -118,10 +109,8 @@ struct ColorPage: View {
                             RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
                                 .strokeBorder(IMTheme.selectionRing, lineWidth: IMTheme.selectionRingWidth)
                         }
-                    // end example
                 }
                 Example("Separator") {
-                    // example: Separator
                     VStack(spacing: 0) {
                         Text("Above")
                             .imRowPadding()
@@ -133,7 +122,6 @@ struct ColorPage: View {
                             .imRowPadding()
                     }
                     .imCard()
-                    // end example
                 }
             }
         }
@@ -160,7 +148,6 @@ struct ColorPage: View {
     ]
 }
 
-// example: Follows overrides
 private struct StatusLabel: View {
     @Environment(\.imTokens) private var tokens
 
@@ -179,4 +166,3 @@ private struct TintedStatus: View {
             .imTokens { $0.semantic.success = .teal }
     }
 }
-// end example

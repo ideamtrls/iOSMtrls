@@ -18,7 +18,6 @@ struct ArtBackdropPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("With art text") {
-                    // example: With art text
                     ZStack {
                         IMRemoteImage(
                             url: URL(string: "https://picsum.photos/seed/orchard/600"),
@@ -36,7 +35,6 @@ struct ArtBackdropPage: View {
                     }
                     .frame(height: 220)
                     .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-                    // end example
                 }
             }
 
@@ -77,7 +75,6 @@ struct ArtBackdropPage: View {
 
 // MARK: - Examples
 
-// example: Crossfading between covers
 private struct CoverBackdrop: View {
     @State private var cover = "orchard"
 
@@ -107,7 +104,6 @@ private struct CoverBackdrop: View {
         .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
     }
 }
-// end example
 
 /// The Preview: one cover behind an art-text title.
 private struct PreviewArt: View {

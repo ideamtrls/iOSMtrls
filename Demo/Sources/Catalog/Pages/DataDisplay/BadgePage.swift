@@ -27,116 +27,92 @@ struct BadgePage: View {
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Dot") {
-                    // example: Dot / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Dot / Card
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Count") {
-                    // example: Count / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 7)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Count / Card
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 7)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Custom tint") {
-                    // example: Custom tint / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 7, tint: IMTheme.Semantic.info)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Custom tint / Card
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 7, tint: IMTheme.Semantic.info)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
             ExampleGroup("States") {
                 ExamplePair("Zero is hidden") {
-                    // example: Zero is hidden / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 0)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Zero is hidden / Card
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 0)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Over 99") {
-                    // example: Over 99 / Flat
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 250)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Over 99 / Card
                     Image(systemName: "envelope")
                         .font(.title)
                         .imBadge(count: 250)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 ExamplePair("On an avatar") {
-                    // example: On an avatar / Flat
                     IMAvatar(url: nil, name: "Grace Hopper", size: .lg)
                         .imBadge()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: On an avatar / Card
                     IMAvatar(url: nil, name: "Grace Hopper", size: .lg)
                         .imBadge()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Bound to a live count") {
                     FlatUnreadCounter()
@@ -170,7 +146,6 @@ struct BadgePage: View {
     ]
 }
 
-// example: Bound to a live count / Flat
 private struct FlatUnreadCounter: View {
     @State private var unread = 3
 
@@ -189,9 +164,7 @@ private struct FlatUnreadCounter: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Bound to a live count / Card
 private struct CardUnreadCounter: View {
     @State private var unread = 3
 
@@ -209,7 +182,6 @@ private struct CardUnreadCounter: View {
         .imCard(padding: .imBlock)
     }
 }
-// end example
 
 private struct PreviewBadges: View {
     var body: some View {
@@ -249,9 +221,6 @@ private struct BadgePlayground: View {
             }
             Toggle("Info tint", isOn: $usesInfoTint)
                 .toggleStyle(.imRow)
-        } code: {
-            "Image(systemName: \"bell\")"
-            "    .imBadge(\(arguments))"
         }
     }
 
@@ -264,13 +233,6 @@ private struct BadgePlayground: View {
         case .count:
             Image(systemName: "bell").font(.largeTitle).imBadge(count: count, tint: tint)
         }
-    }
-
-    private var arguments: String {
-        var args: [String] = []
-        if kind == .count { args.append("count: \(count)") }
-        if usesInfoTint { args.append("tint: IMTheme.Semantic.info") }
-        return args.joined(separator: ", ")
     }
 
     enum Kind: CaseIterable {

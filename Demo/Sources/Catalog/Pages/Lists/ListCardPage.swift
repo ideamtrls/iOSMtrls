@@ -27,7 +27,6 @@ struct ListCardPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 Example("Title and subtitle") {
-                    // example: Title and subtitle
                     IMListCard {
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Reasoning about reasoning")
@@ -37,10 +36,8 @@ struct ListCardPage: View {
                                 .foregroundStyle(IMTheme.Text.secondary)
                         }
                     }
-                    // end example
                 }
                 Example("Article") {
-                    // example: Article
                     IMListCard {
                         Text("Field survey wrapped early")
                             .font(.headline)
@@ -48,10 +45,8 @@ struct ListCardPage: View {
                             .font(.subheadline)
                             .foregroundStyle(IMTheme.Text.secondary)
                     }
-                    // end example
                 }
                 Example("Tags") {
-                    // example: Tags
                     IMListCard {
                         Text("Cache-warm policies")
                             .font(.headline)
@@ -61,13 +56,11 @@ struct ListCardPage: View {
                             IMTag("P2", tint: .warning)
                         }
                     }
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 Example("Action row") {
-                    // example: Action row
                     IMListCard {
                         Text("Recompute Mercury trajectory")
                             .font(.headline)
@@ -78,10 +71,8 @@ struct ListCardPage: View {
                             IMCardButton(systemImage: "ellipsis", accessibilityLabel: "More", action: showMore)
                         }
                     }
-                    // end example
                 }
                 Example("Stacked cards") {
-                    // example: Stacked cards
                     VStack(spacing: IMTheme.Spacing.md) {
                         IMListCard {
                             Text("Review the design tokens").font(.headline)
@@ -90,14 +81,11 @@ struct ListCardPage: View {
                             Text("Ship the catalog pages").font(.headline)
                         }
                     }
-                    // end example
                 }
                 Example("Custom padding") {
-                    // example: Custom padding
                     IMListCard(padding: EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12)) {
                         Text("Compact card").font(.headline)
                     }
-                    // end example
                 }
             }
         }

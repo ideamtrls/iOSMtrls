@@ -37,13 +37,11 @@ struct DatePickerPage: View {
 
             ExampleGroup("States") {
                 Example("Disabled") {
-                    // example: Disabled
                     DatePicker("Starts", selection: .constant(Date()))
                         .imDatePickerTitle("Starts")
                         .datePickerStyle(.imRow)
                         .disabled(true)
                         .imCard()
-                    // end example
                 }
             }
 
@@ -88,7 +86,6 @@ private struct PreviewDatePicker: View {
     }
 }
 
-// example: Date and time / Flat
 private struct FlatDatePicker: View {
     @State private var date = Date()
 
@@ -99,9 +96,7 @@ private struct FlatDatePicker: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Date and time / Card
 private struct CardDatePicker: View {
     @State private var date = Date()
 
@@ -112,9 +107,7 @@ private struct CardDatePicker: View {
             .imCard()
     }
 }
-// end example
 
-// example: Stacked / Flat
 private struct FlatDatePickers: View {
     @State private var starts = Date()
     @State private var ends = Date().addingTimeInterval(3600)
@@ -131,9 +124,7 @@ private struct FlatDatePickers: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Stacked / Card
 private struct CardDatePickers: View {
     @State private var starts = Date()
     @State private var ends = Date().addingTimeInterval(3600)
@@ -150,9 +141,7 @@ private struct CardDatePickers: View {
         .imCard()
     }
 }
-// end example
 
-// example: Date only
 private struct BirthdayPicker: View {
     @State private var birthday = Date()
 
@@ -163,9 +152,7 @@ private struct BirthdayPicker: View {
             .imCard()
     }
 }
-// end example
 
-// example: Time only
 private struct AlarmPicker: View {
     @State private var alarm = Date()
 
@@ -176,9 +163,7 @@ private struct AlarmPicker: View {
             .imCard()
     }
 }
-// end example
 
-// example: Limited range
 private struct UpcomingPicker: View {
     @State private var pickup = Date()
 
@@ -189,7 +174,6 @@ private struct UpcomingPicker: View {
             .imCard()
     }
 }
-// end example
 
 /// Displayed components, live.
 private struct DatePickerPlayground: View {
@@ -216,16 +200,6 @@ private struct DatePickerPlayground: View {
             }
             Toggle("Future dates only", isOn: $futureOnly)
                 .toggleStyle(.imRow)
-        } code: {
-            "DatePicker("
-            "    \"Starts\","
-            "    selection: $date,"
-            if futureOnly {
-                "    in: Date()...,"
-            }
-            "    displayedComponents: \(components.code)"
-            ")"
-            ".datePickerStyle(.imRow)"
         }
     }
 
@@ -245,14 +219,6 @@ private struct DatePickerPlayground: View {
             case .both: [.date, .hourAndMinute]
             case .date: .date
             case .time: .hourAndMinute
-            }
-        }
-
-        var code: String {
-            switch self {
-            case .both: "[.date, .hourAndMinute]"
-            case .date: ".date"
-            case .time: ".hourAndMinute"
             }
         }
     }

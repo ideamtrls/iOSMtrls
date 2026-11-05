@@ -101,7 +101,6 @@ private struct StoryCard: View {
     }
 }
 
-// example: With page indicator
 private struct PagedStories: View {
     @State private var page = 0
 
@@ -118,9 +117,7 @@ private struct PagedStories: View {
         }
     }
 }
-// end example
 
-// example: Wider inset and gap
 private struct WideCarousel: View {
     @State private var page = 0
 
@@ -136,9 +133,7 @@ private struct WideCarousel: View {
         .frame(height: 240)
     }
 }
-// end example
 
-// example: Next button on the same index
 private struct SteppedCarousel: View {
     @State private var page = 0
 
@@ -162,4 +157,3 @@ private struct SteppedCarousel: View {
         }
     }
 }
-// end example

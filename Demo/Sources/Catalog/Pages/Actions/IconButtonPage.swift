@@ -108,7 +108,6 @@ private struct PreviewControls: View {
     }
 }
 
-// example: Large, medium, small / Flat
 private struct FlatSizes: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
@@ -121,9 +120,7 @@ private struct FlatSizes: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Large, medium, small / Card
 private struct CardSizes: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
@@ -136,9 +133,7 @@ private struct CardSizes: View {
         .imCard()
     }
 }
-// end example
 
-// example: Active, inactive, disabled / Flat
 private struct FlatStates: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
@@ -152,9 +147,7 @@ private struct FlatStates: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Active, inactive, disabled / Card
 private struct CardStates: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
@@ -168,9 +161,7 @@ private struct CardStates: View {
         .imCard()
     }
 }
-// end example
 
-// example: Toggled by tapping / Flat
 private struct FlatToggled: View {
     @State private var isShuffling = true
 
@@ -187,9 +178,7 @@ private struct FlatToggled: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Toggled by tapping / Card
 private struct CardToggled: View {
     @State private var isShuffling = true
 
@@ -206,9 +195,7 @@ private struct CardToggled: View {
         .imCard()
     }
 }
-// end example
 
-// example: State marker / Flat
 private struct FlatMarker: View {
     var body: some View {
         IMIconButton(
@@ -222,9 +209,7 @@ private struct FlatMarker: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: State marker / Card
 private struct CardMarker: View {
     var body: some View {
         IMIconButton(
@@ -238,9 +223,7 @@ private struct CardMarker: View {
         .imCard()
     }
 }
-// end example
 
-// example: Notification count / Flat
 private struct FlatNotifications: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
@@ -264,9 +247,7 @@ private struct FlatNotifications: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Notification count / Card
 private struct CardNotifications: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
@@ -290,9 +271,7 @@ private struct CardNotifications: View {
         .imCard()
     }
 }
-// end example
 
-// example: Transport controls / Flat
 private struct FlatTransport: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.md) {
@@ -307,9 +286,7 @@ private struct FlatTransport: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Transport controls / Card
 private struct CardTransport: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.md) {
@@ -324,7 +301,6 @@ private struct CardTransport: View {
         .imCard()
     }
 }
-// end example
 
 /// Size, active, disabled, and badge, live.
 private struct IconButtonPlayground: View {
@@ -360,26 +336,6 @@ private struct IconButtonPlayground: View {
                 .toggleStyle(.imRow)
             Toggle("Disabled", isOn: $isDisabled)
                 .toggleStyle(.imRow)
-        } code: {
-            "IMIconButton("
-            "    systemImage: \"bell\","
-            if size != .medium {
-                "    size: .\(size.accessor),"
-            }
-            if !isActive {
-                "    active: false,"
-            }
-            if let argument = badge.argument {
-                "    badge: \(argument),"
-                "    badgeTint: IMTheme.destructive,"
-            }
-            "    accessibilityLabel: \"Notifications\""
-            ") {"
-            "    // action"
-            "}"
-            if isDisabled {
-                ".disabled(true)"
-            }
         }
     }
 

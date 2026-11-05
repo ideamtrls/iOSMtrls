@@ -77,7 +77,6 @@ private struct PreviewField: View {
     }
 }
 
-// example: Flat
 private struct FlatField: View {
     @State private var query = ""
 
@@ -86,9 +85,7 @@ private struct FlatField: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Card
 private struct CardField: View {
     @State private var query = ""
 
@@ -97,9 +94,7 @@ private struct CardField: View {
             .imCard()
     }
 }
-// end example
 
-// example: Custom placeholder
 private struct PlaceholderField: View {
     @State private var query = ""
 
@@ -108,9 +103,7 @@ private struct PlaceholderField: View {
             .imCard()
     }
 }
-// end example
 
-// example: Filtering a list
 private struct FilteredList: View {
     @State private var query = ""
     private let cities = ["Amsterdam", "Berlin", "Copenhagen", "Lisbon", "Oslo", "Prague"]
@@ -132,9 +125,7 @@ private struct FilteredList: View {
         .imCard()
     }
 }
-// end example
 
-// example: Submit and cancel
 private struct SubmitAndCancel: View {
     @State private var query = ""
     @State private var lastSearch = "Nothing yet"
@@ -154,4 +145,3 @@ private struct SubmitAndCancel: View {
         }
     }
 }
-// end example

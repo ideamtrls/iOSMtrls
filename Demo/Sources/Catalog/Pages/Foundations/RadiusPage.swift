@@ -22,27 +22,22 @@ struct RadiusPage: View {
         } examples: {
             ExampleGroup("Sizes") {
                 Example("Large: cards and panels") {
-                    // example: Large: cards and panels
                     Text("Card")
                         .frame(maxWidth: .infinity, minHeight: 72)
                         .background(
                             IMTheme.Surface.primary,
                             in: RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                         )
-                    // end example
                 }
                 Example("Medium: inputs and rows") {
-                    // example: Medium: inputs and rows
                     Text("Row")
                         .imRowPadding()
                         .background(
                             IMTheme.Surface.primary,
                             in: RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
                         )
-                    // end example
                 }
                 Example("Small: chips and badges") {
-                    // example: Small: chips and badges
                     Text("Draft")
                         .font(.caption.weight(.semibold))
                         .padding(.horizontal, IMTheme.Spacing.md)
@@ -51,7 +46,6 @@ struct RadiusPage: View {
                             IMTheme.neutralFill,
                             in: RoundedRectangle(cornerRadius: IMTheme.Radius.sm, style: .continuous)
                         )
-                    // end example
                 }
             }
 
@@ -77,7 +71,6 @@ struct RadiusPage: View {
     ]
 }
 
-// example: Squarer corners
 private struct CornerCard: View {
     @Environment(\.imTokens) private var tokens
 
@@ -97,4 +90,3 @@ private struct SquarerCards: View {
             .imTokens { $0.radius.lg = 4 }
     }
 }
-// end example

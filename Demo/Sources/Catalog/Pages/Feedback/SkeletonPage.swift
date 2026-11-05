@@ -25,25 +25,20 @@ struct SkeletonPage: View {
         } examples: {
             ExampleGroup("Variants") {
                 ExamplePair("Redacted real view") {
-                    // example: Redacted real view / Flat
                     ContactRow(contact: .sample)
                         .redacted(reason: .placeholder)
                         .imShimmer()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Redacted real view / Card
                     ContactRow(contact: .sample)
                         .redacted(reason: .placeholder)
                         .imShimmer()
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Rectangle") {
-                    // example: Rectangle / Flat
                     VStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.rect(height: 160, cornerRadius: IMTheme.Radius.md)
                         IMSkeleton.rect(width: 180)
@@ -51,19 +46,15 @@ struct SkeletonPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Rectangle / Card
                     VStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.rect(height: 160, cornerRadius: IMTheme.Radius.md)
                         IMSkeleton.rect(width: 180)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Circle") {
-                    // example: Circle / Flat
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.circle(diameter: 64)
                         IMSkeleton.circle(diameter: 44)
@@ -72,9 +63,7 @@ struct SkeletonPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Circle / Card
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.circle(diameter: 64)
                         IMSkeleton.circle(diameter: 44)
@@ -82,27 +71,21 @@ struct SkeletonPage: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Text block") {
-                    // example: Text block / Flat
                     IMSkeleton.text(lines: 4)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.imBlock)
                         .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Text block / Card
                     IMSkeleton.text(lines: 4)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .imCard(padding: .imBlock)
-                    // end example
                 }
             }
 
             ExampleGroup("Composition") {
                 ExamplePair("Primitives in a row") {
-                    // example: Primitives in a row / Flat
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.circle(diameter: 44)
                         IMSkeleton.text(lines: 2)
@@ -110,16 +93,13 @@ struct SkeletonPage: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.imBlock)
                     .background(IMTheme.Surface.primary)
-                    // end example
                 } card: {
-                    // example: Primitives in a row / Card
                     HStack(spacing: IMTheme.Spacing.md) {
                         IMSkeleton.circle(diameter: 44)
                         IMSkeleton.text(lines: 2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .imCard(padding: .imBlock)
-                    // end example
                 }
                 ExamplePair("Loading, then loaded") {
                     FlatContactLoader()
@@ -210,7 +190,6 @@ private struct ContactRow: View {
     }
 }
 
-// example: Loading, then loaded / Flat
 private struct FlatContactLoader: View {
     @State private var contact: Contact?
 
@@ -235,9 +214,7 @@ private struct FlatContactLoader: View {
         }
     }
 }
-// end example
 
-// example: Loading, then loaded / Card
 private struct CardContactLoader: View {
     @State private var contact: Contact?
 
@@ -261,7 +238,6 @@ private struct CardContactLoader: View {
         }
     }
 }
-// end example
 
 private struct PreviewSkeleton: View {
     var body: some View {

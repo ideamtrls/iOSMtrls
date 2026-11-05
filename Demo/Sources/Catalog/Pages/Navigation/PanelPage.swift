@@ -90,7 +90,6 @@ private struct Project: Hashable, Identifiable {
     ]
 }
 
-// example: Push an item
 private struct ProjectList: View {
     @State private var selected: Project?
 
@@ -115,13 +114,11 @@ private struct ProjectList: View {
         }
     }
 }
-// end example
 
 private struct Message: Hashable {
     let subject: String
 }
 
-// example: With a trailing accessory
 private struct MessageList: View {
     @State private var selected: Message?
 
@@ -138,9 +135,7 @@ private struct MessageList: View {
             }
     }
 }
-// end example
 
-// example: Presented by a flag
 private struct SettingsLink: View {
     @State private var showsSettings = false
 
@@ -155,9 +150,7 @@ private struct SettingsLink: View {
         }
     }
 }
-// end example
 
-// example: Over art
 private struct AlbumLink: View {
     @State private var showsAlbum = false
 
@@ -201,6 +194,5 @@ private struct AlbumScreen: View {
         )
     }
 }
-// end example
 
 private func share() {}

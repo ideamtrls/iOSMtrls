@@ -82,7 +82,6 @@ private struct PreviewStepper: View {
     }
 }
 
-// example: Titled / Flat
 private struct FlatStepper: View {
     @State private var guests = 2
 
@@ -91,9 +90,7 @@ private struct FlatStepper: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Titled / Card
 private struct CardStepper: View {
     @State private var guests = 2
 
@@ -102,9 +99,7 @@ private struct CardStepper: View {
             .imCard()
     }
 }
-// end example
 
-// example: Custom step / Flat
 private struct FlatStepByFive: View {
     @State private var minutes = 15
 
@@ -113,9 +108,7 @@ private struct FlatStepByFive: View {
             .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Custom step / Card
 private struct CardStepByFive: View {
     @State private var minutes = 15
 
@@ -124,9 +117,7 @@ private struct CardStepByFive: View {
             .imCard()
     }
 }
-// end example
 
-// example: Stacked / Flat
 private struct FlatSteppers: View {
     @State private var adults = 2
     @State private var children = 0
@@ -143,9 +134,7 @@ private struct FlatSteppers: View {
         .background(IMTheme.Surface.primary)
     }
 }
-// end example
 
-// example: Stacked / Card
 private struct CardSteppers: View {
     @State private var adults = 2
     @State private var children = 0
@@ -162,9 +151,7 @@ private struct CardSteppers: View {
         .imCard()
     }
 }
-// end example
 
-// example: Custom label
 private struct IconLabelStepper: View {
     @State private var cups = 2
 
@@ -176,7 +163,6 @@ private struct IconLabelStepper: View {
         .imCard()
     }
 }
-// end example
 
 /// Step and upper bound, live.
 private struct StepperPlayground: View {
@@ -201,15 +187,6 @@ private struct StepperPlayground: View {
                     options: Upper.allCases.map { .init(label: "\($0.rawValue)", value: $0) }
                 )
             }
-        } code: {
-            "IMStepper("
-            "    \"Guests\","
-            "    value: $guests,"
-            "    in: 0...\(upper.rawValue)" + (step == .one ? "" : ",")
-            if step != .one {
-                "    step: \(step.rawValue)"
-            }
-            ")"
         }
     }
 

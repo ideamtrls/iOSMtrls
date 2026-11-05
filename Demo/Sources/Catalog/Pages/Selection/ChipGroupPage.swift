@@ -94,7 +94,6 @@ private struct GenreChips: View {
     }
 }
 
-// example: Custom label
 private struct Mood: Identifiable {
     let id: String
     let symbol: String
@@ -115,9 +114,7 @@ private struct MoodChips: View {
         }
     }
 }
-// end example
 
-// example: Plain strings
 private struct TopicChips: View {
     private let topics = ["Swift", "Design", "Travel", "Cooking", "Music"]
     @State private var picked: Set<String> = ["Swift", "Design"]
@@ -126,9 +123,7 @@ private struct TopicChips: View {
         IMChipGroup(topics, id: \.self, label: \.self, selection: $picked)
     }
 }
-// end example
 
-// example: Single choice
 private struct PlaceFilterChips: View {
     private let filters = ["All", "Favorites", "Brooklyn", "Kyoto", "Lisbon", "Reykjavík"]
     @State private var filter = "All"
@@ -137,9 +132,7 @@ private struct PlaceFilterChips: View {
         IMChipGroup(filters, id: \.self, label: \.self, selection: $filter)
     }
 }
-// end example
 
-// example: Wider spacing
 private struct SpacedChips: View {
     private let sizes = ["XS", "S", "M", "L", "XL"]
     @State private var picked: Set<String> = ["M"]
@@ -148,9 +141,7 @@ private struct SpacedChips: View {
         IMChipGroup(sizes, id: \.self, label: \.self, selection: $picked, spacing: IMTheme.Spacing.lg)
     }
 }
-// end example
 
-// example: Filter in a card
 private struct FilterCard: View {
     @State private var picked: Set<Int> = [1]
 
@@ -168,7 +159,6 @@ private struct FilterCard: View {
         .imCard()
     }
 }
-// end example
 
 /// Label style, spacing, and chip count, live.
 private struct ChipGroupPlayground: View {
@@ -196,14 +186,6 @@ private struct ChipGroupPlayground: View {
                 .toggleStyle(.imRow)
             Toggle("Wide spacing", isOn: $wideSpacing)
                 .toggleStyle(.imRow)
-        } code: {
-            if showsIcons {
-                "IMChipGroup(genres, selection: $picked\(spacingArgument)) { genre in"
-                "    Label(genre.name, systemImage: \"music.note\")"
-                "}"
-            } else {
-                "IMChipGroup(genres, label: \\.name, selection: $picked\(spacingArgument))"
-            }
         }
     }
 
