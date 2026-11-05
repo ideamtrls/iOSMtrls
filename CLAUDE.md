@@ -39,7 +39,7 @@ This project's working context lives in `Digest/`, with one file per category of
 | `Digest/SceneCalendar.md` | working on the Calendar scene — events and repeats, agenda, day peek, event form, months view |
 | `Digest/SceneShop.md` | working on the Shop scene — catalog, quick add, bag, checkout, order tracking |
 | `Digest/SceneAccount.md` | working on the Account scene — onboarding, sign-in, two-factor, profile, settings |
-| `Digest/Build.md` | building or running the package or Demo, XcodeGen and `project.yml`, simulators, the motion-policy grep, the DocC catalog and README, or the web collection page in `Site/` |
+| `Digest/Build.md` | building or running the package or Demo, XcodeGen and `project.yml`, simulators, the motion-policy grep, or the DocC catalog and README |
 | `Digest/Testing.md` | writing or running tests, recording snapshot references, the snapshot harness, or CI |
 | `Digest/Notes.md` | writing a plan, spec, or scratch notes (these go in `.notes/`, which is gitignored) |
 
