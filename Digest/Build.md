@@ -2,7 +2,7 @@
 scope: Building and running the iOSMtrls package and Demo app (SwiftPM, XcodeGen, simulators), the motion-policy grep, the DocC catalog, the README, and where the web collection page lives.
 globs: [Package.swift, Demo/project.yml, README.md, Site/index.html, Sources/iOSMtrls.docc/FloatingActions.md, Sources/iOSMtrls.docc/GettingStarted.md, Sources/iOSMtrls.docc/Motion.md, Sources/iOSMtrls.docc/Theming.md, Sources/iOSMtrls.docc/iOSMtrls.md]
 keywords: [build, swift build, no such module UIKit, xcodebuild, xcode, xcodegen, project.yml, simulator, ios 26, swift 6.2, strict concurrency, demo, motion-policy, scripts, docc, docbuild, Topics, symbol links, documentation, readme, web collection, Site]
-updated: 2026-11-03
+updated: 2026-11-05
 ---
 
 # Build
@@ -13,7 +13,7 @@ How to build, run, and document the SPM package and its Demo catalog app.
 - Package manifest: `Package.swift`. Demo project spec: `Demo/project.yml`, which generates the gitignored `Demo/Demo.xcodeproj/`.
 - Human docs: `README.md`; the DocC catalog `Sources/iOSMtrls.docc/` — `iOSMtrls.md` (landing page and `## Topics` index) and the articles `GettingStarted.md`, `Theming.md`, `FloatingActions.md`, `Motion.md`.
 - The motion primitives the demo may use: `Sources/Foundations/Motion.swift`.
-- Web collection: `Site/index.html`, a static page outside the package and the Demo, with captured images in `Site/shots/`. It presents the catalog as a vertical sheet of categories that unfold into components and their variations; only Button Styles (C.01) has images so far.
+- Web collection: `Site/index.html`, a static page outside the package and the Demo, with captured images in `Site/shots/`. Ten strips, black up through graphite, one per category; a tapped strip slides up under the header and lists its components, and a component's row unfolds in place into its plates (carousel, rows or sheet). Nested rows size from the room under the open strip, tightening only to fit, and an open row's images are capped so its neighbors stay in view. Neither the sheet nor an open strip scrolls past its ends. Each component has up to three plates in light and dark, at `Site/shots/<key>/<slug>.<mode>.jpg` (key `a01` is the category letter and position); Button Styles (`b01`) keeps its 16 PNGs at the top of `Site/shots/`. Plates are crops of the Demo catalog on an iPhone 17 Pro.
 
 ## The package (Package.swift)
 
