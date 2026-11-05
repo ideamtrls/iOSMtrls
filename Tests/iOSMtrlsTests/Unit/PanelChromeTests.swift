@@ -69,6 +69,39 @@ final class PanelChromeTests: XCTestCase {
         return recorder.size?.height ?? .nan
     }
 
+    /// The system can flip the scheme inside a bar; a chip keeps the page's.
+    func testToolbarChipDrawsInThePagesSchemeInsideABar() {
+        XCTAssertGreaterThan(chipFillWhite(around: .dark, pinned: .light), 0.9)
+        XCTAssertLessThan(chipFillWhite(around: .light, pinned: .dark), 0.1)
+    }
+
+    private func chipFillWhite(around: ColorScheme, pinned: ColorScheme) -> CGFloat {
+        let renderer = ImageRenderer(
+            content: IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back") {}
+                .environment(\.imChipColorScheme, pinned)
+                .environment(\.colorScheme, around)
+        )
+        renderer.scale = 1
+        guard let image = renderer.cgImage else {
+            XCTFail("chip did not render")
+            return .nan
+        }
+        var pixel = [UInt8](repeating: 0, count: 4)
+        let context = CGContext(
+            data: &pixel, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+            space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        )
+        // A quarter of the way in: on the circle's fill, clear of the glyph.
+        context?.draw(image, in: CGRect(
+            x: -CGFloat(image.width) / 4,
+            y: -CGFloat(image.height) / 2,
+            width: CGFloat(image.width),
+            height: CGFloat(image.height)
+        ))
+        return CGFloat(pixel[0]) / 255
+    }
+
     private func render<V: View>(_ view: V) {
         let host = UIHostingController(rootView: view)
         let rendered = expectation(description: "rendered")

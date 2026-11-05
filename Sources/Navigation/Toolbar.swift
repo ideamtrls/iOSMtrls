@@ -101,6 +101,7 @@ public struct IMToolbarButton: View {
     public let action: () -> Void
     @Environment(\.imTokens) private var tokens
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.imChipColorScheme) private var chipColorScheme
 
     /// Creates a round surface-chip button. `accessibilityLabel` is required
     /// (the chip shows only a glyph). Disabled state comes from the
@@ -134,6 +135,10 @@ public struct IMToolbarButton: View {
                 .imMinimumHitArea()
         }
         .buttonStyle(.plain)
+        // Inside a panel bar, the page's scheme rather than the bar's flipped one.
+        .transformEnvironment(\.colorScheme) { scheme in
+            if let chipColorScheme { scheme = chipColorScheme }
+        }
         .accessibilityLabel(accessibilityLabel)
         // The chip doesn't grow with text size, so a long press at
         // accessibility sizes shows it in the Large Content Viewer.
@@ -149,6 +154,12 @@ public struct IMToolbarButton: View {
     private var glyphColor: Color {
         IMTheme.controlForeground(enabled: isEnabled, role: role, semantic: tokens.semantic)
     }
+}
+
+extension EnvironmentValues {
+    /// The color scheme an `IMToolbarButton` draws in, when it differs from
+    /// the one around it. Set by the panel chrome's bar.
+    @Entry var imChipColorScheme: ColorScheme? = nil
 }
 
 /// Size axis for `IMToolbarButton`. `regular` is the standard toolbar chip;

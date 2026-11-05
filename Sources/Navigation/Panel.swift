@@ -111,9 +111,27 @@ extension View {
     /// scroll view in the destination starts exactly one bar height below the
     /// status bar and scrolls under it.
     fileprivate func imPanelBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
-        let bar = bar()
-        return toolbar(.hidden, for: .navigationBar)
-            .safeAreaBar(edge: .top, spacing: 0) { bar }
+        modifier(IMPanelBarModifier(bar: bar()))
+    }
+}
+
+/// Hosts the bar, and hands its chips the page's own color scheme. The system
+/// flips the appearance inside a `safeAreaBar` to suit what lies under it, so
+/// over dark art in light mode a chip would resolve to a black circle and show
+/// as a bare white glyph. A chip stays the solid surface of the page's mode.
+/// The rest of the bar keeps following the system, so a plain title still
+/// reads over whatever is under it.
+private struct IMPanelBarModifier<Bar: View>: ViewModifier {
+    let bar: Bar
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content
+            .toolbar(.hidden, for: .navigationBar)
+            .safeAreaBar(edge: .top, spacing: 0) {
+                bar.environment(\.imChipColorScheme, colorScheme)
+            }
     }
 }
 
