@@ -61,7 +61,7 @@ public struct ShopScene: View {
 
     private var rootContent: some View {
         ZStack {
-            IMTheme.Surface.page.ignoresSafeArea()
+            ShopBackdrop()
 
             ShopHomeView(model: model)
                 .imKeepsPlace(isShowing: model.currentView == .shop)

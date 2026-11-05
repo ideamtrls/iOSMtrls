@@ -152,6 +152,12 @@ final class PhotosModel {
     }
 
     /// The photos the Library shows: the filter's, newest first.
+    /// The most recent photo in the library, whatever the filter: the main
+    /// app's background, so it holds still while filtering.
+    var latestPhoto: PhotoItem? {
+        photos.max { $0.takenAt < $1.takenAt }
+    }
+
     var libraryPhotos: [PhotoItem] {
         photos.filter { self.filter.includes($0) }.sorted { $0.takenAt > $1.takenAt }
     }

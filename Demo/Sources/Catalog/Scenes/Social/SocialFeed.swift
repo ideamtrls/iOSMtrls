@@ -13,16 +13,12 @@ struct SocialFeedView: View {
                 header
                 ForEach(model.feed) { post in
                     PostCard(post: post, model: model)
-                        .imArtRow {
-                            SocialArt(url: post.imageURL ?? model.user(post.authorID).avatarURL)
-                        }
                         .feedLoading(model.isLoading)
                 }
             }
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
             .padding(.bottom, socialFabClearance)
-            .imArtRows()
         }
         .imStatusBarEdge()
         .refreshable { await model.refresh() }
@@ -33,7 +29,7 @@ struct SocialFeedView: View {
     /// posts land.
     private var header: some View {
         HStack {
-            IMPageHeader { Text("Feed").imArtText() }
+            IMPageHeader { Text("Feed").foregroundStyle(IMTheme.Text.primary) }
             Spacer()
             SceneAppearanceButton()
             IMIconButton(

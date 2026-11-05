@@ -16,7 +16,7 @@ struct SocialPostDetailView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     postBand(post)
-                    IMSectionHeader { Text("Replies").imArtText() }
+                    IMSectionHeader { Text("Replies").foregroundStyle(IMTheme.Text.primary) }
                         .padding(.horizontal, IMTheme.Spacing.lg)
                     replyThread(post)
                 }
@@ -24,10 +24,7 @@ struct SocialPostDetailView: View {
             }
             // The panel chrome is transparent, so the backdrop runs up behind
             // the Back chip and the status bar.
-            .background {
-                SocialArt(url: post.imageURL ?? model.user(post.authorID).avatarURL)
-                    .imArtBackdrop()
-            }
+            .background { SocialBackdrop() }
         }
     }
 
@@ -87,7 +84,7 @@ struct SocialPostDetailView: View {
         if replies.isEmpty {
             Text("No replies yet.")
                 .font(.caption)
-                .imArtText()
+                .foregroundStyle(IMTheme.Text.primary)
                 .padding(.horizontal, IMTheme.Spacing.lg)
         } else {
             VStack(spacing: 0) {

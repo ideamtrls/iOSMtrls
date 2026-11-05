@@ -75,10 +75,13 @@ struct MusicArtistPage: View {
     /// decorative: the name under it says whose it is.
     private func hero(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            IMRemoteImage(url: artist.imageURL, cornerRadius: 0) {
+            // A card over the backdrop, like the album entries below it.
+            IMRemoteImage(url: artist.imageURL, cornerRadius: IMTheme.Radius.lg) {
                 Color.clear
             }
             .aspectRatio(artist.imageAspectRatio, contentMode: .fit)
+            .imElevation(.low)
+            .padding(.horizontal, IMTheme.Spacing.lg)
 
             VStack(spacing: 2) {
                 Text(artist.name)

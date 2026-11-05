@@ -54,7 +54,7 @@ public struct PhotosScene: View {
 
     private var rootContent: some View {
         ZStack {
-            IMTheme.Surface.page.ignoresSafeArea()
+            PhotosBackdrop(photo: model.latestPhoto)
 
             PhotosLibraryView(model: model)
                 .imKeepsPlace(isShowing: model.rootView == .library)

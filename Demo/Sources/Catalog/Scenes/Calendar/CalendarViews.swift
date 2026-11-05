@@ -31,15 +31,12 @@ struct CalendarLandingView: View {
 
     var body: some View {
         ZStack {
-            IMRemoteImage(url: calendarMonthArt(month), cornerRadius: 0) {
-                calendarArtFallback
-            }
-            .imArtBackdrop(crossfading: CalendarDates.monthTitle(month))
+            CalendarBackdrop(month: month)
 
             ScrollView {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
                     HStack {
-                        IMPageHeader { Text(CalendarDates.monthTitle(month)).imArtText() }
+                        IMPageHeader { Text(CalendarDates.monthTitle(month)).foregroundStyle(IMTheme.Text.primary) }
                         Spacer()
                         SceneAppearanceButton()
                     }
@@ -68,7 +65,7 @@ struct CalendarLandingView: View {
             onLongPress: onPeekDay
         )
         .frame(maxWidth: .infinity)
-        .imCard(padding: EdgeInsets())
+        .imCard(padding: EdgeInsets(), fill: .frosted)
     }
 }
 
@@ -88,7 +85,7 @@ struct DayAgenda: View {
         // marker.
         TimelineView(.everyMinute) { context in
             VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                IMSectionHeader { Text(CalendarDates.dayHeading(for: day, now: context.date)).imArtText() }
+                IMSectionHeader { Text(CalendarDates.dayHeading(for: day, now: context.date)).foregroundStyle(IMTheme.Text.primary) }
                 let entries = AgendaEntry.agenda(for: day, events: events, now: context.date)
                 if entries.isEmpty {
                     IMEmptyState(
@@ -97,10 +94,10 @@ struct DayAgenda: View {
                         description: "No events on this day."
                     )
                     .frame(maxWidth: .infinity)
-                    .imCard(padding: .imBlock)
+                    .imCard(padding: .imBlock, fill: .frosted)
                 } else {
                     AgendaTimeline(entries: entries, onSelectEvent: onSelectEvent)
-                        .imCard(padding: .imBlock, elevation: .none)
+                        .imCard(padding: .imBlock, elevation: .none, fill: .frosted)
                 }
             }
         }
@@ -280,16 +277,14 @@ struct DayPeek: View {
 
 // MARK: - Years view
 
-/// Months picker — the scene's second root view (NOT a panel: no push, no
-/// back chip; the FAB's Years/Month tiles swap it in and out). Deliberately
-/// headerless — the `IMSectionHeader` year sections are its only titling: a
-/// flat list of years, each an `IMSectionHeader` with the year over that
-/// year's twelve months as a bare stack of full-width `IMListRow`s — no
-/// cards. Years run three back through three forward of the current year.
-/// The displayed month carries a trailing checkmark; tapping a month hands
-/// its start date to `onPickMonth`. The list opens scrolled to the displayed
-/// month's year, below the status bar, and softens content scrolled under
-/// it. Pure — the scene owns the displayed month and the view swap.
+/// Months picker: the scene's second root view (not a panel, so no back chip;
+/// the FAB's Years and Month tiles swap it in and out). Headerless, over the
+/// current month's picture: each year is an `IMSectionHeader` over a frosted
+/// card of its twelve months. Years run three back through three forward of
+/// the current year. The displayed month carries a trailing checkmark; tapping
+/// a month hands its start date to `onPickMonth`. The list opens scrolled to
+/// the displayed month's year, below the status bar, and softens content
+/// scrolled under it. Pure: the scene owns the displayed month and the view swap.
 struct CalendarMonthsPicker: View {
     /// The month currently on screen — its year seeds the scroll and its
     /// month carries the checkmark.
@@ -307,52 +302,54 @@ struct CalendarMonthsPicker: View {
     }
 
     var body: some View {
-        ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(CalendarDates.pickerYears, id: \.self) { year in
-                    // The gap above each year is part of its scroll target,
-                    // so a year scrolled to the top rests a section's space
-                    // below the status bar, with the year before it tucked
-                    // under the status bar's soft edge.
-                    yearSection(year)
-                        .padding(.top, IMTheme.Spacing.xl)
+        ZStack {
+            CalendarBackdrop(month: CalendarDates.startOfMonth(Date()))
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(CalendarDates.pickerYears, id: \.self) { year in
+                        // The gap above each year is part of its scroll target,
+                        // so a year scrolled to the top rests a section's space
+                        // below the status bar, with the year before it tucked
+                        // under the status bar's soft edge.
+                        yearSection(year)
+                            .padding(.top, IMTheme.Spacing.xl)
+                    }
                 }
+                .scrollTargetLayout()
+                .padding(.bottom, calendarFabClearance)
             }
-            .scrollTargetLayout()
-            .padding(.bottom, calendarFabClearance)
-            .imArtRows()
+            .scrollPosition(id: $scrolledYear, anchor: .top)
+            .imStatusBarEdge()
         }
-        .scrollPosition(id: $scrolledYear, anchor: .top)
-        .imStatusBarEdge()
     }
 
-    /// One year: an `IMSectionHeader` over its twelve month rows, each on the
-    /// color of its picture.
+    /// One year: an `IMSectionHeader` over a frosted card of its twelve months.
     private func yearSection(_ year: Int) -> some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            IMSectionHeader { Text(String(year)).imArtText() }
+            IMSectionHeader { Text(String(year)).foregroundStyle(IMTheme.Text.primary) }
                 .padding(.horizontal, IMTheme.Spacing.lg)
-            VStack(spacing: IMTheme.Spacing.sm) {
-                ForEach(CalendarDates.monthsInYear(year), id: \.self) { month in
+            let months = CalendarDates.monthsInYear(year)
+            VStack(spacing: 0) {
+                ForEach(months, id: \.self) { month in
                     MonthRow(
                         month: month,
                         isDisplayed: CalendarDates.isSameMonth(month, displayedMonth),
                         onPick: { onPickMonth(month) }
                     )
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-                    .imArtRow {
-                        IMRemoteImage(url: calendarMonthArt(month), cornerRadius: 0) {
-                            calendarArtFallback
-                        }
+                    if month != months.last {
+                        IMDivider(inset: IMTheme.Spacing.lg)
                     }
                 }
             }
+            .imCard(padding: EdgeInsets(), fill: .frosted)
+            .padding(.horizontal, IMTheme.Spacing.lg)
         }
     }
 }
 
-/// One month in the years view: a picture of its weather with its name, and a
-/// trailing checkmark when it is the displayed month.
+/// One month in the years view: its name, and a trailing checkmark when it is
+/// the displayed month.
 private struct MonthRow: View {
     let month: Date
     let isDisplayed: Bool
@@ -360,31 +357,34 @@ private struct MonthRow: View {
 
     var body: some View {
         Button(action: onPick) {
-            IMRemoteImage(url: calendarMonthArt(month), cornerRadius: IMTheme.Radius.lg) {
-                calendarArtFallback
-            }
-            .frame(height: 96)
-            .overlay {
-                // Keeps the white name legible over a bright picture.
-                Color.black.opacity(0.25)
-                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-            }
-            .overlay(alignment: .leading) {
-                HStack {
-                    Text(CalendarDates.monthName(month))
-                        .font(IMTheme.Typography.rowTitle)
-                    Spacer()
-                    if isDisplayed {
-                        Image(systemName: "checkmark")
-                            .font(.body.weight(.semibold))
-                            .accessibilityHidden(true)
-                    }
+            HStack {
+                Text(CalendarDates.monthName(month))
+                    .font(IMTheme.Typography.rowTitle)
+                    .foregroundStyle(IMTheme.Text.primary)
+                Spacer()
+                if isDisplayed {
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(IMTheme.Text.primary)
+                        .accessibilityHidden(true)
                 }
-                .imArtText()
-                .padding(.horizontal, IMTheme.Spacing.lg)
             }
+            .imRowPadding()
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isDisplayed ? .isSelected : [])
+    }
+}
+
+/// The scene's background: a month's weather picture as a page backdrop.
+struct CalendarBackdrop: View {
+    let month: Date
+
+    var body: some View {
+        IMRemoteImage(url: calendarMonthArt(month), cornerRadius: 0) {
+            calendarArtFallback
+        }
+        .imPageBackdrop(crossfading: CalendarDates.monthTitle(month))
     }
 }

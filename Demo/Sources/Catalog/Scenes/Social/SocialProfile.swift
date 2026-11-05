@@ -26,11 +26,8 @@ struct SocialProfileView: View {
             .padding(.top, IMTheme.Spacing.md)
             .padding(.bottom, socialFabClearance)
         }
-        // The panel chrome is transparent, so the art runs up behind the bar.
-        .background {
-            SocialArt(url: user.avatarURL)
-                .imArtBackdrop()
-        }
+        // The panel chrome is transparent, so the backdrop runs up behind the bar.
+        .background { SocialBackdrop() }
     }
 
     // MARK: Header

@@ -14,14 +14,14 @@ struct ShopOrdersView: View {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 IMPageHeader("Orders")
                 if !inProgress.isEmpty {
-                    IMSection("In progress", style: .rows, inset: false) {
+                    IMSection("In progress", style: .rows, fill: .frosted, inset: false) {
                         ForEach(inProgress) { order in
                             row(order)
                         }
                     }
                 }
                 if !delivered.isEmpty {
-                    IMSection("Delivered", style: .rows, inset: false) {
+                    IMSection("Delivered", style: .rows, fill: .frosted, inset: false) {
                         ForEach(delivered) { order in
                             row(order)
                         }
@@ -83,7 +83,7 @@ struct ShopOrderPanel: View {
                         IMTag(status.title, tint: status.tint)
                     }
 
-                    IMSection("Tracking", inset: false) {
+                    IMSection("Tracking", fill: .frosted, inset: false) {
                         IMTimeline(order.steps(now: now), id: \.status, marker: { step in
                             IMTimelineDot(tint: step.isDone ? IMTheme.Semantic.success : IMTheme.selectionRing)
                         }) { step in
@@ -91,19 +91,19 @@ struct ShopOrderPanel: View {
                         }
                     }
 
-                    IMSection("Items", style: .rows, inset: false) {
+                    IMSection("Items", style: .rows, fill: .frosted, inset: false) {
                         ForEach(order.lines) { line in
                             itemRow(line)
                         }
                     }
 
-                    IMSection("Delivery", style: .rows, inset: false) {
+                    IMSection("Delivery", style: .rows, fill: .frosted, inset: false) {
                         LabeledContent("Method", value: order.delivery.title)
                         LabeledContent("Address", value: order.shipTo.summary)
                     }
                     .labeledContentStyle(.imRow)
 
-                    IMSection("Summary", style: .rows, inset: false) {
+                    IMSection("Summary", style: .rows, fill: .frosted, inset: false) {
                         ShopTotalsRows(subtotal: order.subtotal, shipping: order.shipping)
                     }
                 }
@@ -113,7 +113,7 @@ struct ShopOrderPanel: View {
                 .padding(.bottom, shopFabClearance)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(IMTheme.Surface.page)
+            .background { ShopBackdrop() }
             .imPanelChrome(title: "Order #\(order.number)")
         }
     }

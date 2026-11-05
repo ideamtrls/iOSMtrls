@@ -155,19 +155,22 @@ struct SocialPostRow: View {
     }
 }
 
-// MARK: - Art
+// MARK: - Backdrop
 
-/// What the art backdrop shows while a picture loads or when there is none: a
-/// dark neutral, so white art text holds its contrast over it.
-let socialArtFallback = Color(white: 0.2)
-
-/// A picture for the art backdrop: a post's photo, or a person's portrait.
-struct SocialArt: View {
-    let url: URL?
+/// The one background behind the whole scene, so it always looks branded: a
+/// light social-network blue running into a deeper one in light mode, and a
+/// dark purple running into a dark green in dark mode. Text on it uses `Text.primary`.
+struct SocialBackdrop: View {
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        IMRemoteImage(url: url, cornerRadius: 0) {
-            socialArtFallback
-        }
+        LinearGradient(
+            colors: colorScheme == .dark
+                ? [Color(red: 0.16, green: 0.05, blue: 0.32), Color(red: 0.02, green: 0.22, blue: 0.15)]
+                : [Color(red: 0.66, green: 0.84, blue: 1.00), Color(red: 0.42, green: 0.66, blue: 0.98)],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+        .ignoresSafeArea()
     }
 }

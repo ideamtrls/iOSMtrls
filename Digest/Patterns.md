@@ -1,8 +1,8 @@
 ---
 scope: The framework's opinions about how to compose its parts into a screen — color under cards, the remote, folding, and press and hold. Patterns store taste; they are recipes over existing components, not new widgets.
 globs: [Sources/DataDisplay/ArtBackdrop.swift, Sources/Actions/FloatingActionButton.swift, Sources/Overlays/ActionsOverlay.swift, Sources/Inputs/DatePicker.swift]
-keywords: [pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
-updated: 2026-11-04
+keywords: [solid controls, frosted, imPageBackdrop, pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
+updated: 2026-11-05
 ---
 
 # Patterns
@@ -16,8 +16,11 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 - **Color lives at the row level.** Each row has its own picture behind it, and that picture scrolls with the row. Nothing behind the page swaps as you scroll.
 - **Colors blur into each other.** There is never a visible line between two rows' colors, so the pictures are laid out as one layer and blurred together.
 - **Solid or frosted cards are each app's choice**, not part of the pattern. Music's are frosted (`fill: .frosted`), with frosted buttons to match; Social's are solid.
-- **What floats above the page is always solid:** remote tiles, the + button, the back button, a press-and-hold preview.
-- **It needs rows.** Screens built as grids, like Photos' Library and Shop's home, have no rows to carry color and don't use this pattern.
+- **Crucial controls are always solid, so they are always obvious:** the + button, navigation buttons like Back, remote tiles, and a press-and-hold preview, over any backdrop in any app.
+- **Everything else on a page is one or the other.** An app picks solid or frosted for its cards, tabs and page buttons, and doesn't mix them.
+- **It needs rows.** A screen built as a grid has no rows to carry color and doesn't use this pattern.
+- **An app can use one branded backdrop instead.** Social puts the same gradient behind every screen, so it always looks like itself. The solid-control rule still applies.
+- **A picture as a whole app's background** goes through `.imPageBackdrop()`, which is lighter in light mode and darker in dark mode, with adjustable blur and washes. Text on it uses `Text.primary`. Calendar and Photos use the default heavy blur, so a picture reads as its colors; Shop lowers it so its beans read as beans.
 - **Rows go inside a card** on these views. Full-width flat rows would cut the color into strips.
 - **Views with no pictures of their own still get color.** Decoration is not a substitute: use real pictures, never drawn shapes.
 - **Text is white art text** (`imArtText()`) on darkened pictures.
@@ -52,11 +55,12 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 ## Where the scenes stand
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
-- **Social** follows color (Feed and Alerts at the row level, solid cards) and the remote. Most of its portraits are black and white, so its color is weaker than Music's. The Profile's `IMTabs` strip is solid.
-- **Calendar** follows color: a picture of each month's weather behind the month view and behind each row of the Years view.
+- **Social** follows the remote and uses one branded backdrop, `SocialBackdrop`, with everything on it solid: cards, the Profile's `IMTabs` strip, and page buttons.
+- **Shop** uses one branded backdrop, roasted coffee beans, with frosted cards. It is lighter in light mode and darker in dark mode.
+- **Photos** uses one backdrop at a time with frosted cards: the most recent photo behind the Library and Albums, and an album's first photo behind that album. Its backdrop is lighter in light mode and darker in dark mode.
+- **Calendar** uses one backdrop at a time with frosted cards: the displayed month's weather picture behind the month view, and the current month's behind the Years view. Its backdrop is lighter in light mode and darker in dark mode.
 - **Every scene** marks the current view and keeps each view's place.
 - **Social's post menu** opens from a hold or its "More" button, since a hold on a text post is hard to discover.
-- **Known gap on art backdrops:** Social has no light status bar (Music has its own private one), so a dark clock can sit on dark art in light mode.
 - **Folding** under docked media exists only in the kitkat mockups.
 
 ## See also

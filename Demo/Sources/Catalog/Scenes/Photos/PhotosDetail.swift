@@ -6,7 +6,7 @@ import iOSMtrls
 /// `.imPausedBackdrop(.page, crossfading:)` owns the blur, the page wash and
 /// the Reduce-Motion-aware cross-dissolve as you swipe, so the call site writes
 /// no animation. The bar title is the photo's place, with an Info chip
-/// trailing; a `Surface.primary` caption band under the photo holds its date
+/// trailing; a frosted caption card under the photo holds its date
 /// and time and the favorite heart. Add to Album, Delete, Info and Favorite
 /// also live on the scene's FAB menu.
 ///
@@ -112,7 +112,9 @@ struct PhotoDetailView: View {
         }
         .padding(.horizontal, IMTheme.Spacing.lg)
         .padding(.vertical, IMTheme.Spacing.md)
-        .background(IMTheme.Surface.primary)
+        .imCard(padding: EdgeInsets(), fill: .frosted)
+        .padding(.horizontal, IMTheme.Spacing.lg)
+        .padding(.top, IMTheme.Spacing.md)
     }
 
     /// Full-bleed blurred substrate. `.imPausedBackdrop(.page, crossfading:)`

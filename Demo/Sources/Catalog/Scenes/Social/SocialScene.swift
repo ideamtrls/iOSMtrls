@@ -70,9 +70,7 @@ public struct SocialScene: View {
             SocialAlertsView(model: model)
                 .imKeepsPlace(isShowing: model.currentView == .alerts)
         }
-        .background {
-            socialArtFallback.ignoresSafeArea()
-        }
+        .background { SocialBackdrop() }
         .toolbar(.hidden, for: .navigationBar)
     }
 

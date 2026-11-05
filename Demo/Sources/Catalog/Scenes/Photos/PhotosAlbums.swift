@@ -70,23 +70,24 @@ private struct AlbumCard: View {
         Button {
             model.openAlbum(album.id)
         } label: {
-            IMListCard {
-                HStack(spacing: IMTheme.Spacing.md) {
-                    AlbumCover(
-                        photo: model.cover(of: album),
-                        size: albumCardCoverSize,
-                        cornerRadius: IMTheme.Radius.sm
-                    )
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(album.name)
-                            .font(IMTheme.Typography.rowTitle)
-                            .foregroundStyle(IMTheme.Text.primary)
-                        Text(count)
-                            .font(IMTheme.Typography.caption)
-                            .foregroundStyle(IMTheme.Text.secondary)
-                    }
+            HStack(spacing: IMTheme.Spacing.md) {
+                AlbumCover(
+                    photo: model.cover(of: album),
+                    size: albumCardCoverSize,
+                    cornerRadius: IMTheme.Radius.sm
+                )
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(album.name)
+                        .font(IMTheme.Typography.rowTitle)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text(count)
+                        .font(IMTheme.Typography.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imRowPadding()
+            .imCard(fill: .frosted)
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(album.name), \(count)")
@@ -162,7 +163,7 @@ struct AlbumPanel: View {
 
         content(photos: photos, selection: selection)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(IMTheme.Surface.page)
+            .background { PhotosBackdrop(photo: photos.first) }
             // One chrome in both modes, so entering select mode changes the
             // title and the trailing slot but never the panel's identity.
             .imPanelChrome(title: selection?.title ?? album?.name ?? "") {

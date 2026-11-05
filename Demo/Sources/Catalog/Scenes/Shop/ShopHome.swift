@@ -132,7 +132,7 @@ struct ShopProductCard: View {
                 .foregroundStyle(IMTheme.Text.secondary)
         }
         .padding(IMTheme.Spacing.sm)
-        .imCard()
+        .imCard(fill: .frosted)
     }
 }
 

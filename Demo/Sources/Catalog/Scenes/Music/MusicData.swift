@@ -130,10 +130,10 @@ extension MusicCatalog {
 private let musicSiteArtistPhotos: [String: (path: String, aspectRatio: CGFloat)] = [
     "american-food": ("images/music/projects/amfoo.jpg", 1000 / 500),
     "adventure-capitalists": ("music/projects/a19s/live-pianos.jpg", 1000 / 500),
-    "sea-graves": ("music/projects/seagraves/live-collage.jpg", 1000 / 500),
+    "sea-graves": ("images/music/projects/seagraves.jpg", 1000 / 500),
     "medio": ("music/projects/medio/band-dumbo.jpg", 1000 / 500),
     "shipyards": ("images/music/projects/shipyards.jpg", 1000 / 500),
-    "first-aid-kit": ("music/projects/first-aid-kit/live-ct-show.jpg", 2000 / 1000),
+    "first-aid-kit": ("images/music/projects/first-aid-kit.jpg", 2000 / 1000),
     "counterfit": ("images/music/projects/counterfit.jpg", 1000 / 451),
 ]
 

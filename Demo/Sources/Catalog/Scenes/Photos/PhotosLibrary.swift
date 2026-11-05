@@ -180,3 +180,16 @@ private extension View {
         }
     }
 }
+
+/// The scene's background: a photo as a page backdrop, or the plain page with
+/// no photo.
+struct PhotosBackdrop: View {
+    let photo: PhotoItem?
+
+    var body: some View {
+        IMRemoteImage(url: photo?.thumbURL, cornerRadius: 0) {
+            IMTheme.Surface.page
+        }
+        .imPageBackdrop(crossfading: photo?.id)
+    }
+}

@@ -11,7 +11,7 @@ struct SocialAlertsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                IMPageHeader { Text("Alerts").imArtText() }
+                IMPageHeader { Text("Alerts").foregroundStyle(IMTheme.Text.primary) }
                     .padding(.horizontal, IMTheme.Spacing.lg)
                 IMSegmentedControl(
                     selection: $model.alertFilter,
@@ -25,9 +25,6 @@ struct SocialAlertsView: View {
                     VStack(spacing: 0) {
                         ForEach(model.shownNotifications) { notification in
                             SocialAlertRow(notification: notification, model: model)
-                                .imArtRow {
-                                    SocialArt(url: model.user(notification.actorID).avatarURL)
-                                }
                         }
                     }
                     .imCard(padding: EdgeInsets())
@@ -36,7 +33,6 @@ struct SocialAlertsView: View {
             }
             .padding(.top, IMTheme.Spacing.lg)
             .padding(.bottom, socialFabClearance)
-            .imArtRows()
         }
         .imStatusBarEdge()
     }

@@ -164,3 +164,17 @@ struct ShopTotalsRows: View {
     }
 }
 
+/// The scene's one background, so the whole app feels like a coffee shop:
+/// roasted beans as a page backdrop, lightly blurred so they still read as
+/// beans. Public domain, from Wikimedia Commons.
+struct ShopBackdrop: View {
+    var body: some View {
+        IMRemoteImage(
+            url: URL(string: "https://commons.wikimedia.org/wiki/Special:FilePath/Roasted_coffee_beans.jpg?width=1000"),
+            cornerRadius: 0
+        ) {
+            IMTheme.Surface.page
+        }
+        .imPageBackdrop(blur: 2, lightWash: 0.55, darkWash: 0.4)
+    }
+}
