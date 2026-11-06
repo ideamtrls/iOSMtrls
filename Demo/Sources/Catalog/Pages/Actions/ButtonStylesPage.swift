@@ -51,7 +51,7 @@ private struct PlaylistActions: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
             ZStack(alignment: .bottom) {
-                IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/800"), cornerRadius: IMTheme.Radius.lg)
+                IMRemoteImage(url: catalogPhoto("harbor", 800), cornerRadius: IMTheme.Radius.lg)
                 HStack(spacing: IMTheme.Spacing.md) {
                     Button("Play", action: play)
                         .buttonStyle(.imPrimary(fill: .frosted))

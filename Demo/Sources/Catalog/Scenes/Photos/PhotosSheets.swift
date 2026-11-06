@@ -37,7 +37,9 @@ struct PhotosAlbumSheet: View {
                     .accessibilityAddTraits(holdsAll ? .isSelected : [])
                 }
             }
+            .imCard()
             .padding(.horizontal, IMTheme.Spacing.lg)
+            .padding(.bottom, IMTheme.Spacing.lg)
         }
     }
 

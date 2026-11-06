@@ -41,7 +41,7 @@ private struct StoryCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
             IMRemoteImage(
-                url: URL(string: "https://picsum.photos/seed/\(story.seed)/600/400"),
+                url: catalogPhoto(story.seed, 600, 400),
                 cornerRadius: IMTheme.Radius.md
             )
             .frame(height: 120)
@@ -67,9 +67,11 @@ private struct PagedStories: View {
             }
             .frame(height: 240)
 
+            // Flat on the page, as wide as a story card.
             IMPageIndicator(count: stories.count, currentIndex: page)
                 .frame(maxWidth: .infinity)
-                .imCard(padding: .imBlock)
+                .imCard(padding: .imBlock, elevation: .none)
+                .padding(.horizontal, IMTheme.Spacing.lg)
         }
     }
 }
@@ -89,16 +91,11 @@ private struct SteppedCarousel: View {
             }
             .frame(height: 240)
 
-            VStack(spacing: IMTheme.Spacing.md) {
-                IMPageIndicator(count: stories.count, currentIndex: page)
-
-                Button(page == stories.count - 1 ? "Back to Start" : "Next Story") {
-                    page = (page + 1) % stories.count
-                }
-                .buttonStyle(.imSecondary)
-            }
-            .frame(maxWidth: .infinity)
-            .imCard(padding: .imBlock)
+            // Flat on the page, as wide as a story card.
+            IMPageIndicator(count: stories.count, currentIndex: page)
+                .frame(maxWidth: .infinity)
+                .imCard(padding: .imBlock, elevation: .none)
+                .padding(.horizontal, IMTheme.Spacing.xl)
         }
     }
 }

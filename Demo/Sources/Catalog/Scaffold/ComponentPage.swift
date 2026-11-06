@@ -18,6 +18,9 @@ import iOSMtrls
 /// `OverlayDemoLauncher`: the demo is a small screen whose root carries the
 /// real modifier, presented full-screen.
 ///
+/// A page whose Preview would only repeat its Loaded demo shows the Loaded
+/// demo alone (`init(_:loadedLayout:loaded:)`).
+///
 /// `previewLayout` and `loadedLayout` set where each demo sits
 /// (`StageLayout`); most pages keep the floating default. A component that
 /// lives either flat or in a card previews flat, edge to edge
@@ -25,7 +28,7 @@ import iOSMtrls
 /// composition.
 struct ComponentPage<Preview: View, Loaded: View>: View {
     let entry: ComponentEntry
-    let preview: Preview
+    let preview: Preview?
     let loaded: Stage<Loaded>
 
     init<Content: View>(
@@ -42,9 +45,18 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
         )
     }
 
+    /// A page with the Loaded demo only.
+    init(
+        _ entry: ComponentEntry,
+        loadedLayout: StageLayout = .floating,
+        @ViewBuilder loaded: () -> Loaded
+    ) where Preview == EmptyView {
+        self.init(entry, preview: nil, loaded: Stage(loadedLayout, content: loaded))
+    }
+
     fileprivate init(
         _ entry: ComponentEntry,
-        preview: Preview,
+        preview: Preview?,
         loaded: Stage<Loaded>
     ) {
         self.entry = entry
@@ -58,7 +70,9 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xxl) {
                     header
 
-                    PageSection("Preview") { preview }
+                    if let preview {
+                        PageSection("Preview") { preview }
+                    }
 
                     PageSection("Loaded") { loaded }
                 }
@@ -68,6 +82,20 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
                 .frame(maxWidth: 720)
                 .frame(maxWidth: .infinity)
             }
+            // Whether the page scrolls without the room below: content plus
+            // the scroll view's own insets (bars, large title) past its
+            // height. The room this page adds is taken back out, so adding it
+            // doesn't change the answer.
+            .onScrollGeometryChange(for: ScrollFit.self) { geometry in
+                let insets = geometry.contentInsets.top + geometry.contentInsets.bottom - scrollRoom
+                return ScrollFit(
+                    overflows: geometry.contentSize.height + insets > geometry.containerSize.height + 0.5,
+                    height: geometry.containerSize.height
+                )
+            } action: { _, fit in
+                scrollFit = fit
+            }
+            .contentMargins(.bottom, scrollRoom, for: .scrollContent)
             .task {
                 guard let target = LaunchOptions.scrollTarget else { return }
                 try? await Task.sleep(for: .milliseconds(400))
@@ -84,6 +112,16 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
         }
     }
 
+    @State private var scrollFit = ScrollFit(overflows: false, height: 0)
+
+    /// Room under a page that scrolls, while `-catalogScrollTo` drives it, so
+    /// the target section can reach the top instead of stopping wherever the
+    /// page ends, with the section above cut under the bar. A page that
+    /// doesn't scroll gets none, so it still doesn't.
+    private var scrollRoom: CGFloat {
+        LaunchOptions.scrollTarget != nil && scrollFit.overflows ? scrollFit.height : 0
+    }
+
     private var header: some View {
         Text(entry.summary)
             .font(.title3)
@@ -91,4 +129,10 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
             .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, IMTheme.Spacing.lg)
     }
+}
+
+/// Whether a component page's content scrolls, and the scroll view's height.
+private struct ScrollFit: Equatable {
+    let overflows: Bool
+    let height: CGFloat
 }

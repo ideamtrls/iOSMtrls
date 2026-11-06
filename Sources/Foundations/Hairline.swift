@@ -58,6 +58,7 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
     let elevation: IMElevation
     let fill: IMSurfaceFill
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.imControlSurface) private var isControl
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -71,7 +72,7 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
                 }
                 .overlay {
                     if colorScheme == .dark {
-                        shape.strokeBorder(IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
+                        shape.strokeBorder(isControl ? IMTheme.controlOutline : IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
                     }
                 }
         case .frosted:
@@ -169,4 +170,12 @@ struct HairlinePreviewContent: View {
     HairlinePreviewContent()
         .background(IMTheme.Surface.page)
         .preferredColorScheme(.dark)
+}
+
+extension EnvironmentValues {
+    /// Set by the controls that draw an elevated surface — filled buttons,
+    /// toolbar chips, action-grid tiles — around that surface, so its
+    /// dark-mode outline is `IMTheme.controlOutline` rather than a card's
+    /// `selectionRing`.
+    @Entry var imControlSurface: Bool = false
 }

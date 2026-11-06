@@ -63,7 +63,7 @@ public struct MusicScene: View {
         // stack beside it, and the FAB, outside the container, stays in reach.
         .accessibilityElement(children: .contain)
         .background { MusicLightStatusBar() }
-        .imSheet(isPresented: $model.showingQueue, title: "Queue") {
+        .imSheet(isPresented: $model.showingQueue, title: "Queue", surface: .frosted) {
             MusicQueueSheet(model: model)
         }
         // Over the sheet, so a toast is never hidden behind it.

@@ -13,6 +13,11 @@ import Foundation
 ///   shows its overlay.
 /// - `-shopFillsCheckout YES` — the Shop scene's Checkout opens with its
 ///   form already filled in.
+/// - `-demoArtwork night` — catalog pages' sample photos switch to a second
+///   set (`catalogPhoto(_:_:_:)`), for dark-mode screenshots.
+/// - `-demoTime <H:MM>` — the clock-driven samples (the Date Picker's
+///   starting value, the Calendar scene's now marker) show that time of day,
+///   24-hour, to agree with a status bar override.
 ///
 /// Targets match case-insensitively. Release builds ignore all of them.
 @MainActor
@@ -30,6 +35,16 @@ enum LaunchOptions {
         #else
         false
         #endif
+    }
+
+    /// `date` at the `-demoTime` time of day (same calendar day), or `date`
+    /// itself when the argument is absent or not `H:MM`.
+    static func clock(_ date: Date = Date()) -> Date {
+        guard
+            let parts = string("demoTime")?.split(separator: ":").compactMap({ Int($0) }),
+            parts.count == 2
+        else { return date }
+        return Calendar.current.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: date) ?? date
     }
 
     /// Whether the demo whose target is `target` (a section id, `preview` or

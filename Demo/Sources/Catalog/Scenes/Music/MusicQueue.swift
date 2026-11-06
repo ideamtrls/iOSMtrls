@@ -27,6 +27,9 @@ struct MusicQueueSheet: View {
             }
         }
         .lineLimit(1)
+        .imCard()
+        .padding(.horizontal, IMTheme.Spacing.lg)
+        .padding(.bottom, IMTheme.Spacing.lg)
     }
 
     // MARK: - Rows

@@ -318,6 +318,29 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
             return [dragItem]
         }
 
+        /// The lifted card, shaped like the card: without it UIKit lifts the
+        /// whole cell, margins included, as a square plate.
+        public func collectionView(_ collectionView: UICollectionView, dragPreviewParametersForItemAt indexPath: IndexPath) -> UIDragPreviewParameters? {
+            cardPreview(in: collectionView, at: indexPath)
+        }
+
+        /// The card settling into place, shaped like the lift.
+        public func collectionView(_ collectionView: UICollectionView, dropPreviewParametersForItemAt indexPath: IndexPath) -> UIDragPreviewParameters? {
+            cardPreview(in: collectionView, at: indexPath)
+        }
+
+        /// The card inside its cell — the cell's bounds less the hosting
+        /// margins (`withMargins(_:)`), rounded at the card's default radius —
+        /// on a clear background.
+        private func cardPreview(in collectionView: UICollectionView, at indexPath: IndexPath) -> UIDragPreviewParameters? {
+            guard let cell = collectionView.cellForItem(at: indexPath) else { return nil }
+            let card = cell.bounds.insetBy(dx: tokens.spacing.lg, dy: tokens.spacing.xs)
+            let parameters = UIDragPreviewParameters()
+            parameters.visiblePath = UIBezierPath(roundedRect: card, cornerRadius: tokens.radius.lg)
+            parameters.backgroundColor = .clear
+            return parameters
+        }
+
         // MARK: - UICollectionViewDropDelegate
 
         /// Always proposes a move-into-place drop — the only gesture this

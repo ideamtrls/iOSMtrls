@@ -8,76 +8,55 @@ struct CardStackPage: View {
         title: "Card Stack",
         summary: "Swipeable deck with peeking cards",
         systemImage: "square.stack",
-        keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "currentIndex", "wraps", "visibleDepth", "accessibilityLeftAction", "accessibilityRightAction"]
+        keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "currentIndex", "wraps", "visibleDepth", "accessibilityLeftAction", "accessibilityRightAction", "photo"]
     ) { CardStackPage() }
 
     var body: some View {
-        ComponentPage(Self.entry) {
-            ReviewDeck()
-        } loaded: {
-            StepDeck()
-        }
+        ComponentPage(Self.entry, loaded: { StepDeck() })
     }
 
 }
 
-private struct Recipe: Identifiable {
+private struct Album: Identifiable {
     let id: Int
     let title: String
     let detail: String
-    let symbol: String
+    let seed: String
 }
 
-private let recipes = [
-    Recipe(id: 1, title: "Miso Ramen", detail: "35 minutes", symbol: "fork.knife"),
-    Recipe(id: 2, title: "Lemon Tart", detail: "1 hour", symbol: "birthday.cake"),
-    Recipe(id: 3, title: "Green Curry", detail: "40 minutes", symbol: "leaf"),
-    Recipe(id: 4, title: "Focaccia", detail: "3 hours", symbol: "oven"),
-    Recipe(id: 5, title: "Gazpacho", detail: "15 minutes", symbol: "carrot"),
+private let albums = [
+    Album(id: 1, title: "Morning Walk", detail: "12 photos", seed: "ramen"),
+    Album(id: 2, title: "Long Weekend", detail: "48 photos", seed: "tart"),
+    Album(id: 3, title: "Field Trip", detail: "23 photos", seed: "curry"),
+    Album(id: 4, title: "Low Tide", detail: "9 photos", seed: "focaccia"),
+    Album(id: 5, title: "Night Out", detail: "31 photos", seed: "gazpacho"),
 ]
 
-private struct RecipeCard: View {
-    let recipe: Recipe
+/// An album as a photo card: the picture fills the card, and the title sits
+/// in white art text on a dark fade at the bottom.
+private struct AlbumCard: View {
+    let album: Album
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            Image(systemName: recipe.symbol)
-                .font(.system(size: 48))
-                .foregroundStyle(IMTheme.Text.secondary)
-            Text(recipe.title)
-                .font(.title3.weight(.semibold))
-            Text(recipe.detail)
-                .font(.subheadline)
-                .foregroundStyle(IMTheme.Text.secondary)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imCard()
-    }
-}
-
-private struct ReviewDeck: View {
-    @State private var deck = recipes
-
-    var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            IMCardStack(
-                deck,
-                accessibilityLeftAction: "Skip",
-                accessibilityRightAction: "Save",
-                onSwipe: { recipe, _ in
-                    deck.removeAll { $0.id == recipe.id }
-                },
-                content: { recipe in
-                    RecipeCard(recipe: recipe)
+        IMRemoteImage(url: catalogPhoto(album.seed, 600, 800), cornerRadius: 0)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(album.title)
+                        .font(.title3.weight(.semibold))
+                    Text(album.detail)
+                        .font(.subheadline)
                 }
-            )
-            .frame(height: 300)
-
-            if deck.isEmpty {
-                Button("Reset Deck") { deck = recipes }
-                    .buttonStyle(.imSecondary)
+                .imArtText()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(IMTheme.Spacing.lg)
+                .background(
+                    LinearGradient(colors: [.black.opacity(0), .black.opacity(0.55)], startPoint: .top, endPoint: .bottom)
+                )
             }
-        }
+            .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
+            .imCard()
+            .accessibilityElement(children: .combine)
     }
 }
 
@@ -86,8 +65,8 @@ private struct StepDeck: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            IMCardStack(recipes, currentIndex: $index, visibleDepth: 4) { recipe in
-                RecipeCard(recipe: recipe)
+            IMCardStack(albums, currentIndex: $index, visibleDepth: 4) { album in
+                AlbumCard(album: album)
             }
             .frame(height: 280)
 
@@ -95,13 +74,15 @@ private struct StepDeck: View {
                 Button("Previous") { index -= 1 }
                     .buttonStyle(.imSecondary)
                     .disabled(index == 0)
-                IMPageIndicator(count: recipes.count, currentIndex: index)
+                IMPageIndicator(count: albums.count, currentIndex: index)
                     .frame(maxWidth: .infinity)
                 Button("Next") { index += 1 }
                     .buttonStyle(.imSecondary)
-                    .disabled(index == recipes.count - 1)
+                    .disabled(index == albums.count - 1)
             }
-            .imCard(padding: .imBlock)
+            // The card lies flat on the page; its buttons float at the stack's
+            // own elevation.
+            .imCard(padding: .imBlock, elevation: .none)
         }
     }
 }

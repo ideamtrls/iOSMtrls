@@ -42,6 +42,26 @@ final class SheetTests: XCTestCase {
         XCTAssertNotNil(view)
     }
 
+    // MARK: - Surface
+
+    /// Both forms take every surface, `.frosted` included, after `title:`.
+    func testFrostedSurfaceResolvesInBothSheetForms() {
+        let presented = Text("").imSheet(isPresented: .constant(false), title: "Queue", surface: .frosted) { Text("") }
+        let item = Text("").imSheet(item: .constant(SampleItem?.none), height: .content, title: "Info", surface: .frosted) { item in
+            Text(item.title)
+        }
+        XCTAssertNotNil(presented)
+        XCTAssertNotNil(item)
+    }
+
+    /// The opaque surfaces paint a color; glass paints none and takes the
+    /// frosted recipe instead.
+    func testOnlyFrostedSurfaceIsGlass() {
+        XCTAssertNotNil(IMSheetSurface.primary.color)
+        XCTAssertNotNil(IMSheetSurface.page.color)
+        XCTAssertNil(IMSheetSurface.frosted.color)
+    }
+
     // MARK: - Discard guard
 
     /// `.imDiscardGuard(_:)` goes inside the content of either sheet form.

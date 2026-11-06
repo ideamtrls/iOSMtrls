@@ -27,7 +27,7 @@ private struct PausedPreview: View {
         ZStack {
             Color.clear
                 .overlay {
-                    IMRemoteImage(url: URL(string: "https://picsum.photos/seed/orchard/600"), size: 300)
+                    IMRemoteImage(url: catalogPhoto("orchard", 600), size: 300)
                 }
                 .imPausedBackdrop()
             Text("Paused")
@@ -41,7 +41,7 @@ private struct PausedPreview: View {
 
 /// A photo detail: the `.page` wash of the photo behind the photo itself.
 private struct PhotoDetailWash: View {
-    private let photo = URL(string: "https://picsum.photos/seed/orchard/600")
+    private let photo = catalogPhoto("orchard", 600)
 
     var body: some View {
         ZStack {

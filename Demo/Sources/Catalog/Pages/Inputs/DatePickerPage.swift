@@ -23,7 +23,7 @@ struct DatePickerPage: View {
 }
 
 private struct PreviewDatePicker: View {
-    @State private var date = Date()
+    @State private var date = LaunchOptions.clock()
 
     var body: some View {
         DatePicker("Starts", selection: $date)

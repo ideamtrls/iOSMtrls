@@ -25,7 +25,7 @@ struct AvatarPage: View {
 }
 
 private func photoURL(seed: String) -> URL? {
-    URL(string: "https://picsum.photos/seed/\(seed)/200")
+    catalogPhoto(seed, 200)
 }
 
 private struct PreviewAvatars: View {

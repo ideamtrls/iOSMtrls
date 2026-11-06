@@ -84,9 +84,10 @@ struct DayAgenda: View {
         // The heading is inside, so "Today" follows the clock with the now
         // marker.
         TimelineView(.everyMinute) { context in
+            let now = LaunchOptions.clock(context.date)
             VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                IMSectionHeader { Text(CalendarDates.dayHeading(for: day, now: context.date)).foregroundStyle(IMTheme.Text.primary) }
-                let entries = AgendaEntry.agenda(for: day, events: events, now: context.date)
+                IMSectionHeader { Text(CalendarDates.dayHeading(for: day, now: now)).foregroundStyle(IMTheme.Text.primary) }
+                let entries = AgendaEntry.agenda(for: day, events: events, now: now)
                 if entries.isEmpty {
                     IMEmptyState(
                         "Nothing scheduled",
@@ -94,7 +95,7 @@ struct DayAgenda: View {
                         description: "No events on this day."
                     )
                     .frame(maxWidth: .infinity)
-                    .imCard(padding: .imBlock, fill: .frosted)
+                    .padding(.imBlock)
                 } else {
                     AgendaTimeline(entries: entries, onSelectEvent: onSelectEvent)
                         .imCard(padding: .imBlock, elevation: .none, fill: .frosted)
@@ -215,7 +216,7 @@ struct DayPeekAgenda: View {
             let entries = AgendaEntry.compactAgenda(
                 for: day,
                 events: events,
-                now: context.date,
+                now: LaunchOptions.clock(context.date),
                 limit: peekEventLimit
             )
             if entries.isEmpty {

@@ -42,7 +42,7 @@ private struct ProjectDetail: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             ZStack {
-                IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/800"), cornerRadius: IMTheme.Radius.lg)
+                IMRemoteImage(url: catalogPhoto("harbor", 800), cornerRadius: IMTheme.Radius.lg)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Project Atlas")
                         .font(.headline)

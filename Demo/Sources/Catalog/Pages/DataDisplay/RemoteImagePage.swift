@@ -24,7 +24,7 @@ struct RemoteImagePage: View {
 
 }
 
-private let mountainURL = URL(string: "https://picsum.photos/seed/mountain/400")
+private let mountainURL = catalogPhoto("mountain", 400)
 
 private struct PreviewRemoteImage: View {
     var body: some View {
@@ -32,24 +32,21 @@ private struct PreviewRemoteImage: View {
     }
 }
 
-private func picsum(_ seed: String, _ width: Int, _ height: Int) -> URL? {
-    URL(string: "https://picsum.photos/seed/\(seed)/\(width)/\(height)")
-}
 
 private struct TripAlbums: View {
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: IMTheme.Spacing.sm) {
                 IMRemoteImage(
-                    url: picsum("harbor", 800, 400),
+                    url: catalogPhoto("harbor", 800, 400),
                     cornerRadius: IMTheme.Radius.md,
                     accessibilityLabel: "Fishing boats in the harbor at dawn"
                 )
                 .frame(height: 160)
                 HStack(spacing: IMTheme.Spacing.sm) {
-                    IMRemoteImage(url: picsum("orchard", 300, 400), cornerRadius: IMTheme.Radius.md)
+                    IMRemoteImage(url: catalogPhoto("orchard", 300, 400), cornerRadius: IMTheme.Radius.md)
                         .aspectRatio(3 / 4, contentMode: .fit)
-                    IMRemoteImage(url: picsum("mountain", 300, 400), cornerRadius: IMTheme.Radius.md)
+                    IMRemoteImage(url: catalogPhoto("mountain", 300, 400), cornerRadius: IMTheme.Radius.md)
                         .aspectRatio(3 / 4, contentMode: .fit)
                     IMRemoteImage(url: nil, cornerRadius: IMTheme.Radius.md, fallbackSystemImage: "mountain.2")
                         .aspectRatio(3 / 4, contentMode: .fit)
@@ -58,7 +55,7 @@ private struct TripAlbums: View {
             .padding(.imBlock)
             IMDivider(inset: IMTheme.Spacing.lg)
             IMListRow(title: "Coast", subtitle: "24 photos", leading: {
-                IMRemoteImage(url: picsum("salt", 200, 200), size: 44, cornerRadius: IMTheme.Radius.sm)
+                IMRemoteImage(url: catalogPhoto("salt", 200, 200), size: 44, cornerRadius: IMTheme.Radius.sm)
             })
             IMDivider(inset: IMTheme.Spacing.lg)
             IMListRow(title: "Untitled Album", subtitle: "No photos yet", leading: {

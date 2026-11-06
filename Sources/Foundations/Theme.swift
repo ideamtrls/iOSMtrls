@@ -200,6 +200,18 @@ public enum IMTheme {
             : UIColor.systemGray3
     })
 
+    /// The dark-mode outline of a solid control — filled buttons, toolbar
+    /// chips, action-grid tiles — in place of `selectionRing`: `systemGray2`
+    /// (~`rgba(99,99,102)`), a step brighter, so a black control still reads
+    /// as a raised control inside a black card. Light mode draws no outline
+    /// (the shadow separates the surface); the light value is
+    /// `selectionRing`'s.
+    public static let controlOutline = Color(uiColor: UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor.systemGray2
+            : UIColor.systemGray3
+    })
+
     /// Hairline divider color matching iOS system separator.
     public static let separator = Color(uiColor: .separator)
 

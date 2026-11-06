@@ -42,6 +42,8 @@ struct ShopSearchSheet: View {
                         row(product)
                     }
                 }
+                .imCard()
+                .padding(.bottom, IMTheme.Spacing.lg)
             }
             .scrollDismissesKeyboard(.interactively)
         }

@@ -41,6 +41,9 @@ private struct IMFilledButtonBody: View {
                 elevation: elevation,
                 fill: fill
             )
+            // A control's stronger dark-mode outline, so the button reads
+            // inside a black card.
+            .environment(\.imControlSurface, true)
             .contentShape(RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
             // Fade the press visuals (label dim + press overlay) instead of
             // snapping, so the filled family matches the icon/card buttons'

@@ -76,18 +76,27 @@ public struct IMTextEditor: View {
 
     private var content: some View {
         ZStack(alignment: .topLeading) {
-            TextEditor(text: $text)
-                // SwiftUI's TextEditor draws its own background — clear it so
-                // the surface fill underneath shows through.
-                .scrollContentBackground(.hidden)
-                .background(Color.clear)
-                .font(.body)
-                .foregroundStyle(IMTheme.Text.primary)
+            // The height comes from an invisible copy of the text laid out with
+            // TextEditor's own insets, clamped to `minHeight...maxHeight`, and
+            // the editor fills it. A TextEditor sizes to its proposal, not its
+            // text, so in a scroll view (no height proposed) it would sit at
+            // `minHeight` and scroll its text instead of growing.
+            sizingText
                 .padding(.vertical, editorVerticalInset)
-                .frame(minHeight: minHeight, maxHeight: maxHeight)
-                .focused($isFocused)
-                // Named by its placeholder, filled or empty, like the text fields.
-                .imNamed(placeholder)
+                .frame(minHeight: minHeight, maxHeight: maxHeight, alignment: .top)
+                .overlay {
+                    TextEditor(text: $text)
+                        // SwiftUI's TextEditor draws its own background — clear it so
+                        // the surface fill underneath shows through.
+                        .scrollContentBackground(.hidden)
+                        .background(Color.clear)
+                        .font(.body)
+                        .foregroundStyle(IMTheme.Text.primary)
+                        .padding(.vertical, editorVerticalInset)
+                        .focused($isFocused)
+                        // Named by its placeholder, filled or empty, like the text fields.
+                        .imNamed(placeholder)
+                }
 
             if text.isEmpty && !placeholder.isEmpty {
                 Text(placeholder)
@@ -107,6 +116,19 @@ public struct IMTextEditor: View {
                     .accessibilityHidden(true)
             }
         }
+    }
+
+    /// The text as the editor lays it out — the same font, wrapped inside
+    /// TextEditor's internal insets — drawn invisibly to size the editor. The
+    /// trailing space keeps a final empty line (after a return) counted.
+    private var sizingText: some View {
+        Text(text + " ")
+            .font(.body)
+            .padding(.horizontal, editorInternalLeadingInset)
+            .padding(.vertical, editorInternalTopInset)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .hidden()
+            .accessibilityHidden(true)
     }
 
 }

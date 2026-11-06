@@ -35,10 +35,10 @@ private struct DraftStep: Identifiable {
 }
 
 private let draftSteps = [
-    DraftStep(id: 0, title: "Draft created", time: "9:41 AM"),
-    DraftStep(id: 1, title: "Shared with the team", time: "10:05 AM"),
-    DraftStep(id: 2, title: "Comments resolved", time: "2:15 PM"),
-    DraftStep(id: 3, title: "Published", time: "5:30 PM"),
+    DraftStep(id: 0, title: "Draft created", time: "7:58 AM"),
+    DraftStep(id: 1, title: "Shared with the team", time: "8:20 AM"),
+    DraftStep(id: 2, title: "Comments resolved", time: "9:05 AM"),
+    DraftStep(id: 3, title: "Published", time: "9:30 AM"),
 ]
 
 private struct TimelineStepLabel: View {
@@ -58,18 +58,18 @@ private struct TimelineStepLabel: View {
 private struct DeliveryTracking: View {
     var body: some View {
         VStack(spacing: 0) {
-            IMTimelineRow(title: "Order placed", subtitle: "9:41 AM", position: .first)
-            IMTimelineRow(title: "Payment confirmed", subtitle: "9:43 AM", position: .middle, tint: IMTheme.Semantic.info)
+            IMTimelineRow(title: "Order placed", subtitle: "Yesterday, 4:10 PM", position: .first)
+            IMTimelineRow(title: "Payment confirmed", subtitle: "Yesterday, 4:12 PM", position: .middle, tint: IMTheme.Semantic.info)
             IMTimelineRow(position: .middle, tint: IMTheme.Semantic.warning) {
                 HStack(alignment: .top) {
-                    IMTimelineLabel(title: "Delayed at depot", subtitle: "2:15 PM")
+                    IMTimelineLabel(title: "Delayed at depot", subtitle: "Yesterday, 8:05 PM")
                     Spacer(minLength: IMTheme.Spacing.sm)
                     IMTag("Weather", systemImage: "cloud.rain", tint: .warning)
                 }
             }
             IMTimelineRow(position: .middle, tint: IMTheme.Semantic.success) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Now · 4:52 PM")
+                    Text("Now · 9:41 AM")
                         .font(IMTheme.Typography.caption.weight(.semibold))
                         .foregroundStyle(IMTheme.Semantic.success)
                         .imTimelineFirstLine(IMTheme.Typography.caption)
@@ -79,7 +79,7 @@ private struct DeliveryTracking: View {
             }
             IMTimelineRow(position: .last) {
                 Button(action: openDeliveryWindow) {
-                    IMTimelineLabel(title: "Delivery window", subtitle: "5:00 – 7:00 PM")
+                    IMTimelineLabel(title: "Delivery window", subtitle: "11:00 AM – 1:00 PM")
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(.rect)
                 }

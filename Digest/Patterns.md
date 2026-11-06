@@ -1,7 +1,7 @@
 ---
 scope: The framework's opinions about how to compose its parts into a screen — color under cards, the remote, folding, and press and hold. Patterns store taste; they are recipes over existing components, not new widgets.
 globs: [Sources/DataDisplay/ArtBackdrop.swift, Sources/Actions/FloatingActionButton.swift, Sources/Overlays/ActionsOverlay.swift, Sources/Inputs/DatePicker.swift]
-keywords: [solid controls, frosted, imPageBackdrop, pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
+keywords: [solid controls, frosted, frosted sheet, sheets, empty state, imPageBackdrop, pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
 updated: 2026-11-05
 ---
 
@@ -18,6 +18,8 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 - **Solid or frosted cards are each app's choice**, not part of the pattern. Music's are frosted (`fill: .frosted`), with frosted buttons to match; Social's are solid.
 - **Crucial controls are always solid, so they are always obvious:** the + button, navigation buttons like Back, remote tiles, and a press-and-hold preview, over any backdrop in any app.
 - **Everything else on a page is one or the other.** An app picks solid or frosted for its cards, tabs and page buttons, and doesn't mix them.
+- **Empty states sit on the page's own background**, never on a card: the icon, title, description and actions lie on the raw app background (the page color or the app's backdrop), and only their buttons float.
+- **Sheets follow the app.** An app with frosted cards presents frosted sheets (`.imSheet(surface: .frosted)`); a solid app's sheets are solid. What a sheet holds is always solid, frosted sheet or not: its rows sit in a solid card, and its buttons and fields are solid.
 - **It needs rows.** A screen built as a grid has no rows to carry color and doesn't use this pattern.
 - **An app can use one branded backdrop instead.** Social puts the same gradient behind every screen, so it always looks like itself. The solid-control rule still applies.
 - **A picture as a whole app's background** goes through `.imPageBackdrop()`, which is lighter in light mode and darker in dark mode, with adjustable blur and washes. Text on it uses `Text.primary`; `.imSectionTextForeground` sets that for section headers and footers on a sharp picture. Calendar and Photos use the default heavy blur, so a picture reads as its colors; Shop lowers it so its beans read as beans.

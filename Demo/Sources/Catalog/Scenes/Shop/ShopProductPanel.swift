@@ -58,7 +58,10 @@ private struct ShopProductPage: View {
     /// for coffee, following the size; the price alone for gear.
     private var head: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            // Floats like the cards under it: the card's surface and shadow
+            // behind the label, which covers its fill.
             ShopLabelArt(product: product, style: .hero)
+                .imCard()
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                 Text(product.name)
                     .font(.title2.weight(.semibold))

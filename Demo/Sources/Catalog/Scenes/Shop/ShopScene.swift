@@ -35,10 +35,10 @@ public struct ShopScene: View {
         // Headers and footers sit directly on the sharp beans, where secondary
         // text goes faint. The sheets keep the default.
         .imSectionTextForeground(IMTheme.Text.primary)
-        .imSheet(isPresented: $model.searching, title: "Search") {
+        .imSheet(isPresented: $model.searching, title: "Search", surface: .frosted) {
             ShopSearchSheet(model: model)
         }
-        .imSheet(isPresented: $model.checkingOut, title: "Checkout", surface: .page) {
+        .imSheet(isPresented: $model.checkingOut, title: "Checkout", surface: .frosted) {
             ShopCheckoutSheet(model: model)
         }
         // Over the sheets, so a toast is never hidden behind them.

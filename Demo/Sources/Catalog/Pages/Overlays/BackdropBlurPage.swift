@@ -27,9 +27,9 @@ private struct CrispAndBlurred: View {
 
     var body: some View {
         HStack(spacing: IMTheme.Spacing.md) {
-            IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 140)
+            IMRemoteImage(url: catalogPhoto("harbor", 400), size: 140)
             ZStack {
-                IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 140)
+                IMRemoteImage(url: catalogPhoto("harbor", 400), size: 140)
                 IMBackdropBlur(radius: radius)
             }
             .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
@@ -39,7 +39,7 @@ private struct CrispAndBlurred: View {
 
 /// Crisp cover art and its title over the same art, blurred.
 private struct NowPlayingBlur: View {
-    private let art = URL(string: "https://picsum.photos/seed/harbor/400")
+    private let art = catalogPhoto("harbor", 400)
 
     var body: some View {
         ZStack {

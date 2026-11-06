@@ -50,7 +50,7 @@ private struct NewPostScreen: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             IMRemoteImage(
-                url: URL(string: "https://picsum.photos/seed/harbor/800"),
+                url: catalogPhoto("harbor", 800),
                 cornerRadius: IMTheme.Radius.lg
             )
             .frame(height: 240)

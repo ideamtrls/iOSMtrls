@@ -14,9 +14,8 @@ struct EmptyStatePage: View {
     var body: some View {
         ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewEmptyState()
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity)
                 .padding(.imBlock)
-                .background(IMTheme.Surface.primary)
         } loaded: {
             IMEmptyState(
                 "No Contacts",
@@ -28,8 +27,7 @@ struct EmptyStatePage: View {
                 Button("Import from Mail", action: importContacts)
                     .buttonStyle(.imGhost)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .imCard(padding: .imBlock)
+            .frame(maxWidth: .infinity)
         }
     }
 

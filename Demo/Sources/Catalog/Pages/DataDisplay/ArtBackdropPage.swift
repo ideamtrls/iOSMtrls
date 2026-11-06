@@ -26,7 +26,7 @@ private struct Album: Hashable {
     let title: String
     let detail: String
 
-    var coverURL: URL? { URL(string: "https://picsum.photos/seed/\(seed)/600") }
+    var coverURL: URL? { catalogPhoto(seed, 600) }
 }
 
 private let albums = [
@@ -61,6 +61,10 @@ private struct CoverBackdrop: View {
                         .init(label: albums[1].title, value: albums[1]),
                     ]
                 )
+                // The art is washed dark in both modes, like its white text,
+                // so the control takes its dark look: light labels on a dark
+                // track stay legible over the art in light mode too.
+                .environment(\.colorScheme, .dark)
             }
             .padding(IMTheme.Spacing.lg)
         }
@@ -74,7 +78,7 @@ private struct PreviewArt: View {
     var body: some View {
         ZStack {
             IMRemoteImage(
-                url: URL(string: "https://picsum.photos/seed/cobalt/600"),
+                url: catalogPhoto("cobalt", 600),
                 cornerRadius: 0
             )
             .imArtBackdrop()

@@ -52,7 +52,7 @@ private struct PhotoActionsScreen: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             IMRemoteImage(
-                url: URL(string: "https://picsum.photos/seed/orchard/800"),
+                url: catalogPhoto("orchard", 800),
                 cornerRadius: IMTheme.Radius.lg,
                 accessibilityLabel: "An orchard at dusk"
             )

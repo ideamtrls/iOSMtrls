@@ -42,7 +42,7 @@ private struct WeeklyUpdate: View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                 IMFieldLabel("This week")
-                IMTextEditor(text: $summary, placeholder: "Summary", minHeight: 60, maxHeight: 120)
+                IMTextEditor(text: $summary, placeholder: "Summary", minHeight: 60)
                     .imCard()
             }
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {

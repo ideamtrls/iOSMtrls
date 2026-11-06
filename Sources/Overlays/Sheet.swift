@@ -42,11 +42,20 @@ public enum IMSheetSurface: Sendable, Hashable {
     /// stand on page gray the way they do on a page. The title bar's
     /// backing and fade take the same surface.
     case page
+    /// Glass, for apps whose pages use frosted cards: the card blurs the
+    /// screen behind it under the `IMSurfaceFill.frosted` recipe
+    /// (`IMTheme.Frosted`), and the title bar's backing is the same glass.
+    /// What the sheet holds stays solid — rows in a solid `.imCard()`,
+    /// solid buttons and fields — so the controls are the clearest thing on
+    /// it.
+    case frosted
 
-    var color: Color {
+    /// The opaque surface color, or `nil` for glass.
+    var color: Color? {
         switch self {
         case .primary: IMTheme.Surface.primary
         case .page: IMTheme.Surface.page
+        case .frosted: nil
         }
     }
 }
@@ -68,8 +77,9 @@ extension View {
     /// out as it reaches the title, so content never reads through it. Pass
     /// the content without a title of its own. `nil` (the default) leaves the
     /// sheet untitled. `surface` picks the card's fill: `.primary` (default),
-    /// or `.page` for a sheet that holds cards, painting the title bar's
-    /// backing and fade in the same page gray. Keep a presented sheet's title
+    /// `.page` for a sheet that holds cards, painting the title bar's
+    /// backing and fade in the same page gray, or `.frosted` glass for an app
+    /// whose pages are frosted, with its content kept solid. Keep a presented sheet's title
     /// either nil or non-nil for its whole presentation; switching rebuilds
     /// the content and resets its state.
     ///
@@ -382,18 +392,36 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
         // the frame above clamps that to the cap, giving `min(ideal, cap)`.
         return IMSheetHeightLayout(height: height) { card }
             .clipShape(shape)
-            // The opaque fill casts the shadow, not the clipped content above it,
-            // so scrolling or pressing inside the sheet never re-renders the
-            // shadow's blur passes. Same silhouette, so the same shadow.
-            .background {
-                shape
-                    .fill(surface.color)
-                    .imElevation(.medium)
-            }
-            // Hairline outline in the selection-ring gray, so the sheet reads as
-            // cleanly separated from the content visible beneath it.
-            .imHairline(shape)
+            .modifier(IMSheetCardSurface(shape: shape, surface: surface))
             .padding(.top, height == .full ? topInset : 0)
+    }
+
+}
+
+/// The sheet card's fill, shadow and outline. An opaque surface fills the
+/// shape and casts the shadow itself, not the clipped content above it, so
+/// scrolling or pressing inside the sheet never re-renders the shadow's blur
+/// passes; the selection-ring hairline separates it from the content beneath.
+/// `.frosted` takes the frosted-card recipe, shadow outside the shape and
+/// light edge included (`imElevatedSurface`).
+private struct IMSheetCardSurface<S: InsettableShape>: ViewModifier {
+    let shape: S
+    let surface: IMSheetSurface
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if let color = surface.color {
+            content
+                .background {
+                    shape
+                        .fill(color)
+                        .imElevation(.medium)
+                }
+                .imHairline(shape)
+        } else {
+            content
+                .imElevatedSurface(shape, elevation: .medium, fill: .frosted)
+        }
     }
 
 }
@@ -432,12 +460,26 @@ private struct IMSheetTitleBar: ViewModifier {
     }
 
     /// The card's surface behind the title, opaque down to the title's bottom
-    /// and fading out over the bar's bottom padding.
+    /// and fading out over the bar's bottom padding. On glass the backing is
+    /// the frosted blur alone, faded the same way: it blurs the scrolled
+    /// content away, and over the card at rest it blurs glass that's already
+    /// blurred, so it matches the card.
+    @ViewBuilder
     private var backing: some View {
+        if let color = surface.color {
+            fading(color)
+        } else {
+            IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                .allowsHitTesting(false)
+                .mask { fading(Color.black) }
+        }
+    }
+
+    private func fading(_ color: Color) -> some View {
         VStack(spacing: 0) {
-            surface.color
+            color
             LinearGradient(
-                colors: [surface.color, surface.color.opacity(0)],
+                colors: [color, color.opacity(0)],
                 startPoint: .top,
                 endPoint: .bottom
             )
