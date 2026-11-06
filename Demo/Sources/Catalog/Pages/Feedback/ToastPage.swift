@@ -25,7 +25,7 @@ private struct ShareScreen: View {
     @State private var toast: IMToast.Item?
 
     var body: some View {
-        Button("Copy Link") {
+        Button("Show Toast") {
             toast = IMToast.Item(text: "Link copied", systemImage: "link")
         }
         .buttonStyle(.imPrimary)

@@ -10,6 +10,8 @@ import iOSMtrls
 /// list shows the change.
 struct MusicQueueSheet: View {
     @Bindable var model: MusicModel
+    /// The up-next rows' height, which caps the list.
+    @State private var upNextHeight: CGFloat?
 
     var body: some View {
         let upNext = model.upNext
@@ -25,6 +27,15 @@ struct MusicQueueSheet: View {
             }) { entry in
                 upNextRow(entry, at: upNext.firstIndex(of: entry), of: upNext.count)
             }
+            // As tall as its rows, up to the sheet's room, so the card hugs a
+            // short queue instead of stretching empty to the sheet's bottom.
+            // The list reports no height before its rows lay out, and capping
+            // it there would keep them from ever laying out, so a zero reading
+            // is skipped; an empty queue takes no room.
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, height in
+                if height > 0 { upNextHeight = height }
+            }
+            .frame(maxHeight: upNext.isEmpty ? 0 : upNextHeight)
         }
         .lineLimit(1)
         .imCard()

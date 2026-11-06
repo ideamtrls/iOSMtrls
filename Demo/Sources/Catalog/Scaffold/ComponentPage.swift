@@ -82,18 +82,20 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
                 .frame(maxWidth: 720)
                 .frame(maxWidth: .infinity)
             }
-            // Whether the page scrolls without the room below: content plus
-            // the scroll view's own insets (bars, large title) past its
-            // height. The room this page adds is taken back out, so adding it
-            // doesn't change the answer.
+            // Whether the page scrolls: content taller than the container,
+            // which already excludes the bars and large title (they're its
+            // insets), read once the container has a height. The first yes
+            // is final, height included: the room it adds feeds back into
+            // the geometry (the container reports a different height under
+            // it), and re-measuring from that would flip the room on and off
+            // forever.
             .onScrollGeometryChange(for: ScrollFit.self) { geometry in
-                let insets = geometry.contentInsets.top + geometry.contentInsets.bottom - scrollRoom
-                return ScrollFit(
-                    overflows: geometry.contentSize.height + insets > geometry.containerSize.height + 0.5,
+                ScrollFit(
+                    overflows: geometry.contentSize.height > geometry.containerSize.height + 0.5,
                     height: geometry.containerSize.height
                 )
             } action: { _, fit in
-                scrollFit = fit
+                if !scrollFit.overflows, fit.height > 0 { scrollFit = fit }
             }
             .contentMargins(.bottom, scrollRoom, for: .scrollContent)
             .task {
@@ -117,7 +119,7 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
     /// Room under a page that scrolls, while `-catalogScrollTo` drives it, so
     /// the target section can reach the top instead of stopping wherever the
     /// page ends, with the section above cut under the bar. A page that
-    /// doesn't scroll gets none, so it still doesn't.
+    /// doesn't scroll at launch gets none, so it still doesn't.
     private var scrollRoom: CGFloat {
         LaunchOptions.scrollTarget != nil && scrollFit.overflows ? scrollFit.height : 0
     }

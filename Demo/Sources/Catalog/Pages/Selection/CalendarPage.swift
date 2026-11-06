@@ -16,7 +16,7 @@ struct CalendarPage: View {
             MonthCalendar()
                 .background(IMTheme.Surface.primary)
         } loaded: {
-            OverlayDemoLauncher("Open Agenda Demo") { AgendaScreen() }
+            OverlayDemoLauncher("Open Day View Demo") { DayViewScreen() }
         }
     }
 
@@ -37,9 +37,9 @@ private struct MonthCalendar: View {
     }
 }
 
-/// A month over the selected day's events. Press and hold a day to peek at
-/// it in an actions overlay, with a shortcut to open it.
-private struct AgendaScreen: View {
+/// A day view: a month over the selected day's things to do. Press and hold
+/// a day to peek at it in an actions overlay, with a shortcut to open it.
+private struct DayViewScreen: View {
     @State private var selectedDay = Date()
     @State private var heldDay: Date?
     /// Events by day of the month.
@@ -63,11 +63,18 @@ private struct AgendaScreen: View {
                 )
                 .imCard()
 
-                VStack(spacing: 0) {
-                    let dayEvents = events(on: selectedDay)
-                    if dayEvents.isEmpty {
-                        IMListRow(title: "Nothing scheduled")
-                    } else {
+                let dayEvents = events(on: selectedDay)
+                if dayEvents.isEmpty {
+                    // An empty day lies on the page, never on a card.
+                    IMEmptyState(
+                        "Nothing scheduled",
+                        systemImage: "calendar",
+                        description: "No events on this day."
+                    )
+                    .frame(maxWidth: .infinity)
+                    .padding(.imBlock)
+                } else {
+                    VStack(spacing: 0) {
                         ForEach(dayEvents, id: \.self) { event in
                             if event != dayEvents.first {
                                 IMDivider(inset: IMTheme.Spacing.lg)
@@ -75,8 +82,8 @@ private struct AgendaScreen: View {
                             IMListRow(title: event)
                         }
                     }
+                    .imCard()
                 }
-                .imCard()
             }
             .padding(IMTheme.Spacing.lg)
         }

@@ -22,35 +22,36 @@ struct LoadingOverlayPage: View {
 }
 
 // Stand-ins for your own async work.
-private func saveChanges() async { try? await Task.sleep(for: .seconds(2)) }
+private func work() async { try? await Task.sleep(for: .seconds(2)) }
 private func uploadPhoto() async { try? await Task.sleep(for: .seconds(2)) }
 
 private struct EditProfileScreen: View {
     @State private var isSaving = false
 
     var body: some View {
-        Button("Save Changes") {
+        Button("Show Loading Overlay") {
             Task {
                 isSaving = true
-                await saveChanges()
+                await work()
                 isSaving = false
             }
         }
         .buttonStyle(.imPrimary)
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imLoadingOverlay(isPresented: $isSaving, message: "Saving…")
+        .imLoadingOverlay(isPresented: $isSaving, message: "Loading…")
     }
 }
 
 private struct NewPostScreen: View {
-    @State private var caption = "Morning light over the harbor"
+    @State private var caption = "Morning light"
     @State private var isUploading = false
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             IMRemoteImage(
-                url: catalogPhoto("harbor", 800),
+                url: CatalogArt.forest.url(for: colorScheme),
                 cornerRadius: IMTheme.Radius.lg
             )
             .frame(height: 240)

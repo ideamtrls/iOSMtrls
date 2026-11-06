@@ -160,8 +160,13 @@ private struct MotionPanel: View {
                     toast = IMToast.Item(text: "Copied to clipboard", systemImage: "doc.on.doc")
                 }
                 .buttonStyle(.imSecondary)
-                .imToast(item: $toast)
             }
         }
+        // Room under the buttons for the toast to land in, rather than on
+        // them: the pill (about 40 pt) over its `spacing.xl` bottom inset,
+        // with a gap above.
+        .padding(.bottom, 88)
+        // On the panel, not the button, so the toast has the demo's width.
+        .imToast(item: $toast)
     }
 }

@@ -28,25 +28,19 @@ private struct FullHeightSheetScreen: View {
     @State private var name = ""
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.lg) {
-            Text("Profile")
-                .font(.title2.weight(.semibold))
-            Button("Edit Profile") { isEditing = true }
-                .buttonStyle(.imPrimary)
-        }
+        Button("Show Sheet") { isEditing = true }
+        .buttonStyle(.imPrimary)
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imSheet(isPresented: $isEditing) {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                Text("Edit Profile")
-                    .font(.title3.weight(.semibold))
+        .imSheet(isPresented: $isEditing, title: "Edit Profile") {
+            VStack(spacing: IMTheme.Spacing.lg) {
                 IMTextField(text: $name, placeholder: "Display name")
+                    .imCard()
                 Spacer()
                 Button("Save") { isEditing = false }
                     .buttonStyle(.imPrimary)
             }
             .padding(.horizontal, IMTheme.Spacing.lg)
-            .padding(.top, IMTheme.Spacing.lg)
             .frame(maxHeight: .infinity)
         }
     }

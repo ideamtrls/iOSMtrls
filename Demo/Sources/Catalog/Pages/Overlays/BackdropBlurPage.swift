@@ -24,12 +24,14 @@ struct BackdropBlurPage: View {
 /// The default blur next to its source, live.
 private struct CrispAndBlurred: View {
     let radius: CGFloat
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        let art = CatalogArt.winter.url(for: colorScheme)
         HStack(spacing: IMTheme.Spacing.md) {
-            IMRemoteImage(url: catalogPhoto("harbor", 400), size: 140)
+            IMRemoteImage(url: art, size: 140)
             ZStack {
-                IMRemoteImage(url: catalogPhoto("harbor", 400), size: 140)
+                IMRemoteImage(url: art, size: 140)
                 IMBackdropBlur(radius: radius)
             }
             .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
@@ -39,9 +41,10 @@ private struct CrispAndBlurred: View {
 
 /// Crisp cover art and its title over the same art, blurred.
 private struct NowPlayingBlur: View {
-    private let art = catalogPhoto("harbor", 400)
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
+        let art = CatalogArt.winter.url(for: colorScheme)
         ZStack {
             IMRemoteImage(url: art)
             IMBackdropBlur()

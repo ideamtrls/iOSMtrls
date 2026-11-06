@@ -25,7 +25,7 @@ private struct ShareActionsScreen: View {
     @State private var showsActions = false
 
     var body: some View {
-        Button("Share") { showsActions = true }
+        Button("Show Actions") { showsActions = true }
             .buttonStyle(.imPrimary)
             .padding(IMTheme.Spacing.lg)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -52,7 +52,7 @@ private struct PhotoActionsScreen: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             IMRemoteImage(
-                url: catalogPhoto("orchard", 800),
+                url: catalogPhoto("orchard", 800, 692),
                 cornerRadius: IMTheme.Radius.lg,
                 accessibilityLabel: "An orchard at dusk"
             )

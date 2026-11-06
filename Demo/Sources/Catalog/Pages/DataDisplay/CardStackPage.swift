@@ -64,7 +64,8 @@ private struct StepDeck: View {
     @State private var index = 1
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
+        // A little room between the deck and its controls.
+        VStack(spacing: IMTheme.Spacing.xl) {
             IMCardStack(albums, currentIndex: $index, visibleDepth: 4) { album in
                 AlbumCard(album: album)
             }
@@ -72,17 +73,15 @@ private struct StepDeck: View {
 
             HStack(spacing: IMTheme.Spacing.md) {
                 Button("Previous") { index -= 1 }
-                    .buttonStyle(.imSecondary)
+                    .buttonStyle(.imSecondary(elevation: .none))
                     .disabled(index == 0)
                 IMPageIndicator(count: albums.count, currentIndex: index)
                     .frame(maxWidth: .infinity)
                 Button("Next") { index += 1 }
-                    .buttonStyle(.imSecondary)
+                    .buttonStyle(.imSecondary(elevation: .none))
                     .disabled(index == albums.count - 1)
             }
-            // The card lies flat on the page; its buttons float at the stack's
-            // own elevation.
-            .imCard(padding: .imBlock, elevation: .none)
+            // No card, and flat buttons: nothing pulls focus from the swipe.
         }
     }
 }

@@ -48,10 +48,12 @@ private struct PreviewButtons: View {
 }
 
 private struct PlaylistActions: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
             ZStack(alignment: .bottom) {
-                IMRemoteImage(url: catalogPhoto("harbor", 800), cornerRadius: IMTheme.Radius.lg)
+                IMRemoteImage(url: CatalogArt.mountain.url(for: colorScheme), cornerRadius: IMTheme.Radius.lg)
                 HStack(spacing: IMTheme.Spacing.md) {
                     Button("Play", action: play)
                         .buttonStyle(.imPrimary(fill: .frosted))

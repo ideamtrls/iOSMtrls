@@ -25,7 +25,7 @@ private struct ProfileScreen: View {
     @State private var banner: IMBanner.Item?
 
     var body: some View {
-        Button("Save Changes") {
+        Button("Show Banner") {
             banner = IMBanner.Item(
                 title: "Changes Saved",
                 message: "Your profile is up to date.",

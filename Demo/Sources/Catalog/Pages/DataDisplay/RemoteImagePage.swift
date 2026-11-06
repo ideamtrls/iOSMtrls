@@ -34,13 +34,15 @@ private struct PreviewRemoteImage: View {
 
 
 private struct TripAlbums: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         VStack(spacing: 0) {
             VStack(spacing: IMTheme.Spacing.sm) {
                 IMRemoteImage(
-                    url: catalogPhoto("harbor", 800, 400),
+                    url: CatalogArt.peaks.url(for: colorScheme),
                     cornerRadius: IMTheme.Radius.md,
-                    accessibilityLabel: "Fishing boats in the harbor at dawn"
+                    accessibilityLabel: "The trip's cover photo"
                 )
                 .frame(height: 160)
                 HStack(spacing: IMTheme.Spacing.sm) {

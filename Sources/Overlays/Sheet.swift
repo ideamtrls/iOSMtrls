@@ -394,6 +394,11 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
             .clipShape(shape)
             .modifier(IMSheetCardSurface(shape: shape, surface: surface))
             .padding(.top, height == .full ? topInset : 0)
+            // The card reaches the screen's bottom edge, keyboard or not: the
+            // bottom padding above, measured from that edge, is what clears
+            // the home indicator or the keyboard. Respecting either safe area
+            // here as well would clear it twice and stop the content short.
+            .ignoresSafeArea(edges: .bottom)
     }
 
 }

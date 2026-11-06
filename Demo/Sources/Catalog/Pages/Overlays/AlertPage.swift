@@ -23,22 +23,17 @@ struct AlertPage: View {
 
 private struct TwoButtonAlertScreen: View {
     @State private var alert: IMAlert.Item?
-    @State private var status = "Not published"
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            Text(status)
-                .foregroundStyle(IMTheme.Text.secondary)
-            Button("Publish Draft") {
-                alert = IMAlert.Item(
-                    title: "Publish Draft?",
-                    message: "Everyone with the link will be able to read it.",
-                    confirm: IMAlert.Action(label: "Publish") { status = "Published" },
-                    cancel: IMAlert.Action(label: "Not Now")
-                )
-            }
-            .buttonStyle(.imPrimary)
+        Button("Show Alert") {
+            alert = IMAlert.Item(
+                title: "Publish Draft?",
+                message: "Everyone with the link will be able to read it.",
+                confirm: IMAlert.Action(label: "Publish") {},
+                cancel: IMAlert.Action(label: "Not Now")
+            )
         }
+        .buttonStyle(.imPrimary)
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .imAlert(item: $alert)

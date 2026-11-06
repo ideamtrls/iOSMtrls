@@ -167,6 +167,8 @@ private struct AlbumScreen: View {
             subtitle: "Field Notes · 9 songs · 38 min",
             isScrolled: isScrolled
         )
+        // The clock reads over the saturated art in light mode too.
+        .background { LightStatusBar() }
     }
 }
 

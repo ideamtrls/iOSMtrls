@@ -7,6 +7,8 @@ import iOSMtrls
 /// Cancel closes the sheet.
 struct ShopSearchSheet: View {
     @Bindable var model: ShopModel
+    /// The result rows' height, which caps their card.
+    @State private var resultsHeight: CGFloat?
 
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
@@ -36,16 +38,23 @@ struct ShopSearchSheet: View {
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
+            // The card is the scroll view's frame, as tall as its rows up to
+            // the room above the keyboard, so it always ends in its own
+            // rounded corners.
             ScrollView {
                 VStack(spacing: 0) {
                     ForEach(products) { product in
                         row(product)
                     }
                 }
-                .imCard()
-                .padding(.bottom, IMTheme.Spacing.lg)
             }
+            .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
+            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, height in
+                resultsHeight = height
+            }
+            .frame(maxHeight: resultsHeight)
+            .imCard()
         }
     }
 
