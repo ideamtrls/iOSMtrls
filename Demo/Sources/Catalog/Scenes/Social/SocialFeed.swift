@@ -37,7 +37,7 @@ struct SocialFeedView: View {
                 badge: .count(model.unreadCount),
                 accessibilityLabel: "Alerts"
             ) {
-                model.switchTo(.alerts)
+                model.openAlertsPanel()
             }
         }
     }

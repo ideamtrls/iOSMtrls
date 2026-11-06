@@ -13,6 +13,9 @@ enum ShopView: Hashable {
 enum ShopRoute: Hashable {
     case product(String)
     case order(UUID)
+    /// The bag as a panel, pushed by the shop's bag button so Back returns
+    /// to the shop.
+    case bag
 }
 
 // MARK: - Model
@@ -161,6 +164,13 @@ final class ShopModel {
         path.append(.order(id))
     }
 
+    /// The shop's bag button: pushes the bag as a panel over the shop, so
+    /// Back returns to where it was pressed. The remote's Bag tile switches
+    /// the root instead.
+    func openBagPanel() {
+        path.append(.bag)
+    }
+
     // MARK: Bag
 
     /// Adds `quantity` of a product, merging into the line with the same
@@ -262,6 +272,9 @@ final class ShopModel {
         checkingOut = false
         toast = IMToast.Item(text: "Order #\(order.number) placed", systemImage: "checkmark.circle.fill")
         imInstantSwitch {
+            // The bag the order came from is empty now: close its panel, so
+            // the shop opens on its home again.
+            if path.last == .bag { path.removeLast() }
             currentView = .orders
             path = [.order(order.id)]
         }

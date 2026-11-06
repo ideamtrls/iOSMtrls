@@ -58,7 +58,7 @@ struct ShopHomeView: View {
                 badgeTint: IMTheme.destructive,
                 accessibilityLabel: "Bag"
             ) {
-                model.switchTo(.bag)
+                model.openBagPanel()
             }
             .accessibilityValue(model.bagCount == 0 ? "Empty" : shopCount(model.bagCount))
         }

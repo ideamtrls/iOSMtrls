@@ -85,6 +85,9 @@ public struct ShopScene: View {
             ShopProductPanel(productID: id, model: model)
         case .order(let id):
             ShopOrderPanel(orderID: id, model: model)
+        case .bag:
+            ShopBagView(model: model, isPanel: true)
+                .imPanelChrome(title: "Bag")
         }
     }
 

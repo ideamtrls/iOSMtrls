@@ -34,6 +34,9 @@ public struct SocialScene: View {
                     case .profile(let id):
                         SocialProfileView(userID: id, model: model)
                             .imPanelChrome(title: model.user(id).name)
+                    case .alerts:
+                        SocialAlertsView(model: model, isPanel: true)
+                            .imPanelChrome(title: "Alerts")
                     }
                 }
         }

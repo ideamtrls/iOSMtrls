@@ -27,6 +27,9 @@ enum SocialRoute: Hashable {
     case postDetail(UUID)
     /// A user's profile panel, keyed by the user's id.
     case profile(String)
+    /// The alerts as a panel, pushed by the feed's bell so Back returns to
+    /// the feed.
+    case alerts
 }
 
 /// What the compose sheet writes: a new post, or a reply to a post.
@@ -217,6 +220,13 @@ final class SocialModel {
 
     func openProfile(_ id: String) {
         path.append(.profile(id))
+    }
+
+    /// The feed's bell: pushes the alerts as a panel over the feed, so Back
+    /// returns to where it was pressed. The remote's Alerts tile switches the
+    /// root instead.
+    func openAlertsPanel() {
+        path.append(.alerts)
     }
 
     /// Pushes your own profile over whichever root is showing, replacing any

@@ -1,18 +1,23 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Alerts root view: the page header and the All / Mentions control over
-/// the alert rows, each swiped left to mark it read or unread, or to mute
-/// its sender. Swapped in for the feed from the FAB or the feed's bell, so it
-/// carries no back button.
+/// The alerts: the All / Mentions control over the alert rows, each swiped
+/// left to mark it read or unread, or to mute its sender. As the root view
+/// (the FAB's Alerts tile swaps it in for the feed) it carries the page
+/// header and no back button; as a panel (`isPanel`, pushed by the feed's
+/// bell) the panel chrome titles it, Back returns to the feed, and it brings
+/// the scene's backdrop.
 struct SocialAlertsView: View {
     @Bindable var model: SocialModel
+    var isPanel = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                IMPageHeader { Text("Alerts").foregroundStyle(IMTheme.Text.primary) }
-                    .padding(.horizontal, IMTheme.Spacing.lg)
+                if !isPanel {
+                    IMPageHeader { Text("Alerts").foregroundStyle(IMTheme.Text.primary) }
+                        .padding(.horizontal, IMTheme.Spacing.lg)
+                }
                 IMSegmentedControl(
                     selection: $model.alertFilter,
                     options: SocialAlertFilter.allCases.map { .init(label: $0.title, value: $0) }
@@ -31,10 +36,10 @@ struct SocialAlertsView: View {
                     .padding(.horizontal, IMTheme.Spacing.lg)
                 }
             }
-            .padding(.top, IMTheme.Spacing.lg)
+            .padding(.top, isPanel ? IMTheme.Spacing.md : IMTheme.Spacing.lg)
             .padding(.bottom, socialFabClearance)
         }
-        .imStatusBarEdge()
+        .modifier(AlertsSurface(isPanel: isPanel))
     }
 
     @ViewBuilder
@@ -52,6 +57,22 @@ struct SocialAlertsView: View {
                 systemImage: "at",
                 description: "When someone mentions or replies to you, it shows up here."
             )
+        }
+    }
+}
+
+/// A root view softens what scrolls under the status bar; a panel lets its
+/// bar do that and brings the backdrop the root content would have given it.
+private struct AlertsSurface: ViewModifier {
+    let isPanel: Bool
+
+    func body(content: Content) -> some View {
+        if isPanel {
+            // The panel chrome is transparent, so the backdrop runs up behind
+            // the bar.
+            content.background { SocialBackdrop() }
+        } else {
+            content.imStatusBarEdge()
         }
     }
 }

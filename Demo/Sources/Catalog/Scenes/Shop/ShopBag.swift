@@ -1,22 +1,30 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Bag root: a row per line (swipe to remove, step the quantity), the
+/// The bag: a row per line (swipe to remove, step the quantity), the
 /// Standard-shipping summary, and Checkout. An empty bag shows an empty state
-/// whose Browse goes back to the shop.
+/// whose Browse goes back to the shop. As the root view (the FAB's Bag tile)
+/// it carries the page header; as a panel (`isPanel`, pushed by the shop's
+/// bag button) the panel chrome titles it, Back returns to the shop, Browse
+/// pops back there, and it brings the scene's backdrop.
 struct ShopBagView: View {
     let model: ShopModel
+    var isPanel = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                IMPageHeader("Bag")
+                if !isPanel {
+                    IMPageHeader("Bag")
+                }
                 if model.bag.isEmpty {
                     IMEmptyState(
                         "Your bag is empty",
                         systemImage: "bag",
                         description: "Coffee and gear you add show up here.",
-                        action: .init(title: "Browse") { model.switchTo(.shop) }
+                        action: .init(title: "Browse") {
+                            if isPanel { model.path.removeLast() } else { model.switchTo(.shop) }
+                        }
                     )
                     .frame(maxWidth: .infinity)
                 } else {
@@ -48,10 +56,26 @@ struct ShopBagView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, IMTheme.Spacing.lg)
-            .padding(.top, IMTheme.Spacing.lg)
+            .padding(.top, isPanel ? IMTheme.Spacing.md : IMTheme.Spacing.lg)
             .padding(.bottom, shopFabClearance)
         }
-        .imStatusBarEdge()
+        .modifier(BagSurface(isPanel: isPanel))
+    }
+}
+
+/// A root view softens what scrolls under the status bar; a panel lets its
+/// bar do that and brings the backdrop the root content would have given it.
+private struct BagSurface: ViewModifier {
+    let isPanel: Bool
+
+    func body(content: Content) -> some View {
+        if isPanel {
+            // The panel chrome is transparent, so the beans run up behind the
+            // bar.
+            content.background { ShopBackdrop() }
+        } else {
+            content.imStatusBarEdge()
+        }
     }
 }
 
