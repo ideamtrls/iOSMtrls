@@ -19,7 +19,7 @@ import SwiftUI
 /// instead of the muted icon color, highlighting toggle actions like
 /// like/repost as "on" without hand-rolling a separate colored label.
 /// `activeTint` defaults to `IMTheme.Semantic.info`; pass another semantic
-/// color (e.g. `tokens.semantic.destructive` for a filled heart).
+/// color (e.g. `IMTheme.Semantic.destructive` for a filled heart).
 /// (The `false` default *highlights when true* — the opposite of
 /// `IMIconButton`, whose `active` defaults to `true` and *mutes when false*.)
 ///
