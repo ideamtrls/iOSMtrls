@@ -35,7 +35,7 @@ public struct PhotosScene: View {
         .imSheet(isPresented: $model.showingAlbumSheet, height: .content, title: "Add to Album", surface: .frosted) {
             PhotosAlbumSheet(model: model)
         }
-        .imSheet(item: $model.infoPhoto, height: .content, title: "Info", surface: .frosted) { photo in
+        .imSheet(item: $model.infoPhoto, title: "Info", surface: .frosted) { photo in
             PhotoInfoSheet(photo: photo)
         }
         // After the sheets, so the alert covers them.

@@ -59,6 +59,7 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
     let fill: IMSurfaceFill
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.imControlSurface) private var isControl
+    @Environment(\.imOnPrimarySurface) private var onPrimarySurface
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -72,7 +73,11 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
                 }
                 .overlay {
                     if colorScheme == .dark {
-                        shape.strokeBorder(isControl ? IMTheme.controlOutline : IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
+                        // A control inside a black card or sheet takes the
+                        // brighter outline, so it still reads as raised; on
+                        // the page it keeps the card's ring, like everything
+                        // else there.
+                        shape.strokeBorder(isControl && onPrimarySurface ? IMTheme.controlOutline : IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
                     }
                 }
         case .frosted:
@@ -173,9 +178,16 @@ struct HairlinePreviewContent: View {
 }
 
 extension EnvironmentValues {
-    /// Set by the controls that draw an elevated surface — filled buttons,
-    /// toolbar chips, action-grid tiles — around that surface, so its
-    /// dark-mode outline is `IMTheme.controlOutline` rather than a card's
-    /// `selectionRing`.
+    /// Set by the controls that draw an elevated surface — filled buttons and
+    /// toolbar chips — around that surface, so its dark-mode outline is
+    /// `IMTheme.controlOutline` rather than a card's `selectionRing` when it
+    /// sits on a `Surface.primary` surface (`imOnPrimarySurface`).
     @Entry var imControlSurface: Bool = false
+
+    /// Set on the content of a surface painted in `Surface.primary` — a solid
+    /// elevated `.imCard()` and a `.primary` `.imSheet` — so a control inside
+    /// it, black on black in dark mode, takes the brighter
+    /// `IMTheme.controlOutline`. On the page, or on glass, a control's outline
+    /// is the same `selectionRing` as a card's.
+    @Entry var imOnPrimarySurface: Bool = false
 }

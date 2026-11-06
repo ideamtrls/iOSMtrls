@@ -390,7 +390,9 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
         // A flexible `maxHeight` frame grows to its cap whenever the proposal
         // allows, so `.content` proposes the card its ideal height instead —
         // the frame above clamps that to the cap, giving `min(ideal, cap)`.
-        return IMSheetHeightLayout(height: height) { card }
+        // A control on a `.primary` sheet sits on black in dark mode, so it
+        // takes the brighter control outline, as in a solid card.
+        return IMSheetHeightLayout(height: height) { card.environment(\.imOnPrimarySurface, surface == .primary) }
             .clipShape(shape)
             .modifier(IMSheetCardSurface(shape: shape, surface: surface))
             .padding(.top, height == .full ? topInset : 0)

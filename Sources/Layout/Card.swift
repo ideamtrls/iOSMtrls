@@ -53,7 +53,11 @@ private struct CardModifier: ViewModifier {
                     // corners it shares with the card. Deliberately not
                     // `.containerShape(_:)`: on iOS 26 that also rounds every
                     // plain `.background(_:)` touching the card's edges.
-                    demoted.environment(\.imCardCornerRadius, radius)
+                    demoted
+                        .environment(\.imCardCornerRadius, radius)
+                        // A control inside a solid card sits on black in dark
+                        // mode, so it takes the brighter control outline.
+                        .environment(\.imOnPrimarySurface, fill == .solid)
                 )
                     .coordinateSpace(.imCard)
                     // The elevated treatment. Solid: the surface fill casting the

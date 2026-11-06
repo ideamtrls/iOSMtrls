@@ -121,8 +121,9 @@ public struct IMToolbarButton: View {
                 .foregroundStyle(glyphColor)
                 .frame(width: IMToolbarChipMetrics.size, height: IMToolbarChipMetrics.size)
                 // Surface fill casting the two-layer `.imElevation(.low)`
-                // shadow, plus a control's dark-mode-only `controlOutline`
-                // hairline so the chip registers against the near-black page.
+                // shadow, plus a dark-mode-only hairline so the chip registers
+                // against the near-black page: the card's ring there, the
+                // brighter `controlOutline` inside a black card or sheet.
                 .imElevatedSurface(Circle())
                 .environment(\.imControlSurface, true)
                 // Takes taps across at least 44 × 44 pt, so the 36 pt chip

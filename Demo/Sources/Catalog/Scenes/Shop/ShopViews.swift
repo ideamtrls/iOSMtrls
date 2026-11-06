@@ -165,9 +165,13 @@ struct ShopTotalsRows: View {
 }
 
 /// The scene's one background, so the whole app feels like a coffee shop:
-/// roasted beans as a page backdrop, lightly blurred so they still read as
-/// beans. Public domain, from Wikimedia Commons.
+/// roasted beans as a page backdrop, blurred so they still read as beans.
+/// Light mode's white wash already softens them; dark mode's lighter wash
+/// leaves the beans' highlights hard against the dark, so dark blurs more.
+/// Public domain, from Wikimedia Commons.
 struct ShopBackdrop: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     var body: some View {
         IMRemoteImage(
             url: URL(string: "https://commons.wikimedia.org/wiki/Special:FilePath/Roasted_coffee_beans.jpg?width=1000"),
@@ -175,6 +179,6 @@ struct ShopBackdrop: View {
         ) {
             IMTheme.Surface.page
         }
-        .imPageBackdrop(blur: 2, lightWash: 0.55, darkWash: 0.4)
+        .imPageBackdrop(blur: colorScheme == .dark ? 10 : 2, lightWash: 0.55, darkWash: 0.4)
     }
 }
