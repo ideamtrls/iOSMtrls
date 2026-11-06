@@ -28,21 +28,21 @@ struct TimelinePage: View {
 
 private func openDeliveryWindow() {}
 
-private struct OrderStep: Identifiable {
+private struct DraftStep: Identifiable {
     let id: Int
     let title: String
     let time: String
 }
 
-private let orderSteps = [
-    OrderStep(id: 0, title: "Order placed", time: "9:41 AM"),
-    OrderStep(id: 1, title: "Payment confirmed", time: "9:43 AM"),
-    OrderStep(id: 2, title: "Delayed at depot", time: "2:15 PM"),
-    OrderStep(id: 3, title: "Delivered", time: "5:30 PM"),
+private let draftSteps = [
+    DraftStep(id: 0, title: "Draft created", time: "9:41 AM"),
+    DraftStep(id: 1, title: "Shared with the team", time: "10:05 AM"),
+    DraftStep(id: 2, title: "Comments resolved", time: "2:15 PM"),
+    DraftStep(id: 3, title: "Published", time: "5:30 PM"),
 ]
 
 private struct TimelineStepLabel: View {
-    let step: OrderStep
+    let step: DraftStep
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -91,7 +91,7 @@ private struct DeliveryTracking: View {
 
 private struct PreviewTimeline: View {
     var body: some View {
-        IMTimeline(orderSteps) { step in
+        IMTimeline(draftSteps) { step in
             TimelineStepLabel(step: step)
         }
     }
