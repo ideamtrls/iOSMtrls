@@ -17,14 +17,14 @@ import SwiftUI
 /// a control: the row lifts on a long press anywhere on it, and its swipe
 /// actions keep working. Pass an `editMode:` binding only when edit state has
 /// to be driven from outside; in edit mode the system's own handles replace
-/// the grip, and the List turns swipe actions off.
+/// the grip, and rows don't swipe.
 ///
-/// Pass `actions:` to give each row trailing swipe actions — the List's own
-/// `.swipeActions`, laid out and tinted like `IMSwipeableRow`'s tray: the last
-/// action anchors the trailing edge, and a full swipe runs it when it is
-/// destructive. A destructive action plays the List's delete animation, so its
-/// closure must remove the item from `items`. VoiceOver offers each action in
-/// its actions rotor.
+/// Pass `actions:` to give each row trailing swipe actions. They are always
+/// `IMSwipeableRow`'s tray — full-height, square-edged tiles that fill the
+/// space the row slides away from, the last against the trailing edge — never
+/// the List's own `.swipeActions`, whose round buttons don't fit the system.
+/// A destructive action that removes its item from `items` animates the row
+/// out with the List. VoiceOver offers each action in its actions rotor.
 ///
 /// Like `ForEach`, `Identifiable` items need no `id:`; pass an `id:` key path
 /// for anything else.
@@ -74,15 +74,18 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
 
     public var body: some View {
         // In edit mode the system's own handles take the grip's place.
-        let showsGrip = !(externalEditMode?.wrappedValue ?? internalEditMode).isEditing
+        let isEditing = (externalEditMode?.wrappedValue ?? internalEditMode).isEditing
         List {
             ForEach(items, id: idKeyPath) { item in
-                let rowActions = actions(item)
-                HStack(spacing: 0) {
-                    content(item)
-                    if showsGrip {
-                        IMReorderGrip()
-                            .padding(.trailing, tokens.spacing.lg)
+                // The framework's square tray, never the List's round
+                // swipe buttons; no swiping in edit mode.
+                IMSwipeableRow(actions: isEditing ? [] : actions(item)) {
+                    HStack(spacing: 0) {
+                        content(item)
+                        if !isEditing {
+                            IMReorderGrip()
+                                .padding(.trailing, tokens.spacing.lg)
+                        }
                     }
                 }
                 // Solid, so a lifted row hides what it leaves behind (its
@@ -93,15 +96,6 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
                 .contentShape(.dragPreview, RoundedRectangle(cornerRadius: cardCornerRadius ?? tokens.radius.lg, style: .continuous))
                 .listRowSeparator(.hidden)
                 .listRowInsets(rowInsets)
-                // The List lays trailing actions out from the edge
-                // inward, so they go in reversed: the last anchors the
-                // edge, as in `IMSwipeableRow`, and only a destructive
-                // one there runs on a full swipe.
-                .swipeActions(edge: .trailing, allowsFullSwipe: rowActions.last?.role == .destructive) {
-                    ForEach(rowActions.indices.reversed(), id: \.self) { index in
-                        swipeButton(rowActions[index])
-                    }
-                }
             }
             .onMove { from, to in
                 items.move(fromOffsets: from, toOffset: to)
@@ -112,13 +106,6 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
         // In a card, the solid rows keep to its rounded corners.
         .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius ?? 0, style: .continuous))
         .environment(\.editMode, externalEditMode ?? $internalEditMode)
-    }
-
-    private func swipeButton(_ action: IMSwipeAction) -> some View {
-        Button(role: action.role == .destructive ? .destructive : nil, action: action.action) {
-            Label(action.title, systemImage: action.systemImage)
-        }
-        .tint(action.fill(in: tokens))
     }
 }
 

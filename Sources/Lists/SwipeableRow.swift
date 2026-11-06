@@ -54,9 +54,9 @@ public struct IMSwipeAction: Sendable {
 
 extension IMSwipeAction {
     /// The action's fill — `tint` when set, otherwise the theme's destructive
-    /// tint for a destructive action and a neutral gray for the rest. One
-    /// rule for `IMSwipeableRow`'s tray and `IMReorderableRowList`'s swipe
-    /// actions.
+    /// tint for a destructive action and a neutral gray for the rest.
+    /// `IMSwipeableRow`'s tray (which `IMReorderableRowList` uses too) is the
+    /// one place actions draw.
     func fill(in tokens: IMTokens) -> Color {
         if let tint { return tint }
         switch role {
