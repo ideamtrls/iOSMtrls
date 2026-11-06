@@ -47,6 +47,7 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
     private let content: (Item) -> Content
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.imCardCornerRadius) private var cardCornerRadius
     @State private var internalEditMode: EditMode = .inactive
 
     /// `items` is a binding because reorder writes the new order back; `id`
@@ -84,7 +85,12 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
                             .padding(.trailing, tokens.spacing.lg)
                     }
                 }
-                .listRowBackground(Color.clear)
+                // Solid, so a lifted row hides what it leaves behind (its
+                // own text, a neighbour, the swipe actions) instead of
+                // showing it through.
+                .listRowBackground(IMTheme.Surface.primary)
+                // A lifted row is shaped like the card it came from.
+                .contentShape(.dragPreview, RoundedRectangle(cornerRadius: cardCornerRadius ?? tokens.radius.lg, style: .continuous))
                 .listRowSeparator(.hidden)
                 .listRowInsets(rowInsets)
                 // The List lays trailing actions out from the edge
@@ -103,6 +109,8 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        // In a card, the solid rows keep to its rounded corners.
+        .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius ?? 0, style: .continuous))
         .environment(\.editMode, externalEditMode ?? $internalEditMode)
     }
 
