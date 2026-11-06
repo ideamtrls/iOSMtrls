@@ -25,7 +25,8 @@ How to build, run, and document the SPM package and its Demo catalog app.
   Swift 6 strict-concurrency: new code must be `Sendable`-clean / actor-correct.
 - The library target has no dependencies. The test target `iOSMtrlsTests`
   (`Tests/iOSMtrlsTests`, same Swift 6 / strict-concurrency settings) depends
-  on `iOSMtrls` and Point-Free `swift-snapshot-testing` (`from: "1.19.0"`);
+  on `iOSMtrls` and Point-Free `swift-snapshot-testing` (`from: "1.19.0"`), whose
+  off-screen window the unit tests host views in (`Testing.md`);
   SwiftPM's target-based resolution means library consumers never fetch it.
 
 ## Building / running — `swift build` does NOT work on a macOS host
@@ -101,7 +102,7 @@ is a demo-only concern, not a design-system dependency.
 grep -rnE 'withAnimation|\.animation\(|\.transition\(|withTransaction\(' Demo/Sources | grep -v 'TimelineView(\.animation'
 ```
 
-No output = the demo is clean; CI runs this exact pipeline. The second grep exempts the one sanctioned pattern, the `TimelineView(.animation…)` schedule (a clock source, not the animation modifier). `Demo/Sources` has none, so the exemption filters nothing. The only motion an app is allowed is native containers and the two `Sources/Foundations/Motion.swift` primitives (`imInstantSwitch`, `.imCrossfade`), none of which match the banned patterns.
+No output = the demo is clean. The second grep exempts the one sanctioned pattern, the `TimelineView(.animation…)` schedule (a clock source, not the animation modifier). `Demo/Sources` has none, so the exemption filters nothing. The only motion an app is allowed is native containers and the two `Sources/Foundations/Motion.swift` primitives (`imInstantSwitch`, `.imCrossfade`), none of which match the banned patterns.
 
 ## Documentation — DocC catalog, README, `///` comments
 
@@ -132,6 +133,6 @@ articles compile against the current API — check them by compiling a
 throwaway copy inside the target before changing them.
 
 ## See also
-- `Testing.md` — the test suite, the snapshot harness, and CI.
+- `Testing.md` — the unit test suite, the shared test pins, and the hostless window.
 - `Conventions.md` — the motion policy the grep enforces, and the strict-concurrency rules.
 - `Demo.md` — catalog app structure (Pages/registry) and adding components to it.

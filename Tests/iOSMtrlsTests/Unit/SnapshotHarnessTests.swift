@@ -1,7 +1,7 @@
 import Foundation
 import XCTest
 
-/// Self-checks for the determinism pins the snapshot suite relies on.
+/// Self-checks for the determinism pins the hosted-view tests rely on.
 @MainActor
 final class SnapshotHarnessTests: XCTestCase {
     /// Preview code reads `Calendar.current`; it must agree with the pinned
@@ -13,7 +13,7 @@ final class SnapshotHarnessTests: XCTestCase {
     }
 
     /// Fixture dates sit in months already past, so `IMCalendar`'s wall-clock
-    /// today circle can never appear in a reference image.
+    /// today circle can never appear in a rendered calendar.
     func testFixtureDatesAreInPastMonths() {
         let calendar = SnapshotClock.calendar
         let thisMonth = calendar.dateInterval(of: .month, for: Date())!.start

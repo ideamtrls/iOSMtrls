@@ -2,7 +2,7 @@
 scope: Sequence-driven primitives that own the gesture and animation of moving through items — card stacks and carousels — plus the shared collection contract and their index and horizontal-pan plumbing
 globs: [Sources/DataDisplay/CardStack.swift, Sources/DataDisplay/Carousel.swift, Sources/Internal/HorizontalPanGesture.swift, Sources/Internal/IndexClamp.swift]
 keywords: [IMCardStack, IMCardStackSwipeDirection, deck, peek, accessibilityLeftAction, accessibilityRightAction, CardAction, IMCardStackCommit, commit rule, bound card stack, wraps, IMCardStackWindow, IMCardStackStep, IMCardStackPass, laps, nextLap, departures, CardRelease, FlingPose, removal transition, step back, IMCarousel, Identifiable overload, swipe, fling, pager, vertical swipe scrolling, imClampIndex, IMHorizontalPanGesture, onSwipe, currentIndex, sideInset, shared contract, collection contract]
-updated: 2026-11-04
+updated: 2026-11-05
 ---
 
 # Collections
@@ -15,7 +15,6 @@ Sequence-driven primitives that own the gesture and animation of moving through 
 - Index clamp: `imClampIndex(_:count:)` in `Sources/Internal/IndexClamp.swift`
 - Horizontal-only pan: `IMHorizontalPanGesture` in `Sources/Internal/HorizontalPanGesture.swift`
 - Unit tests, in `Tests/iOSMtrlsTests/Unit/`: `IndexClampTests`, `HorizontalPanGestureTests`, `CardStackCommitTests`, `CardStackWindowTests` (window, step, and identity rules), `CardStackMotionTests`, `AccessibilityTests`
-- Snapshot tests: `CollectionsSnapshotTests` in `Tests/iOSMtrlsTests/Snapshots/`
 - Catalog pages: `Demo/Sources/Catalog/Pages/DataDisplay/`
 
 ## Shared contract

@@ -2,7 +2,7 @@
 scope: Transient and status feedback — banners, toasts, the loading overlay, empty states, progress styles, and skeleton/shimmer loading states
 globs: [Sources/Feedback/Banner.swift, Sources/Feedback/EmptyState.swift, Sources/Feedback/LoadingOverlay.swift, Sources/Feedback/ProgressView.swift, Sources/Feedback/Skeleton.swift, Sources/Feedback/Toast.swift]
 keywords: [VoiceOver, accessibilityElement, imBanner, IMBanner, imToast, IMToast, onTap, severityLabel, IMTransientItem, imAutoDismiss, auto-dismiss, anchor, scrim, imLoadingOverlay, IMEmptyState, IMEmptyStateAction, IMEmptyStateActionButton, ContentUnavailableView, imSpinner, IMSpinnerProgressViewStyle, imBar, IMBarProgressViewStyle, IMSkeleton, imShimmer, shimmer, redacted, loading states, IMOverlayActivePreferenceKey, IMModalBackdrop]
-updated: 2026-11-03
+updated: 2026-11-05
 ---
 
 # Feedback
@@ -19,7 +19,6 @@ How the UI tells the user what is happening: banners and toasts (transient, auto
 - Overlay plumbing: `Sources/Internal/Dismissal.swift` (`.imAutoDismiss`, `IMTransientItem`, `.imDragDismiss`, `.imPresentationEdge`), `Sources/Internal/ModalBackdrop.swift` (`IMModalBackdrop`), `Sources/Internal/PresentationContext.swift` (`IMOverlayActivePreferenceKey`)
 - Shared helpers: `Sources/Foundations/Semantic.swift` (`IMSemantic.severityLabel`), `Sources/Foundations/SurfaceStyle.swift` (`imFlatRowSurface()`), `Sources/Layout/Card.swift` (`.imRowPadding()`)
 - Unit tests: `Tests/iOSMtrlsTests/Unit/BannerTests.swift` (`.imBanner` call shapes), `Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift` (`testBannerIsOneElement`, `testBannerSpeaksItsSeverity`, `testTappableBannerIsOneButton`, `testBannerTapActionCanPresentAnotherBanner`)
-- Snapshot tests in `Tests/iOSMtrlsTests/Snapshots/`: `SurfacesSnapshotTests` (banner, toast, loading overlay), `ContentSnapshotTests` (`testEmptyState`, `testProgressView`, and `testSkeleton`, which renders under Reduce Motion because the sweep runs on the wall clock), `ListsSnapshotTests.testFlatRowsInCard` (`.imBar` in a card)
 - Catalog pages: `Demo/Sources/Catalog/Pages/Feedback/`
 
 ## `IMBanner` and `IMToast` (`Banner.swift`, `Toast.swift`)

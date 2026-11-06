@@ -34,8 +34,10 @@ targets: [
 ]
 ```
 
-The library has no dependencies of its own. The snapshot-testing package in `Package.swift`
-is used only by this repository's test target, and SwiftPM never fetches it for consumers.
+The library has no dependencies of its own. The
+[swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing) package in
+`Package.swift` is used only by this repository's tests, and SwiftPM never fetches it for
+consumers.
 
 ## Quick start
 
@@ -215,23 +217,19 @@ Run the **Demo** scheme on an iOS 26 simulator.
 
 ## Testing
 
-The test target combines snapshot tests with unit tests. The snapshot tests, built on
-[swift-snapshot-testing](https://github.com/pointfreeco/swift-snapshot-testing), render every
-component preview in light and dark mode, plus accessibility-size and right-to-left variants of
-the adaptive layouts. The unit tests cover tokens, layout math, and component logic. Run them on an iOS 26 simulator. The reference
-images were recorded on an iPhone 17 Pro with iOS 26.5.
+The unit tests cover tokens, layout math, accessibility, and component logic. Some of them lay
+out views on an iPhone 17 Pro sized screen, using the off-screen window from
+swift-snapshot-testing. The tests need an iOS 26 simulator.
+
+In Xcode, open the package, pick an iOS 26 simulator, and choose **Product > Test**. From the
+command line:
 
 ```bash
 xcodebuild test -scheme iOSMtrls \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5'
 ```
 
-Snapshots compare with a sub-perceptual tolerance (ΔE ≤ 0.5 per pixel). To require
-byte-identical output, for example when checking that a refactor is pixel-identical, set
-`IM_SNAPSHOT_EXACT=1` in the test environment. From `xcodebuild`, pass it as
-`TEST_RUNNER_IM_SNAPSHOT_EXACT=1`. A missing reference is recorded and the test fails. To
-re-record intentionally, run with `TEST_RUNNER_SNAPSHOT_TESTING_RECORD=all` and review every
-changed image.
+To run one test class, add `-only-testing:iOSMtrlsTests/<TestClass>`.
 
 ## Documentation
 

@@ -3,87 +3,20 @@ import SwiftUI
 import UIKit
 import XCTest
 
-// The pinned rendering contract for every snapshot in this target.
+// Pins shared by the unit tests that host a view.
 //
 // Package tests run hostless (the `xctest` process has no `UIApplication`, no
-// `UIWindowScene`, no key window), so snapshots render through
-// swift-snapshot-testing's own off-screen window with `CALayer.render(in:)`.
-// Consequences worth knowing before reading a reference image:
-//
-// - `IMBackdropBlur` (a `UIVisualEffectView` backdrop) is NOT rasterized by
-//   `render(in:)`: blurred regions show the unblurred content behind them.
-//   Everything layered above the blur (scrim, cards, shadows, hairlines) is
-//   captured. `drawHierarchy(in:afterScreenUpdates:)` fails without a host app.
-// - iOS 26 Liquid Glass parts of native controls (`Toggle` knobs, `Slider`
-//   thumbs, the segmented selection) are not rasterized either; their tracks
-//   and labels are.
-// - Geometry is pinned to an iPhone 17 Pro portrait screen (402 x 874 pt, @3x,
-//   62/34 pt safe area) regardless of the simulator, but text and layer
-//   contents rasterize at the simulator screen's scale — run on the pinned
-//   iPhone 17 Pro / iOS 26.5 simulator or the references won't match.
+// `UIWindowScene`, no key window), so a test that needs a real window hosts its
+// view in swift-snapshot-testing's off-screen window:
+// `Snapshotting<UIViewController, UIImage>.image(on: SnapshotDevice.config).snapshot(host).run { _ in … }`.
 
-/// Device geometry and comparison tolerances shared by every snapshot.
+/// The iPhone 17 Pro geometry hosted views lay out in.
 enum SnapshotDevice {
-    /// iPhone 17 Pro portrait, in points.
-    static let size = CGSize(width: 402, height: 874)
     /// iPhone 17 Pro portrait safe area (Dynamic Island / home indicator).
     static let safeArea = UIEdgeInsets(top: 62, left: 0, bottom: 34, right: 0)
-    /// iPhone 17 Pro display scale.
-    static let scale: CGFloat = 3
 
-    /// Every pixel must pass the perceptual test (no budget of "allowed" bad
-    /// pixels), so a single missing hairline segment fails.
-    static let precision: Float = 1
-    /// Per-pixel CIE ΔE tolerance of 0.5 (100 × (1 − 0.995)) — below the
-    /// ~1.0 just-noticeable difference, so only sub-perceptual anti-aliasing
-    /// noise is forgiven. Identical code renders byte-identical images on the
-    /// pinned simulator (the fast path), so this only matters across machines.
-    /// Set `IM_SNAPSHOT_EXACT=1` in the test environment (from xcodebuild:
-    /// `TEST_RUNNER_IM_SNAPSHOT_EXACT=1`) to demand byte-identical output —
-    /// the check for changes that claim to be pixel-identical, since 0.995 can
-    /// forgive a one-point alpha change in a soft `.low` shadow.
-    static let perceptualPrecision: Float =
-        ProcessInfo.processInfo.environment["IM_SNAPSHOT_EXACT"] == "1" ? 1 : 0.995
-
-    static let config = ViewImageConfig(safeArea: safeArea, size: size, traits: .init())
-}
-
-/// One trait combination a fixture renders under. The name becomes the
-/// reference-image suffix (`testCard.light.png`).
-struct SnapshotVariant: Sendable {
-    let name: String
-    let style: UIUserInterfaceStyle
-    let contentSize: UIContentSizeCategory
-    let layoutDirection: UITraitEnvironmentLayoutDirection
-
-    static let light = SnapshotVariant(name: "light", style: .light, contentSize: .large, layoutDirection: .leftToRight)
-    static let dark = SnapshotVariant(name: "dark", style: .dark, contentSize: .large, layoutDirection: .leftToRight)
-    /// Accessibility XL Dynamic Type (second-largest accessibility size),
-    /// light appearance.
-    static let accessibilityText = SnapshotVariant(
-        name: "axXL", style: .light, contentSize: .accessibilityExtraLarge, layoutDirection: .leftToRight
-    )
-    /// Right-to-left layout, light appearance.
-    static let rightToLeft = SnapshotVariant(name: "rtl", style: .light, contentSize: .large, layoutDirection: .rightToLeft)
-
-    static let lightAndDark: [SnapshotVariant] = [.light, .dark]
-
-    @MainActor
-    var traits: UITraitCollection {
-        // The mutations closure runs synchronously on the calling (main)
-        // actor; the SDK just doesn't annotate it.
-        UITraitCollection { traits in
-            MainActor.assumeIsolated {
-                traits.userInterfaceIdiom = .phone
-                traits.horizontalSizeClass = .compact
-                traits.verticalSizeClass = .regular
-                traits.displayScale = SnapshotDevice.scale
-                traits.userInterfaceStyle = style
-                traits.preferredContentSizeCategory = contentSize
-                traits.layoutDirection = layoutDirection
-            }
-        }
-    }
+    /// iPhone 17 Pro portrait, 402 x 874 pt.
+    static let config = ViewImageConfig(safeArea: safeArea, size: CGSize(width: 402, height: 874), traits: .init())
 }
 
 /// Fixed locale, time zone, and calendar so formatted dates/numbers, weekday
@@ -110,7 +43,7 @@ enum SnapshotClock {
     static let reference = date(2025, 6, 18, hour: 9, minute: 41)
 }
 
-/// Process-wide pins applied once before the first render: the process time
+/// Process-wide pins applied once before a test renders: the process time
 /// zone (so preview code that reads `Calendar.current` agrees with the pinned
 /// environment calendar) and a URL protocol that fails every request
 /// instantly, so no fixture can touch the network.
@@ -155,112 +88,4 @@ final class OfflineURLProtocol: URLProtocol, @unchecked Sendable {
     }
 
     override func stopLoading() {}
-}
-
-extension View {
-    /// Applies the environment pins every snapshot renders under. Animations
-    /// are disabled so the settled frame is the model state, never a frame
-    /// caught mid-transition.
-    func snapshotPinned(reduceMotion: Bool) -> some View {
-        self
-            .environment(\.locale, SnapshotClock.locale)
-            .environment(\.timeZone, SnapshotClock.timeZone)
-            .environment(\.calendar, SnapshotClock.calendar)
-            .environment(\._accessibilityReduceMotion, reduceMotion)
-            .transaction { $0.disablesAnimations = true }
-    }
-}
-
-/// Upper bound on settle passes before a fixture is declared non-converging.
-let snapshotMaxSettlePasses = 30
-
-/// Hosting controller that, the first time it appears, pumps the run loop until
-/// two consecutive renders are byte-identical — so state that lands a pass
-/// after first layout (`onGeometryChange`, preferences, navigation pushes,
-/// UIKit collection layout) is in the image. snapshot-testing installs the
-/// controller in its window (traits already applied) before `viewDidAppear`
-/// and renders the reference image after it returns. Convergence is checked at
-/// 1x: software-rendered shadows make every @3x pass cost up to a second.
-final class SettlingHostingController<Content: View>: UIHostingController<Content> {
-    /// Passes the render took to converge; `nil` if it never did.
-    private(set) var settlePasses: Int?
-    private var didSettle = false
-
-    override init(rootView: Content) {
-        super.init(rootView: rootView)
-    }
-
-    @available(*, unavailable)
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) is not supported")
-    }
-
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        guard !didSettle else { return }
-        didSettle = true
-        settle()
-    }
-
-    private func settle() {
-        let format = UIGraphicsImageRendererFormat(for: traitCollection)
-        format.scale = 1
-        var previous: Data?
-        for pass in 1...snapshotMaxSettlePasses {
-            RunLoop.main.run(until: Date(timeIntervalSinceNow: 0.02))
-            view.setNeedsLayout()
-            view.layoutIfNeeded()
-            let image = UIGraphicsImageRenderer(bounds: view.bounds, format: format).image { context in
-                view.layer.render(in: context.cgContext)
-            }
-            let bytes = image.cgImage?.dataProvider?.data as Data?
-            if let bytes, bytes == previous {
-                settlePasses = pass
-                return
-            }
-            previous = bytes
-        }
-    }
-}
-
-/// Snapshots `makeView()` once per variant at the pinned device geometry.
-/// Each variant builds a fresh view, so `@State` never carries across.
-///
-/// - Parameter reduceMotion: Renders under Reduce Motion — the only way to
-///   reach the static (clock-free) shimmer path.
-@MainActor
-func assertComponentSnapshots<V: View>(
-    _ variants: [SnapshotVariant] = SnapshotVariant.lightAndDark,
-    reduceMotion: Bool = false,
-    fileID: StaticString = #fileID,
-    file: StaticString = #filePath,
-    testName: String = #function,
-    line: UInt = #line,
-    @ViewBuilder of makeView: () -> V
-) {
-    SnapshotProcess.pin()
-    for variant in variants {
-        let host = SettlingHostingController(rootView: makeView().snapshotPinned(reduceMotion: reduceMotion))
-        assertSnapshot(
-            of: host as UIViewController,
-            as: .image(
-                on: SnapshotDevice.config,
-                precision: SnapshotDevice.precision,
-                perceptualPrecision: SnapshotDevice.perceptualPrecision,
-                traits: variant.traits
-            ),
-            named: variant.name,
-            fileID: fileID,
-            file: file,
-            testName: testName,
-            line: line
-        )
-        if host.settlePasses == nil {
-            XCTFail(
-                "\(variant.name): render never settled within \(snapshotMaxSettlePasses) passes — something is animating or clock-driven",
-                file: file,
-                line: line
-            )
-        }
-    }
 }

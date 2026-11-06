@@ -16,7 +16,7 @@ Text inputs (with the UIKit text bridge and `.imFocused`) and the flat row widge
 - Row widgets: `Sources/Inputs/DatePicker.swift` (`IMRowDatePickerStyle`, the private pill types), `Toggle.swift` (`IMRowToggleStyle`), `ColorPicker.swift` (`IMColorPicker`), `Slider.swift` (`IMSlider`, `IMSliderDecoration`, `IMSliderDecorationView`), `Stepper.swift` (`IMStepper`)
 - Shared row plumbing: `Sources/Internal/PickerRow.swift`, `imPickerRow()`, `imPickerRowLabel()`, `IMPickerRowStack`, `IMPickerRowControlPlacement`
 - Row recipe: `.imRowPadding()` in `Sources/Layout/Card.swift`; 44 pt hit area: `.imMinimumHitArea()` in `Sources/Internal/HitArea.swift`
-- Tests (`Tests/iOSMtrlsTests/`): `Unit/FocusTests.swift`, `Unit/AccessibilityTests.swift`, `Unit/RowPaddingTests.swift`, `Snapshots/ControlsSnapshotTests.swift`, `Snapshots/AdaptiveLayoutSnapshotTests.swift`
+- Tests (`Tests/iOSMtrlsTests/`): `Unit/FocusTests.swift`, `Unit/AccessibilityTests.swift`, `Unit/RowPaddingTests.swift`
 - Catalog pages: `Demo/Sources/Catalog/Pages/Inputs/`
 
 ## Text inputs
