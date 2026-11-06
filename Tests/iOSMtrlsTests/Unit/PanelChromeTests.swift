@@ -7,7 +7,7 @@ import XCTest
 /// `.imPanelChrome` hosts its title bar above the destination's scroll view:
 /// content starts exactly one bar height below the status bar's safe area, with
 /// or without a trailing accessory. (The soft scroll edge itself is drawn by the
-/// system and checked on the simulator; the snapshot renderer doesn't draw it.)
+/// system and checked on the simulator; the off-screen window doesn't draw it.)
 @MainActor
 final class PanelChromeTests: XCTestCase {
     func testPanelContentStartsBelowItsBar() {

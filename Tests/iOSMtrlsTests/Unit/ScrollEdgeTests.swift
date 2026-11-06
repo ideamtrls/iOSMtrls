@@ -6,7 +6,7 @@ import XCTest
 
 /// `.imStatusBarEdge()` costs no layout: its bar has no height, so scrolled
 /// content starts where it would without it. (The soft edge itself is drawn
-/// by the system and checked on the simulator; the snapshot renderer doesn't
+/// by the system and checked on the simulator; the off-screen window doesn't
 /// draw it.)
 @MainActor
 final class ScrollEdgeTests: XCTestCase {
@@ -18,7 +18,7 @@ final class ScrollEdgeTests: XCTestCase {
     }
 
     /// The top of a scroll view's content, in window points, laid out in the
-    /// snapshot harness's off-screen window (iPhone 17 Pro safe area).
+    /// swift-snapshot-testing's off-screen window (iPhone 17 Pro safe area).
     private func contentTop(statusBarEdge: Bool) -> CGFloat {
         let recorder = GeometryRecorder()
         let scroll = ScrollView {

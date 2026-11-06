@@ -841,7 +841,7 @@ final class AccessibilityTests: XCTestCase {
         accessibilityElements(in: hosted(view))
     }
 
-    /// Hosts `view` and renders it once in the snapshot harness's off-screen
+    /// Hosts `view` and renders it once in swift-snapshot-testing's off-screen
     /// window — the tests run hostless, and the text fields' UIKit bridge
     /// needs a window. The host stays live, so a test can act on it and read
     /// its elements again.
@@ -853,7 +853,7 @@ final class AccessibilityTests: XCTestCase {
         return host
     }
 
-    /// Renders `host` once in the snapshot harness's off-screen window.
+    /// Renders `host` once in swift-snapshot-testing's off-screen window.
     private func render(_ host: UIViewController) {
         let rendered = expectation(description: "rendered")
         Snapshotting<UIViewController, UIImage>

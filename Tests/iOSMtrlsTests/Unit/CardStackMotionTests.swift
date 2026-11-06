@@ -92,7 +92,7 @@ private struct StackView: View {
 }
 
 /// A bound stack in the window swift-snapshot-testing lays a view out in
-/// (the same harness `FocusTests` uses), with real-time run-loop pumping so
+/// (the same window `FocusTests` uses), with real-time run-loop pumping so
 /// its animations and their completions play out.
 @MainActor
 private final class HostedStack {
@@ -119,7 +119,7 @@ private final class HostedStack {
             .snapshot(host)
             .run { _ in rendered.fulfill() }
         _ = XCTWaiter.wait(for: [rendered], timeout: 10)
-        let window = try XCTUnwrap(host.window, "the snapshot harness never put the stack in a window")
+        let window = try XCTUnwrap(host.window, "the off-screen window never took the stack")
         window.rootViewController = host
         host.view.layoutIfNeeded()
         run(0.4)

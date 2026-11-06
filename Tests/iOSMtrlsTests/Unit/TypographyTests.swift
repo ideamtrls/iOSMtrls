@@ -79,7 +79,7 @@ final class TypographyTests: XCTestCase {
 
     // MARK: Helpers
 
-    /// Lays `view` out offscreen at the snapshot device width and returns its
+    /// Lays `view` out offscreen at the iPhone 17 Pro width and returns its
     /// size.
     private func size<V: View>(of view: V) -> CGSize {
         let recorder = GeometryRecorder()

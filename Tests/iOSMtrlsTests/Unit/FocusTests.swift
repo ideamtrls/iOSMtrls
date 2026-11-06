@@ -188,7 +188,7 @@ private struct FormView: View {
 /// `FormView` hosted in a window that stays up for the whole test. The tests
 /// run hostless — there's no `UIWindowScene` for `UIWindow(windowScene:)`,
 /// and `UIWindow()` is deprecated — so, like `RowPaddingTests`, the window is
-/// the off-screen one swift-snapshot-testing lays a view out in. The harness
+/// the off-screen one swift-snapshot-testing lays a view out in. The library
 /// takes the view out of it after rendering, so the host keeps hold of the
 /// window and goes back in as its root: the `UITextField`s stay in a window
 /// and can take first responder.
@@ -209,7 +209,7 @@ private final class HostedForm {
             .run { _ in rendered.fulfill() }
         _ = XCTWaiter.wait(for: [rendered], timeout: 10)
 
-        let window = try XCTUnwrap(host.window, "the snapshot harness never put the form in a window")
+        let window = try XCTUnwrap(host.window, "the off-screen window never took the form")
         self.window = window
         window.rootViewController = host
         host.view.layoutIfNeeded()
