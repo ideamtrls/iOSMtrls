@@ -122,7 +122,6 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imArtPanelChrome(title:subtitle:isScrolled:)``
 - ``IMToolbar``
 - ``IMToolbarButton``
-- ``IMToolbarButtonSize``
 - ``IMTabs``
 - ``IMTab``
 - ``IMTabsBuilder``

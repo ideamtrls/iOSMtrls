@@ -74,15 +74,12 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
 /// Round surface-chip button for `IMToolbar` (and panel chrome) action slots.
 /// A circle filled with `IMTheme.Surface.primary` and lifted by
 /// `.imElevation(.low)`, with a dark-mode `selectionRing` hairline so the chip
-/// reads against the near-black page. Same visual recipe at both sizes:
-/// `.regular` is the 36×36 toolbar chip; `.prominent` is a 60pt circle with a
-/// proportionally larger glyph for a hero action (e.g. a media play/pause).
+/// reads against the near-black page: a 36×36 chip with an 18 pt glyph.
 /// One implementation, used by both the toolbar and the panel's back button so
 /// circle-chip affordances stay identical across the system.
 ///
-/// Both sizes take taps across at least 44 × 44 pt (the HIG minimum): the
-/// 36 pt `.regular` chip extends its hit area past the circle without changing
-/// layout. The chip doesn't grow with text size, so at accessibility sizes a
+/// The chip takes taps across at least 44 × 44 pt (the HIG minimum),
+/// extending its hit area past the circle without changing layout. The chip doesn't grow with text size, so at accessibility sizes a
 /// long press shows the glyph and `accessibilityLabel` in the Large Content
 /// Viewer.
 ///
@@ -95,7 +92,6 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
 /// because the surrounding `.imCard()` already supplies those.
 public struct IMToolbarButton: View {
     public let systemImage: String
-    public let size: IMToolbarButtonSize
     public let role: ButtonRole?
     public let accessibilityLabel: String
     public let action: () -> Void
@@ -108,13 +104,11 @@ public struct IMToolbarButton: View {
     /// environment via `.disabled(_:)`, exactly like `Button`.
     public init(
         systemImage: String,
-        size: IMToolbarButtonSize = .regular,
         role: ButtonRole? = nil,
         accessibilityLabel: String,
         action: @escaping () -> Void
     ) {
         self.systemImage = systemImage
-        self.size = size
         self.role = role
         self.accessibilityLabel = accessibilityLabel
         self.action = action
@@ -123,15 +117,15 @@ public struct IMToolbarButton: View {
     public var body: some View {
         Button(role: role, action: action) {
             Image(systemName: systemImage)
-                .font(.system(size: size.iconSize, weight: .semibold))
+                .font(.system(size: IMToolbarChipMetrics.iconSize, weight: .semibold))
                 .foregroundStyle(glyphColor)
-                .frame(width: size.diameter, height: size.diameter)
+                .frame(width: IMToolbarChipMetrics.size, height: IMToolbarChipMetrics.size)
                 // Surface fill casting the two-layer `.imElevation(.low)`
                 // shadow, plus a dark-mode-only `selectionRing` hairline so the
                 // chip registers against the near-black page.
                 .imElevatedSurface(Circle())
-                // Takes taps across at least 44 × 44 pt, so the 36 pt
-                // `.regular` chip still meets the HIG minimum.
+                // Takes taps across at least 44 × 44 pt, so the 36 pt chip
+                // still meets the HIG minimum.
                 .imMinimumHitArea()
         }
         .buttonStyle(.plain)
@@ -162,36 +156,9 @@ extension EnvironmentValues {
     @Entry var imChipColorScheme: ColorScheme? = nil
 }
 
-/// Size axis for `IMToolbarButton`. `regular` is the standard toolbar chip;
-/// `prominent` is a hero-sized circle (e.g. a media transport play/pause).
-/// Both share the same surface-fill + hairline + `.imElevation(.low)` recipe —
-/// only the diameter and glyph scale change.
-public enum IMToolbarButtonSize: Sendable {
-    /// 36pt chip, 18pt glyph — the default toolbar/panel affordance.
-    case regular
-    /// 60pt circle, 30pt glyph — a hero action such as a media play/pause.
-    case prominent
-
-    /// Circle diameter for the size.
-    var diameter: CGFloat {
-        switch self {
-        case .regular:   return IMToolbarChipMetrics.size
-        case .prominent: return 60
-        }
-    }
-
-    /// Glyph point size, proportioned to the diameter.
-    var iconSize: CGFloat {
-        switch self {
-        case .regular:   return IMToolbarChipMetrics.iconSize
-        case .prominent: return 30
-        }
-    }
-}
-
 // MARK: - Chip metrics
 
-/// Round-chip geometry shared by the `.regular` `IMToolbarButton` and
+/// Round-chip geometry shared by `IMToolbarButton` and
 /// `IMPanelTitleBar`'s trailing accessory slot, so circle-chip affordances stay
 /// identical across the system.
 enum IMToolbarChipMetrics {
@@ -301,17 +268,17 @@ struct ToolbarPreviewContent: View {
                 IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back") {}
             })
 
-            // Disabled chip + prominent hero button (media transport play).
-            HStack(spacing: IMTheme.Spacing.xl) {
+            // Disabled chip beside a destructive one.
+            HStack(spacing: IMTheme.Spacing.sm) {
                 IMToolbarButton(
                     systemImage: "square.and.pencil",
                     accessibilityLabel: "Compose unavailable"
                 ) {}
                 .disabled(true)
                 IMToolbarButton(
-                    systemImage: "play.fill",
-                    size: .prominent,
-                    accessibilityLabel: "Play"
+                    systemImage: "trash",
+                    role: .destructive,
+                    accessibilityLabel: "Delete"
                 ) {}
             }
         }
