@@ -27,7 +27,7 @@ struct SocialAlertsView: View {
                             SocialAlertRow(notification: notification, model: model)
                         }
                     }
-                    .imCard(padding: EdgeInsets())
+                    .socialCard(padding: EdgeInsets())
                     .padding(.horizontal, IMTheme.Spacing.lg)
                 }
             }

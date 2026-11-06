@@ -8,6 +8,7 @@ struct SocialProfileView: View {
     let userID: String
     let model: SocialModel
     @State private var tab: Tab = .posts
+    @Environment(\.colorScheme) private var colorScheme
 
     private enum Tab: Hashable { case posts, about }
 
@@ -17,7 +18,7 @@ struct SocialProfileView: View {
         ScrollView {
             VStack(spacing: IMTheme.Spacing.md) {
                 header
-                IMTabs(selection: $tab) {
+                IMTabs(selection: $tab, fill: socialFill(colorScheme)) {
                     IMTab(id: .posts, label: "Posts") { postsTab }
                     IMTab(id: .about, label: "About") { aboutTab }
                 }
@@ -63,7 +64,7 @@ struct SocialProfileView: View {
         }
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity)
-        .imCard()
+        .socialCard()
         .padding(.horizontal, IMTheme.Spacing.lg)
     }
 
@@ -114,7 +115,7 @@ struct SocialProfileView: View {
                         }
                     }
                 }
-                .imCard()
+                .socialCard()
             }
         }
         .padding(.top, IMTheme.Spacing.md)
@@ -127,7 +128,7 @@ struct SocialProfileView: View {
             LabeledContent("Website", value: user.website)
         }
         .labeledContentStyle(.imRow)
-        .imCard()
+        .socialCard()
         .padding(.top, IMTheme.Spacing.md)
     }
 }

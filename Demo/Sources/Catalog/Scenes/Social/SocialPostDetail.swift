@@ -74,7 +74,7 @@ struct SocialPostDetailView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(IMTheme.Spacing.lg)
-        .imCard()
+        .socialCard()
         .padding(.horizontal, IMTheme.Spacing.lg)
     }
 
@@ -92,7 +92,7 @@ struct SocialPostDetailView: View {
                     replyRow(reply)
                 }
             }
-            .imCard(padding: EdgeInsets())
+            .socialCard(padding: EdgeInsets())
             .padding(.horizontal, IMTheme.Spacing.lg)
         }
     }

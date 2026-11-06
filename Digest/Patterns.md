@@ -15,7 +15,7 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 
 - **Color lives at the row level.** Each row has its own picture behind it, and that picture scrolls with the row. Nothing behind the page swaps as you scroll.
 - **Colors blur into each other.** There is never a visible line between two rows' colors, so the pictures are laid out as one layer and blurred together.
-- **Solid or frosted cards are each app's choice**, not part of the pattern. Music's are frosted (`fill: .frosted`), with frosted buttons to match; Social's are solid.
+- **Solid or frosted cards are each app's choice**, not part of the pattern. Music's are frosted (`fill: .frosted`), with frosted buttons to match; Social's are solid in light mode and frosted in dark mode, where glass over its slate backdrop reads better than black cards.
 - **Crucial controls are always solid, so they are always obvious:** the + button, navigation buttons like Back, remote tiles, and a press-and-hold preview, over any backdrop in any app.
 - **Everything else on a page is one or the other.** An app picks solid or frosted for its cards, tabs and page buttons, and doesn't mix them.
 - **Empty states sit on the page's own background**, never on a card: the icon, title, description and actions lie on the raw app background (the page color or the app's backdrop), and only their buttons float.
@@ -60,7 +60,7 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 ## Where the scenes stand
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
-- **Social** follows the remote and uses one branded backdrop, `SocialBackdrop`, with everything on it solid: cards, the Profile's `IMTabs` strip, and page buttons.
+- **Social** follows the remote and uses one branded backdrop, `SocialBackdrop`. Its cards and the Profile's `IMTabs` are solid in light mode and frosted in dark mode (`socialFill`), and its sheets follow (frosted in dark); the Follow button, the + and Back stay solid.
 - **Shop** uses one branded backdrop, roasted coffee beans, with frosted cards. It is lighter in light mode and darker in dark mode.
 - **Photos** uses one backdrop at a time with frosted cards: the most recent photo behind the Library and Albums, and an album's first photo behind that album. Its backdrop is lighter in light mode and darker in dark mode.
 - **Calendar** uses one backdrop at a time with frosted cards: the displayed month's weather picture behind the month view, and the current month's behind the Years view. Its backdrop is lighter in light mode and darker in dark mode.
