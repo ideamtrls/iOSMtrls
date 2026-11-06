@@ -8,38 +8,31 @@ struct RadiusPage: View {
         title: "Radius",
         summary: "Three corner radii: sm, md, and lg",
         systemImage: "square.on.square.squareshape.controlhandles",
-        keywords: ["IMTheme.Radius", "IMTokens.Radius", "corner radius", "RoundedRectangle", "continuous", "sm", "md", "lg"],
-        related: ["spacing", "theming", "elevation", "card"]
+        keywords: ["IMTheme.Radius", "IMTokens.Radius", "corner radius", "RoundedRectangle", "continuous", "sm", "md", "lg"]
     ) { RadiusPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             HStack(alignment: .top, spacing: IMTheme.Spacing.xl) {
                 FoundationsRadiusChip(name: "lg", value: IMTheme.Radius.lg)
                 FoundationsRadiusChip(name: "md", value: IMTheme.Radius.md)
                 FoundationsRadiusChip(name: "sm", value: IMTheme.Radius.sm)
             }
-        } examples: {
-            ExampleGroup("Sizes") {
-                Example("Large: cards and panels") {
-                    Text("Card")
-                        .frame(maxWidth: .infinity, minHeight: 72)
-                        .background(
-                            IMTheme.Surface.primary,
-                            in: RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
-                        )
-                }
-                Example("Medium: inputs and rows") {
-                    Text("Row")
-                        .imRowPadding()
-                        .background(
-                            IMTheme.Surface.primary,
-                            in: RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
-                        )
-                }
-                Example("Small: chips and badges") {
+        } loaded: {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                HStack(alignment: .firstTextBaseline) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Weekend Trip")
+                            .font(.headline)
+                            .foregroundStyle(IMTheme.Text.primary)
+                        Text("Lisbon · 3 nights")
+                            .font(.subheadline)
+                            .foregroundStyle(IMTheme.Text.secondary)
+                    }
+                    Spacer(minLength: IMTheme.Spacing.sm)
                     Text("Draft")
                         .font(.caption.weight(.semibold))
+                        .foregroundStyle(IMTheme.Text.primary)
                         .padding(.horizontal, IMTheme.Spacing.md)
                         .padding(.vertical, IMTheme.Spacing.xs)
                         .background(
@@ -47,46 +40,18 @@ struct RadiusPage: View {
                             in: RoundedRectangle(cornerRadius: IMTheme.Radius.sm, style: .continuous)
                         )
                 }
+                Label("Check-in Friday, 3 PM", systemImage: "calendar")
+                    .font(.subheadline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                    .imRowPadding()
+                    .background(
+                        IMTheme.neutralFill,
+                        in: RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
+                    )
             }
-
-            ExampleGroup("Overrides") {
-                Example("Squarer corners") {
-                    SquarerCards()
-                }
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imCard(padding: .imBlock)
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("IMTheme.Radius.lg", type: "CGFloat", default: "16", "Large floating surfaces: cards, panels, sheets."),
-        .init("IMTheme.Radius.md", type: "CGFloat", default: "12", "Medium affordances: toggles and segmented controls."),
-        .init("IMTheme.Radius.sm", type: "CGFloat", default: "8", "Small affordances: chips, badges, compact buttons."),
-        .init("tokens.radius", type: "IMTokens.Radius", default: "IMTokens.standard.radius", "The overridable copy read by components. Re-tune with `.imTokens { $0.radius.lg = 10 }`."),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Corner radius isn't announced."),
-        .dynamicType("Radii are fixed in points, so a tall, large-text row keeps the same corner."),
-        .reduceMotion("No motion."),
-    ]
-}
-
-private struct CornerCard: View {
-    @Environment(\.imTokens) private var tokens
-
-    var body: some View {
-        Text("Card")
-            .frame(maxWidth: .infinity, minHeight: 72)
-            .background(
-                IMTheme.Surface.primary,
-                in: RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous)
-            )
-    }
-}
-
-private struct SquarerCards: View {
-    var body: some View {
-        CornerCard()
-            .imTokens { $0.radius.lg = 4 }
-    }
 }

@@ -8,175 +8,71 @@ struct SectionPage: View {
         title: "Section",
         summary: "A titled group: header, card or flat block, footer",
         systemImage: "rectangle.grid.1x2",
-        keywords: ["IMSection", "group", "header", "footer", "card", "flat", "rows", "inset", "settings"],
-        related: ["card", "sectionHeader", "listRow", "disclosure"]
+        keywords: ["IMSection", "group", "header", "footer", "card", "flat", "rows", "inset", "settings"]
     ) { SectionPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             IMSection("Account", footer: "Changes take effect at next sign-in.", style: .flat) {
                 AccountFields()
             }
             .padding(.vertical, IMTheme.Spacing.md)
             .background(IMTheme.Surface.primary)
-        } card: {
-            IMSection("Account", footer: "Changes take effect at next sign-in.", inset: false) {
-                AccountFields()
-            }
-        } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair("Notifications") {
-                    FlatNotifications()
-                } card: {
-                    CardNotifications()
-                }
-                ExamplePair("About") {
-                    FlatAbout()
-                } card: {
-                    CardAbout()
-                }
-            }
-
-            ExampleGroup("Content") {
-                Example("Rows") {
-                    IMSection("Notifications", footer: "Email digest sends one summary a day.", style: .rows) {
-                        Toggle("Push alerts", isOn: .constant(true))
-                        Toggle("Email digest", isOn: .constant(false))
-                    }
-                    .toggleStyle(.imRow)
-                }
-                Example("With a footer") {
-                    IMSection("Privacy", footer: "Analytics never include project names.", style: .rows) {
-                        Toggle("Share usage data", isOn: .constant(false))
-                            .toggleStyle(.imRow)
-                    }
-                }
-                Example("Flat card") {
-                    IMSection("Calendar", elevation: .none) {
-                        Text("No shadow; the fill still lifts it off the page")
-                            .foregroundStyle(IMTheme.Text.primary)
-                    }
-                }
-                Example("Without screen-edge inset") {
-                    IMSection("Storage", inset: false) {
-                        Text("2.4 GB of 5 GB used")
-                            .foregroundStyle(IMTheme.Text.primary)
-                    }
-                }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Rows with dividers") {
-                    IMSection("Team", style: .rows) {
-                        Text("Ada Lovelace")
-                            .imRowPadding()
-                        IMDivider(inset: IMTheme.Spacing.lg)
-                        Text("Grace Hopper")
-                            .imRowPadding()
-                    }
-                }
-            }
+        } loaded: {
+            WorkspaceSettings()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "title", type: "String",
-            "Header text, drawn by `IMSectionHeader` above the content. Unlabeled."
-        ),
-        .init(
-            "footer", type: "String?", default: "nil",
-            "Secondary caption in `.footnote` below the content block."
-        ),
-        .init(
-            "style", type: "IMSection.Style", default: ".card",
-            "`.card` wraps block content in `.imCard(padding:)` with the block inset. `.flat` puts it on a full-bleed `IMTheme.Surface.primary` fill with no corners or shadow, like a list row. `.rows` stacks rows bare in a bare `.imCard()` that adds no padding, since each row brings the row recipe."
-        ),
-        .init(
-            "elevation", type: "IMElevation", default: ".low",
-            "The card's shadow for `.card` and `.rows`, passed to `.imCard(elevation:)`. `.none` draws a flat card (fill and radius kept; dark mode keeps its hairline). The `.flat` style ignores it."
-        ),
-        .init(
-            "fill", type: "IMSurfaceFill", default: ".solid",
-            "Whether the card of `.card` and `.rows` is solid or frosted, passed to `.imCard(fill:)`. Use `.frosted` over a picture. The `.flat` style ignores it."
-        ),
-        .init(
-            "inset", type: "Bool", default: "true",
-            "Pads the header, footer, and card by `spacing.lg` horizontally. `false` removes it for hosts that are already inset. A flat block stays full-bleed either way."
-        ),
-        .init(
-            "content", type: "some View",
-            "The block's content, built once at init. Stored as `content`."
-        ),
-        .init(
-            ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "Re-tunes header spacing, the horizontal inset, the block inset, and card radius."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The header is a plain text element; the footer reads after the content. The section itself adds no container trait."),
-        .dynamicType("Header, footer, and content all scale with text size; the block grows to fit and nothing is clipped."),
-        .reduceMotion("No motion."),
-    ]
 }
 
-private struct FlatNotifications: View {
-    var body: some View {
-        IMSection("Notifications", style: .flat) {
-            Toggle("Email digest", isOn: .constant(true))
-                .toggleStyle(.imRow)
-        }
-        .padding(.vertical, IMTheme.Spacing.md)
-        .background(IMTheme.Surface.primary)
-    }
-}
+private struct WorkspaceSettings: View {
+    @State private var pushAlerts = true
+    @State private var emailDigest = false
 
-private struct CardNotifications: View {
     var body: some View {
-        IMSection("Notifications", style: .rows, inset: false) {
-            Toggle("Email digest", isOn: .constant(true))
-                .toggleStyle(.imRow)
+        VStack(spacing: IMTheme.Spacing.xl) {
+            IMSection("Notifications", footer: "Email digest sends one summary a day.", style: .rows, inset: false) {
+                Toggle("Push alerts", isOn: $pushAlerts)
+                IMDivider(inset: IMTheme.Spacing.lg)
+                Toggle("Email digest", isOn: $emailDigest)
+            }
+            .toggleStyle(.imRow)
+
+            IMSection("Team", style: .rows, inset: false) {
+                TeamMember(name: "Ada Lovelace", role: "Owner")
+                IMDivider(inset: IMTheme.Spacing.lg)
+                TeamMember(name: "Grace Hopper", role: "Editor")
+            }
+
+            IMSection("About", elevation: .none, inset: false) {
+                Text("Atlas keeps every project, task, and deadline in one place so nothing slips between meetings.")
+                    .font(.body)
+                    .foregroundStyle(IMTheme.Text.primary)
+            }
         }
     }
 }
 
-private struct FlatAbout: View {
+private struct TeamMember: View {
+    let name: String
+    let role: String
+
     var body: some View {
-        IMSection("About", style: .flat) {
-            Text("Atlas keeps every project, task, and deadline in one place so nothing slips between meetings.")
-                .font(.body)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(name)
+                .font(.headline)
                 .foregroundStyle(IMTheme.Text.primary)
+            Text(role)
+                .font(.caption)
+                .foregroundStyle(IMTheme.Text.secondary)
         }
-        .padding(.vertical, IMTheme.Spacing.md)
-        .background(IMTheme.Surface.primary)
+        .imRowPadding()
     }
 }
 
-private struct CardAbout: View {
-    var body: some View {
-        IMSection("About", inset: false) {
-            Text("Atlas keeps every project, task, and deadline in one place so nothing slips between meetings.")
-                .font(.body)
-                .foregroundStyle(IMTheme.Text.primary)
-        }
-    }
-}
-
-/// The display name as a block, or as a row (`isRow`, padded by the row
-/// recipe) for the `.rows` style.
+/// The display name as a block.
 private struct AccountFields: View {
-    var isRow = false
-
     var body: some View {
-        if isRow {
-            fields.imRowPadding()
-        } else {
-            fields
-        }
-    }
-
-    private var fields: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
             Text("Display name")
                 .font(.footnote)

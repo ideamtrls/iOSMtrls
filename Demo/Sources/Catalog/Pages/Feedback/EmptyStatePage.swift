@@ -8,196 +8,36 @@ struct EmptyStatePage: View {
         title: "Empty State",
         summary: "Icon, title, and optional action for no content",
         systemImage: "tray",
-        keywords: ["IMEmptyState", "IMEmptyStateAction", "ContentUnavailableView", "no results", "blank slate", "placeholder", "zero state"],
-        related: ["skeleton", "progress", "banner", "listRow"]
+        keywords: ["IMEmptyState", "IMEmptyStateAction", "ContentUnavailableView", "no results", "blank slate", "placeholder", "zero state"]
     ) { EmptyStatePage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewEmptyState()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.imBlock)
                 .background(IMTheme.Surface.primary)
-        } card: {
-            PreviewEmptyState()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .imCard(padding: .imBlock)
-        } examples: {
-            ExampleGroup("Variants") {
-                ExamplePair("Title only") {
-                    IMEmptyState("No Favorites", systemImage: "heart")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.imBlock)
-                        .background(IMTheme.Surface.primary)
-                } card: {
-                    IMEmptyState("No Favorites", systemImage: "heart")
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .imCard(padding: .imBlock)
-                }
-                ExamplePair("With a description") {
-                    IMEmptyState(
-                        "No Results",
-                        systemImage: "magnifyingglass",
-                        description: "Try a different search term."
-                    )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    IMEmptyState(
-                        "No Results",
-                        systemImage: "magnifyingglass",
-                        description: "Try a different search term."
-                    )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                ExamplePair("With an action") {
-                    IMEmptyState(
-                        "No Albums",
-                        systemImage: "photo.on.rectangle",
-                        description: "Create an album to organize your photos.",
-                        action: .init(title: "New Album", systemImage: "plus", action: createAlbum)
-                    )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    IMEmptyState(
-                        "No Albums",
-                        systemImage: "photo.on.rectangle",
-                        description: "Create an album to organize your photos.",
-                        action: .init(title: "New Album", systemImage: "plus", action: createAlbum)
-                    )
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                ExamplePair("With several actions") {
-                    IMEmptyState(
-                        "No Contacts",
-                        systemImage: "person.2",
-                        description: "Add people to start a conversation."
-                    ) {
-                        Button("Add Contact", action: addContact)
-                            .buttonStyle(.imPrimary)
-                        Button("Import from Mail", action: importContacts)
-                            .buttonStyle(.imGhost)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    IMEmptyState(
-                        "No Contacts",
-                        systemImage: "person.2",
-                        description: "Add people to start a conversation."
-                    ) {
-                        Button("Add Contact", action: addContact)
-                            .buttonStyle(.imPrimary)
-                        Button("Import from Mail", action: importContacts)
-                            .buttonStyle(.imGhost)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
+        } loaded: {
+            IMEmptyState(
+                "No Contacts",
+                systemImage: "person.2",
+                description: "Add people to start a conversation."
+            ) {
+                Button("Add Contact", action: addContact)
+                    .buttonStyle(.imPrimary)
+                Button("Import from Mail", action: importContacts)
+                    .buttonStyle(.imGhost)
             }
-
-            ExampleGroup("Composition") {
-                ExamplePair("Replacing a list") {
-                    FlatReminderList()
-                } card: {
-                    CardReminderList()
-                }
-            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imCard(padding: .imBlock)
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("title", type: "String", "Headline shown under the icon. Passed unlabeled, like `ContentUnavailableView`."),
-        .init("systemImage", type: "String", "SF Symbol rendered large above the title."),
-        .init(
-            "description", type: "String?", default: "nil",
-            "Optional supporting copy below the title."
-        ),
-        .init(
-            "action", type: "IMEmptyState.Action",
-            "One call-to-action, rendered as an `.imPrimary` button. Built with `.init(title:systemImage:action:)`; the closure runs on the main actor."
-        ),
-        .init(
-            "systemImage (action)", type: "String?", default: "nil",
-            "Optional SF Symbol before the action's title."
-        ),
-        .init(
-            "actions", type: "@ViewBuilder () -> some View",
-            "Your own buttons, laid out by `ContentUnavailableView`. Styles are not forced: choose `.imPrimary`, `.imGhost`, and so on yourself."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Built on `ContentUnavailableView`, so VoiceOver reads the title, then the description, then the action buttons in order."),
-        .dynamicType("The icon, title, and description scale with text size and wrap, as `ContentUnavailableView` does. The action button keeps its label on one line."),
-        .reduceMotion("No motion."),
-    ]
 }
 
 private func compose() {}
-private func createAlbum() {}
 private func addContact() {}
 private func importContacts() {}
-
-private struct FlatReminderList: View {
-    @State private var reminders: [String] = []
-
-    var body: some View {
-        VStack(spacing: 0) {
-            if reminders.isEmpty {
-                IMEmptyState(
-                    "All Done",
-                    systemImage: "checkmark.circle",
-                    description: "You have no reminders left.",
-                    action: .init(title: "Add Reminder") {
-                        reminders = ["Water the plants", "Call the dentist"]
-                    }
-                )
-            } else {
-                ForEach(reminders, id: \.self) { reminder in
-                    IMListRow(title: reminder)
-                }
-                Button("Clear All") { reminders = [] }
-                    .buttonStyle(.imGhost)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardReminderList: View {
-    @State private var reminders: [String] = []
-
-    var body: some View {
-        VStack(spacing: 0) {
-            if reminders.isEmpty {
-                IMEmptyState(
-                    "All Done",
-                    systemImage: "checkmark.circle",
-                    description: "You have no reminders left.",
-                    action: .init(title: "Add Reminder") {
-                        reminders = ["Water the plants", "Call the dentist"]
-                    }
-                )
-            } else {
-                ForEach(reminders, id: \.self) { reminder in
-                    IMListRow(title: reminder)
-                }
-                Button("Clear All") { reminders = [] }
-                    .buttonStyle(.imGhost)
-            }
-        }
-        .frame(maxWidth: .infinity)
-        .imCard()
-    }
-}
 
 private struct PreviewEmptyState: View {
     var body: some View {

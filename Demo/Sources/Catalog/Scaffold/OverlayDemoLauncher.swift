@@ -5,13 +5,15 @@ import iOSMtrls
 /// `.imLoadingOverlay`, `.imSheet`, `.imAlert`, `.imActionsOverlay`).
 ///
 /// Those overlays cover the screen only when they sit on a scene-root view,
-/// and an example sits inside a scrolling page. So an overlay example is a
+/// and a page's demos sit inside a scrolling page. So an overlay demo is a
 /// small "screen" view whose root carries the real modifier, and this launcher presents it
 /// full-screen, the way an app's scene root hosts it:
 ///
 /// ```swift
-/// Example("Success") {
-///     OverlayDemoLauncher { SaveChangesScreen() }
+/// ComponentPage(Self.entry, …) {
+///     OverlayDemoLauncher("Open Banner Demo") { SaveChangesScreen() }
+/// } loaded: {
+///     OverlayDemoLauncher("Open Inbox Demo") { InboxScreen() }
 /// }
 /// …
 /// private struct SaveChangesScreen: View {
@@ -32,8 +34,8 @@ import iOSMtrls
 /// uses — so it never sits on top of the overlay being shown. Each
 /// presentation starts the screen with fresh state.
 ///
-/// `-catalogPresent <example title>` (or `preview`) opens the
-/// matching launcher's screen on launch.
+/// `-catalogPresent preview` (or `loaded`) opens the matching launcher's
+/// screen on launch.
 struct OverlayDemoLauncher<Screen: View>: View {
     private let title: String
     private let screen: Screen
@@ -69,8 +71,8 @@ struct OverlayDemoLauncher<Screen: View>: View {
 
 extension View {
     /// Debug hook for screenshots: sets `isPresented` to `true` shortly after
-    /// this view appears when `-catalogPresent` names its example (or its
-    /// section — `preview`). At most one demo per launch.
+    /// this view appears when `-catalogPresent` names its section (`preview`
+    /// or `loaded`). At most one demo per launch.
     ///
     /// For catalog-owned demo views (`OverlayDemoLauncher`, a page's preview
     /// scene).

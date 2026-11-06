@@ -8,80 +8,69 @@ struct ElevationPage: View {
         title: "Elevation",
         summary: "Two-layer shadows cast by a shape",
         systemImage: "square.3.layers.3d",
-        keywords: ["imElevation", "IMElevation", "shadow", "drop shadow", "low", "medium", "none", "text", "two-layer"],
-        related: ["hairline", "color", "card", "sheet", "pageHeader"]
+        keywords: ["imElevation", "IMElevation", "shadow", "drop shadow", "low", "medium", "none", "text", "two-layer"]
     ) { ElevationPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             HStack(spacing: IMTheme.Spacing.xl) {
                 FoundationsElevationChip(name: ".medium", level: .medium)
                 FoundationsElevationChip(name: ".low", level: .low)
                 FoundationsElevationChip(name: ".none", level: .none)
             }
-        } examples: {
-            ExampleGroup("Levels") {
-                Example("Medium: sheets and prominent overlays") {
-                    RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
-                        .fill(IMTheme.Surface.primary)
-                        .frame(width: 140, height: 72)
-                        .imElevation(.medium)
+        } loaded: {
+            VStack(spacing: IMTheme.Spacing.lg) {
+                HStack(spacing: IMTheme.Spacing.md) {
+                    AlbumTile(title: "Morning Light", artist: "Iris Vale")
+                    AlbumTile(title: "Harbor Walk", artist: "The Quays")
                 }
-                Example("Low: cards and buttons") {
-                    RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
-                        .fill(IMTheme.Surface.primary)
-                        .frame(width: 140, height: 72)
-                        .imElevation(.low)
-                }
-                Example("None: dense grids") {
-                    RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
-                        .fill(IMTheme.Surface.primary)
-                        .frame(width: 140, height: 72)
-                        .imElevation(.none)
-                }
-            }
 
-            ExampleGroup("Applying") {
-                Example("Cast by a background shape") {
-                    Text("Album")
-                        .padding(IMTheme.Spacing.lg)
-                        .background {
-                            RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
-                                .fill(IMTheme.Surface.primary)
-                                .imElevation(.low)
-                        }
-                }
-                Example("Card elevation") {
-                    Text("Now Playing")
-                        .frame(maxWidth: .infinity)
-                        .imCard(padding: .imBlock, elevation: .medium)
-                }
-                Example("Text legibility") {
-                    Text("Floating label")
-                        .font(.title3.weight(.bold))
+                HStack(spacing: IMTheme.Spacing.md) {
+                    Image(systemName: "music.note")
+                        .font(.title3)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                        .frame(width: 28)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Night Market")
+                            .font(.headline)
+                            .foregroundStyle(IMTheme.Text.primary)
+                        Text("Now playing")
+                            .font(.caption)
+                            .foregroundStyle(IMTheme.Text.secondary)
+                    }
+                    Spacer(minLength: IMTheme.Spacing.sm)
+                    Image(systemName: "pause.fill")
+                        .font(.title3)
                         .foregroundStyle(IMTheme.Text.primary)
-                        .imElevation(.text)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
                 }
+                .imRowPadding()
+                .imCard(elevation: .medium)
             }
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(".imElevation(_:)", type: "IMElevation", "Applies the level's two stacked shadows (near and far) to whatever it modifies. Apply it to a filled shape, not to content with text inside, so glyphs don't each cast a shadow."),
-        .init("IMElevation.medium", type: "case", "Deeper lift for sheets and prominent overlays."),
-        .init("IMElevation.low", type: "case", "Default for cards, filled buttons, and action grid buttons."),
-        .init("IMElevation.none", type: "case", "Zero shadows. Keeps view identity stable when toggling elevation."),
-        .init("IMElevation.text", type: "case", "Tight, light shadow for floating labels over blur or busy backdrops. Used by the page and section headers."),
-        .init("IMTheme.Shadow.near / .far", type: "Color", "The two layer colors. Adaptive: stronger in dark mode, where a black shadow must register on the near-black page. Locked, not overridable."),
-        .init(".imCard(elevation:)", type: "IMElevation", default: ".low", "Card parameter that picks the level the card casts."),
-    ]
+}
 
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Shadows aren't announced."),
-        .dynamicType("Not affected."),
-        .contrast("Shadows are depth cues, not boundaries. In dark mode an elevated card also gets a hairline so a black card still separates from the page."),
-        .reduceMotion("No motion."),
-    ]
+/// A tile whose low shadow is cast by its background shape, not its text.
+private struct AlbumTile: View {
+    let title: String
+    let artist: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+            Text(artist)
+                .font(.caption)
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, minHeight: 96, alignment: .bottomLeading)
+        .background {
+            RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
+                .fill(IMTheme.Surface.primary)
+                .imElevation(.low)
+        }
+    }
 }

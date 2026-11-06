@@ -8,100 +8,17 @@ struct BannerPage: View {
         title: "Banner",
         summary: "Top-anchored status message that auto-dismisses",
         systemImage: "rectangle.topthird.inset.filled",
-        keywords: ["imBanner", "IMBanner", "IMBanner.Item", "notification", "alert", "status", "info", "success", "warning", "error", "transient"],
-        related: ["toast", "alert", "loadingOverlay", "socialScene"]
+        keywords: ["imBanner", "IMBanner", "IMBanner.Item", "notification", "alert", "status", "info", "success", "warning", "error", "transient"]
     ) { BannerPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             OverlayDemoLauncher("Open Banner Demo") { ProfileScreen() }
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Info") {
-                    OverlayDemoLauncher { UpdatesScreen() }
-                }
-                Example("Success") {
-                    OverlayDemoLauncher { ProfileScreen() }
-                }
-                Example("Warning") {
-                    OverlayDemoLauncher { StorageScreen() }
-                }
-                Example("Destructive") {
-                    OverlayDemoLauncher { UploadScreen() }
-                }
-            }
-
-            ExampleGroup("Content") {
-                Example("Title only") {
-                    OverlayDemoLauncher { InboxScreen() }
-                }
-                Example("Longer duration") {
-                    OverlayDemoLauncher { TrialScreen() }
-                }
-            }
-
-            ExampleGroup("Interaction") {
-                Example("Tap to act") {
-                    OverlayDemoLauncher { SuggestionScreen() }
-                }
-            }
+        } loaded: {
+            OverlayDemoLauncher("Open Suggestion Demo") { SuggestionScreen() }
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            ".imBanner(item:)", type: "Binding<IMBanner.Item?>",
-            "Presents a banner while the binding is non-nil and clears it on dismissal. Attach it to the scene-root view so the banner covers the full screen."
-        ),
-        .init(
-            "onTap", type: "((IMBanner.Item) -> Void)?", default: "nil",
-            "Runs when the banner is tapped: the banner dismisses, then this runs with the item it showed, so it can present another banner. Swiping up and the timer never call it. Leave it nil for a banner that only informs."
-        ),
-        .init(
-            "id", type: "UUID", default: "UUID()",
-            "Identity of the presentation. A new item with a new id replaces the banner and restarts the timer."
-        ),
-        .init("title", type: "String", "Headline, in the headline font."),
-        .init(
-            "message", type: "String?", default: "nil",
-            "Optional supporting line below the title, in the caption font."
-        ),
-        .init(
-            "style", type: "IMBanner.Style", default: ".info",
-            "Semantic accent for the glyph and tint: `.info`, `.success`, `.warning`, or `.destructive`. VoiceOver speaks the last three as “Success”, “Warning”, or “Error” before the title."
-        ),
-        .init(
-            "duration", type: "Duration", default: ".seconds(4)",
-            "How long the banner stays before dismissing itself."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The banner is one element: VoiceOver reads its severity (“Success”, “Warning”, or “Error”; nothing for info), the title, then the message. Tapping it, or swiping up, dismisses it. With an `onTap` action it is one button, and activating it dismisses the banner, then runs the action. Keep the title self-explanatory, because the banner can leave before it is reached."),
-        .dynamicType("Title and message scale with text size, and the card grows in height to fit; long messages wrap."),
-        .reduceMotion("The slide-in from the top becomes a cross-dissolve, and the spring softens to a gentle ease."),
-        .contrast("Each style pairs its tint with a different SF Symbol, so status never relies on color alone."),
-    ]
-}
-
-// MARK: - Examples
-
-private struct UpdatesScreen: View {
-    @State private var banner: IMBanner.Item?
-
-    var body: some View {
-        Button("Check for Updates") {
-            banner = IMBanner.Item(
-                title: "Update Available",
-                message: "Version 2.4 adds offline maps.",
-                style: .info
-            )
-        }
-        .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imBanner(item: $banner)
-    }
 }
 
 private struct ProfileScreen: View {
@@ -113,75 +30,6 @@ private struct ProfileScreen: View {
                 title: "Changes Saved",
                 message: "Your profile is up to date.",
                 style: .success
-            )
-        }
-        .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imBanner(item: $banner)
-    }
-}
-
-private struct StorageScreen: View {
-    @State private var banner: IMBanner.Item?
-
-    var body: some View {
-        Button("Check Storage") {
-            banner = IMBanner.Item(
-                title: "Storage Almost Full",
-                message: "Only 1.2 GB remains on this device.",
-                style: .warning
-            )
-        }
-        .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imBanner(item: $banner)
-    }
-}
-
-private struct UploadScreen: View {
-    @State private var banner: IMBanner.Item?
-
-    var body: some View {
-        Button("Upload Photo") {
-            banner = IMBanner.Item(
-                title: "Upload Failed",
-                message: "Check your connection and try again.",
-                style: .destructive
-            )
-        }
-        .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imBanner(item: $banner)
-    }
-}
-
-private struct InboxScreen: View {
-    @State private var banner: IMBanner.Item?
-
-    var body: some View {
-        Button("Mark as Read") {
-            banner = IMBanner.Item(title: "Marked as read", style: .success)
-        }
-        .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imBanner(item: $banner)
-    }
-}
-
-private struct TrialScreen: View {
-    @State private var banner: IMBanner.Item?
-
-    var body: some View {
-        Button("Show Reminder") {
-            banner = IMBanner.Item(
-                title: "Trial Ends Soon",
-                message: "Subscribe before Friday to keep your projects.",
-                style: .warning,
-                duration: .seconds(8)
             )
         }
         .buttonStyle(.imPrimary)
@@ -217,4 +65,3 @@ private struct SuggestionScreen: View {
         }
     }
 }
-

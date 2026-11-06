@@ -8,169 +8,17 @@ struct CardPage: View {
         title: "Card",
         summary: "The elevated surface every container builds on",
         systemImage: "rectangle.portrait",
-        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested", "fill", "frosted", "glass", "IMSurfaceFill"],
-        related: ["section", "elevation", "listCard", "disclosure", "musicScene"]
+        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested", "fill", "frosted", "glass", "IMSurfaceFill"]
     ) { CardPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             ProjectSummary()
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Padded content") {
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
-                        Text("Weekly report")
-                            .font(.headline)
-                        Text("Sent every Monday at 9:00 AM")
-                            .font(.subheadline)
-                            .foregroundStyle(IMTheme.Text.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                Example("Wrapping a row that pads itself") {
-                    Toggle("Send weekly report", isOn: .constant(true))
-                        .toggleStyle(.imRow)
-                        .imCard()
-                }
-            }
-
-            ExampleGroup("Padding") {
-                Example("Row and block padding") {
-                    VStack(spacing: IMTheme.Spacing.lg) {
-                        Text("Row padding")
-                            .imRowPadding()
-                            .imCard()
-                        Text("Block padding")
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .imCard(padding: .imBlock)
-                    }
-                }
-            }
-
-            ExampleGroup("Elevation") {
-                Example("None, low, and medium") {
-                    VStack(spacing: IMTheme.Spacing.lg) {
-                        Text("No shadow")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imBlock, elevation: .none)
-                        Text("Low (default)")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imBlock)
-                        Text("Medium")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imBlock, elevation: .medium)
-                    }
-                }
-            }
-
-            ExampleGroup("Radius") {
-                Example("Small, medium, and large") {
-                    HStack(spacing: IMTheme.Spacing.lg) {
-                        Text("sm")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imBlock, radius: IMTheme.Radius.sm)
-                        Text("md")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imBlock, radius: IMTheme.Radius.md)
-                        Text("lg")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imBlock, radius: IMTheme.Radius.lg)
-                    }
-                }
-            }
-
-            ExampleGroup("Fill") {
-                Example("Frosted") {
-                    ZStack {
-                        IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/800"), cornerRadius: IMTheme.Radius.lg)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Street Fight")
-                                .font(.headline)
-                            Text("American Food · 9 songs")
-                                .font(.caption)
-                                .foregroundStyle(IMTheme.Frosted.secondaryText)
-                        }
-                        .imRowPadding()
-                        .imCard(fill: .frosted)
-                        .padding(IMTheme.Spacing.lg)
-                    }
-                    .frame(height: 240)
-                }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Nested cards demote") {
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                        Text("Notifications")
-                            .font(.headline)
-                        Text("The inner card draws no fill, shadow, or padding.")
-                            .font(.footnote)
-                            .foregroundStyle(IMTheme.Text.secondary)
-                        Toggle("Email digest", isOn: .constant(true))
-                            .toggleStyle(.imRow)
-                            .imCard(padding: .imBlock)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                Example("Custom row beside library rows") {
-                    VStack(spacing: 0) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Weekly report")
-                                .font(.headline)
-                            Text("Sent every Monday at 9:00 AM")
-                                .font(.caption)
-                                .foregroundStyle(IMTheme.Text.secondary)
-                        }
-                        .imRowPadding()
-                        IMDivider(inset: IMTheme.Spacing.lg)
-                        Toggle("Send weekly report", isOn: .constant(true))
-                            .toggleStyle(.imRow)
-                    }
-                    .imCard()
-                }
-            }
+        } loaded: {
+            ProjectDetail()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "padding", type: "EdgeInsets?", default: "nil",
-            "Insets the content inside the card. `nil` adds none, for content that pads itself: a library row, or custom content padded with `.imRowPadding()`; `.imBlock` is the standard block inset. Skipped when the card is nested inside another card."
-        ),
-        .init(
-            "radius", type: "CGFloat?", default: "nil",
-            "Corner radius of the continuous rounded rectangle. `nil` uses `tokens.radius.lg` (16 pt)."
-        ),
-        .init(
-            "elevation", type: "IMElevation", default: ".low",
-            "The two-layer drop shadow: `.none`, `.low`, or `.medium`. `.text` is tuned for floating labels, not cards."
-        ),
-        .init(
-            "fill", type: "IMSurfaceFill", default: ".solid",
-            "The surface: `.solid`, the opaque `Surface.primary` card, or `.frosted`, glass for a card over artwork or photos — a backdrop blur under a translucent fill with a light edge, its shadow outside the card only. Put secondary text on it in `IMTheme.Frosted.secondaryText` and a lifted row on `IMTheme.Frosted.highlight`."
-        ),
-        .init(
-            ".imRowPadding()", type: "View modifier",
-            "Applied before the card, pads custom content to the row recipe every library row uses (16 pt sides, 22 pt top and bottom) so it lines up with list rows, inputs, pickers, and toggles. Follows `.imTokens(_:)` spacing and still applies inside a nested card."
-        ),
-        .init(
-            ".imSurfaceStyle(_:)", type: "IMSurfaceStyle", default: ".elevated",
-            "Inherited environment value. A card sets `.flat` on its own content, so a nested card draws nothing and skips its padding."
-        ),
-        .init(
-            ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "Supplies the default radius, and the spacing `.imRowPadding()` reads, for everything below it."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The card is decoration. It adds no element or trait, so VoiceOver reads only the content inside it."),
-        .dynamicType("The card hugs its content and grows with it; padding and radius are fixed in points."),
-        .reduceMotion("No motion."),
-        .contrast("In dark mode a hairline outlines the card, because a shadow alone can't separate it from the page. Light mode relies on the shadow. A frosted card takes its contrast from what's behind it, so check its text over the real artwork; `IMTheme.Frosted.secondaryText` is darker in light mode and lighter in dark mode than the standard secondary text to hold up on the glass. The light glass is white at 0.6, so primary and frosted secondary text hold 4.5:1 on it even over near-black art."),
-    ]
 }
 
 private struct ProjectSummary: View {
@@ -185,5 +33,51 @@ private struct ProjectSummary: View {
         }
         .imRowPadding()
         .imCard()
+    }
+}
+
+private struct ProjectDetail: View {
+    @State private var sendsReport = true
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.lg) {
+            ZStack {
+                IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/800"), cornerRadius: IMTheme.Radius.lg)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Project Atlas")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("Harbor survey · 12 tasks open")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Frosted.secondaryText)
+                }
+                .imRowPadding()
+                .imCard(fill: .frosted)
+                .padding(IMTheme.Spacing.lg)
+            }
+            .frame(height: 200)
+
+            Text("Atlas keeps every survey, task, and deadline in one place so nothing slips between site visits.")
+                .font(.body)
+                .foregroundStyle(IMTheme.Text.primary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imCard(padding: .imBlock)
+
+            VStack(spacing: 0) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Weekly report")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("Sent every Monday at 9:00 AM")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
+                .imRowPadding()
+                IMDivider(inset: IMTheme.Spacing.lg)
+                Toggle("Send weekly report", isOn: $sendsReport)
+                    .toggleStyle(.imRow)
+            }
+            .imCard()
+        }
     }
 }

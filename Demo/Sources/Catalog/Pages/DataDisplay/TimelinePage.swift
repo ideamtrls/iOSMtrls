@@ -8,231 +8,37 @@ struct TimelinePage: View {
         title: "Timeline",
         summary: "Vertical activity rail with markers",
         systemImage: "point.bottomleft.forward.to.point.topright.scurvepath",
-        keywords: ["IMTimeline", "IMTimelineRow", "IMTimelineDot", "IMTimelineLabel", "IMTimelinePosition", "imTimelineFirstLine", "activity", "history", "steps", "rail", "agenda"],
-        related: ["avatar", "listRow", "card", "socialScene"]
+        keywords: ["IMTimeline", "IMTimelineRow", "IMTimelineDot", "IMTimelineLabel", "IMTimelinePosition", "imTimelineFirstLine", "activity", "history", "steps", "rail", "agenda"]
     ) { TimelinePage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewTimeline()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.imBlock)
                 .background(IMTheme.Surface.primary)
-        } card: {
-            PreviewTimeline()
+        } loaded: {
+            DeliveryTracking()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .imCard(padding: .imBlock)
-        } examples: {
-            ExampleGroup("Variants") {
-                ExamplePair("Default dots") {
-                    IMTimeline(orderSteps) { step in
-                        TimelineStepLabel(step: step)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    IMTimeline(orderSteps) { step in
-                        TimelineStepLabel(step: step)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                ExamplePair("Status tints") {
-                    IMTimeline(orderSteps, marker: { step in
-                        IMTimelineDot(tint: step.tint)
-                    }, content: { step in
-                        TimelineStepLabel(step: step)
-                    })
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.imBlock)
-                        .background(IMTheme.Surface.primary)
-                } card: {
-                    IMTimeline(orderSteps, marker: { step in
-                        IMTimelineDot(tint: step.tint)
-                    }, content: { step in
-                        TimelineStepLabel(step: step)
-                    })
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .imCard(padding: .imBlock)
-                }
-                ExamplePair("Avatar markers") {
-                    IMTimeline(teamActivity, marker: { event in
-                        IMAvatar(url: nil, name: event.person, size: .sm)
-                    }, content: { event in
-                        TimelineEventLabel(event: event)
-                    })
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.imBlock)
-                        .background(IMTheme.Surface.primary)
-                } card: {
-                    IMTimeline(teamActivity, marker: { event in
-                        IMAvatar(url: nil, name: event.person, size: .sm)
-                    }, content: { event in
-                        TimelineEventLabel(event: event)
-                    })
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .imCard(padding: .imBlock)
-                }
-            }
-
-            ExampleGroup("Composition") {
-                ExamplePair("Single rows") {
-                    VStack(spacing: 0) {
-                        IMTimelineRow(title: "Order placed", subtitle: "9:41 AM", position: .first)
-                        IMTimelineRow(title: "Shipped", subtitle: "2:15 PM", position: .middle, tint: IMTheme.Semantic.info)
-                        IMTimelineRow(title: "Delivered", subtitle: "5:30 PM", position: .last, tint: IMTheme.Semantic.success)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    VStack(spacing: 0) {
-                        IMTimelineRow(title: "Order placed", subtitle: "9:41 AM", position: .first)
-                        IMTimelineRow(title: "Shipped", subtitle: "2:15 PM", position: .middle, tint: IMTheme.Semantic.info)
-                        IMTimelineRow(title: "Delivered", subtitle: "5:30 PM", position: .last, tint: IMTheme.Semantic.success)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                ExamplePair("Custom row content") {
-                    VStack(spacing: 0) {
-                        IMTimelineRow(position: .first, tint: IMTheme.Semantic.success) {
-                            HStack {
-                                Text("Build passed")
-                                    .font(.headline)
-                                Spacer()
-                                IMTag("main", tint: .info)
-                            }
-                        }
-                        IMTimelineRow(position: .last) {
-                            Text("Deploy queued")
-                                .font(.headline)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    VStack(spacing: 0) {
-                        IMTimelineRow(position: .first, tint: IMTheme.Semantic.success) {
-                            HStack {
-                                Text("Build passed")
-                                    .font(.headline)
-                                Spacer()
-                                IMTag("main", tint: .info)
-                            }
-                        }
-                        IMTimelineRow(position: .last) {
-                            Text("Deploy queued")
-                                .font(.headline)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                ExamplePair("Caption first line") {
-                    VStack(spacing: 0) {
-                        IMTimelineRow(title: "Design review", subtitle: "10:00 – 11:00 AM", position: .first)
-                        IMTimelineRow(position: .middle, tint: IMTheme.Semantic.destructive) {
-                            Text("Now · 2:41 PM")
-                                .font(IMTheme.Typography.caption.weight(.semibold))
-                                .foregroundStyle(IMTheme.Semantic.destructive)
-                                .imTimelineFirstLine(IMTheme.Typography.caption)
-                        }
-                        IMTimelineRow(position: .last) {
-                            Button(action: openLunch) {
-                                IMTimelineLabel(title: "Lunch with Maya", subtitle: "12:30 – 1:30 PM")
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .contentShape(.rect)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    VStack(spacing: 0) {
-                        IMTimelineRow(title: "Design review", subtitle: "10:00 – 11:00 AM", position: .first)
-                        IMTimelineRow(position: .middle, tint: IMTheme.Semantic.destructive) {
-                            Text("Now · 2:41 PM")
-                                .font(IMTheme.Typography.caption.weight(.semibold))
-                                .foregroundStyle(IMTheme.Semantic.destructive)
-                                .imTimelineFirstLine(IMTheme.Typography.caption)
-                        }
-                        IMTimelineRow(position: .last) {
-                            Button(action: openLunch) {
-                                IMTimelineLabel(title: "Lunch with Maya", subtitle: "12:30 – 1:30 PM")
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .contentShape(.rect)
-                            }
-                            .buttonStyle(.plain)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-            }
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "data", type: "Data",
-            "`IMTimeline`: the rows' source collection, in top-to-bottom order. The container works out each row's position."
-        ),
-        .init(
-            "id", type: "KeyPath<Data.Element, ID>",
-            "Identity of each element. Omit it when the elements are `Identifiable`."
-        ),
-        .init(
-            "marker", type: "(Data.Element) -> some View",
-            "The rail marker per element. Omit it for the default `IMTimelineDot`. Keep markers one width so the rail stays straight."
-        ),
-        .init(
-            "content", type: "(Data.Element) -> some View",
-            "The content beside each marker."
-        ),
-        .init(
-            "position", type: "IMTimelinePosition", default: ".middle",
-            "`IMTimelineRow`: `.first`, `.middle`, `.last`, or `.only`, which decides the connector segments above and below the marker."
-        ),
-        .init(
-            "title / subtitle", type: "String, String?", default: "subtitle: nil",
-            "`IMTimelineRow` string form and `IMTimelineLabel`: headline text with an optional caption line. Build `IMTimelineLabel` yourself to wrap the standard text in custom content, such as a `Button`."
-        ),
-        .init(
-            "tint", type: "Color", default: "IMTheme.selectionRing",
-            "`IMTimelineRow` and `IMTimelineDot`: the dot color. Pass `IMTheme.Semantic.*` for status rows."
-        ),
-        .init(
-            ".imTimelineFirstLine(_:)", type: "Font",
-            "On custom content: the font of its first line, so the row centers the marker on that line. Without it, the marker centers on a headline line."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Rows read in order as their content. The dots and connector line are hidden from VoiceOver, so put the status in the row's text, not only in its tint."),
-        .dynamicType("Content text scales with text size and rows grow taller, with the connector stretching to meet the next marker. A first line declared with `.imTimelineFirstLine(_:)` is measured at the current size, so its marker stays centered on it; other rows keep the marker where it centers on a headline line at the default size. Avatar markers keep their fixed size."),
-        .reduceMotion("No motion."),
-    ]
 }
 
-private func openLunch() {}
+private func openDeliveryWindow() {}
 
 private struct OrderStep: Identifiable {
     let id: Int
     let title: String
     let time: String
-    let tint: Color
 }
 
 private let orderSteps = [
-    OrderStep(id: 0, title: "Order placed", time: "9:41 AM", tint: IMTheme.selectionRing),
-    OrderStep(id: 1, title: "Payment confirmed", time: "9:43 AM", tint: IMTheme.Semantic.info),
-    OrderStep(id: 2, title: "Delayed at depot", time: "2:15 PM", tint: IMTheme.Semantic.warning),
-    OrderStep(id: 3, title: "Delivered", time: "5:30 PM", tint: IMTheme.Semantic.success),
+    OrderStep(id: 0, title: "Order placed", time: "9:41 AM"),
+    OrderStep(id: 1, title: "Payment confirmed", time: "9:43 AM"),
+    OrderStep(id: 2, title: "Delayed at depot", time: "2:15 PM"),
+    OrderStep(id: 3, title: "Delivered", time: "5:30 PM"),
 ]
 
 private struct TimelineStepLabel: View {
@@ -249,29 +55,36 @@ private struct TimelineStepLabel: View {
     }
 }
 
-private struct TeamEvent: Identifiable {
-    let id: Int
-    let person: String
-    let action: String
-    let time: String
-}
-
-private let teamActivity = [
-    TeamEvent(id: 0, person: "Ada Lovelace", action: "commented", time: "2h ago"),
-    TeamEvent(id: 1, person: "Grace Hopper", action: "merged a branch", time: "4h ago"),
-    TeamEvent(id: 2, person: "Alan Turing", action: "closed the issue", time: "6h ago"),
-]
-
-private struct TimelineEventLabel: View {
-    let event: TeamEvent
-
+private struct DeliveryTracking: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(event.person)
-                .font(.subheadline.weight(.medium))
-            Text("\(event.action) · \(event.time)")
-                .font(.caption)
-                .foregroundStyle(IMTheme.Text.secondary)
+        VStack(spacing: 0) {
+            IMTimelineRow(title: "Order placed", subtitle: "9:41 AM", position: .first)
+            IMTimelineRow(title: "Payment confirmed", subtitle: "9:43 AM", position: .middle, tint: IMTheme.Semantic.info)
+            IMTimelineRow(position: .middle, tint: IMTheme.Semantic.warning) {
+                HStack(alignment: .top) {
+                    IMTimelineLabel(title: "Delayed at depot", subtitle: "2:15 PM")
+                    Spacer(minLength: IMTheme.Spacing.sm)
+                    IMTag("Weather", systemImage: "cloud.rain", tint: .warning)
+                }
+            }
+            IMTimelineRow(position: .middle, tint: IMTheme.Semantic.success) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Now · 4:52 PM")
+                        .font(IMTheme.Typography.caption.weight(.semibold))
+                        .foregroundStyle(IMTheme.Semantic.success)
+                        .imTimelineFirstLine(IMTheme.Typography.caption)
+                    Text("Out for delivery")
+                        .font(.headline)
+                }
+            }
+            IMTimelineRow(position: .last) {
+                Button(action: openDeliveryWindow) {
+                    IMTimelineLabel(title: "Delivery window", subtitle: "5:00 – 7:00 PM")
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 }

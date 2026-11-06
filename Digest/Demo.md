@@ -1,13 +1,13 @@
 ---
-scope: The demo catalog app — the split-view browser, CatalogCategory/ComponentEntry registry, the ComponentPage scaffold (preview, examples, parameters, accessibility, related), stage layouts, the overlay demo host, inspection controls, debug launch arguments, the app icon, and the recipe for adding a component page.
-globs: [Demo/Sources/App/CatalogRoot.swift, Demo/Sources/App/DemoApp.swift, Demo/Sources/App/Inspection.swift, Demo/Sources/Catalog/Scaffold/CatalogCategory.swift, Demo/Sources/Catalog/Scaffold/ComponentEntry.swift, Demo/Sources/Catalog/Scaffold/ComponentPage.swift, Demo/Sources/Catalog/Scaffold/Example.swift, Demo/Sources/Catalog/Scaffold/LaunchOptions.swift, Demo/Sources/Catalog/Scaffold/OverlayDemoLauncher.swift, Demo/Sources/Catalog/Scaffold/Reference.swift, Demo/Sources/Catalog/Pages/**, Demo/Sources/Assets.xcassets/AppIcon.appiconset/Contents.json, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Dark.png, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Light.png, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Tinted-Dark.png, Demo/Sources/Assets.xcassets/Contents.json, Demo/Sources/Info.plist]
-keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, InputsPages, TextInputsPages, RowControlsPages, ShowcasePages, ComponentPage, ExampleGroup, Example, ExamplePair, StagePair, flat and card pair, Surfaces group, imRowPadding, hand-built rows, FoundationsSupport, FoundationsRowTable, foundationsStrip, ComponentParameter, ParameterTable, AccessibilityNote, RelatedLinks, openEntry, Stage, StageLayout, floating, fullBleed, wide, fill, pageGutter, leading icon column, no stage box, PageSection, OverlayDemoLauncher, catalogAutoPresent, catalogTarget, IMOverlayActivePreferenceKey, InspectionMenu, SceneAppearanceButton, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogPresent, catalogHidesLaunchers, shopFillsCheckout, Showcase, URLCache, XcodeGen, project.yml, Info.plist, app icon, adding a component page]
+scope: The demo catalog app — the split-view browser, CatalogCategory/ComponentEntry registry, the ComponentPage scaffold (preview, loaded — nothing else on a page), stage layouts, the overlay demo host, inspection controls, debug launch arguments, the app icon, and the recipe for adding a component page.
+globs: [Demo/Sources/App/CatalogRoot.swift, Demo/Sources/App/DemoApp.swift, Demo/Sources/App/Inspection.swift, Demo/Sources/Catalog/Scaffold/CatalogCategory.swift, Demo/Sources/Catalog/Scaffold/ComponentEntry.swift, Demo/Sources/Catalog/Scaffold/ComponentPage.swift, Demo/Sources/Catalog/Scaffold/Stage.swift, Demo/Sources/Catalog/Scaffold/LaunchOptions.swift, Demo/Sources/Catalog/Scaffold/OverlayDemoLauncher.swift, Demo/Sources/Catalog/Scaffold/Reference.swift, Demo/Sources/Catalog/Pages/**, Demo/Sources/Assets.xcassets/AppIcon.appiconset/Contents.json, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Dark.png, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Light.png, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Tinted-Dark.png, Demo/Sources/Assets.xcassets/Contents.json, Demo/Sources/Info.plist]
+keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, InputsPages, TextInputsPages, RowControlsPages, ShowcasePages, ComponentPage, Preview, Loaded, loadedLayout, no code on a page, imRowPadding, hand-built rows, FoundationsSupport, FoundationsRowTable, foundationsStrip, openEntry, Stage, StageLayout, floating, fullBleed, wide, fill, pageGutter, leading icon column, no stage box, PageSection, OverlayDemoLauncher, catalogAutoPresent, catalogTarget, IMOverlayActivePreferenceKey, InspectionMenu, SceneAppearanceButton, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogPresent, shopFillsCheckout, Showcase, URLCache, XcodeGen, project.yml, Info.plist, app icon, adding a component page]
 updated: 2026-11-05
 ---
 
 # Demo
 
-`Demo/` is the catalog app: a searchable sidebar of every component grouped by category, a documentation page per component (live preview, examples, parameters, accessibility notes, related links), and the six Showcase scenes. It dogfoods the library wherever a library piece fits.
+`Demo/` is the catalog app: a searchable sidebar of every component grouped by category, a page per component (a simple live preview and one loaded composition, nothing else), and the six Showcase scenes. It dogfoods the library wherever a library piece fits.
 
 ## Where things live
 
@@ -18,7 +18,7 @@ updated: 2026-11-05
 | `App/DemoApp.swift` | `@main`; sizes `URLCache.shared` (32 MB memory / 256 MB disk) at launch; `CatalogRoot().catalogInspection()` | shared |
 | `App/CatalogRoot.swift` | `CatalogRoot` (`NavigationSplitView` browser, Showcase presentation) and the private `CatalogSidebar`, `CatalogRow`, `CatalogWelcome` | shared |
 | `App/Inspection.swift` | inspection settings (`InspectionKey`, `InspectionAppearance`, `InspectionTextSize`, `InspectionLayoutDirection`), `.catalogInspection()`, `InspectionMenu`, `SceneAppearanceButton` | shared |
-| `Catalog/Scaffold/` | `CatalogCategory.swift`; `ComponentEntry.swift` (`ComponentEntry`, `CatalogRegistry`); `ComponentPage.swift`; `Example.swift` (`ExampleGroup`, `Example`, `ExamplePair`, `StagePair`, `StageLayout`, `Stage`, `PageSection`, `\.catalogTarget`); `OverlayDemoLauncher.swift` (`OverlayDemoLauncher`, `catalogAutoPresent`); `Reference.swift` (`ComponentParameter`, `ParameterTable`, `AccessibilityNote`, `AccessibilityNotes`, `RelatedLinks`, `ShowcaseGlyph`, `Text(markdown:)`, `OpenEntryAction`, `\.openEntry`); `LaunchOptions.swift` | shared |
+| `Catalog/Scaffold/` | `CatalogCategory.swift`; `ComponentEntry.swift` (`ComponentEntry`, `CatalogRegistry`); `ComponentPage.swift`; `Stage.swift` (`StageLayout`, `Stage`, `PageSection`, `\.catalogTarget`); `OverlayDemoLauncher.swift` (`OverlayDemoLauncher`, `catalogAutoPresent`); `Reference.swift` (`ShowcaseGlyph`, `OpenEntryAction`, `\.openEntry`); `LaunchOptions.swift` | shared |
 | `Catalog/Pages/<Category>/` | one `<Category>Pages.swift` (the category's `entries`) + one `<Name>Page.swift` per component | that category only |
 | `Catalog/Pages/Inputs/` | as above, except `InputsPages.entries` is `TextInputsPages.entries + RowControlsPages.entries`, so its pages list in `TextInputsPages.swift` or `RowControlsPages.swift` | Inputs only |
 | `Catalog/Pages/Foundations/FoundationsSupport.swift` | the token-specimen helpers for Foundations previews: `FoundationsSwatch`, `FoundationsRowTable`, `foundationsStrip()`, `FoundationsSpacingChip`, `FoundationsRadiusChip`, `FoundationsElevationChip`, `FoundationsTypeRow` | Foundations only |
@@ -36,64 +36,54 @@ Category folders: `Foundations`, `Actions`, `Inputs`, `Selection`, `Navigation`,
 - **Search**: `.searchable(placement: .sidebar)`; `ComponentEntry.matches(_:)` checks title, summary, category name, and keywords (`localizedStandardContains`). No matches → `IMEmptyState("No Results", …)` overlay.
 - **Detail**: a `NavigationStack(path: [ComponentEntry])` whose root is the selected entry's page (`.id(entry.id)`), or `CatalogWelcome` (an `IMEmptyState`) when nothing is selected. Changing the selection clears the path.
 - **Showcase**: the last sidebar section. Its rows are `Button`s (trailing `ShowcaseGlyph`, an expand arrow, instead of a chevron) that present the scene with `.fullScreenCover(item:)`, re-applying `.catalogInspection()` inside the cover. A scene owns its own `NavigationStack`, which only a fresh presentation context allows; the scene's FAB Exit tile dismisses it.
-- **`openEntry`** (`EnvironmentValues.openEntry`, an `OpenEntryAction` set by `CatalogRoot`): Showcase entry → present full-screen; component entry → push onto the detail path. Related links and Showcase rows call it.
+- **`openEntry`** (`EnvironmentValues.openEntry`, an `OpenEntryAction` set by `CatalogRoot`): Showcase entry → present full-screen; component entry → push onto the detail path. The sidebar's Showcase rows call it.
 - Toolbar: every `ComponentPage` and the welcome state carry `InspectionMenu` (`.topBarTrailing`); on iPhone the sidebar carries it too.
 
 ## Registry
 
 - **`CatalogCategory`** (`Scaffold/CatalogCategory.swift`): `foundations, actions, inputs, selection, navigation, layout, lists, feedback, overlays, dataDisplay, showcase` — case order is sidebar order. Each has `title` ("Data display" — sentence case, like the section headers) and `systemImage`. `entries` switches to the category's `<Category>Pages.entries`.
-- **`ComponentEntry`** (`Scaffold/ComponentEntry.swift`): `id`, `category`, `title` (full component name, no abbreviations — also the nav title), `summary` (one line), `systemImage`, `keywords`, `related` (entry ids), and a `@ViewBuilder page:` builder (stored type-erased; `entry.page()` builds it). `Identifiable, Hashable` on `id`.
-- **Id convention**: lowerCamelCase of the title — "Button Styles" → `buttonStyles`, "Floating Action Button" → `floatingActionButton`, Showcase scenes take a `Scene` suffix so they never collide with a component ("Calendar" scene → `calendarScene`, "Photos" → `photosScene`, "Music" → `musicScene`, "Shop" → `shopScene`). `related` ids are plain strings: `RelatedLinks` skips any id with no registered entry, so a typo silently drops the link.
+- **`ComponentEntry`** (`Scaffold/ComponentEntry.swift`): `id`, `category`, `title` (full component name, no abbreviations — also the nav title), `summary` (one line), `systemImage`, `keywords`, and a `@ViewBuilder page:` builder (stored type-erased; `entry.page()` builds it). `Identifiable, Hashable` on `id`.
+- **Id convention**: lowerCamelCase of the title — "Button Styles" → `buttonStyles`, "Floating Action Button" → `floatingActionButton`, Showcase scenes take a `Scene` suffix so they never collide with a component ("Calendar" scene → `calendarScene`, "Photos" → `photosScene`, "Music" → `musicScene`, "Shop" → `shopScene`).
 - **`CatalogRegistry`** (`@MainActor enum`): `all` (every category's entries in order) and `entry(id:)`. Debug asserts catch an entry listed under the wrong category and duplicate ids.
 
 ## The page scaffold — `ComponentPage`
 
-`ComponentPage(entry, parameters:, accessibility:, previewLayout:) { preview } examples: { … }` (`previewLayout` is a `StageLayout`, default `.floating`). A component that lives flat or in a card previews both: `ComponentPage(entry, parameters:, accessibility:) { flat } card: { card } examples: { … }` makes the Preview a `StagePair`. Builders run in `init`; the page holds no state. Top to bottom, in a `ScrollView` on `IMTheme.Surface.page`, content capped at 720 pt wide (iPad) and centered:
+`ComponentPage(entry, previewLayout:, loadedLayout:) { preview } loaded: { loaded }` (both layouts are `StageLayout`s, default `.floating`). A component that lives flat or in a card previews flat, edge to edge (`previewLayout: .fullBleed`, the content carrying `.background(IMTheme.Surface.primary)`), and shows the card placement inside its Loaded composition — the Preview never shows the same widget twice. Builders run in `init`; the page holds no state. Top to bottom, in a `ScrollView` on `IMTheme.Surface.page`, content capped at 720 pt wide (iPad) and centered:
+
+**A page is the widget and nothing else.** A catalog page holds exactly the title, the summary, the Preview, and the Loaded composition. It has no section headings of its own, no parameter tables, no accessibility notes, no related links, no "see also", no captions or explanations, and no code: no code samples, no type or symbol names, no monospaced spans. The API reference is the library's DocC documentation, accessibility facts and every other reference live in `Digest/`, and navigation lives in the sidebar; a page is a showcase of the widget itself. Anything a demo can't show stays off the page. Another section is rarely wanted: ask the owner before adding a section, footer, or note to `ComponentPage` or any page.
 
 1. **Title + summary** — nav title `entry.title` (large); `entry.summary` in `.title3` secondary, nothing else — the category shows in the sidebar, not on the page.
-2. **Preview** — the default setup on a `Stage(previewLayout)`, or the flat + card `StagePair`.
-3. **Examples** — the `examples` slot: `ExampleGroup`s of `Example`s and `ExamplePair`s, in one block with `.id("examples")` that keeps the page's `.xxl` section rhythm.
-4. **Parameters** — `ParameterTable` (hidden when empty).
-5. **Accessibility** — `AccessibilityNotes` (hidden when empty).
-6. **Related** — `RelatedLinks(ids: entry.related)` (hidden when none resolve).
+2. **Preview** — the component once, in its simplest, default setup, on a `Stage(previewLayout)`.
+3. **Loaded** — one fuller composition on a `Stage(loadedLayout)` that shows most of the component's main ideas at once, as a believable fragment of an app screen (a settings card mixing a row's options, a form using an input several ways). No captions, no labels naming a variant. Not every variation is shown: a page conveys the main ideas, and a behaviour you can't see at rest (a date range, a callback, a binding) is left off the page.
 
 Building blocks (`Scaffold/`):
-- **`PageSection(title) { }`** — `IMSectionHeader` over content, both inset by the page gutter (`StageLayout.pageGutter`, `.lg`), `.id(title.lowercased())`. Preview/Parameters/Accessibility/Related and every `ExampleGroup` use it, so all section headers look alike — sentence case, semibold callout, secondary gray (Preview, Variants, States, …, Parameters, Accessibility, Related). Titles are written in sentence case; the header renders them as written. It sets `\.catalogTarget` to its lowercased title for its content (`preview`, a group), the id `-catalogPresent` matches.
-- **`Stage(layout) { }`** — the component placed directly on the page per its `StageLayout` (below), with no frame around it. Surfaces (buttons, cards) sit bare, the way an app places them; flat widgets (rows, inputs, pickers) get their container (`.imCard()`, `IMSection`, a `Surface.primary` strip) inside the example code itself.
-- **`ExampleGroup("Variants") { }`** — a `PageSection` of examples, `.xl` apart.
-- **`Example("Title", layout:) { }`** — title (`.subheadline` semibold), the live content placed per `layout` (default `.floating`, through the private `ExampleBody`). `.id(title.lowercased())`; sets `\.catalogTarget` to its title for its live content.
-- **`ExamplePair("Title") { flat } card: { card }`** — one setup shown both ways an app places it, unlabeled — the `flat` content at `.fullBleed`, then the `card` content at `.floating`, `.lg` apart under the optional title (a strip and a card need no caption to tell them apart). The content brings its own container — `.background(IMTheme.Surface.primary)` in the flat region (none for a component that paints that fill itself, like `.imBar`), `.imCard()` in the card one. Its scroll and present targets are `<Title> / Flat` and `<Title> / Card`; an untitled `ExamplePair { … } card: { … }` (a page's one plain setup) uses `Flat` and `Card`. Each half carries a lowercased `.id` and a `\.catalogTarget` of that target; a titled pair also ids itself with its lowercased title.
-- **`StagePair`** — the Preview form of the pair (same unlabeled placements), built by `ComponentPage(…) { flat } card: { card }`.
-- **`ParameterTable`** — stacked rows on compact width (name, type, purpose, "Default …"), a four-column `Grid` (Name · Type · Default · Purpose) on regular width, in a bare `.imCard()`. Each parameter follows the row rule: a stacked entry is padded with `.imRowPadding()` with `IMDivider(inset: IMTheme.Spacing.lg)` between; grid cells each carry `IMTheme.rowVerticalPadding` top and bottom (`rowCell()`) and the grid the 16 pt sides.
-- **`AccessibilityNotes`** — icon column + topic + note per row, each padded with `.imRowPadding()`, `IMDivider(inset: IMTheme.Spacing.lg)` between, in a bare `.imCard()`.
-- **`RelatedLinks`** — chevron `IMListRow`s (Showcase targets show `ShowcaseGlyph`), `IMDivider`s between, in a bare `.imCard()` (no clip — rows in a card paint no fill of their own, so the corners stay round); taps call `openEntry`.
-- Parameter purposes and accessibility notes render inline Markdown (`Text(markdown:)`), so `` `code` `` spans show monospaced.
+- **`PageSection(title) { }`** — content inset by the page gutter (`StageLayout.pageGutter`, `.lg`), with no header: the title only gives it `.id(title.lowercased())` and sets `\.catalogTarget` for its content (`preview`, `loaded`), the ids `-catalogScrollTo` and `-catalogPresent` match.
+- **`Stage(layout) { }`** — the component placed directly on the page per its `StageLayout` (below), with no frame around it. Surfaces (buttons, cards) sit bare, the way an app places them; flat widgets (rows, inputs, pickers) get their container (`.imCard()`, `IMSection`, a `Surface.primary` strip) inside the demo itself.
 
 ### Stage layouts — `StageLayout`
 
-**The demo rule:** a demo is never inside a box — no hairline frame, no outlined or transparent container. Every demo (the Preview, every example) is EITHER **(a) a flat region**, full-bleed and edge to edge, on `Surface.primary`, OR **(b) content floating directly on the page background** within the page gutters — cards, filled buttons, chips, and other self-surfaced components with nothing around them; flat content that isn't a surface goes in a card via `.imCard()`. Text inside a demo sits on a surface (`Surface.primary` strip or a card), never on bare page; the exceptions are a launcher's full screen and a field label or helper line beside a carded input (Field Label, Secure Field's mismatch line, Search Field's readout). A component that can live either flat or in a card shows both, as an `ExamplePair` (and a `StagePair` Preview); components that are cards by nature (Card, List Card, the filled button styles, Action Grid tiles, Toolbar chips) show the card form only, and strips that only live flat (Toolbar, Page Header, Section Header) show the flat form only, at `.fullBleed`.
+**The demo rule:** a demo is never inside a box — no hairline frame, no outlined or transparent container. Every demo (the Preview, the Loaded composition) is EITHER **(a) a flat region**, full-bleed and edge to edge, on `Surface.primary`, OR **(b) content floating directly on the page background** within the page gutters — cards, filled buttons, chips, and other self-surfaced components with nothing around them; flat content that isn't a surface goes in a card via `.imCard()`. Text inside a demo sits on a surface (`Surface.primary` strip or a card), never on bare page; the exceptions are a launcher's full screen and a field label or helper line beside a carded input (Field Label, Secure Field's mismatch line, Search Field's readout). A component that can live either flat or in a card previews flat and shows the card inside its Loaded composition; components that are cards by nature (Card, List Card, the filled button styles, Action Grid tiles, Toolbar chips) show the card form only, and strips that only live flat (Toolbar, Page Header, Section Header) show the flat form only, at `.fullBleed`.
 
 Every stage takes a `StageLayout`:
 
 | Layout | Placement | Use it for |
 |---|---|---|
 | `.floating` (default) | full width within the page gutters, leading-aligned, no padding — a row of tiles or chips starts at the leading gutter | surfaces, and flat content wrapped in its `.imCard()` — option (b) |
-| `.fullBleed` | widened past the gutters by `StageLayout.pageGutter` on each side, so it runs edge to edge of the screen (of the 720 pt column on iPad) | option (a): flat strips whose content carries `.background(IMTheme.Surface.primary)` — the Flat half of every pair. An example's Code attaches below as a flat region |
-| `.wide` | widened past the gutters exactly like `.fullBleed` | a component that carries its own side insets and floats its own surfaces — the action grid's preview and examples (its tiles land on the gutters). |
+| `.fullBleed` | widened past the gutters by `StageLayout.pageGutter` on each side, so it runs edge to edge of the screen (of the 720 pt column on iPad) | option (a): flat strips whose content carries `.background(IMTheme.Surface.primary)` — the Preview of a component that lives flat or in a card |
+| `.wide` | widened past the gutters exactly like `.fullBleed` | a component that carries its own side insets and floats its own surfaces — the action grid's demos (its tiles land on the gutters). |
 | `.fill` | edge to edge like `.fullBleed`, on a `Surface.primary` band the scaffold paints, clipped to it | content that is itself a small screen — the FAB page's `SceneFrame` scenes and `HubStage`. The band is the screen; the framing view carries only a fixed height |
 
-Pages pick it with `ComponentPage(…, previewLayout: .fill)`, and `Example("Title string", layout: .fullBleed) { … }` (`ExamplePair` sets its halves itself) — never with negative padding or a frame around the demo. A demo's own container (`.background(IMTheme.Surface.primary)`, `.imCard()`) belongs to its content: in the region for an example, in the closure for a Preview.
+Pages pick it with `ComponentPage(…, previewLayout: .fill, loadedLayout: .fullBleed)` — never with negative padding or a frame around the demo. A demo's own container (`.background(IMTheme.Surface.primary)`, `.imCard()`) belongs to its content, in its closure.
 
 ### Screen-level overlays — `OverlayDemoLauncher`
 
-`.imBanner`, `.imToast`, `.imLoadingOverlay`, `.imSheet`, `.imAlert`, `.imActionsOverlay`, and `.imSpotlight` cover the screen only on a scene-root view (`Overlays.md`), and an example sits inside a scrolling page. So every overlay example is a small private **screen** view whose root carries the real modifier, and its declaration is the example's code region:
+`.imBanner`, `.imToast`, `.imLoadingOverlay`, `.imSheet`, `.imAlert`, `.imActionsOverlay`, and `.imSpotlight` cover the screen only on a scene-root view (`Overlays.md`), and a page's demos sit inside a scrolling page. So every overlay demo is a small private **screen** view whose root carries the real modifier, and the Preview or Loaded closure is a launcher for it:
 
 ```swift
-Example("Success") {
-    OverlayDemoLauncher { ProfileScreen() }
-}
+ComponentPage(Self.entry) {
+    OverlayDemoLauncher("Open Banner Demo") { ProfileScreen() }
+} loaded: { … }
 …
-// example: Success
 private struct ProfileScreen: View {
     @State private var banner: IMBanner.Item?
 
@@ -105,14 +95,13 @@ private struct ProfileScreen: View {
             .imBanner(item: $banner)
     }
 }
-// end example
 ```
 
-`OverlayDemoLauncher(_ title = "Try It") { screen }` (a page's Preview names it: `"Open Banner Demo"`) is an `.imSecondary` button that presents the screen in a `.fullScreenCover` on `Surface.page`, re-applying `.catalogInspection()`. A **Close Demo** `.imGhost` button sits in the top leading corner and disappears while any overlay is up — the launcher reads `IMOverlayActivePreferenceKey` with `overlayPreferenceValue`, the signal the FAB hub uses — so it never covers the overlay on show. Each presentation starts the screen with fresh state. The page holds no overlay state and no region carries a "put this on the root view" comment.
+`OverlayDemoLauncher(_ title = "Try It") { screen }` (a page's Preview names it: `"Open Banner Demo"`) is an `.imSecondary` button that presents the screen in a `.fullScreenCover` on `Surface.page`, re-applying `.catalogInspection()`. A **Close Demo** `.imGhost` button sits in the top leading corner and disappears while any overlay is up — the launcher reads `IMOverlayActivePreferenceKey` with `overlayPreferenceValue`, the signal the FAB hub uses — so it never covers the overlay on show. Each presentation starts the screen with fresh state. The page holds no overlay state.
 
-Other full-screen demos use the launcher too: Page Header's "On a bar-less screen" and Reorderable Card List's "Inside a scrolling page" have no overlay, and add `.safeAreaPadding(.top, 44)` in the `Example` closure so the screen starts below Close Demo. Motion's "presentSpring: toast" replay is the one overlay without a launcher, with `.imToast` on its Replay button. The Panel page's Preview is a launcher too: a catalog page is itself a pushed panel, so a push demoed inline would look like the page it came from. Its `ProjectsScreen` owns a `NavigationStack` (legal inside the cover), starts below Close Demo with `.padding(.top, 44)` (a `NavigationStack`'s bars ignore safe-area padding), and pushes an item panel (with a trailing accessory) and a flag panel from a root screen with a page header. Its "Over art" example pushes inline, on the catalog's detail `NavigationStack`: the art chrome reads as its own screen.
+Other full-screen demos use the launcher too: Page Header's Loaded screen (a bar-less reading list) and Reorderable Card List's Loaded screen (a list inside a scrolling page) have no overlay, and add `.safeAreaPadding(.top, 44)` so the screen starts below Close Demo; so do Calendar's Loaded agenda (press and hold a day opens its actions overlay) and Action Grid's Loaded screen. Motion's toast replay is the one overlay without a launcher, with `.imToast` on its Replay button in the Loaded panel. The Panel page's Preview is a launcher too: a catalog page is itself a pushed panel, so a push demoed inline would look like the page it came from. Its `ProjectsScreen` owns a `NavigationStack` (legal inside the cover), starts below Close Demo with `.padding(.top, 44)` (a `NavigationStack`'s bars ignore safe-area padding), and pushes an item panel with a trailing accessory from a root screen with a page header. Its Loaded album row pushes the art chrome inline, on the catalog's detail `NavigationStack`: the art chrome reads as its own screen.
 
-`catalogAutoPresent($isPresented)` (`OverlayDemoLauncher.swift`) is the screenshot hook: on appear it sets the binding once, after 800 ms, when `-catalogPresent` names the view's `\.catalogTarget`. The launcher uses it; so does any catalog-owned demo view outside a code region that shows an overlay inline (the FAB page's `HubStage` opens its menu). Never put it inside a region.
+`catalogAutoPresent($isPresented)` (`OverlayDemoLauncher.swift`) is the screenshot hook: on appear it sets the binding once, after 800 ms, when `-catalogPresent` names the view's `\.catalogTarget`. The launcher uses it; so does any catalog-owned demo view that shows an overlay inline (the FAB page's `HubStage` opens its menu).
 
 ## Inspection controls
 
@@ -122,14 +111,13 @@ Other full-screen demos use the launcher too: Page Header's "On a bar-less scree
 
 For screenshots and page checks. `LaunchOptions` reads them in Debug only, so Release ignores them:
 - `-catalogEntry <id>` — opens that entry on launch (iPhone starts on the detail column); a Showcase id presents its scene.
-- `-catalogScrollTo <target>` — scrolls the page (400 ms after it appears) to a section (`preview`, `examples`, `parameters`, `accessibility`, `related`), an example group (`states`), an example (`"Enabled by a condition"`), or a pair half (`"Labeled / Flat"`). Case-insensitive: `LaunchOptions.scrollTarget` lowercases the argument and every target carries a lowercased `.id` (`PageSection`, the examples block, `Example`, `ExamplePair`).
-- `-catalogPresent <target>` — presents one demo once the page appears: the `OverlayDemoLauncher` (or other `catalogAutoPresent` view) whose `\.catalogTarget` matches, case-insensitively — an example title (`"Content height"`), or `preview` for the launcher in that section. One demo per launch (`LaunchOptions.claimPresentation(for:)`). It opens the demo screen; tapping the screen's own trigger is left to the screenshot tool (e.g. `axe tap --label "Save Changes" --udid <sim>`).
+- `-catalogScrollTo <target>` — scrolls the page (400 ms after it appears) to a section: `preview` or `loaded`. Case-insensitive: `LaunchOptions.scrollTarget` lowercases the argument and every `PageSection` carries a lowercased `.id`.
+- `-catalogPresent <target>` — presents one demo once the page appears: the `OverlayDemoLauncher` (or other `catalogAutoPresent` view) whose `\.catalogTarget` matches, case-insensitively — `preview` or `loaded`. One demo per launch (`LaunchOptions.claimPresentation(for:)`). It opens the demo screen; tapping the screen's own trigger is left to the screenshot tool (e.g. `axe tap --label "Save Changes" --udid <sim>`).
 - `@AppStorage` keys work as launch arguments too, in any build configuration: `-inspection.appearance dark`, `-inspection.textSize accessibility2`, `-inspection.layoutDirection rightToLeft`. A launch argument sits in the argument domain, above what the controls write, so it pins that setting for the launch: the Inspect menu and the scenes' light/dark switch can't change it until a launch without it.
-- `-catalogHidesLaunchers YES` — Page Header, Action Grid, Calendar and Reorderable Card List leave out the examples that only show a launcher button, for screenshots of those pages; `-catalogPresent` still needs them, so it runs without this flag.
 - `-shopFillsCheckout YES` — the Shop scene's Checkout opens with its form filled in (the sample ship-to, Ada Lovelace at 214 Van Brunt St), for walks where synthetic typing doesn't land on the simulator; without it the form opens empty and Place Order greys. `LaunchOptions.shopFillsCheckout` (DEBUG only, like the other `LaunchOptions`) feeds `ShopModel.prefillsCheckout`, and it lasts for that launch only. `xcrun simctl launch … -catalogEntry shopScene -shopFillsCheckout YES`.
 
 ```bash
-xcrun simctl launch --terminate-running-process <sim> com.ideamtrls.iosmtrls.demo -catalogEntry buttonStyles -catalogScrollTo states
+xcrun simctl launch --terminate-running-process <sim> com.ideamtrls.iosmtrls.demo -catalogEntry buttonStyles -catalogScrollTo loaded
 xcrun simctl launch --terminate-running-process <sim> com.ideamtrls.iosmtrls.demo -catalogEntry floatingActionButton -catalogPresent preview
 xcrun simctl io <sim> screenshot shot.png
 ```
@@ -149,8 +137,7 @@ The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy it
            title: "Icon Button",                   // full name, no abbreviations
            summary: "Bare SF Symbol with a 44 pt tap target",  // about 45 characters (the sidebar row truncates to one line), no period
            systemImage: "ellipsis.circle",
-           keywords: ["IMIconButton", "glyph", "toolbar"],     // API names + synonyms
-           related: ["buttonStyles", "cardButton"]             // entry ids, any category
+           keywords: ["IMIconButton", "glyph", "toolbar"]      // API names + synonyms
        ) { IconButtonPage() }
    ```
 
@@ -159,87 +146,35 @@ The reference page is `Catalog/Pages/Actions/ButtonStylesPage.swift` — copy it
 4. **Body.**
    ```swift
        var body: some View {
-           ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-               // Preview: the default setup, live — no state, no code.
-           } examples: {
-               ExampleGroup("Variants") { … }
-               ExampleGroup("Sizes") { … }
-               ExampleGroup("States") { … }
+           ComponentPage(Self.entry) {
+               // Preview: the simplest setup, live.
+           } loaded: {
+               // Loaded: one fuller composition.
            }
        }
    ```
-   No `@State` on the page struct — state lives in per-example views.
+   No `@State` on the page struct — state lives in the demo views.
 
-   A component that lives flat or in a card previews the pair: the preview view leaves out its container, and the page adds one per placement —
+   A component that lives flat or in a card previews flat — the preview view leaves out its container and the page adds the strip —
    ```swift
-           ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+           ComponentPage(Self.entry, previewLayout: .fullBleed) {
                PreviewField()
                    .background(IMTheme.Surface.primary)
-           } card: {
-               PreviewField()
-                   .imCard()
-           } examples: { … }
+           } loaded: { … }
    ```
 
-5. **Examples.** Groups are short nouns, in this order when present: Surfaces (flat + card pairs of setups the Preview doesn't already show), Variants, Sizes, States, then component-specific ones (Layouts, Content, …), with Composition last. Token pages group by token family instead (Elevation's Levels, Motion's Springs, Spacing's Stacks).
-   ```swift
-   Example("Primary") {
-       Button("Save", action: save)
-           .buttonStyle(.imPrimary)
-   }
-   ```
-   - An example holds the component plus its container when it needs one (`.imCard()` around a flat row); sample data and small sample views stay at file scope (`orderSteps`, `RecipeCard`, `ContactRow`).
-   - Hand-built rows — a title or title + subtitle, a label/value or title + trailing accessory line, a one-line readout — flat or in a card, carry `.imRowPadding()` so their text inset and padding match the library rows (list rows, labeled content, inputs, pickers, toggles — all on the same row recipe): `Text("Project Atlas").imRowPadding().imCard()`, or `.background(IMTheme.Surface.primary)` for a flat strip. A two-line row is the row's two lines — a `.headline` title over a `.caption` secondary subtitle in `VStack(alignment: .leading, spacing: 2)`, 22 pt above and below like every row (the Card page's Project Atlas cards, its "Custom row beside library rows", Color's "Hierarchy", Toggle's "Title and detail", and title + subtitle `IMListCard` content). Several stack in `VStack(spacing: 0)` with `IMDivider(inset: IMTheme.Spacing.lg)` between — the one divider inset for every kind of row. A demo carries no caption hint or marker that restates its example title or what the picture already shows ("Long-press a row, then drag it." under "Long-press to reorder"); text inside a launcher's full screen is that screen's content and stays. `.imCard(padding: .imBlock)` is for block content: prose, composite cards, component specimens (avatars, tags, badges), and centered specimens of a surface property (elevation, radius, nesting) — and for token specimens whose point is a spacing or padding value itself (the Card page's `padding:` examples, the Spacing page's stacks).
+5. **Demos.** Two, and neither carries a title, caption, header, or any code: the widgets speak for themselves.
+   - **Preview** — the component in its simplest, default setup.
+   - **Loaded** — one composition showing most of the component's main ideas at once, as a believable fragment of an app screen: a settings card mixing a row's options, a toolbar using several button kinds, a form using an input with a label, a value and a disabled field. Not a grid of variants and not every variation; nothing in it labels what it shows ("Disabled", "Large"). Roughly one screen tall or less. A behaviour you can't see at rest (a date range, a callback, a binding) stays off the page.
+   - A demo holds the component plus its container when it needs one (`.imCard()` around a flat row); sample data and small sample views stay at file scope (`orderSteps`, `RecipeCard`, `ContactRow`). A stateful demo is a `private struct` view in the same file that the closure instantiates.
+   - Hand-built rows — a title or title + subtitle, a label/value or title + trailing accessory line, a one-line readout — flat or in a card, carry `.imRowPadding()` so their text inset and padding match the library rows (list rows, labeled content, inputs, pickers, toggles — all on the same row recipe): `Text("Project Atlas").imRowPadding().imCard()`, or `.background(IMTheme.Surface.primary)` for a flat strip. A two-line row is the row's two lines — a `.headline` title over a `.caption` secondary subtitle in `VStack(alignment: .leading, spacing: 2)`, 22 pt above and below like every row. Several stack in `VStack(spacing: 0)` with `IMDivider(inset: IMTheme.Spacing.lg)` between — the one divider inset for every kind of row. Text inside a launcher's full screen is that screen's content and stays. `.imCard(padding: .imBlock)` is for block content: prose, composite cards, component specimens (avatars, tags, badges), and centered specimens of a surface property (elevation, radius, nesting) — and for token specimens whose point is a spacing or padding value itself.
    - Stand-in actions are `private func save() {}` at file scope, as in `Button("Save", action: save)`.
-   - Leading SF Symbols in row demos (`IMListRow`'s `leading:`) sit in a fixed `.frame(width: 28)` column, so titles line up down a stack whatever each glyph's width (List Row, Swipeable Row, and `RelatedLinks` follow it).
-   - Stateful example → a `private struct` view in the same file, and the `Example` closure just instantiates it:
-     ```swift
-     Example("Enabled by a condition") { TermsGate() }
-     …
-     private struct TermsGate: View { @State private var hasAgreed = false … }
-     ```
-   - Screen-level overlays (banner, toast, loading overlay, sheet, alert, actions overlay): the example is a screen view whose root carries the real modifier, and the `Example` closure is `OverlayDemoLauncher { ThatScreen() }` (see "Screen-level overlays" above).
-   - Flat or card → `ExamplePair`, flat half first: inline in the closure when stateless (Avatar, Tag, Timeline), its own `private struct` when stateful. A pair showing one variant or state sits in that group (Avatar's "Photo" in Variants, Button Styles' "Disabled" in States). The Preview already shows the plain setup both ways, so a **Surfaces** group holds only other setups, each a titled pair (`"Labeled"`, `"Stacked"` — a stack of rows separated by `IMDivider(inset: IMTheme.Spacing.lg)`):
-     ```swift
-     ExampleGroup("Surfaces") {
-         ExamplePair("Labeled") {
-             FlatLabeledSlider()
-         } card: {
-             CardLabeledSlider()
-         }
-     }
-     …
-     // example: Labeled / Flat
-     private struct FlatLabeledSlider: View {
-         @State private var volume = 0.6
+   - Leading SF Symbols in row demos (`IMListRow`'s `leading:`) sit in a fixed `.frame(width: 28)` column, so titles line up down a stack whatever each glyph's width.
+   - Screen-level overlays (banner, toast, loading overlay, sheet, alert, actions overlay, spotlight): each demo is a screen view whose root carries the real modifier, and the closure is `OverlayDemoLauncher("Open … Demo") { ThatScreen() }` (see "Screen-level overlays" above).
+   - Stage fit (the demo rule above): self-surfaced content and carded flat content float (default); a flat strip that spans the screen → `.fullBleed`; a self-inset component whose surfaces float edge to edge (the action grid) → `.wide`; content that is itself a small screen → `.fill` — through `previewLayout:` / `loadedLayout:`. Never negative padding, a frame, or a box.
+   - Use theme tokens (`IMTheme.Spacing.*`, `IMTheme.Text.secondary`, `IMTheme.Semantic.*`), never raw values or SwiftUI default colors.
 
-         var body: some View {
-             IMSlider(value: $volume, in: 0...1, label: "Volume")
-                 .background(IMTheme.Surface.primary)
-         }
-     }
-     // end example
-
-     // example: Labeled / Card
-     private struct CardLabeledSlider: View { … .imCard() … }
-     // end example
-     ```
-     Reference pages: Slider, Stepper, Toggle, Date Picker and Color Picker; Text Field, Secure Field, Search Field, Text Editor, Calendar, Tabs and Page Indicator show their one setup in the Preview pair alone, with no Surfaces group.
-   - Stage fit (the demo rule above): self-surfaced content and carded flat content float (default); a flat strip that spans the screen → `Example(…, layout: .fullBleed)`; a self-inset component whose surfaces float edge to edge (the action grid) → `layout: .wide`; content that is itself a small screen → `layout: .fill` (and `previewLayout:` for the preview). Never negative padding, a frame, or a box.
-   - Sizes run largest → smallest. Use theme tokens (`IMTheme.Spacing.*`, `IMTheme.Text.secondary`, `IMTheme.Semantic.*`), never raw values or SwiftUI default colors.
-
-6. **Parameters.** `static let parameters: [ComponentParameter]`, one per public init argument (init order), then the modifiers/environment values that shape the component:
-   ```swift
-   .init("size", type: "IMIconButtonSize", default: ".medium", "Glyph size: `.large`, `.medium`, or `.small`."),
-   .init("systemImage", type: "String", "SF Symbol name."),   // required → no default
-   ```
-   `name` and `type` and `default` are written as in Swift; `purpose` is a sentence or two, with `` `code` `` for API names. Read the component's source — never guess a default. `ComponentParameter.id` is its `name` and `type`, and `ForEach` keys on it, so overloads can repeat a name as long as their types differ. `AccessibilityNote.id` is its topic, so each topic appears once per page.
-
-7. **Accessibility.** `static let accessibility: [AccessibilityNote]` — always `.voiceOver(…)`, `.dynamicType(…)`, `.reduceMotion(…)` (write "No motion." when there is none); add `.touchTarget(…)` / `.contrast(…)` when they matter. One note per topic: `AccessibilityNote.id` is its topic. State facts verified in the component's source (labels, traits, sizes, which `IMTokens.Motion` resolver it uses), not hopes.
-
-8. **Related.** 2–5 ids in `entry.related`: siblings, alternatives, and often the Showcase scene that uses it most.
-
-9. **Verify.** `cd Demo && xcodegen generate` (new files must be in the project), build, then launch with `-catalogEntry <id>` (+ `-catalogScrollTo …`) and look at screenshots in light, dark (`-inspection.appearance dark`), and a large text size. Run the motion grep (`Build.md`).
+6. **Verify.** `cd Demo && xcodegen generate` (new files must be in the project), build, then launch with `-catalogEntry <id>` (+ `-catalogScrollTo loaded`) and look at screenshots in light, dark (`-inspection.appearance dark`), and a large text size. Run the motion grep (`Build.md`).
 
 Rules for category work: don't edit `App/`, `Scaffold/`, `Showcase/`, `Scenes/`, or another category's folder; file-scope helpers are `private` (two categories may both need a `save()`); a helper shared by several pages in one category goes in a `<Category>Support.swift` in that folder with a category-prefixed name. Missing scaffold capability → report it rather than patching shared files.
 

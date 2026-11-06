@@ -8,80 +8,64 @@ struct HairlinePage: View {
         title: "Hairline",
         summary: "A half-point outline drawn inside a shape",
         systemImage: "square.dashed",
-        keywords: ["imHairline", "hairlineWidth", "selectionRing", "selectionRingWidth", "separator", "outline", "border", "strokeBorder"],
-        related: ["elevation", "color", "avatar", "banner"]
+        keywords: ["imHairline", "hairlineWidth", "selectionRing", "selectionRingWidth", "separator", "outline", "border", "strokeBorder"]
     ) { HairlinePage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                 .fill(IMTheme.Surface.primary)
                 .frame(width: 160, height: 84)
                 .imHairline(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-        } examples: {
-            ExampleGroup("Shapes") {
-                Example("Rounded rectangle") {
-                    Text("Card")
-                        .frame(width: 160, height: 72)
-                        .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-                        .imHairline(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
-                }
-                Example("Circle") {
-                    Image(systemName: "plus")
-                        .font(.title3.weight(.semibold))
-                        .frame(width: 56, height: 56)
+        } loaded: {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
+                HStack(spacing: IMTheme.Spacing.sm) {
+                    Image(systemName: "xmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(IMTheme.Text.primary)
+                        .frame(width: 44, height: 44)
                         .background(IMTheme.Surface.primary, in: Circle())
-                        .imHairline(Circle())
-                }
-                Example("Capsule") {
-                    Text("Filter")
+                        .imHairline(Circle(), color: IMTheme.separator)
+                    Spacer(minLength: 0)
+                    Text("Restore")
                         .font(.footnote.weight(.semibold))
+                        .foregroundStyle(IMTheme.Text.primary)
                         .padding(.horizontal, IMTheme.Spacing.lg)
                         .padding(.vertical, IMTheme.Spacing.sm)
                         .background(IMTheme.Surface.primary, in: Capsule())
                         .imHairline(Capsule())
                 }
-            }
-
-            ExampleGroup("Colors") {
-                Example("Selection ring (default)") {
-                    Circle()
-                        .fill(IMTheme.Surface.primary)
-                        .frame(width: 56, height: 56)
-                        .imHairline(Circle())
-                }
-                Example("Separator") {
-                    Circle()
-                        .fill(IMTheme.Surface.primary)
-                        .frame(width: 56, height: 56)
-                        .imHairline(Circle(), color: IMTheme.separator)
-                }
-            }
-
-            ExampleGroup("Widths") {
-                Example("Selected ring") {
-                    Text("Selected")
-                        .frame(width: 160, height: 72)
-                        .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous))
-                        .imHairline(
-                            RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous),
-                            width: IMTheme.selectionRingWidth
-                        )
+                HStack(spacing: IMTheme.Spacing.md) {
+                    PlanTile(name: "Monthly", price: "$4.99", isSelected: true)
+                    PlanTile(name: "Yearly", price: "$49.99", isSelected: false)
                 }
             }
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("shape", type: "some InsettableShape", "The outline's shape. It strokes inside the bounds, so the view doesn't grow."),
-        .init("color", type: "Color", default: "IMTheme.selectionRing", "Stroke color. Pass `IMTheme.separator` for divider-toned outlines."),
-        .init("width", type: "CGFloat", default: "IMTheme.hairlineWidth", "Stroke width: 0.5 pt by default. `IMTheme.selectionRingWidth` is 1.5 pt, for a selected state."),
-    ]
+}
 
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Outlines aren't announced. A selected state drawn with a ring needs a trait or value too: add `.accessibilityAddTraits(.isSelected)`."),
-        .dynamicType("Not affected; the width is fixed."),
-        .contrast("A 0.5 pt line is a quiet hint, not a boundary you can rely on. Don't use it as the only cue for state."),
-        .reduceMotion("No motion."),
-    ]
+/// A plan option: a hairline at rest, the thicker selection ring when chosen.
+private struct PlanTile: View {
+    let name: String
+    let price: String
+    let isSelected: Bool
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
+        VStack(alignment: .leading, spacing: 2) {
+            Text(name)
+                .font(.headline)
+                .foregroundStyle(IMTheme.Text.primary)
+            Text(price)
+                .font(.subheadline)
+                .foregroundStyle(IMTheme.Text.secondary)
+        }
+        .padding(IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary, in: shape)
+        .imHairline(shape, width: isSelected ? IMTheme.selectionRingWidth : IMTheme.hairlineWidth)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
 }

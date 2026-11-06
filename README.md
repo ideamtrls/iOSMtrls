@@ -181,40 +181,6 @@ RootView().imTokens(brand)
 Custom views that should follow overrides read `@Environment(\.imTokens)` instead of the
 `IMTheme` statics.
 
-## Catalog app
-
-`Demo/` holds a catalog app for browsing and trying every component. A split-view browser lists
-the components by category in a searchable sidebar (search matches names, summaries, and API
-names such as `imPrimary`); on iPhone it collapses to a navigation stack.
-
-Each component has a documentation page:
-
-- **Preview**: the default setup, live.
-- **Examples**: variants, sizes, states, and compositions, each shown live. Screen-level overlays (banners, toasts, sheets, alerts) open in a full-screen demo
-  whose root carries the real modifier.
-- **Parameters**: every initializer argument and modifier, with its type, default, and purpose.
-- **Accessibility**: what VoiceOver reads, how the component handles Dynamic Type, and what it
-  does with Reduce Motion on.
-- **Related**: links to sibling components and the scenes that use them.
-
-An inspection menu on every page switches the whole app's appearance (light or dark), text size
-(including the accessibility sizes), and layout direction (right-to-left), so any page can be
-checked under each setting. The sidebar's **Showcase** section presents six realistic scenes
-built entirely from the library, each full screen: a social feed, a music player, a photo
-gallery, a calendar planner, a coffee shop, and a sign-in flow.
-
-The Xcode project is generated from `Demo/project.yml` with
-[XcodeGen](https://github.com/yonaskolb/XcodeGen) and is not checked in:
-
-```bash
-brew install xcodegen   # once
-cd Demo
-xcodegen generate
-open Demo.xcodeproj
-```
-
-Run the **Demo** scheme on an iOS 26 simulator.
-
 ## Testing
 
 The unit tests cover tokens, layout math, accessibility, and component logic. Some of them lay

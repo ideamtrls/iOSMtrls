@@ -11,62 +11,30 @@ struct FloatingActionButtonPage: View {
         keywords: [
             "IMFloatingActionButton", "imFloatingActions", "FAB", "hub", "floating", "plus",
             "moveable", "drag", "IMActionGrid", "actions menu", "offset", "bottomInset",
-        ],
-        related: ["actionGrid", "actionGridButton", "actionsOverlay", "iconButton", "musicScene"]
+        ]
     ) { FloatingActionButtonPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fill) {
-            HubStage(alignment: .center, bottomInset: 0, isDisabled: false)
-        } examples: {
-            ExampleGroup("Variants") {
-                // The hub fills the scene it's attached to, so each example
-                // gives it a small scene on an edge-to-edge `.fill` band.
-                Example("Hub with an actions menu", layout: .fill) {
-                    SceneFrame { NotesScreen() }
-                }
-                Example("Resting on the leading edge", layout: .fill) {
-                    SceneFrame { LeadingFABScreen() }
-                }
-            }
-
-            ExampleGroup("Layouts") {
-                Example("Lifted above a toolbar", layout: .fill) {
-                    SceneFrame { ToolbarScreen() }
-                }
-            }
-
-            ExampleGroup("States") {
-                Example("Disabled while loading", layout: .fill) {
-                    SceneFrame { LoadingScreen() }
-                }
-            }
+        // The hub fills the scene it's attached to, so each demo gives it a
+        // small scene on an edge-to-edge `.fill` band.
+        ComponentPage(
+            Self.entry,
+            previewLayout: .fill, loadedLayout: .fill
+        ) {
+            HubStage()
+        } loaded: {
+            SceneFrame { InboxScreen() }
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("isPresented", type: "Binding<Bool>", ".imFloatingActions: whether the actions menu is showing. The button sets it to `true` on tap and fades out while it is."),
-        .init("offset", type: "Binding<CGSize>", "The caller-owned drag position. Declare it in the scene root or an ancestor that outlives overlay changes, or the button snaps back to its resting spot whenever it remounts."),
-        .init("alignment", type: "HorizontalAlignment", default: ".center", "Which edge the button rests against before any drag offset applies: `.leading`, `.center`, or `.trailing`."),
-        .init("bottomInset", type: "CGFloat", default: "0", ".imFloatingActions only: lifts the resting button, for example above a batch-selection toolbar."),
-        .init("accessibilityLabel", type: "String", default: "\"Show actions\"", "What VoiceOver reads. Required on `IMFloatingActionButton`; optional on the hub."),
-        .init("menu", type: "@ViewBuilder () -> some View", ".imFloatingActions only: the menu content, normally an `IMActionGrid`. Presented as an `.imActionsOverlay` above the button."),
-        .init("action", type: "() -> Void", "`IMFloatingActionButton` only: runs on a quick tap. The hub supplies its own that opens the menu."),
-        .init(".disabled(_:)", type: "Bool", default: "false", "Apply after `.imFloatingActions` to stop the button taking taps and drags along with the scene. A `.disabled` inside the scene doesn't reach it."),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads `accessibilityLabel` as a button (“Show actions” on the hub). The long-press drag has no VoiceOver equivalent, but the button's position never blocks the action: activating it opens the same menu."),
-        .dynamicType("The 56 pt circle and its plus glyph are fixed and don't scale with text size."),
-        .touchTarget("56 pt across, above the 44 pt minimum."),
-        .reduceMotion("The hub's fade-out while an overlay is up and the button's lift on a hold are both instant with Reduce Motion on. The button never animates its position, so dragging and remounting look the same either way."),
-    ]
 }
 
 // Stand-ins for your own actions.
 private func compose() {}
 private func search() {}
 private func archive() {}
+private func delete() {}
+private func more() {}
 
 // MARK: - Catalog framing
 
@@ -88,12 +56,8 @@ private struct SceneFrame<Content: View>: View {
     }
 }
 
-/// The preview scene.
+/// The preview scene. `-catalogPresent preview` opens its menu.
 private struct HubStage: View {
-    let alignment: HorizontalAlignment
-    let bottomInset: CGFloat
-    let isDisabled: Bool
-
     @State private var showsMenu = false
     @State private var fabOffset: CGSize = .zero
     @State private var lastAction = "None yet"
@@ -107,18 +71,10 @@ private struct HubStage: View {
                 Text("Last action: \(lastAction)")
                     .font(.footnote)
                     .foregroundStyle(IMTheme.Text.secondary)
-                Text("Tap the button for the menu. Press and hold to move it.")
-                    .font(.footnote)
-                    .foregroundStyle(IMTheme.Text.secondary)
             }
             .padding(.top, IMTheme.Spacing.xxl)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-            .imFloatingActions(
-                isPresented: $showsMenu,
-                offset: $fabOffset,
-                alignment: alignment,
-                bottomInset: bottomInset
-            ) {
+            .imFloatingActions(isPresented: $showsMenu, offset: $fabOffset) {
                 IMActionGrid {
                     IMActionGridRow(
                         IMActionGridButton(systemImage: "square.and.pencil", title: "Compose") {
@@ -132,29 +88,42 @@ private struct HubStage: View {
                     )
                 }
             }
-            .disabled(isDisabled)
         }
-        // `-catalogPresent preview` opens the menu.
         .catalogAutoPresent($showsMenu)
     }
 }
 
-// MARK: - Examples
+// MARK: - Loaded
 
-private struct NotesScreen: View {
+private struct InboxScreen: View {
     @State private var showsMenu = false
     @State private var fabOffset: CGSize = .zero
 
     var body: some View {
-        VStack {
-            Text("Notes")
+        VStack(spacing: 0) {
+            Text("Inbox")
                 .font(.title2.weight(.semibold))
                 .foregroundStyle(IMTheme.Text.primary)
                 .padding(.top, IMTheme.Spacing.xxl)
             Spacer()
+            IMDivider()
+            HStack {
+                IMIconButton(systemImage: "archivebox", accessibilityLabel: "Archive", action: archive)
+                Spacer()
+                IMIconButton(systemImage: "trash", accessibilityLabel: "Delete", action: delete)
+            }
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .frame(height: IMFloatingActionButton.diameter)
+            .background(IMTheme.Surface.primary)
         }
         .frame(maxWidth: .infinity)
-        .imFloatingActions(isPresented: $showsMenu, offset: $fabOffset) {
+        .imFloatingActions(
+            isPresented: $showsMenu,
+            offset: $fabOffset,
+            alignment: .leading,
+            bottomInset: IMFloatingActionButton.diameter + IMTheme.Spacing.lg,
+            accessibilityLabel: "New message"
+        ) {
             IMActionGrid {
                 IMActionGridRow(
                     IMActionGridButton(systemImage: "square.and.pencil", title: "Compose") {
@@ -173,105 +142,14 @@ private struct NotesScreen: View {
                     },
                     IMActionGridButton(systemImage: "trash", title: "Trash", role: .destructive) {
                         showsMenu = false
+                        delete()
                     },
                     IMActionGridButton(systemImage: "ellipsis", title: "More") {
                         showsMenu = false
+                        more()
                     }
                 )
             }
         }
     }
 }
-
-private struct LeadingFABScreen: View {
-    @State private var showsMenu = false
-    @State private var fabOffset: CGSize = .zero
-
-    var body: some View {
-        Color.clear
-            .imFloatingActions(
-                isPresented: $showsMenu,
-                offset: $fabOffset,
-                alignment: .leading,
-                accessibilityLabel: "New note"
-            ) {
-                IMActionGrid {
-                    IMActionGridRow(
-                        IMActionGridButton(systemImage: "square.and.pencil", title: "Compose") {
-                            showsMenu = false
-                            compose()
-                        },
-                        IMActionGridButton(systemImage: "magnifyingglass", title: "Search") {
-                            showsMenu = false
-                            search()
-                        }
-                    )
-                }
-            }
-    }
-}
-
-private struct ToolbarScreen: View {
-    @State private var showsMenu = false
-    @State private var fabOffset: CGSize = .zero
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Spacer()
-            HStack {
-                IMIconButton(systemImage: "archivebox", accessibilityLabel: "Archive", action: archive)
-                Spacer()
-                IMIconButton(systemImage: "trash", accessibilityLabel: "Delete", action: archive)
-            }
-            .padding(.horizontal, IMTheme.Spacing.lg)
-            .frame(height: 56)
-            .background(IMTheme.Surface.primary)
-        }
-        .imFloatingActions(isPresented: $showsMenu, offset: $fabOffset, bottomInset: 72) {
-            IMActionGrid {
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "square.and.pencil", title: "Compose") {
-                        showsMenu = false
-                        compose()
-                    },
-                    IMActionGridButton(systemImage: "magnifyingglass", title: "Search") {
-                        showsMenu = false
-                        search()
-                    }
-                )
-            }
-        }
-    }
-}
-
-private struct LoadingScreen: View {
-    @State private var showsMenu = false
-    @State private var fabOffset: CGSize = .zero
-    @State private var isLoading = true
-
-    var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            Toggle("Loading", isOn: $isLoading)
-                .toggleStyle(.imRow)
-                .padding(.top, IMTheme.Spacing.xl)
-            Spacer()
-        }
-        .padding(.horizontal, IMTheme.Spacing.lg)
-        .imFloatingActions(isPresented: $showsMenu, offset: $fabOffset) {
-            IMActionGrid {
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "square.and.pencil", title: "Compose") {
-                        showsMenu = false
-                        compose()
-                    },
-                    IMActionGridButton(systemImage: "magnifyingglass", title: "Search") {
-                        showsMenu = false
-                        search()
-                    }
-                )
-            }
-        }
-        .disabled(isLoading)
-    }
-}
-

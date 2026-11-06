@@ -114,9 +114,10 @@ of system-level context):
   overview plus a `## Topics` index that curates every public symbol into
   Essentials (the articles) and the ten source categories (Foundations … Data
   Display). A new public symbol gets a line in its category's Topics group.
-- **`README.md`** — the human-facing front page: overview, requirements,
-  installation, quick start, a component table by category, theming, the
-  catalog app, testing, documentation.
+- **`README.md`** — the human-facing front page, in plain language: overview,
+  requirements, installation, quick start, a component table by category,
+  theming, testing, documentation. It never describes the Demo app or its
+  pages — the demos are private.
 - **`///` doc comments are the per-symbol docs** — keep them current; DocC
   renders them as each symbol's page.
 

@@ -8,161 +8,68 @@ struct ColorPage: View {
         title: "Color",
         summary: "Surfaces, text, icons, tints, and outlines",
         systemImage: "paintpalette",
-        keywords: ["IMTheme", "Surface", "Text", "Icon", "Semantic", "selectionRing", "separator", "dark mode", "tint", "adaptive"],
-        related: ["theming", "elevation", "hairline", "typography", "card"]
+        keywords: ["IMTheme", "Surface", "Text", "Icon", "Semantic", "selectionRing", "separator", "dark mode", "tint", "adaptive"]
     ) { ColorPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
-                FoundationsRowTable("Surface") {
-                    FoundationsSwatch(name: "Surface.primary", color: IMTheme.Surface.primary, note: "Floating surfaces: white, then black")
-                    FoundationsSwatch(name: "Surface.page", color: IMTheme.Surface.page, note: "The page behind them: gray, then off-black")
-                }
-                FoundationsRowTable("Text & icon") {
-                    FoundationsSwatch(name: "Text.primary", color: IMTheme.Text.primary, style: .glyph)
-                    FoundationsSwatch(name: "Text.secondary", color: IMTheme.Text.secondary, style: .glyph)
-                    FoundationsSwatch(name: "Icon.muted", color: IMTheme.Icon.muted, style: .glyph)
-                    FoundationsSwatch(name: "Icon.disabled", color: IMTheme.Icon.disabled, style: .glyph)
-                }
-                FoundationsRowTable("Semantic") {
-                    FoundationsSwatch(name: "Semantic.info", color: IMTheme.Semantic.info)
-                    FoundationsSwatch(name: "Semantic.success", color: IMTheme.Semantic.success)
-                    FoundationsSwatch(name: "Semantic.warning", color: IMTheme.Semantic.warning)
-                    FoundationsSwatch(name: "Semantic.destructive", color: IMTheme.Semantic.destructive)
-                }
-                FoundationsRowTable("Outlines") {
-                    FoundationsSwatch(name: "selectionRing", color: IMTheme.selectionRing, note: "Default .imHairline color")
-                    FoundationsSwatch(name: "separator", color: IMTheme.separator, note: "System separator")
-                }
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
+            FoundationsRowTable {
+                FoundationsSwatch(name: "Surface.primary", color: IMTheme.Surface.primary, note: "Floating surfaces: white, then black")
+                FoundationsSwatch(name: "Surface.page", color: IMTheme.Surface.page, note: "The page behind them: gray, then off-black")
+                FoundationsSwatch(name: "Text.primary", color: IMTheme.Text.primary, style: .glyph)
+                FoundationsSwatch(name: "Text.secondary", color: IMTheme.Text.secondary, style: .glyph)
+                FoundationsSwatch(name: "Icon.muted", color: IMTheme.Icon.muted, style: .glyph)
+                FoundationsSwatch(name: "selectionRing", color: IMTheme.selectionRing, note: "Default .imHairline color")
+                FoundationsSwatch(name: "separator", color: IMTheme.separator, note: "System separator")
             }
-        } examples: {
-            ExampleGroup("Surfaces") {
-                Example("Card on the page") {
-                    Text("Floating surface")
-                        .padding(IMTheme.Spacing.lg)
-                        .frame(maxWidth: .infinity)
-                        .background(
-                            IMTheme.Surface.primary,
-                            in: RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
-                        )
-                        .imElevation(.low)
-                }
+        } loaded: {
+            VStack(spacing: 0) {
+                BackupRow(glyph: "checkmark.circle.fill", tint: IMTheme.Semantic.success, title: "Photos", subtitle: "Backed up 5 minutes ago")
+                IMDivider(inset: IMTheme.Spacing.lg)
+                BackupRow(glyph: "arrow.triangle.2.circlepath", tint: IMTheme.Semantic.info, title: "Contacts", subtitle: "Syncing now")
+                IMDivider(inset: IMTheme.Spacing.lg)
+                BackupRow(glyph: "exclamationmark.triangle.fill", tint: IMTheme.Semantic.warning, title: "Documents", subtitle: "Storage almost full")
+                IMDivider(inset: IMTheme.Spacing.lg)
+                BackupRow(glyph: "xmark.octagon.fill", tint: IMTheme.Semantic.destructive, title: "Messages", subtitle: "Last backup failed")
+                IMDivider(inset: IMTheme.Spacing.lg)
+                BackupRow(glyph: "icloud.slash", title: "Mail", subtitle: "Backup off", isEnabled: false)
             }
-
-            ExampleGroup("Text & icon") {
-                Example("Hierarchy") {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Weekly summary")
-                            .font(.headline)
-                            .foregroundStyle(IMTheme.Text.primary)
-                        Text("Updated 5 minutes ago")
-                            .font(.caption)
-                            .foregroundStyle(IMTheme.Text.secondary)
-                    }
-                    .imRowPadding()
-                    .imCard()
-                }
-                Example("Glyph states") {
-                    HStack(spacing: IMTheme.Spacing.xl) {
-                        Image(systemName: "bell")
-                            .foregroundStyle(IMTheme.Text.primary)
-                        Image(systemName: "bell")
-                            .foregroundStyle(IMTheme.Icon.muted)
-                        Image(systemName: "bell")
-                            .foregroundStyle(IMTheme.Icon.disabled)
-                    }
-                    .font(.title2)
-                    .imRowPadding()
-                    .imCard()
-                }
-            }
-
-            ExampleGroup("Semantic") {
-                Example("Fixed defaults") {
-                    HStack(spacing: IMTheme.Spacing.lg) {
-                        Label("Info", systemImage: "info.circle.fill")
-                            .foregroundStyle(IMTheme.Semantic.info)
-                        Label("Saved", systemImage: "checkmark.circle.fill")
-                            .foregroundStyle(IMTheme.Semantic.success)
-                        Label("Low", systemImage: "exclamationmark.triangle.fill")
-                            .foregroundStyle(IMTheme.Semantic.warning)
-                        Label("Failed", systemImage: "xmark.octagon.fill")
-                            .foregroundStyle(IMTheme.Semantic.destructive)
-                    }
-                    .font(.footnote.weight(.medium))
-                    .imRowPadding()
-                    .imCard()
-                }
-                Example("Follows overrides") {
-                    TintedStatus()
-                }
-            }
-
-            ExampleGroup("Outlines") {
-                Example("Selection ring") {
-                    Text("Selected")
-                        .padding(IMTheme.Spacing.lg)
-                        .frame(maxWidth: .infinity)
-                        .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous))
-                        .overlay {
-                            RoundedRectangle(cornerRadius: IMTheme.Radius.md, style: .continuous)
-                                .strokeBorder(IMTheme.selectionRing, lineWidth: IMTheme.selectionRingWidth)
-                        }
-                }
-                Example("Separator") {
-                    VStack(spacing: 0) {
-                        Text("Above")
-                            .imRowPadding()
-                        Rectangle()
-                            .fill(IMTheme.separator)
-                            .frame(height: IMTheme.hairlineWidth)
-                            .padding(.leading, IMTheme.Spacing.lg)
-                        Text("Below")
-                            .imRowPadding()
-                    }
-                    .imCard()
-                }
-            }
+            .imCard()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("IMTheme.Surface.primary", type: "Color", "Fill for floating surfaces. Pure white in light mode, pure black in dark mode."),
-        .init("IMTheme.Surface.page", type: "Color", "The page behind surfaces. Light gray (242, 242, 247) in light mode, off-black (20, 20, 22) in dark mode."),
-        .init("IMTheme.Text.primary", type: "Color", "Default text and icon color."),
-        .init("IMTheme.Text.secondary", type: "Color", "Subtitles, captions, and supporting copy."),
-        .init("IMTheme.Icon.muted", type: "Color", "Quiet glyphs, like a text field's clear button."),
-        .init("IMTheme.Icon.disabled", type: "Color", "Glyphs and labels of disabled controls (secondary at 50% opacity)."),
-        .init("IMTheme.Semantic.info / .success / .warning / .destructive", type: "Color", "Stock status tints: blue, green, yellow, red. Components read the overridable `IMTokens.Semantic` copy instead."),
-        .init("IMTheme.selectionRing", type: "Color", "Outline for selected rows and the default `.imHairline` color. Light gray in light mode, dark gray in dark mode."),
-        .init("IMTheme.separator", type: "Color", "The system separator color, for divider-toned outlines."),
-        .init("IMTheme.press / .neutralFill", type: "Color", "Primary at 8% opacity: the pressed overlay and the resting fill of quiet pills."),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Colors carry no meaning for VoiceOver. Pair a semantic tint with an icon or words so status never relies on color alone."),
-        .dynamicType("Not affected."),
-        .contrast("Surface, text, and icon colors resolve through the system's light and dark traits, so they follow Dark Mode and Increase Contrast. `Icon.disabled` is intentionally low contrast."),
-        .reduceMotion("No motion."),
-    ]
 }
 
-private struct StatusLabel: View {
-    @Environment(\.imTokens) private var tokens
+/// A hand-built status row: a semantic glyph, a primary title over a
+/// secondary subtitle, and a muted chevron. Off, every part takes
+/// `Icon.disabled`.
+private struct BackupRow: View {
+    let glyph: String
+    var tint: Color = IMTheme.Icon.disabled
+    let title: String
+    let subtitle: String
+    var isEnabled = true
 
     var body: some View {
-        Label("Sync complete", systemImage: "checkmark.circle.fill")
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(tokens.semantic.success)
-    }
-}
-
-private struct TintedStatus: View {
-    var body: some View {
-        StatusLabel()
-            .imRowPadding()
-            .imCard()
-            .imTokens { $0.semantic.success = .teal }
+        HStack(spacing: IMTheme.Spacing.md) {
+            Image(systemName: glyph)
+                .font(.title3)
+                .foregroundStyle(isEnabled ? tint : IMTheme.Icon.disabled)
+                .frame(width: 28)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(isEnabled ? IMTheme.Text.primary : IMTheme.Icon.disabled)
+                Text(subtitle)
+                    .font(.caption)
+                    .foregroundStyle(isEnabled ? IMTheme.Text.secondary : IMTheme.Icon.disabled)
+            }
+            Spacer(minLength: IMTheme.Spacing.sm)
+            Image(systemName: "chevron.right")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(isEnabled ? IMTheme.Icon.muted : IMTheme.Icon.disabled)
+        }
+        .imRowPadding()
+        .accessibilityElement(children: .combine)
     }
 }

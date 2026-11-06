@@ -8,69 +8,49 @@ struct SectionHeaderPage: View {
         title: "Section Header",
         summary: "Sentence-case label for a group",
         systemImage: "textformat.abc",
-        keywords: ["IMSectionHeader", "IMSectionHeaderStringLabel", "label", "group title", "callout", "typography", "imElevation"],
-        related: ["pageHeader", "section", "typography", "listCard"]
+        keywords: ["IMSectionHeader", "IMSectionHeaderStringLabel", "label", "group title", "callout", "typography", "imElevation"]
     ) { SectionHeaderPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed, loadedLayout: .fullBleed) {
             IMSectionHeader("Recents")
                 .foundationsStrip()
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Title string", layout: .fullBleed) {
-                    IMSectionHeader("Recents")
-                    .padding(IMTheme.Spacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(IMTheme.Surface.primary)
-                }
-                Example("Custom content", layout: .fullBleed) {
-                    IMSectionHeader {
-                        Label("Favorites", systemImage: "star.fill")
-                    }
-                    .padding(IMTheme.Spacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(IMTheme.Surface.primary)
-                }
-                Example("With a trailing count", layout: .fullBleed) {
-                    IMSectionHeader {
-                        HStack {
-                            Text("Playlists")
-                            Spacer()
-                            Text("12")
-                        }
-                    }
-                    .padding(IMTheme.Spacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(IMTheme.Surface.primary)
-                }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Above a row", layout: .fullBleed) {
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                        IMSectionHeader("Notifications")
-                        Toggle("Allow Alerts", isOn: .constant(true))
-                            .toggleStyle(.imRow)
-                    }
-                    .padding(.vertical, IMTheme.Spacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(IMTheme.Surface.primary)
-                }
-            }
+        } loaded: {
+            LibrarySettings()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("title", type: "String", "Unlabeled string initializer. Renders as written; use sentence case."),
-        .init("content", type: "@ViewBuilder () -> Content", "Custom label content. The header supplies the font, the secondary color, the shadow, and alignment."),
-        .init("typography.sectionHeader", type: "Font", default: ".callout.weight(.semibold)", "The `IMTokens` type role the header reads. Re-font every section header and field label in a subtree with `.imTokens { $0.typography.sectionHeader = … }`."),
-    ]
+}
 
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads its text with the header trait, so the group appears in VoiceOver's headings rotor. `IMFieldLabel`, which renders a section header above an input, removes the trait: a field label isn't a heading."),
-        .dynamicType("Uses the callout text style (16 pt at the default size), so it scales with text size and wraps."),
-        .contrast("Semibold callout in `IMTheme.Text.secondary`, the system secondary label color. The soft text shadow aids legibility over blur but doesn't add contrast."),
-        .reduceMotion("No motion."),
-    ]
+/// A flat settings strip: a custom-content header with a trailing count
+/// over two rows, then a string header over a toggle row.
+private struct LibrarySettings: View {
+    @State private var allowsAlerts = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+            IMSectionHeader {
+                HStack {
+                    Label("Playlists", systemImage: "music.note.list")
+                    Spacer()
+                    Text("12")
+                }
+            }
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            VStack(spacing: 0) {
+                IMListRow(title: "Morning Light", subtitle: "18 songs", showsChevron: true)
+                IMDivider(inset: IMTheme.Spacing.lg)
+                IMListRow(title: "Harbor Walk", subtitle: "9 songs", showsChevron: true)
+            }
+
+            IMSectionHeader("Notifications")
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.top, IMTheme.Spacing.lg)
+            Toggle("Allow Alerts", isOn: $allowsAlerts)
+                .toggleStyle(.imRow)
+        }
+        .padding(.vertical, IMTheme.Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(IMTheme.Surface.primary)
+    }
 }

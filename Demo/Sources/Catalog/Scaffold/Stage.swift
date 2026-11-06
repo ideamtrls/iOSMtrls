@@ -1,174 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// A titled group of examples ("Variants", "Sizes", "States", …) — one
-/// `IMSectionHeader` over its examples.
-struct ExampleGroup<Content: View>: View {
-    let title: String
-    let content: Content
-
-    init(_ title: String, @ViewBuilder content: () -> Content) {
-        self.title = title
-        self.content = content()
-    }
-
-    var body: some View {
-        PageSection(title) {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
-                content
-            }
-        }
-    }
-}
-
-/// One live example.
-///
-/// ```swift
-/// Example("Primary") {
-///     Button("Save", action: save)
-///         .buttonStyle(.imPrimary)
-/// }
-/// ```
-///
-/// `layout` decides where the live content sits (`StageLayout`): floating
-/// on the page by default, `.fullBleed` for flat strips that run edge to
-/// edge, `.wide` for an edge-to-edge component that floats its own
-/// surfaces, `.fill` for content that is itself a small screen.
-struct Example<Content: View>: View {
-    let title: String
-    let layout: StageLayout
-    let content: Content
-
-    init(
-        _ title: String,
-        layout: StageLayout = .floating,
-        @ViewBuilder content: () -> Content
-    ) {
-        self.title = title
-        self.layout = layout
-        self.content = content()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            Text(title)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(IMTheme.Text.primary)
-
-            ExampleBody(layout: layout, target: title) { content }
-        }
-        .id(title.lowercased())
-    }
-}
-
-/// One setup shown both ways an app places it, unlabeled, flat first: a
-/// strip on `Surface.primary` running edge to edge of the screen
-/// (`.fullBleed`), then the same setup in a bare `.imCard()`, floating within
-/// the page gutters.
-///
-/// The content brings its own container (`.background(IMTheme.Surface.primary)`
-/// or `.imCard()`). Scroll and present targets are `<title> / Flat` and
-/// `<title> / Card`; an untitled pair (a page's one plain setup) uses `Flat`
-/// and `Card`:
-///
-/// ```swift
-/// ExamplePair("Labeled") {
-///     FlatLabeledSlider()
-/// } card: {
-///     CardLabeledSlider()
-/// }
-/// …
-/// private struct FlatLabeledSlider: View { … }
-/// ```
-struct ExamplePair<Flat: View, Card: View>: View {
-    let title: String?
-    let flat: Flat
-    let card: Card
-
-    init(
-        _ title: String? = nil,
-        @ViewBuilder flat: () -> Flat,
-        @ViewBuilder card: () -> Card
-    ) {
-        self.title = title
-        self.flat = flat()
-        self.card = card()
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            if let title {
-                Text(title)
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(IMTheme.Text.primary)
-            }
-
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                half(.flat) { flat }
-                half(.card) { card }
-            }
-        }
-        .id(title?.lowercased())
-    }
-
-    private func half(_ side: PairSide, @ViewBuilder content: () -> some View) -> some View {
-        let id = side.targetID(title)
-        return ExampleBody(layout: side.layout, target: id, content: content)
-            .id(id.lowercased())
-    }
-}
-
-/// The Preview's flat + card pair: the same two unlabeled placements as an
-/// `ExamplePair`. Pages get it from
-/// `ComponentPage(…) { flat } card: { card } …`.
-struct StagePair<Flat: View, Card: View>: View {
-    let flat: Flat
-    let card: Card
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-            Stage(PairSide.flat.layout) { flat }
-            Stage(PairSide.card.layout) { card }
-        }
-    }
-}
-
-/// The two placements a pair shows, in order.
-private enum PairSide: String {
-    case flat = "Flat"
-    case card = "Card"
-
-    /// Flat strips run edge to edge; cards float within the gutters.
-    var layout: StageLayout { self == .flat ? .fullBleed : .floating }
-
-    /// `Labeled / Flat` for a titled pair, `Flat` for an untitled one.
-    func targetID(_ title: String?) -> String {
-        title.map { "\($0) / \(rawValue)" } ?? rawValue
-    }
-}
-
-/// An example's live content, placed per `layout`. `target` names the content
-/// for `-catalogPresent`.
-private struct ExampleBody<Content: View>: View {
-    let layout: StageLayout
-    let target: String
-    let content: Content
-
-    init(layout: StageLayout, target: String, @ViewBuilder content: () -> Content) {
-        self.layout = layout
-        self.target = target
-        self.content = content()
-    }
-
-    var body: some View {
-        content
-            .staged(layout)
-            .environment(\.catalogTarget, target)
-    }
-}
-
-/// Where a demo — the Preview, an example's live
-/// content — sits on the page. There is never a box around it: a demo
+/// Where a demo — the Preview, the loaded composition — sits on the page. There is never a box around it: a demo
 /// either floats on the page background within the page gutters, or runs
 /// edge to edge as a flat region.
 enum StageLayout: Sendable {
@@ -211,11 +44,10 @@ struct Stage<Content: View>: View {
     }
 }
 
-/// A page section: inset `IMSectionHeader` over inset content, the same
-/// header placement `IMSection` uses. Ids itself with its lowercased title
-/// so `-catalogScrollTo` can find it, and names itself as the
-/// `-catalogPresent` target of the demos inside it (examples override that
-/// with their own titles).
+/// One of the page's two demo sections, inset by the page gutter. Shows no
+/// header: its title only ids it, so `-catalogScrollTo` can find it
+/// (`preview`, `loaded`), and names it as the `-catalogPresent` target of
+/// the demos inside it.
 struct PageSection<Content: View>: View {
     let title: String
     let content: Content
@@ -226,13 +58,10 @@ struct PageSection<Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            IMSectionHeader(title)
-            content
-                .environment(\.catalogTarget, title.lowercased())
-        }
-        .padding(.horizontal, StageLayout.pageGutter)
-        .id(title.lowercased())
+        content
+            .environment(\.catalogTarget, title.lowercased())
+            .padding(.horizontal, StageLayout.pageGutter)
+            .id(title.lowercased())
     }
 }
 
@@ -261,7 +90,6 @@ extension View {
 
 extension EnvironmentValues {
     /// What `-catalogPresent` matches for the demos in this subtree: the
-    /// enclosing example's title, else the enclosing section's lowercased
-    /// title (`preview`, a group).
+    /// enclosing section's lowercased title (`preview`, `loaded`).
     @Entry var catalogTarget = ""
 }

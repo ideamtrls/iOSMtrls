@@ -8,72 +8,22 @@ struct PanelPage: View {
         title: "Panel",
         summary: "Styled native push with an iOSMtrls title bar",
         systemImage: "rectangle.portrait.and.arrow.right",
-        keywords: ["imPanel", "imPanelChrome", "imArtPanelChrome", "navigationDestination", "push", "NavigationStack", "detail", "back", "art", "album"],
-        related: ["toolbarButton", "sheet", "artBackdrop", "socialScene", "musicScene"]
+        keywords: ["imPanel", "imPanelChrome", "imArtPanelChrome", "navigationDestination", "push", "NavigationStack", "detail", "back", "art", "album"]
     ) { PanelPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             // A small app of its own: a root screen, and the panels it pushes.
             // The catalog page is itself a pushed panel, so a push demoed
             // inline would look like the page it came from.
             OverlayDemoLauncher("Open Panel Demo") { ProjectsScreen() }
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Over art") { AlbumLink() }
-            }
+        } loaded: {
+            // Pushes inline, on the catalog's own stack: over art, the panel
+            // reads as its own screen.
+            AlbumLink()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "item", type: "Binding<Item?>",
-            "`Item: Hashable`. Setting it non-nil pushes the panel; the back chip and the system swipe-back set it back to `nil`. Preferred form: the item is captured at presentation, so the content can't blank out mid-pop."
-        ),
-        .init(
-            "isPresented", type: "Binding<Bool>",
-            "Alternative to `item:` for panels with no value to carry. The back chip and swipe-back set it to `false`."
-        ),
-        .init(
-            "title", type: "String or (Item) -> String",
-            "Centered headline in the title bar. A plain string for `isPresented:`, a closure over the captured item for `item:`."
-        ),
-        .init(
-            "trailing", type: "() -> some View or (Item) -> some View", default: "EmptyView",
-            "Optional accessory in the title bar, sized to the 36 pt back chip so it aligns. Pass an `IMToolbarButton`. Precedes `content:`."
-        ),
-        .init(
-            "content", type: "() -> some View or (Item) -> some View",
-            "The pushed screen, built lazily. Escaping."
-        ),
-        .init(
-            ".imPanelChrome(title:)", type: "String",
-            "The same chrome without the presentation sugar, for your own `NavigationLink` or `navigationDestination`. Also takes a `trailing:` builder. A scroll view in the destination starts below the bar and scrolls softly under it, blurring and fading under the bar and the status bar together."
-        ),
-        .init(
-            ".imArtPanelChrome(title:subtitle:isScrolled:)", type: "some View",
-            "Chrome for a destination over an `imArtBackdrop()`: the back chip, then the title over the subtitle in white art text, leading and one line each. It hides the system's top scroll edge; its strip takes that role."
-        ),
-        .init(
-            "title", type: "String?", default: "nil",
-            "Art chrome only: the title, in title 3 bold, read as a heading. `nil` leaves the back chip alone in the bar."
-        ),
-        .init(
-            "subtitle", type: "String?", default: "nil",
-            "Art chrome only: a line under the title, in footnote medium."
-        ),
-        .init(
-            "isScrolled", type: "Bool",
-            "Art chrome only: while `true`, a dark frosted strip fades in behind the bar and the status bar so the white text stays legible over content scrolling beneath. Derive it from your scroll view."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The back chip reads “Back” as a button and runs the same dismiss the system back button does. The `imPanelChrome` title is plain text rather than a header, so name the screen in your content too. The `imArtPanelChrome` title is a header, and its strip is hidden from VoiceOver."),
-        .dynamicType("The titles scale with text size; the 36 pt chips stay fixed. The art chrome's title and subtitle stay one line each and truncate at the tail."),
-        .reduceMotion("The push, pop, and interactive edge-swipe back are all native system motion and follow the system Reduce Motion setting. The art chrome's strip fades in and out, and appears instantly under Reduce Motion."),
-        .touchTarget("The back chip draws a 36 pt circle and takes taps across 44 × 44 pt. The system edge-swipe back works too."),
-    ]
 }
 
 private struct Project: Hashable, Identifiable {
@@ -91,7 +41,6 @@ private struct Project: Hashable, Identifiable {
 
 private struct ProjectsScreen: View {
     @State private var selected: Project?
-    @State private var showsSettings = false
 
     var body: some View {
         NavigationStack {
@@ -114,9 +63,6 @@ private struct ProjectsScreen: View {
                     }
                     .imCard()
                     .padding(.horizontal, IMTheme.Spacing.lg)
-                    Button("Settings") { showsSettings = true }
-                        .buttonStyle(.imSecondary)
-                        .padding(.horizontal, IMTheme.Spacing.lg)
                 }
                 .padding(.vertical, IMTheme.Spacing.lg)
             }
@@ -129,10 +75,6 @@ private struct ProjectsScreen: View {
                 IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: share)
             } content: { project in
                 ProjectDetail(project: project)
-            }
-            // Pushed by a flag, for a panel with no value to carry.
-            .imPanel(isPresented: $showsSettings, title: "Settings") {
-                SettingsDetail()
             }
         }
         // The demo screen starts below the launcher's Close Demo button.
@@ -157,29 +99,29 @@ private struct ProjectDetail: View {
     }
 }
 
-private struct SettingsDetail: View {
-    var body: some View {
-        ScrollView {
-            IMSection("Notifications", style: .rows) {
-                Toggle("Due dates", isOn: .constant(true))
-                    .toggleStyle(.imRow)
-                Toggle("Comments", isOn: .constant(false))
-                    .toggleStyle(.imRow)
-            }
-            .padding(.vertical, IMTheme.Spacing.lg)
-        }
-        .background(IMTheme.Surface.page)
-    }
-}
+private let albumCover = URL(string: "https://picsum.photos/seed/cobalt/600")
 
+private let albumTracks: [(title: String, length: String)] = [
+    ("Low Tide", "4:12"), ("Cobalt", "3:48"), ("Salt Roads", "5:01"),
+    ("Paper Moon", "3:26"), ("Northbound", "4:40"), ("Glasswork", "3:55"),
+    ("Small Hours", "4:18"), ("Undertow", "5:22"), ("Field Notes", "3:59"),
+]
+
+/// The album as a row that pushes its art-backed page.
 private struct AlbumLink: View {
     @State private var showsAlbum = false
 
     var body: some View {
-        Button("Open Album") {
+        Button {
             showsAlbum = true
+        } label: {
+            IMListRow(title: "Cobalt", subtitle: "Field Notes · 9 songs", showsChevron: true, leading: {
+                IMRemoteImage(url: albumCover, size: 44, cornerRadius: IMTheme.Radius.sm)
+            })
+            .contentShape(Rectangle())
         }
-        .buttonStyle(.imSecondary)
+        .buttonStyle(.plain)
+        .imCard()
         .navigationDestination(isPresented: $showsAlbum) {
             AlbumScreen()
         }
@@ -188,24 +130,36 @@ private struct AlbumLink: View {
 
 private struct AlbumScreen: View {
     @State private var isScrolled = false
-    private let cover = URL(string: "https://picsum.photos/seed/cobalt/600")
 
     var body: some View {
         ZStack {
-            IMRemoteImage(url: cover, cornerRadius: 0)
+            IMRemoteImage(url: albumCover, cornerRadius: 0)
                 .imArtBackdrop()
 
             ScrollView {
                 VStack(spacing: IMTheme.Spacing.md) {
-                    IMRemoteImage(url: cover, cornerRadius: IMTheme.Radius.lg)
+                    IMRemoteImage(url: albumCover, cornerRadius: IMTheme.Radius.lg)
                         .aspectRatio(1, contentMode: .fit)
                         .imElevation(.low)
-                    Toggle("Scrolled", isOn: $isScrolled)
-                        .toggleStyle(.imRow)
-                        .imCard()
+                    VStack(spacing: 0) {
+                        ForEach(albumTracks.indices, id: \.self) { index in
+                            if index > 0 {
+                                IMDivider(inset: IMTheme.Spacing.lg)
+                            }
+                            LabeledContent(albumTracks[index].title, value: albumTracks[index].length)
+                                .labeledContentStyle(.imRow)
+                        }
+                    }
+                    .imCard()
                 }
                 .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.top, IMTheme.Spacing.md)
+            }
+            // The strip comes in once the cover reaches the bar.
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.contentOffset.y + geometry.contentInsets.top > IMTheme.Spacing.md
+            } action: { _, scrolled in
+                isScrolled = scrolled
             }
         }
         .imArtPanelChrome(

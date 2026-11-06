@@ -8,93 +8,18 @@ struct ListRowPage: View {
         title: "List Row",
         summary: "Flat full-width row with leading and trailing slots",
         systemImage: "rectangle.grid.1x2",
-        keywords: ["IMListRow", "IMListRowStringLabel", "row", "cell", "isSelected", "showsChevron", "title", "subtitle"],
-        related: ["listCard", "swipeableRow", "reorderableRowList", "labeledContent", "socialScene"]
+        keywords: ["IMListRow", "IMListRowStringLabel", "row", "cell", "isSelected", "showsChevron", "title", "subtitle"]
     ) { ListRowPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewRows()
                 .background(IMTheme.Surface.primary)
-        } card: {
-            PreviewRows()
-                .imCard()
-        } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair("Title only") {
-                    FlatTitleOnly()
-                } card: {
-                    CardTitleOnly()
-                }
-                ExamplePair("Title and subtitle") {
-                    FlatTitleSubtitle()
-                } card: {
-                    CardTitleSubtitle()
-                }
-                ExamplePair("Leading icon") {
-                    FlatLeadingIcon()
-                } card: {
-                    CardLeadingIcon()
-                }
-                ExamplePair("Navigation chevron") {
-                    FlatChevron()
-                } card: {
-                    CardChevron()
-                }
-                ExamplePair("Trailing tag") {
-                    FlatTrailingTag()
-                } card: {
-                    CardTrailingTag()
-                }
-                ExamplePair("Selected") {
-                    FlatSelected()
-                } card: {
-                    CardSelected()
-                }
-                ExamplePair("Custom content") {
-                    FlatCustomContent()
-                } card: {
-                    CardCustomContent()
-                }
-                ExamplePair("Separated stack") {
-                    FlatStack()
-                } card: {
-                    CardStack()
-                }
-            }
-            ExampleGroup("Text") {
-                ExamplePair("Wrapping") {
-                    FlatWrapping()
-                } card: {
-                    CardWrapping()
-                }
-                ExamplePair("One line") {
-                    FlatOneLine()
-                } card: {
-                    CardOneLine()
-                }
-            }
+        } loaded: {
+            ListRowSettings()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("title", type: "String", "String-convenience form: the headline line. Omit it to supply your own `content` slot instead."),
-        .init("subtitle", type: "String?", default: "nil", "String-convenience form: caption line under the title. Empty or `nil` hides it."),
-        .init("isSelected", type: "Bool", default: "false", "Draws a thicker `IMTheme.selectionRing` border inside the row's bounds."),
-        .init("showsChevron", type: "Bool", default: "false", "Adds a trailing `chevron.right` after the trailing slot, the drill-down cue."),
-        .init("leading", type: "() -> some View", default: "EmptyView", "Slot ahead of the text: an icon, avatar, or artwork. Omit it for no leading content; a leading-only row spells out `leading:`. Give SF Symbols a fixed width (`.frame(width: 28)`) so titles line up down a stack of rows."),
-        .init("trailing", type: "() -> some View", default: "EmptyView", "Slot after the text: a tag or value label. Sits before the chevron. A lone unlabeled trailing closure fills this slot, like `LabeledContent`'s accessory: `IMListRow(title: \"Storage\") { … }`."),
-        .init("content", type: "() -> some View", "Custom text-area content, in place of `title:`/`subtitle:`."),
-        .init(".lineLimit(_:)", type: "Int?", default: "nil", "Caps the title and subtitle at that many lines each; `.lineLimit(1)` truncates them to one line. Without it they wrap."),
-        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row recipe's side spacing (`spacing.lg`) and the inner spacing for everything below it."),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads the title and subtitle as text. The row is not a button and adds no traits; the chevron is decorative, and selection is only visual, so attach your own tap and `accessibilityAddTraits(.isSelected)` where needed."),
-        .dynamicType("Title uses the headline style and subtitle the caption style. Both wrap, so long text or a larger text size makes the row taller rather than cutting words off; `.lineLimit(1)` keeps each to one line, truncating. A row is as tall as its text plus 22 pt above and below, so a row without a subtitle is shorter, and every row grows with text size. At accessibility sizes the trailing slot moves under the text, aligned with it past the leading icon, so a tag never squeezes the title; the chevron stays at the trailing edge."),
-        .contrast("Title uses `IMTheme.Text.primary` and subtitle `IMTheme.Text.secondary` on `Surface.primary`."),
-        .reduceMotion("No motion."),
-    ]
 }
 
 private struct PreviewRows: View {
@@ -115,204 +40,59 @@ private struct PreviewRows: View {
     }
 }
 
-private struct FlatTitleOnly: View {
-    var body: some View {
-        IMListRow(title: "Account")
-        .background(IMTheme.Surface.primary)
-    }
-}
+private enum Plan: String, CaseIterable {
+    case standard = "Standard"
+    case plus = "Plus"
+    case team = "Team"
 
-private struct CardTitleOnly: View {
-    var body: some View {
-        IMListRow(title: "Account")
-        .imCard()
-    }
-}
-
-private struct FlatTitleSubtitle: View {
-    var body: some View {
-        IMListRow(title: "Account", subtitle: "ada@example.com")
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardTitleSubtitle: View {
-    var body: some View {
-        IMListRow(title: "Account", subtitle: "ada@example.com")
-        .imCard()
-    }
-}
-
-private struct FlatLeadingIcon: View {
-    var body: some View {
-        IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
-            Image(systemName: "person.crop.circle.fill")
-                .foregroundStyle(IMTheme.Semantic.info)
-                .frame(width: 28)
-        })
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardLeadingIcon: View {
-    var body: some View {
-        IMListRow(title: "Account", subtitle: "ada@example.com", leading: {
-            Image(systemName: "person.crop.circle.fill")
-                .foregroundStyle(IMTheme.Semantic.info)
-                .frame(width: 28)
-        })
-        .imCard()
-    }
-}
-
-private struct FlatChevron: View {
-    var body: some View {
-        IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardChevron: View {
-    var body: some View {
-        IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
-        .imCard()
-    }
-}
-
-private struct FlatTrailingTag: View {
-    var body: some View {
-        IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true) {
-            IMTag("82% full", tint: .warning)
+    var detail: String {
+        switch self {
+        case .standard: "Free for everyone"
+        case .plus: "Unlimited projects"
+        case .team: "Shared workspaces"
         }
-        .background(IMTheme.Surface.primary)
     }
 }
 
-private struct CardTrailingTag: View {
+private struct ListRowSettings: View {
+    @State private var plan = Plan.plus
+
     var body: some View {
-        IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true) {
-            IMTag("82% full", tint: .warning)
+        VStack(spacing: IMTheme.Spacing.lg) {
+            VStack(spacing: 0) {
+                IMListRow(title: "Ada Lovelace", subtitle: "ada@example.com", showsChevron: true, leading: {
+                    Image(systemName: "person.crop.circle.fill")
+                        .foregroundStyle(IMTheme.Semantic.info)
+                        .frame(width: 28)
+                })
+                IMDivider(inset: IMTheme.Spacing.lg)
+                IMListRow(title: "Storage", subtitle: "Downloads and cache", showsChevron: true, leading: {
+                    Image(systemName: "internaldrive.fill")
+                        .foregroundStyle(IMTheme.Semantic.warning)
+                        .frame(width: 28)
+                }, trailing: {
+                    IMTag("82% full", tint: .warning)
+                })
+                IMDivider(inset: IMTheme.Spacing.lg)
+                IMListRow(title: "About", showsChevron: true)
+            }
+            .imCard()
+
+            VStack(spacing: 0) {
+                ForEach(Plan.allCases, id: \.self) { option in
+                    Button {
+                        plan = option
+                    } label: {
+                        IMListRow(title: option.rawValue, subtitle: option.detail, isSelected: option == plan)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(option == plan ? .isSelected : [])
+                    if option != Plan.allCases.last {
+                        IMDivider(inset: IMTheme.Spacing.lg)
+                    }
+                }
+            }
+            .imCard()
         }
-        .imCard()
-    }
-}
-
-private struct FlatSelected: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            IMListRow(title: "Standard", subtitle: "Free for everyone")
-            IMListRow(title: "Plus", subtitle: "Unlimited projects", isSelected: true)
-            IMListRow(title: "Team", subtitle: "Shared workspaces")
-        }
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardSelected: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            IMListRow(title: "Standard", subtitle: "Free for everyone")
-            IMListRow(title: "Plus", subtitle: "Unlimited projects", isSelected: true)
-            IMListRow(title: "Team", subtitle: "Shared workspaces")
-        }
-        .imCard()
-    }
-}
-
-private struct FlatCustomContent: View {
-    var body: some View {
-        IMListRow(showsChevron: true, leading: {
-            Image(systemName: "waveform")
-                .foregroundStyle(IMTheme.Semantic.info)
-                .frame(width: 28)
-        }, content: {
-            Text("Reasoning about reasoning")
-                .font(.headline)
-                .foregroundStyle(IMTheme.Text.primary)
-        })
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardCustomContent: View {
-    var body: some View {
-        IMListRow(showsChevron: true, leading: {
-            Image(systemName: "waveform")
-                .foregroundStyle(IMTheme.Semantic.info)
-                .frame(width: 28)
-        }, content: {
-            Text("Reasoning about reasoning")
-                .font(.headline)
-                .foregroundStyle(IMTheme.Text.primary)
-        })
-        .imCard()
-    }
-}
-
-private struct FlatStack: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            IMListRow(title: "Account", subtitle: "ada@example.com", showsChevron: true)
-            IMDivider(inset: IMTheme.Spacing.lg)
-            IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
-            IMDivider(inset: IMTheme.Spacing.lg)
-            IMListRow(title: "About", showsChevron: true)
-        }
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardStack: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            IMListRow(title: "Account", subtitle: "ada@example.com", showsChevron: true)
-            IMDivider(inset: IMTheme.Spacing.lg)
-            IMListRow(title: "Notifications", subtitle: "All sounds on", showsChevron: true)
-            IMDivider(inset: IMTheme.Spacing.lg)
-            IMListRow(title: "About", showsChevron: true)
-        }
-        .imCard()
-    }
-}
-
-private struct FlatWrapping: View {
-    var body: some View {
-        IMListRow(
-            title: "Quarterly planning notes for the design systems team",
-            subtitle: "Shared with Grace, Ada, and four others · edited yesterday"
-        )
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardWrapping: View {
-    var body: some View {
-        IMListRow(
-            title: "Quarterly planning notes for the design systems team",
-            subtitle: "Shared with Grace, Ada, and four others · edited yesterday"
-        )
-        .imCard()
-    }
-}
-
-private struct FlatOneLine: View {
-    var body: some View {
-        IMListRow(
-            title: "Quarterly planning notes for the design systems team",
-            subtitle: "Shared with Grace, Ada, and four others · edited yesterday"
-        )
-        .lineLimit(1)
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardOneLine: View {
-    var body: some View {
-        IMListRow(
-            title: "Quarterly planning notes for the design systems team",
-            subtitle: "Shared with Grace, Ada, and four others · edited yesterday"
-        )
-        .lineLimit(1)
-        .imCard()
     }
 }

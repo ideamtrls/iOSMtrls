@@ -8,98 +8,21 @@ struct ActionGridButtonPage: View {
         title: "Action Grid Button",
         summary: "Big icon-over-title tile for action menus",
         systemImage: "square.grid.2x2.fill",
-        keywords: ["IMActionGridButton", "tile", "menu", "filter", "active", "destructive", "elevation", "imActionsOverlay"],
-        related: ["actionGrid", "floatingActionButton", "cardButton", "actionsOverlay"]
+        keywords: ["IMActionGridButton", "tile", "menu", "filter", "active", "destructive", "elevation", "imActionsOverlay"]
     ) { ActionGridButtonPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             HStack(spacing: IMTheme.Spacing.md) {
                 IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share", action: share)
                 IMActionGridButton(systemImage: "doc.on.doc", title: "Copy", action: copy)
                 IMActionGridButton(systemImage: "pin", title: "Pin", action: pin)
             }
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Icon over title") {
-                    IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share", action: share)
-                }
-                Example("Destructive") {
-                    IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, action: delete)
-                }
-                Example("Custom label") {
-                    IMActionGridButton(accessibilityLabel: "Storage, 80 percent full", action: share) {
-                        VStack(spacing: IMTheme.Spacing.xs) {
-                            Text("80%")
-                                .font(.title3.weight(.semibold))
-                            Text("Storage")
-                                .font(.caption)
-                        }
-                    }
-                }
-            }
-
-            ExampleGroup("States") {
-                Example("Active") {
-                    HStack(spacing: IMTheme.Spacing.md) {
-                        IMActionGridButton(systemImage: "line.3.horizontal.decrease", title: "All", active: true, action: showAll)
-                        IMActionGridButton(systemImage: "star", title: "Starred", action: showStarred)
-                    }
-                }
-                Example("Filter tiles") { FilterTiles() }
-                Example("Disabled") {
-                    HStack(spacing: IMTheme.Spacing.md) {
-                        IMActionGridButton(systemImage: "archivebox", title: "Archive", action: archive)
-                            .disabled(true)
-                        IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, action: delete)
-                            .disabled(true)
-                    }
-                }
-            }
-
-            ExampleGroup("Layouts") {
-                Example("Shadowless") {
-                    HStack(spacing: IMTheme.Spacing.md) {
-                        IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share", elevation: .none, action: share)
-                        IMActionGridButton(systemImage: "doc.on.doc", title: "Copy", elevation: .none, action: copy)
-                        IMActionGridButton(systemImage: "pin", title: "Pin", elevation: .none, action: pin)
-                    }
-                }
-                Example("Rows of different sizes") {
-                    VStack(spacing: IMTheme.Spacing.md) {
-                        HStack(spacing: IMTheme.Spacing.md) {
-                            IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share", action: share)
-                            IMActionGridButton(systemImage: "doc.on.doc", title: "Copy", action: copy)
-                        }
-                        HStack(spacing: IMTheme.Spacing.md) {
-                            IMActionGridButton(systemImage: "arrowshape.turn.up.left", title: "Reply", action: share)
-                            IMActionGridButton(systemImage: "pin", title: "Pin", action: pin)
-                            IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, action: delete)
-                        }
-                    }
-                }
-            }
+        } loaded: {
+            MailboxTiles()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("systemImage", type: "String", "SF Symbol name for the glyph above the title. String convenience init only."),
-        .init("title", type: "String", "Caption under the glyph, one line, truncated if long. String convenience init only."),
-        .init("role", type: "ButtonRole?", default: "nil", "`.destructive` tints the glyph and title with the destructive color."),
-        .init("active", type: "Bool", default: "false", "`true` draws an accent selection ring and tints the label with the accent color, marking the chosen tile in a filter grid."),
-        .init("elevation", type: "IMElevation", default: ".low", "Shadow under the tile. `.none` for grids where per-tile shadows add noise."),
-        .init("accessibilityLabel", type: "String?", default: "title", "What VoiceOver reads. The string init defaults it to `title`. Required on the custom label init, where its type is `String`."),
-        .init("action", type: "() -> Void", "Runs when the tile is tapped."),
-        .init("label", type: "@ViewBuilder () -> some View", "Custom interior in place of `systemImage` and `title`. Tile chrome, the active ring, and the disabled dim still apply."),
-        .init(".disabled(_:)", type: "Bool", default: "false", "SwiftUI's enabled environment. Greys the label to `IMTheme.Icon.disabled` and stops taps."),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads `accessibilityLabel` as a button, which is the title unless you pass another. The `active` ring isn't announced; set a richer label (“Starred, selected”) or add the selected trait yourself. The destructive role isn't announced, so make the title say what it destroys."),
-        .dynamicType("The caption uses the caption style and truncates to one line inside a fixed 76 pt tile (`IMTheme.ActionGrid.tileHeight`); the glyph doesn't scale. Keep titles to a word or two."),
-        .touchTarget("The whole 76 pt tall tile is tappable, including its padding."),
-        .reduceMotion("No motion. Tiles have no press animation."),
-    ]
 }
 
 // Stand-ins for your own actions.
@@ -107,23 +30,37 @@ private func share() {}
 private func copy() {}
 private func pin() {}
 private func delete() {}
-private func archive() {}
-private func showAll() {}
-private func showStarred() {}
+private func move() {}
+private func openStorage() {}
 
-private struct FilterTiles: View {
+private struct MailboxTiles: View {
     @State private var filter = Filter.all
 
     var body: some View {
-        HStack(spacing: IMTheme.Spacing.md) {
-            IMActionGridButton(systemImage: "line.3.horizontal.decrease", title: "All", active: filter == .all) {
-                filter = .all
+        VStack(spacing: IMTheme.Spacing.md) {
+            HStack(spacing: IMTheme.Spacing.md) {
+                IMActionGridButton(systemImage: "line.3.horizontal.decrease", title: "All", active: filter == .all) {
+                    filter = .all
+                }
+                IMActionGridButton(systemImage: "star", title: "Starred", active: filter == .starred) {
+                    filter = .starred
+                }
+                IMActionGridButton(systemImage: "archivebox", title: "Archived", active: filter == .archived) {
+                    filter = .archived
+                }
             }
-            IMActionGridButton(systemImage: "star", title: "Starred", active: filter == .starred) {
-                filter = .starred
-            }
-            IMActionGridButton(systemImage: "archivebox", title: "Archived", active: filter == .archived) {
-                filter = .archived
+            HStack(spacing: IMTheme.Spacing.md) {
+                IMActionGridButton(accessibilityLabel: "Storage, 80 percent full", action: openStorage) {
+                    VStack(spacing: IMTheme.Spacing.xs) {
+                        Text("80%")
+                            .font(.title3.weight(.semibold))
+                        Text("Storage")
+                            .font(.caption)
+                    }
+                }
+                IMActionGridButton(systemImage: "folder", title: "Move", action: move)
+                    .disabled(true)
+                IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, action: delete)
             }
         }
     }

@@ -8,54 +8,18 @@ struct SpotlightPage: View {
         title: "Spotlight",
         summary: "One element up close, solid, over the blur",
         systemImage: "rectangle.center.inset.filled",
-        keywords: ["imSpotlight", "imHoldable", "press and hold", "long press", "hold", "peek", "preview", "focus", "context menu", "haptic"],
-        related: ["actionsOverlay", "actionGrid", "datePicker", "calendar", "musicScene"]
+        keywords: ["imSpotlight", "imHoldable", "press and hold", "long press", "hold", "peek", "preview", "focus", "context menu", "haptic"]
     ) { SpotlightPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             OverlayDemoLauncher("Open Spotlight Demo") { ReadingListScreen() }
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("With a title") {
-                    OverlayDemoLauncher { DaysScreen() }
-                }
-            }
+        } loaded: {
+            OverlayDemoLauncher("Open Week Demo") { DaysScreen() }
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "item", type: "Binding<Item?>",
-            "The item in focus. Setting it non-nil presents; a tap outside, a drag down, or the VoiceOver escape gesture sets it back to `nil`, and so should each tile's action."
-        ),
-        .init(
-            "title", type: "(Item) -> String?", default: "{ _ in nil }",
-            "A section header above the card: a field's name, a day. A held item usually needs none."
-        ),
-        .init(
-            "content", type: "(Item) -> some View",
-            "The item up close, with its own padding. The card is always solid, so a frosted card or translucent row comes up opaque."
-        ),
-        .init(
-            "actions", type: "(Item) -> some View", default: "none",
-            "What to do with it: one `IMActionGridRow` of two to four tiles. Leave it out for the item alone."
-        ),
-        .init(
-            ".imHoldable(isEnabled:onHold:)", type: "() -> Void",
-            "Press and hold on an item: calls `onHold` after half a second with a light impact. A tap still does the item's main thing and a vertical drag still scrolls."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The backdrop is marked modal, so VoiceOver skips the screen behind it, and the escape gesture closes it. A title reads as a heading. The hold is a touch gesture: give the item the same actions with `.accessibilityActions`."),
-        .dynamicType("The card grows with its content. When it's taller than the room above the tiles, it scrolls."),
-        .reduceMotion("The backdrop and card fade in and out as one, which already suits Reduce Motion."),
-        .touchTarget("Tiles fill their share of the row, far above 44 pt."),
-    ]
 }
-
-// MARK: - Examples
 
 private struct Article: Identifiable {
     let id: Int

@@ -8,215 +8,20 @@ struct TagPage: View {
         title: "Tag",
         summary: "Capsule pill for status and category",
         systemImage: "tag",
-        keywords: ["IMTag", "IMTagTint", "IMFlowLayout", "pill", "status", "label", "chip", "semantic", "wrap", "flow layout"],
-        related: ["badge", "chipGroup", "banner", "listRow"]
+        keywords: ["IMTag", "IMTagTint", "IMFlowLayout", "pill", "status", "label", "chip", "semantic", "wrap", "flow layout"]
     ) { TagPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewTags()
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.imBlock)
                 .background(IMTheme.Surface.primary)
-        } card: {
-            PreviewTags()
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .imCard(padding: .imBlock)
-        } examples: {
-            ExampleGroup("Variants") {
-                ExamplePair("Tints") {
-                    let tags = Group {
-                        IMTag("Draft")
-                        IMTag("In Review", tint: .info)
-                        IMTag("Live", tint: .success)
-                        IMTag("Delayed", tint: .warning)
-                        IMTag("Failed", tint: .destructive)
-                    }
-                    // One row while it fits; a column at large text sizes.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: IMTheme.Spacing.sm) { tags }
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) { tags }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    let tags = Group {
-                        IMTag("Draft")
-                        IMTag("In Review", tint: .info)
-                        IMTag("Live", tint: .success)
-                        IMTag("Delayed", tint: .warning)
-                        IMTag("Failed", tint: .destructive)
-                    }
-                    // One row while it fits; a column at large text sizes.
-                    ViewThatFits(in: .horizontal) {
-                        HStack(spacing: IMTheme.Spacing.sm) { tags }
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) { tags }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                ExamplePair("With an icon") {
-                    let planning = Group {
-                        IMTag("Draft", systemImage: "pencil")
-                        IMTag("In Review", systemImage: "eye", tint: .info)
-                        IMTag("Live", systemImage: "checkmark", tint: .success)
-                    }
-                    let trouble = Group {
-                        IMTag("Delayed", systemImage: "clock", tint: .warning)
-                        IMTag("Failed", systemImage: "xmark", tint: .destructive)
-                    }
-                    // Two rows while they fit; a column at large text sizes.
-                    ViewThatFits(in: .horizontal) {
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                            HStack(spacing: IMTheme.Spacing.sm) { planning }
-                            HStack(spacing: IMTheme.Spacing.sm) { trouble }
-                        }
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                            planning
-                            trouble
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    let planning = Group {
-                        IMTag("Draft", systemImage: "pencil")
-                        IMTag("In Review", systemImage: "eye", tint: .info)
-                        IMTag("Live", systemImage: "checkmark", tint: .success)
-                    }
-                    let trouble = Group {
-                        IMTag("Delayed", systemImage: "clock", tint: .warning)
-                        IMTag("Failed", systemImage: "xmark", tint: .destructive)
-                    }
-                    // Two rows while they fit; a column at large text sizes.
-                    ViewThatFits(in: .horizontal) {
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                            HStack(spacing: IMTheme.Spacing.sm) { planning }
-                            HStack(spacing: IMTheme.Spacing.sm) { trouble }
-                        }
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                            planning
-                            trouble
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-                ExamplePair("Custom label") {
-                    IMTag(tint: .info) {
-                        Text("v2.4.1")
-                            .monospaced()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    IMTag(tint: .info) {
-                        Text("v2.4.1")
-                            .monospaced()
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-            }
-
-            ExampleGroup("Composition") {
-                ExamplePair("Beside a title") {
-                    let title = Text("Spring Launch").font(.headline)
-                    let tag = IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
-                    // Side by side while they fit; stacked at large text sizes.
-                    ViewThatFits(in: .horizontal) {
-                        HStack {
-                            title
-                            Spacer()
-                            tag
-                        }
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                            title
-                            tag
-                        }
-                    }
-                    .imRowPadding()
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    let title = Text("Spring Launch").font(.headline)
-                    let tag = IMTag("Active", systemImage: "checkmark.circle.fill", tint: .success)
-                    // Side by side while they fit; stacked at large text sizes.
-                    ViewThatFits(in: .horizontal) {
-                        HStack {
-                            title
-                            Spacer()
-                            tag
-                        }
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                            title
-                            tag
-                        }
-                    }
-                    .imRowPadding()
-                    .imCard()
-                }
-                ExamplePair("Wrapping") {
-                    let topics = ["Science", "History", "Books", "Design", "Travel", "Food", "Technology"]
-                    // A new line whenever the next tag doesn't fit.
-                    IMFlowLayout {
-                        ForEach(topics, id: \.self) { topic in
-                            IMTag(topic)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.imBlock)
-                    .background(IMTheme.Surface.primary)
-                } card: {
-                    let topics = ["Science", "History", "Books", "Design", "Travel", "Food", "Technology"]
-                    // A new line whenever the next tag doesn't fit.
-                    IMFlowLayout {
-                        ForEach(topics, id: \.self) { topic in
-                            IMTag(topic)
-                        }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-            }
+        } loaded: {
+            ReleaseStatus()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "text", type: "String",
-            "String-convenience form: the label, in caption semibold."
-        ),
-        .init(
-            "systemImage", type: "String?", default: "nil",
-            "String-convenience form: an SF Symbol shown before the text."
-        ),
-        .init(
-            "tint", type: "IMTagTint", default: ".neutral",
-            "`.neutral`, `.info`, `.success`, `.warning`, or `.destructive`. Charged tints use the same colors as a banner of that role."
-        ),
-        .init(
-            "label", type: "() -> some View",
-            "Trailing builder form: any label view inside the capsule. Replaces `text` and `systemImage`."
-        ),
-        .init(
-            ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "Re-tunes the capsule padding and the semantic colors for everything below it."
-        ),
-        .init(
-            "IMFlowLayout(spacing:lineSpacing:)", type: "Layout",
-            "Wraps a run of tags to the width it's given: `spacing` between neighbors (default `IMTheme.Spacing.sm`), `lineSpacing` between lines (default: `spacing`)."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Reads the label text, preceded by the symbol's own description when one is set. A tag is not interactive. Color alone carries the tint, so make the text say the status (“Blocked”, not just red)."),
-        .dynamicType("Text uses the caption style and scales with text size; padding stays fixed, so the capsule grows with its label. The pill stays on one line and never wraps, so a row of tags should wrap itself: `IMFlowLayout` starts a new line when the next tag doesn't fit, and the other examples switch to a column with `ViewThatFits`."),
-        .contrast("Charged tints draw the role color as text over a faint wash of the same color. Neutral uses primary text on the neutral fill."),
-        .reduceMotion("No motion."),
-    ]
 }
 
 private struct PreviewTags: View {
@@ -231,5 +36,45 @@ private struct PreviewTags: View {
             HStack(spacing: IMTheme.Spacing.sm) { tags }
             VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) { tags }
         }
+    }
+}
+
+private let topics = ["Payments", "Search", "Onboarding", "iOS", "Android", "Web"]
+
+private struct ReleaseStatus: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            IMListRow(title: "Spring Launch", subtitle: "Ships Friday") {
+                IMTag("Live", systemImage: "checkmark.circle.fill", tint: .success)
+            }
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "Build") {
+                IMTag {
+                    Text("v2.4.1")
+                        .monospaced()
+                }
+            }
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "Checkout flow", subtitle: "Payments") {
+                IMTag("Delayed", systemImage: "clock", tint: .warning)
+            }
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "Search index", subtitle: "Search") {
+                IMTag("Failed", systemImage: "xmark", tint: .destructive)
+            }
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMListRow(title: "Welcome screens", subtitle: "Onboarding") {
+                IMTag("In Review", systemImage: "eye", tint: .info)
+            }
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMFlowLayout {
+                ForEach(topics, id: \.self) { topic in
+                    IMTag(topic)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .imRowPadding()
+        }
+        .imCard()
     }
 }

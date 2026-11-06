@@ -8,60 +8,18 @@ struct DividerPage: View {
         title: "Divider",
         summary: "Themed hairline with an optional leading inset",
         systemImage: "minus",
-        keywords: ["IMDivider", "separator", "hairline", "inset", "rule"],
-        related: ["hairline", "listRow", "card", "section"]
+        keywords: ["IMDivider", "separator", "hairline", "inset", "rule"]
     ) { DividerPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewDividers()
                 .background(IMTheme.Surface.primary)
-        } card: {
-            PreviewDividers()
-                .imCard()
-        } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair("Full width") {
-                    FlatTextDividers()
-                } card: {
-                    CardTextDividers()
-                }
-                ExamplePair("Aligned with rows") {
-                    FlatRowDividers()
-                } card: {
-                    CardRowDividers()
-                }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Between sections of a card") {
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                        Text("Order total")
-                            .font(.headline)
-                        IMDivider()
-                        Text("2 items, $48.00")
-                            .foregroundStyle(IMTheme.Text.secondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .imCard(padding: .imBlock)
-                }
-            }
+        } loaded: {
+            OrderTotal()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "inset", type: "CGFloat", default: "0",
-            "Leading padding in points. Pass `IMTheme.Spacing.lg` (16) to line up with the text of every row: list rows, labeled content, inputs, pickers, toggles, and content padded with `.imRowPadding()`."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Purely visual. It has no label or trait, so VoiceOver skips it."),
-        .dynamicType("A fixed hairline thickness that doesn't scale with text size; it stretches to the width it is given."),
-        .reduceMotion("No motion."),
-        .contrast("Uses `IMTheme.separator`, which adapts to light and dark. It is intentionally subtle, so never use it as the only cue that content is grouped."),
-    ]
 }
 
 private struct PreviewDividers: View {
@@ -77,54 +35,26 @@ private struct PreviewDividers: View {
     }
 }
 
-private struct FlatTextDividers: View {
+private struct OrderTotal: View {
     var body: some View {
         VStack(spacing: 0) {
-            Text("Profile")
-                .imRowPadding()
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Order total")
+                    .font(.headline)
+                    .foregroundStyle(IMTheme.Text.primary)
+                Text("2 items · ships Friday")
+                    .font(.caption)
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
+            .imRowPadding()
             IMDivider()
-            Text("Security")
-                .imRowPadding()
-        }
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardTextDividers: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            Text("Profile")
-                .imRowPadding()
-            IMDivider()
-            Text("Security")
-                .imRowPadding()
-        }
-        .imCard()
-    }
-}
-
-private struct FlatRowDividers: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            Toggle("Wi-Fi", isOn: .constant(true))
-                .toggleStyle(.imRow)
+            LabeledContent("Subtotal", value: "$44.00")
             IMDivider(inset: IMTheme.Spacing.lg)
-            Toggle("Bluetooth", isOn: .constant(false))
-                .toggleStyle(.imRow)
-        }
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardRowDividers: View {
-    var body: some View {
-        VStack(spacing: 0) {
-            Toggle("Wi-Fi", isOn: .constant(true))
-                .toggleStyle(.imRow)
+            LabeledContent("Shipping", value: "$4.00")
             IMDivider(inset: IMTheme.Spacing.lg)
-            Toggle("Bluetooth", isOn: .constant(false))
-                .toggleStyle(.imRow)
+            LabeledContent("Total", value: "$48.00")
         }
+        .labeledContentStyle(.imRow)
         .imCard()
     }
 }

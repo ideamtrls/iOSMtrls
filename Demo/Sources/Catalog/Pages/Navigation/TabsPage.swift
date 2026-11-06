@@ -8,62 +8,18 @@ struct TabsPage: View {
         title: "Tabs",
         summary: "In-page tab strip with cross-fading content",
         systemImage: "rectangle.split.3x1",
-        keywords: ["IMTabs", "IMTab", "IMTabsBuilder", "segmented", "underline", "switcher", "pages", "conditional", "for"],
-        related: ["segmentedControl", "pageIndicator", "section", "carousel"]
+        keywords: ["IMTabs", "IMTab", "IMTabsBuilder", "segmented", "underline", "switcher", "pages", "conditional", "for"]
     ) { TabsPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewTabs()
                 .background(IMTheme.Surface.primary)
-        } card: {
-            PreviewTabs()
-                .imCard()
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Custom labels") { IconTabs() }
-            }
-
-            ExampleGroup("Content") {
-                Example("Conditional tabs") { ConditionalTabs() }
-            }
+        } loaded: {
+            LibraryTabs()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "selection", type: "Binding<Selection>",
-            "The selected tab's `id`. Selection can change from a tap or from code; the underline and content respond identically. `Selection` is any `Hashable`."
-        ),
-        .init(
-            "tabs", type: "@IMTabsBuilder [IMTab<Selection>]",
-            "The tabs, in order, declared like SwiftUI views in a result builder. `if`, `if`/`else`, `switch`, and `for` work inside it, so a tab set can be conditional or built from data."
-        ),
-        .init("IMTab(id:)", type: "Selection", "The value matched against `selection`."),
-        .init(
-            "IMTab(label:)", type: "String",
-            "Strip label in subheadline semibold; the strip tints it primary when selected and secondary otherwise. Omit it to use the `label:` builder."
-        ),
-        .init(
-            "IMTab(content:)", type: "() -> some View",
-            "The tab's pane. Built lazily, only while the tab is selected. With a custom label, `content:` comes first and `label:` last, like `NavigationLink`."
-        ),
-        .init(
-            "IMTab(label:) builder", type: "() -> some View",
-            "A custom strip label (a `Label`, an icon). You own its font; the strip applies the selected tint."
-        ),
-        .init(
-            ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "Supplies the surface's corner radius, the strip padding, and the motion curves."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The strip is built from buttons. VoiceOver reads each label as a button, and the active tab also carries the selected trait, so it's announced as selected."),
-        .dynamicType("Labels scale with text size inside equal-width cells, so long labels wrap. Give the content a flexible height."),
-        .reduceMotion("The underline repositions instantly and the content still cross-fades. No sliding."),
-        .touchTarget("Each cell spans an equal share of the strip's width with `spacing.md` of vertical padding."),
-    ]
 }
 
 private struct PreviewTabs: View {
@@ -88,65 +44,44 @@ private struct PreviewTabs: View {
     }
 }
 
-private struct IconTabs: View {
-    @State private var selection = "photos"
+private struct LibraryTabs: View {
+    @State private var selection = "albums"
 
     var body: some View {
         IMTabs(selection: $selection) {
             IMTab(id: "photos") {
-                Text("248 photos")
-                    .padding(IMTheme.Spacing.lg)
+                rows([("Today", "36 photos"), ("Yesterday", "112 photos"), ("Last week", "100 photos")])
             } label: {
                 Label("Photos", systemImage: "photo")
                     .font(.subheadline.weight(.semibold))
             }
             IMTab(id: "albums") {
-                Text("12 albums")
-                    .padding(IMTheme.Spacing.lg)
+                rows([("Lisbon", "84 photos"), ("Garden", "41 photos"), ("Favorites", "17 photos")])
             } label: {
                 Label("Albums", systemImage: "rectangle.stack")
                     .font(.subheadline.weight(.semibold))
             }
+            IMTab(id: "shared") {
+                rows([("Family", "Ada Lovelace and 3 others"), ("Team offsite", "Grace Hopper")])
+            } label: {
+                Label("Shared", systemImage: "person.2")
+                    .font(.subheadline.weight(.semibold))
+            }
         }
-        .frame(height: 120)
+        .frame(height: 280)
         .imCard()
     }
-}
 
-private struct ConditionalTabs: View {
-    @State private var selection = "posts"
-    @State private var showsDrafts = true
-
-    var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            Toggle("Show drafts", isOn: $showsDrafts)
-                .toggleStyle(.imRow)
-                .imCard()
-
-            IMTabs(selection: $selection) {
-                IMTab(id: "posts", label: "Posts") {
-                    Text("18 published posts.")
-                        .padding(IMTheme.Spacing.lg)
+    /// A tab's pane: title + detail rows with inset dividers between.
+    private func rows(_ items: [(title: String, detail: String)]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(items.indices, id: \.self) { index in
+                if index > 0 {
+                    IMDivider(inset: IMTheme.Spacing.lg)
                 }
-                IMTab(id: "replies", label: "Replies") {
-                    Text("42 replies.")
-                        .padding(IMTheme.Spacing.lg)
-                }
-                if showsDrafts {
-                    IMTab(id: "drafts", label: "Drafts") {
-                        Text("3 drafts waiting.")
-                            .padding(IMTheme.Spacing.lg)
-                    }
-                }
+                IMListRow(title: items[index].title, subtitle: items[index].detail, showsChevron: true)
             }
-            .frame(height: 120)
-            .imCard()
-        }
-        // Removing the selected tab: fall back to one that still exists.
-        .onChange(of: showsDrafts) {
-            if !showsDrafts && selection == "drafts" {
-                selection = "posts"
-            }
+            Spacer(minLength: 0)
         }
     }
 }

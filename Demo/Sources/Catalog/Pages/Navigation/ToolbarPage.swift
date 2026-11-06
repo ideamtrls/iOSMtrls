@@ -8,106 +8,39 @@ struct ToolbarPage: View {
         title: "Toolbar",
         summary: "Floating action strip with a centered title",
         systemImage: "menubar.rectangle",
-        keywords: ["IMToolbar", "navigation bar", "header", "title bar", "leading", "trailing", "center"],
-        related: ["toolbarButton", "panel", "pageHeader"]
+        keywords: ["IMToolbar", "navigation bar", "header", "title bar", "leading", "trailing", "center"]
     ) { ToolbarPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility, previewLayout: .fullBleed) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed, loadedLayout: .fullBleed) {
             IMToolbar(title: "Inbox") {
                 IMToolbarButton(systemImage: "line.3.horizontal", accessibilityLabel: "Menu", action: openMenu)
             } trailing: {
                 IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose", action: compose)
             }
             .background(IMTheme.Surface.primary)
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Title with both edges", layout: .fullBleed) {
-                    IMToolbar(title: "Inbox") {
-                        IMToolbarButton(systemImage: "line.3.horizontal", accessibilityLabel: "Menu", action: openMenu)
-                    } trailing: {
-                        IMToolbarButton(systemImage: "square.and.pencil", accessibilityLabel: "Compose", action: compose)
-                    }
-                    .background(IMTheme.Surface.primary)
+        } loaded: {
+            IMToolbar {
+                IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
+            } trailing: {
+                HStack(spacing: IMTheme.Spacing.sm) {
+                    IMToolbarButton(systemImage: "magnifyingglass", accessibilityLabel: "Search", action: search)
+                    IMToolbarButton(systemImage: "ellipsis", accessibilityLabel: "More", action: openMenu)
                 }
-                Example("Title only", layout: .fullBleed) {
-                    IMToolbar(title: "Settings")
-                    .background(IMTheme.Surface.primary)
-                }
-                Example("Leading and title", layout: .fullBleed) {
-                    IMToolbar(title: "Photos", leading: {
-                        IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
-                    })
-                    .background(IMTheme.Surface.primary)
-                }
-                Example("Trailing, no title", layout: .fullBleed) {
-                    IMToolbar {
-                        IMToolbarButton(systemImage: "magnifyingglass", accessibilityLabel: "Search", action: search)
-                        IMToolbarButton(systemImage: "ellipsis", accessibilityLabel: "More", action: openMenu)
-                    }
-                    .background(IMTheme.Surface.primary)
+            } center: {
+                VStack(spacing: 0) {
+                    Text("Now Playing")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("Recently Added")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
                 }
             }
-
-            ExampleGroup("Content") {
-                Example("Custom center", layout: .fullBleed) {
-                    IMToolbar {
-                        IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
-                    } trailing: {
-                        IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: compose)
-                    } center: {
-                        VStack(spacing: 0) {
-                            Text("Now Playing")
-                                .font(.headline)
-                            Text("Recently Added")
-                                .font(.caption)
-                                .foregroundStyle(IMTheme.Text.secondary)
-                        }
-                    }
-                    .background(IMTheme.Surface.primary)
-                }
-                Example("Plain buttons as actions", layout: .fullBleed) {
-                    IMToolbar(title: "Edit Profile") {
-                        Button("Cancel", action: goBack)
-                    } trailing: {
-                        Button("Save", action: compose)
-                            .fontWeight(.semibold)
-                    }
-                    .background(IMTheme.Surface.primary)
-                }
-            }
+            .background(IMTheme.Surface.primary)
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "title", type: "String",
-            "Centered headline text in `IMTheme.Text.primary`. Omit it for a toolbar with no title; use `center:` for custom center content."
-        ),
-        .init(
-            "leading", type: "some View", default: "EmptyView",
-            "Leading-edge cluster, built once at init. Leave the argument out for no leading slot. A leading-only toolbar spells out `leading:`."
-        ),
-        .init(
-            "trailing", type: "some View", default: "EmptyView",
-            "Trailing-edge cluster, built once at init. Leave the argument out for no trailing slot. A lone unlabeled trailing closure fills this slot, like `LabeledContent`'s accessory: `IMToolbar(title: \"Inbox\") { … }`."
-        ),
-        .init(
-            "center", type: "some View",
-            "Fully custom center content. Only the designated `init(leading:trailing:center:)` takes it, and it spells out every slot."
-        ),
-        .init(
-            ".imTokens(_:)", type: "IMTokens", default: ".standard",
-            "Sets the gap between the edge clusters and the center. The bar's padding (`titleBarInsets`, 14 × 10) is fixed chrome."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The toolbar is visual only: each slot's own controls are read in order, leading then trailing. Give every `IMToolbarButton` a clear `accessibilityLabel`, since the chip shows only a glyph."),
-        .dynamicType("The title uses the headline style and scales with text size. Chips stay 36 pt, so very large sizes can crowd a long title."),
-        .reduceMotion("No motion."),
-        .touchTarget("The toolbar adds no hit area of its own. `.regular` chips draw at 36 pt and each take taps across 44 × 44 pt."),
-    ]
 }
 
 // Stand-ins for your own actions.

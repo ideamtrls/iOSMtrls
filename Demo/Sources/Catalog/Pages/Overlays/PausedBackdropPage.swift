@@ -8,124 +8,61 @@ struct PausedBackdropPage: View {
         title: "Paused Backdrop",
         summary: "Blur and scrim that still a substrate",
         systemImage: "pause.rectangle",
-        keywords: ["imPausedBackdrop", "IMPausedScrim", "modal", "page", "crossfading", "blur", "scrim", "substrate"],
-        related: ["backdropBlur", "actionsOverlay", "alert", "photosScene", "musicScene"]
+        keywords: ["imPausedBackdrop", "IMPausedScrim", "modal", "page", "crossfading", "blur", "scrim", "substrate"]
     ) { PausedBackdropPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
-            PausedPreview(scrim: .modal, blurRadius: IMTheme.Overlay.blurRadius)
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Modal scrim") {
-                    ZStack {
-                        Color.clear
-                            .overlay {
-                                IMRemoteImage(url: URL(string: "https://picsum.photos/seed/orchard/600"), size: 300)
-                            }
-                            .imPausedBackdrop(.modal)
-                        Text("Paused")
-                            .font(.title2.weight(.semibold))
-                            .foregroundStyle(.white)
-                    }
-                    .frame(height: 180)
-                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
-                }
-                Example("Page wash") {
-                    ZStack {
-                        Color.clear
-                            .overlay {
-                                IMRemoteImage(url: URL(string: "https://picsum.photos/seed/orchard/600"), size: 300)
-                            }
-                            .imPausedBackdrop(.page)
-                        Text("Photo detail")
-                            .font(.title2.weight(.semibold))
-                            .foregroundStyle(IMTheme.Text.primary)
-                    }
-                    .frame(height: 180)
-                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
-                }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Crossfading substrates") {
-                    CrossfadingBackdrop()
-                }
-            }
+        ComponentPage(Self.entry) {
+            PausedPreview()
+        } loaded: {
+            PhotoDetailWash()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "scrim", type: "IMPausedScrim", default: ".modal",
-            "`.modal` is the standard modal backdrop: blur plus a dark scrim, dark mode only. `.page` is the photo-detail wash: blur plus a page-colored tint at 55%, so the substrate's color bleeds through."
-        ),
-        .init(
-            "blurRadius", type: "CGFloat", default: "IMTheme.Overlay.blurRadius",
-            "Gaussian blur radius in points."
-        ),
-        .init(
-            "crossfading", type: "some Hashable", default: "none",
-            "Second form only: the identity of the current substrate. When it changes, the receiver cross-dissolves to its new content behind the stable blur. The call site writes no animation code."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The backdrop is decorative and non-interactive, so it adds nothing to the VoiceOver tree. Foreground views you stack above it read normally; hide the substrate if it's purely decorative."),
-        .dynamicType("Not applicable. It fills the receiver and ignores the safe area."),
-        .reduceMotion("The `crossfading:` form swaps the substrate instantly instead of dissolving. The static form has no motion."),
-        .contrast("Put readable foreground text on `.modal` (the scrim lowers the substrate's brightness) rather than `.page`, which keeps the photo's color."),
-    ]
 }
 
-// MARK: - Examples
-
-private struct CrossfadingBackdrop: View {
-    @State private var photo = 0
-    private let seeds = ["orchard", "harbor", "glacier"]
-
-    var body: some View {
-        ZStack {
-            Color.clear
-                .overlay {
-                    IMRemoteImage(
-                        url: URL(string: "https://picsum.photos/seed/\(seeds[photo])/600"),
-                        size: 300
-                    )
-                }
-                .imPausedBackdrop(.modal, crossfading: photo)
-            Button("Next Photo") { photo = (photo + 1) % seeds.count }
-                .buttonStyle(.imSecondary)
-                .fixedSize()
-        }
-        .frame(height: 180)
-        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
-    }
-}
-
-/// The preview view.
+/// The default `.modal` recipe over a photo.
 private struct PausedPreview: View {
-    let scrim: IMPausedScrim
-    let blurRadius: CGFloat
-
     var body: some View {
         ZStack {
             Color.clear
                 .overlay {
                     IMRemoteImage(url: URL(string: "https://picsum.photos/seed/orchard/600"), size: 300)
                 }
-                .imPausedBackdrop(scrim, blurRadius: blurRadius)
+                .imPausedBackdrop()
             Text("Paused")
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(scrim == .modal ? Color.white : IMTheme.Text.primary)
+                .foregroundStyle(.white)
         }
         .frame(height: 180)
         .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
     }
 }
 
-private extension Binding where Value == CGFloat {
-    var asDouble: Binding<Double> {
-        Binding<Double>(get: { Double(wrappedValue) }, set: { wrappedValue = CGFloat($0) })
+/// A photo detail: the `.page` wash of the photo behind the photo itself.
+private struct PhotoDetailWash: View {
+    private let photo = URL(string: "https://picsum.photos/seed/orchard/600")
+
+    var body: some View {
+        ZStack {
+            Color.clear
+                .overlay {
+                    IMRemoteImage(url: photo, size: 400)
+                }
+                .imPausedBackdrop(.page)
+            VStack(spacing: IMTheme.Spacing.md) {
+                IMRemoteImage(url: photo, size: 160, cornerRadius: IMTheme.Radius.md)
+                VStack(spacing: IMTheme.Spacing.xs) {
+                    Text("Orchard at Dusk")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("October 12 · Hudson Valley")
+                        .font(.subheadline)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
+            }
+        }
+        .frame(height: 280)
+        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
     }
 }

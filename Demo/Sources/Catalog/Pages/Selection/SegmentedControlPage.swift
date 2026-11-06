@@ -8,60 +8,18 @@ struct SegmentedControlPage: View {
         title: "Segmented Control",
         summary: "Pick one of a few short options",
         systemImage: "rectangle.split.3x1",
-        keywords: ["IMSegmentedControl", "Picker", "segmented", "filter", "range", "toggle"],
-        related: ["menuPicker", "tabs", "chipGroup", "datePicker"]
+        keywords: ["IMSegmentedControl", "Picker", "segmented", "filter", "range", "toggle"]
     ) { SegmentedControlPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             RangePicker()
                 .padding(.horizontal, IMTheme.Spacing.lg)
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Two options") { LayoutPicker() }
-                Example("Enum values") { SortOrderPicker() }
-            }
-
-            ExampleGroup("States") {
-                Example("Disabled") {
-                    IMSegmentedControl(
-                        selection: .constant("week"),
-                        options: [
-                            .init(label: "Day", value: "day"),
-                            .init(label: "Week", value: "week"),
-                            .init(label: "Month", value: "month"),
-                        ]
-                    )
-                    .disabled(true)
-                }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Above a card") { ActivityFilter() }
-            }
+        } loaded: {
+            DocumentsFilter()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "selection", type: "Binding<Value>",
-            "The selected option's value. Tapping a segment writes its value here."
-        ),
-        .init(
-            "options", type: "[IMSegmentedControl<Value>.Option]",
-            "The segments, in order. Each `Option(label:value:)` pairs display text with the value it selects; values must be unique and `Hashable`."
-        ),
-        .init(
-            ".disabled(_:)", type: "Bool", default: "false",
-            "SwiftUI's enabled environment. Dims the control and stops taps."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("It is a system segmented `Picker`, so VoiceOver reads each segment's label with its position and selected state, and announces changes. The picker's own label is empty, so keep a nearby heading in the reading order when the choice needs context."),
-        .dynamicType("Segment labels scale with text size and the control grows taller. At accessibility sizes, keep labels to one short word or switch to `IMMenuPicker`."),
-        .reduceMotion("The selection slide is the system's own and follows the system setting; the package adds no motion."),
-    ]
 }
 
 private struct RangePicker: View {
@@ -79,53 +37,46 @@ private struct RangePicker: View {
     }
 }
 
-private struct LayoutPicker: View {
-    @State private var layout = "list"
-
-    var body: some View {
-        IMSegmentedControl(
-            selection: $layout,
-            options: [
-                .init(label: "List", value: "list"),
-                .init(label: "Grid", value: "grid"),
-            ]
-        )
-    }
+private enum DocumentScope: String, CaseIterable {
+    case mine = "Mine"
+    case shared = "Shared"
+    case archived = "Archived"
 }
 
-private enum SortOrder: String, CaseIterable {
-    case newest = "Newest"
-    case oldest = "Oldest"
-    case popular = "Popular"
+private struct Document: Identifiable {
+    let id: String
+    let detail: String
+    let scope: DocumentScope
 }
 
-private struct SortOrderPicker: View {
-    @State private var order = SortOrder.newest
+private let documents = [
+    Document(id: "Trip to Lisbon", detail: "Edited today", scope: .mine),
+    Document(id: "Reading list", detail: "Edited yesterday", scope: .mine),
+    Document(id: "Garden plan", detail: "Edited Monday", scope: .mine),
+    Document(id: "Team offsite", detail: "Shared by Ada Lovelace", scope: .shared),
+    Document(id: "Launch checklist", detail: "Shared by Grace Hopper", scope: .shared),
+    Document(id: "2025 taxes", detail: "Archived in March", scope: .archived),
+]
 
-    var body: some View {
-        IMSegmentedControl(
-            selection: $order,
-            options: SortOrder.allCases.map { .init(label: $0.rawValue, value: $0) }
-        )
-    }
-}
+private struct DocumentsFilter: View {
+    @State private var scope = DocumentScope.mine
 
-private struct ActivityFilter: View {
-    @State private var scope = "mine"
+    private var shown: [Document] { documents.filter { $0.scope == scope } }
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
             IMSegmentedControl(
                 selection: $scope,
-                options: [
-                    .init(label: "Mine", value: "mine"),
-                    .init(label: "Shared", value: "shared"),
-                ]
+                options: DocumentScope.allCases.map { .init(label: $0.rawValue, value: $0) }
             )
-            IMListRow(
-                title: scope == "mine" ? "Trip to Lisbon" : "Team offsite",
-                subtitle: scope == "mine" ? "Edited today" : "Shared by Ada Lovelace"
-            )
+            VStack(spacing: 0) {
+                ForEach(shown) { document in
+                    if document.id != shown.first?.id {
+                        IMDivider(inset: IMTheme.Spacing.lg)
+                    }
+                    IMListRow(title: document.id, subtitle: document.detail, showsChevron: true)
+                }
+            }
             .imCard()
         }
     }

@@ -8,70 +8,18 @@ struct DatePickerPage: View {
         title: "Date Picker",
         summary: "Flat row with date and time pills",
         systemImage: "calendar.badge.clock",
-        keywords: ["IMRowDatePickerStyle", "imRow", "datePickerStyle", "DatePicker", "date", "time", "displayedComponents", "pill", "overlay", "imDatePickerTitle", "calendar", "wheel"],
-        related: ["calendar", "toggle", "colorPicker", "calendarScene"]
+        keywords: ["IMRowDatePickerStyle", "imRow", "datePickerStyle", "DatePicker", "date", "time", "displayedComponents", "pill", "overlay", "imDatePickerTitle", "calendar", "wheel"]
     ) { DatePickerPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewDatePicker()
                 .background(IMTheme.Surface.primary)
-        } card: {
-            PreviewDatePicker()
-                .imCard()
-        } examples: {
-            ExampleGroup("Surfaces") {
-                ExamplePair("Date and time") {
-                    FlatDatePicker()
-                } card: {
-                    CardDatePicker()
-                }
-                ExamplePair("Stacked") {
-                    FlatDatePickers()
-                } card: {
-                    CardDatePickers()
-                }
-            }
-
-            ExampleGroup("States") {
-                Example("Disabled") {
-                    DatePicker("Starts", selection: .constant(Date()))
-                        .imDatePickerTitle("Starts")
-                        .datePickerStyle(.imRow)
-                        .disabled(true)
-                        .imCard()
-                }
-            }
-
-            ExampleGroup("Content") {
-                Example("Date only") {
-                    BirthdayPicker()
-                }
-                Example("Time only") {
-                    AlarmPicker()
-                }
-                Example("Limited range") {
-                    UpcomingPicker()
-                }
-            }
+        } loaded: {
+            TripDates()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(".datePickerStyle(_:)", type: "IMRowDatePickerStyle", "Pass `.imRow`. Leading headline label, trailing date and time pills with 22 pt above and below them. Each pill shows its part in full (“Nov 1, 2026”, “9:41 AM”) and opens the field’s name and the system picker over the blurred screen."),
-        .init("title", type: "String", "The `DatePicker`'s own title. Shown as a headline; also names the control for VoiceOver."),
-        .init("selection", type: "Binding<Date>", "The chosen date."),
-        .init("in", type: "ClosedRange<Date> / PartialRangeFrom<Date> / PartialRangeThrough<Date>", default: "unbounded", "Earliest and latest selectable dates, read from the `DatePicker` itself. The calendar and wheel offer nothing outside it."),
-        .init("displayedComponents", type: "DatePickerComponents", default: "[.hourAndMinute, .date]", "Which pills to show: `.date` (opens the calendar), `.hourAndMinute` (opens the wheel), or both side by side."),
-        .init(".disabled(_:)", type: "Bool", default: "false", "SwiftUI's enabled environment. The pills keep their fill and the text takes `IMTheme.Icon.disabled`, so the value stays readable; they don't open."),
-        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the row's spacing for everything below it."),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The title, then each pill as a button named by its text (“Nov 1, 2026”, “9:41 AM”); a pill on its own reads “Date Picker” or “Time Picker” with its text as the value, as the system pill does. Double-tap opens the field’s name and the system picker over the blurred screen."),
-        .dynamicType("The label uses the headline style and wraps; the pills use the body style and grow with text size. At accessibility sizes the pills move under the label, aligned with its leading edge, the time pill under the date pill when the two don't fit one line."),
-        .reduceMotion("The overlay fades in, with no movement."),
-    ]
 }
 
 private struct PreviewDatePicker: View {
@@ -84,91 +32,34 @@ private struct PreviewDatePicker: View {
     }
 }
 
-private struct FlatDatePicker: View {
-    @State private var date = Date()
-
-    var body: some View {
-        DatePicker("Starts", selection: $date)
-            .imDatePickerTitle("Starts")
-            .datePickerStyle(.imRow)
-            .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardDatePicker: View {
-    @State private var date = Date()
-
-    var body: some View {
-        DatePicker("Starts", selection: $date)
-            .imDatePickerTitle("Starts")
-            .datePickerStyle(.imRow)
-            .imCard()
-    }
-}
-
-private struct FlatDatePickers: View {
-    @State private var starts = Date()
-    @State private var ends = Date().addingTimeInterval(3600)
+private struct TripDates: View {
+    @State private var departs = tripDay(1, hour: 9)
+    @State private var returns = tripDay(5, hour: 18)
+    @State private var alarm = tripDay(1, hour: 6, minute: 30)
 
     var body: some View {
         VStack(spacing: 0) {
-            DatePicker("Starts", selection: $starts)
-                .imDatePickerTitle("Starts")
+            DatePicker("Departs", selection: $departs, in: Date()...)
+                .imDatePickerTitle("Departs")
             IMDivider(inset: IMTheme.Spacing.lg)
-            DatePicker("Ends", selection: $ends)
-                .imDatePickerTitle("Ends")
-        }
-        .datePickerStyle(.imRow)
-        .background(IMTheme.Surface.primary)
-    }
-}
-
-private struct CardDatePickers: View {
-    @State private var starts = Date()
-    @State private var ends = Date().addingTimeInterval(3600)
-
-    var body: some View {
-        VStack(spacing: 0) {
-            DatePicker("Starts", selection: $starts)
-                .imDatePickerTitle("Starts")
+            DatePicker("Returns", selection: $returns, in: departs..., displayedComponents: .date)
+                .imDatePickerTitle("Returns")
             IMDivider(inset: IMTheme.Spacing.lg)
-            DatePicker("Ends", selection: $ends)
-                .imDatePickerTitle("Ends")
+            DatePicker("Wake-up Alarm", selection: $alarm, displayedComponents: .hourAndMinute)
+                .imDatePickerTitle("Wake-up Alarm")
+            IMDivider(inset: IMTheme.Spacing.lg)
+            DatePicker("Booked", selection: .constant(tripDay(-7, hour: 20, minute: 15)))
+                .disabled(true)
         }
         .datePickerStyle(.imRow)
         .imCard()
     }
 }
 
-private struct BirthdayPicker: View {
-    @State private var birthday = Date()
-
-    var body: some View {
-        DatePicker("Birthday", selection: $birthday, displayedComponents: .date)
-            .imDatePickerTitle("Birthday")
-            .datePickerStyle(.imRow)
-            .imCard()
-    }
-}
-
-private struct AlarmPicker: View {
-    @State private var alarm = Date()
-
-    var body: some View {
-        DatePicker("Alarm", selection: $alarm, displayedComponents: .hourAndMinute)
-            .imDatePickerTitle("Alarm")
-            .datePickerStyle(.imRow)
-            .imCard()
-    }
-}
-
-private struct UpcomingPicker: View {
-    @State private var pickup = Date()
-
-    var body: some View {
-        DatePicker("Pickup", selection: $pickup, in: Date()..., displayedComponents: .date)
-            .imDatePickerTitle("Pickup")
-            .datePickerStyle(.imRow)
-            .imCard()
-    }
+/// A day `offset` days from today, at `hour`:`minute`.
+private func tripDay(_ offset: Int, hour: Int, minute: Int = 0) -> Date {
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+    let day = calendar.date(byAdding: .day, value: offset, to: today) ?? today
+    return calendar.date(bySettingHour: hour, minute: minute, second: 0, of: day) ?? day
 }

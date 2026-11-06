@@ -8,63 +8,17 @@ struct BackdropBlurPage: View {
         title: "Backdrop Blur",
         summary: "Pure Gaussian blur with no tint",
         systemImage: "aqi.medium",
-        keywords: ["IMBackdropBlur", "blur", "gaussian", "frosted", "material", "radius"],
-        related: ["pausedBackdrop", "actionsOverlay", "alert", "photosScene"]
+        keywords: ["IMBackdropBlur", "blur", "gaussian", "frosted", "material", "radius"]
     ) { BackdropBlurPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             CrispAndBlurred(radius: IMTheme.Overlay.blurRadius)
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Crisp and blurred") {
-                    HStack(spacing: IMTheme.Spacing.md) {
-                        IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 140)
-
-                        ZStack {
-                            IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 140)
-                            IMBackdropBlur()
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
-                    }
-                }
-                Example("Heavier blur") {
-                    ZStack {
-                        IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 140)
-                        IMBackdropBlur(radius: 40)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
-                }
-            }
-
-            ExampleGroup("Composition") {
-                Example("Foreground over the blur") {
-                    ZStack {
-                        IMRemoteImage(url: URL(string: "https://picsum.photos/seed/harbor/400"), size: 180)
-                        IMBackdropBlur()
-                        Text("Now Playing")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                    }
-                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
-                }
-            }
+        } loaded: {
+            NowPlayingBlur()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "radius", type: "CGFloat", default: "IMTheme.Overlay.blurRadius",
-            "Gaussian blur radius in points (20 by default). Larger values blur more. It renders only the blur, with no adaptive gray tint, so the substrate's own brightness comes through."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("It's a decorative effect view with no content of its own. Anything you stack above it is read normally; the blurred substrate beneath still is too, so hide it if it's decorative."),
-        .dynamicType("Not applicable. It fills whatever frame it's given."),
-        .reduceMotion("No motion."),
-        .contrast("Blur lowers detail but not brightness. Put text over a blurred area on a scrim, or check its contrast against the substrate."),
-    ]
 }
 
 /// The default blur next to its source, live.
@@ -80,5 +34,29 @@ private struct CrispAndBlurred: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
         }
+    }
+}
+
+/// Crisp cover art and its title over the same art, blurred.
+private struct NowPlayingBlur: View {
+    private let art = URL(string: "https://picsum.photos/seed/harbor/400")
+
+    var body: some View {
+        ZStack {
+            IMRemoteImage(url: art)
+            IMBackdropBlur()
+            VStack(spacing: IMTheme.Spacing.md) {
+                IMRemoteImage(url: art, size: 140, cornerRadius: IMTheme.Radius.md)
+                VStack(spacing: IMTheme.Spacing.xs) {
+                    Text("Harbor Lights")
+                        .font(.headline)
+                    Text("The Lanterns")
+                        .font(.subheadline)
+                }
+                .foregroundStyle(.white)
+            }
+        }
+        .frame(height: 280)
+        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg))
     }
 }

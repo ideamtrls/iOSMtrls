@@ -1,8 +1,8 @@
 import SwiftUI
 import iOSMtrls
 
-// Specimen helpers shared by the Foundations pages. They draw the token tables
-// in each page's Preview; Example regions never use them.
+// Specimen helpers shared by the Foundations pages. They draw the token
+// specimens in each page's Preview; the Loaded compositions never use them.
 
 /// A color swatch row: chip, token name, and a short note.
 struct FoundationsSwatch: View {
@@ -63,35 +63,26 @@ extension View {
 /// A token table as a flat region (place it at `.fullBleed`): each subview is
 /// one row padded with `.imRowPadding()`, so the table sits at the same inset
 /// and height as library rows, with hairlines inset like theirs between rows,
-/// on an edge-to-edge `Surface.primary` strip. An optional title sits above
-/// the strip as a section header at the same inset.
+/// on an edge-to-edge `Surface.primary` strip.
 struct FoundationsRowTable<Rows: View>: View {
-    let title: String?
     let rows: Rows
 
-    init(_ title: String? = nil, @ViewBuilder rows: () -> Rows) {
-        self.title = title
+    init(@ViewBuilder rows: () -> Rows) {
         self.rows = rows()
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            if let title {
-                IMSectionHeader(title)
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-            }
-            Group(subviews: rows) { subviews in
-                VStack(spacing: 0) {
-                    ForEach(subviews) { row in
-                        row.imRowPadding()
-                        if row.id != subviews.last?.id {
-                            IMDivider(inset: IMTheme.Spacing.lg)
-                        }
+        Group(subviews: rows) { subviews in
+            VStack(spacing: 0) {
+                ForEach(subviews) { row in
+                    row.imRowPadding()
+                    if row.id != subviews.last?.id {
+                        IMDivider(inset: IMTheme.Spacing.lg)
                     }
                 }
             }
-            .background(IMTheme.Surface.primary)
         }
+        .background(IMTheme.Surface.primary)
     }
 }
 

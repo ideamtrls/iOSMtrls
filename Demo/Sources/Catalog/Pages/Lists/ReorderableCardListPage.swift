@@ -8,50 +8,21 @@ struct ReorderableCardListPage: View {
         title: "Reorderable Card List",
         summary: "Drag-to-reorder list of cards",
         systemImage: "rectangle.stack",
-        keywords: ["IMReorderableCardList", "reorder", "drag", "UICollectionView", "cards", "move", "scrollDisabled", "page"],
-        related: ["listCard", "reorderableRowList", "swipeableRow", "card"]
+        keywords: ["IMReorderableCardList", "reorder", "drag", "UICollectionView", "cards", "move", "scrollDisabled", "page"]
     ) { ReorderableCardListPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             TaskBoard()
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Long-press a card to reorder") {
-                    TaskBoard()
-                }
-                Example("Title-only cards") {
-                    SimpleCards()
-                }
-            }
-            if !LaunchOptions.hidesLaunchers {
-                ExampleGroup("Composition") {
-                    Example("Inside a scrolling page") {
-                        // The demo screen starts below the launcher's Close Demo
-                        // button.
-                        OverlayDemoLauncher {
-                            TodayScreen()
-                                .safeAreaPadding(.top, 44)
-                        }
-                    }
-                }
+        } loaded: {
+            // The demo screen starts below the launcher's Close Demo button.
+            OverlayDemoLauncher("Open Today Demo") {
+                TodayScreen()
+                    .safeAreaPadding(.top, 44)
             }
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("items", type: "Binding<[Item]>", "The ordered items. A committed drop writes the new order back."),
-        .init("id", type: "KeyPath<Item, ID>", "Stable identity per item (`Hashable & Sendable`). Omit it when `Item` is `Identifiable`."),
-        .init("content", type: "(Item) -> some View", "Builds one card, typically an `IMListCard`. Cards don't shift sideways while dragging."),
-        .init(".scrollDisabled(_:)", type: "Bool", default: "false", "`true` makes the list as tall as its cards and leaves scrolling to your page's `ScrollView`; keep it for lists that fit the screen, since a drag can't scroll toward a far position."),
-        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Re-tunes the margins around each card for everything below it."),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Each card reads as its own content. Reordering is a drag gesture, so offer another way to move items if your app needs one."),
-        .dynamicType("Cards size to their content. The list scrolls inside whatever frame you give it; with `.scrollDisabled(true)` it grows with its cards at larger text sizes, and your page scrolls instead."),
-        .reduceMotion("No custom motion. Lift, neighbor shifts, and drop use UIKit's native reorder animation."),
-    ]
 }
 
 private struct TaskItem: Identifiable {
@@ -85,20 +56,6 @@ private struct TaskBoard: View {
             IMListCard {
                 Text(task.title).font(.headline)
                 IMTag(task.due, systemImage: "calendar", tint: task.tint)
-            }
-        }
-        .scrollDisabled(true)
-        .accessibilityHint("Long-press a card, then drag it.")
-    }
-}
-
-private struct SimpleCards: View {
-    @State private var names = ["Inbox", "Today", "Upcoming"]
-
-    var body: some View {
-        IMReorderableCardList($names, id: \.self) { name in
-            IMListCard {
-                Text(name).font(.headline)
             }
         }
         .scrollDisabled(true)
@@ -140,10 +97,6 @@ private struct TodayScreen: View {
                 }
                 .scrollDisabled(true)
                 .accessibilityHint("Long-press a card, then drag it.")
-                Text("Long-press a card, then drag it to change the order.")
-                    .font(.footnote)
-                    .foregroundStyle(IMTheme.Text.secondary)
-                    .padding(.horizontal, IMTheme.Spacing.lg)
             }
             .padding(.vertical, IMTheme.Spacing.lg)
         }

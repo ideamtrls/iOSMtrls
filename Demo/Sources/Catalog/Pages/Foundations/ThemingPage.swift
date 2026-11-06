@@ -8,104 +8,25 @@ struct ThemingPage: View {
         title: "Theming",
         summary: "Re-tune style tokens, keep the signature look",
         systemImage: "slider.horizontal.3",
-        keywords: ["IMTokens", "imTokens", "IMTheme", "IMSurfaceStyle", "imSurfaceStyle", "standard", "override", "environment", "brand", "signature tokens"],
-        related: ["color", "spacing", "radius", "motion", "card"]
+        keywords: ["IMTokens", "imTokens", "IMTheme", "IMSurfaceStyle", "imSurfaceStyle", "standard", "override", "environment", "brand", "signature tokens"]
     ) { ThemingPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             HStack(alignment: .top, spacing: IMTheme.Spacing.lg) {
-                TokenSpecimen(title: "Standard")
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                TokenSpecimen(title: "Overridden")
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                        .imTokens {
-                            $0.semantic.info = .teal
-                            $0.radius.lg = 4
-                            $0.spacing.sm = 16
-                        }
-            }
-        } examples: {
-            ExampleGroup("Overrides") {
-                Example("One token") {
-                    IMTag("Beta", systemImage: "sparkles", tint: .info)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .imCard(padding: .imBlock)
-                        .imTokens { $0.semantic.info = .teal }
-                }
-                Example("A subtree") {
-                    VStack(spacing: IMTheme.Spacing.md) {
-                        Text("Brand corners")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imBlock)
-                        Text("Brand corners")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imBlock)
+                TokenSpecimen()
+                TokenSpecimen()
+                    .imTokens {
+                        $0.semantic.info = .teal
+                        $0.radius.lg = 4
+                        $0.spacing.sm = 16
                     }
-                    .imTokens { $0.radius.lg = 4 }
-                }
-                Example("A whole set") {
-                    BrandedScene()
-                }
             }
-
-            ExampleGroup("Locked signature") {
-                Example("Overrides leave surfaces alone") {
-                    Text("Same surface, same shadow")
-                        .frame(maxWidth: .infinity)
-                        .imCard(padding: .imBlock)
-                        .imTokens {
-                            $0.radius.lg = 28
-                            $0.spacing.lg = 24
-                        }
-                }
-            }
-
-            ExampleGroup("Surface style") {
-                Example("Nested card goes flat") {
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                        Text("Outer card")
-                            .font(.headline)
-                        Text("Inner card")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imRow)
-                    }
-                    .imCard(padding: .imBlock)
-                }
-                Example("Re-lifted inside") {
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                        Text("Outer card")
-                            .font(.headline)
-                        Text("Inner card")
-                            .frame(maxWidth: .infinity)
-                            .imCard(padding: .imRow)
-                            .imSurfaceStyle(.elevated)
-                    }
-                    .imCard(padding: .imBlock)
-                }
-            }
+        } loaded: {
+            BrandedNotebook()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(".imTokens(_:)", type: "IMTokens", default: ".standard", "Installs a whole token set for the view and its descendants."),
-        .init(".imTokens(_:)", type: "(inout IMTokens) -> Void", "Tweaks individual fields of the inherited set, so nested overrides compose: `.imTokens { $0.spacing.lg = 20 }`."),
-        .init("IMTokens.semantic", type: "IMTokens.Semantic", default: "info blue, success green, warning yellow, destructive red", "Status tints read by tags, banners, alerts, and destructive buttons."),
-        .init("IMTokens.spacing", type: "IMTokens.Spacing", default: "xs 4, sm 8, md 12, lg 16, xl 24, xxl 32", "The spacing scale components read."),
-        .init("IMTokens.radius", type: "IMTokens.Radius", default: "sm 8, md 12, lg 16", "Corner radii for chips, rows, and cards."),
-        .init("IMTokens.motion", type: "IMTokens.Motion", default: "see Motion", "Springs, fades, and dismiss thresholds."),
-        .init("IMTokens.standard", type: "IMTokens", "The stock set. Every member equals its `IMTheme` static, so apps that never override render the stock look."),
-        .init("\\.imTokens", type: "EnvironmentValues", default: ".standard", "Read with `@Environment(\\.imTokens)` so your own views follow overrides."),
-        .init("IMTheme.Surface / Shadow / selectionRing / separator / hairlineWidth / Text / Icon / Press / Overlay", type: "static members", "Locked signature tokens. They are not in `IMTokens`, so no override changes them."),
-        .init(".imSurfaceStyle(_:)", type: "IMSurfaceStyle", default: ".elevated", "`.elevated` is a floating card; `.flat` defers to the parent surface. `.imCard()` sets `.flat` for its content, so a nested card demotes itself."),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("Tokens aren't announced. A custom semantic tint changes color only, so the meaning still needs a label or icon."),
-        .dynamicType("Spacing and radius overrides are fixed points; they don't scale with text size."),
-        .contrast("Check any custom tint against both `Surface.primary` and `Surface.page`, in light and dark. Overrides don't adjust contrast for you."),
-        .reduceMotion("Overriding `IMTokens.motion` changes the full-motion springs. Reduce Motion still softens them through `resolved` and `resolvedOrNil`."),
-    ]
 }
 
 // MARK: - Specimen
@@ -113,15 +34,8 @@ struct ThemingPage: View {
 /// Built-in components that read tokens: a card (radius), a tag (info tint),
 /// and a chip group (spacing).
 private struct TokenSpecimen: View {
-    var title: String?
-
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            if let title {
-                Text(title)
-                    .font(.footnote.weight(.semibold))
-                    .foregroundStyle(IMTheme.Text.secondary)
-            }
             IMTag("Info", systemImage: "info.circle.fill", tint: .info)
             IMChipGroup(["Swift", "UI", "Kit"], id: \.self, label: \.self, selection: .constant(["Swift"]))
         }
@@ -130,7 +44,10 @@ private struct TokenSpecimen: View {
     }
 }
 
-private struct BrandedScene: View {
+/// A card under a whole brand token set: teal info tint and tighter corners
+/// on the card, its tag and chips, and the inner card re-lifted with
+/// `.imSurfaceStyle(.elevated)` so it floats inside the outer one.
+private struct BrandedNotebook: View {
     private static let brand: IMTokens = {
         var tokens = IMTokens.standard
         tokens.semantic.info = .teal
@@ -138,14 +55,32 @@ private struct BrandedScene: View {
         return tokens
     }()
 
+    @State private var shelves: Set<String> = ["Sketches"]
+
     var body: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            IMTag("Beta", systemImage: "sparkles", tint: .info)
-            Text("Brand card")
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Field Notes")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("Shared with 4 people")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
+                Spacer(minLength: IMTheme.Spacing.sm)
+                IMTag("Beta", systemImage: "sparkles", tint: .info)
+            }
+            IMChipGroup(["Sketches", "Maps", "Recipes"], id: \.self, label: \.self, selection: $shelves)
+            Label("Harbor sketches, edited today", systemImage: "pin.fill")
+                .font(.subheadline)
+                .foregroundStyle(IMTheme.Text.primary)
+                .imRowPadding()
+                .imCard()
+                .imSurfaceStyle(.elevated)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .imCard(padding: .imBlock)
         .imTokens(Self.brand)
     }
 }
-

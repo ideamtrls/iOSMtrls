@@ -8,80 +8,19 @@ struct TextFieldPage: View {
         title: "Text Field",
         summary: "Single-line input with a clear button",
         systemImage: "character.cursor.ibeam",
-        keywords: ["IMTextField", "TextField", "input", "keyboard", "autofocus", "caret", "autocorrectionDisabled", "clear", "imFocused", "focus", "next field"],
-        related: ["fieldLabel", "secureField", "searchField", "textEditor", "accountScene"]
+        keywords: ["IMTextField", "TextField", "input", "keyboard", "autofocus", "caret", "autocorrectionDisabled", "clear", "imFocused", "focus", "next field"]
     ) { TextFieldPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed) {
             PreviewField()
                 .background(IMTheme.Surface.primary)
-        } card: {
-            PreviewField()
-                .imCard()
-        } examples: {
-            ExampleGroup("Keyboards") {
-                Example("Email address") {
-                    EmailField()
-                }
-                Example("Numbers") {
-                    PhoneField()
-                }
-                Example("Web address") {
-                    WebsiteField()
-                }
-            }
-
-            ExampleGroup("Composition") {
-                Example("With a field label") {
-                    LabeledNameField()
-                }
-                Example("Return advances a form") {
-                    ContactForm()
-                }
-            }
+        } loaded: {
+            ContactForm()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init("text", type: "Binding<String>", "The text being edited. The field writes every keystroke back."),
-        .init("placeholder", type: "String", "Hint shown while the field is empty. Also how VoiceOver names the field: read alone while it's empty, and as the name before the text once it's filled."),
-        .init(
-            "keyboard", type: "UIKeyboardType", default: ".default",
-            "Keyboard layout, such as `.emailAddress`, `.numberPad`, or `.URL`."
-        ),
-        .init(
-            "autocapitalization", type: "UITextAutocapitalizationType", default: ".sentences",
-            "What the keyboard capitalizes: `.sentences`, `.words`, `.allCharacters`, or `.none`."
-        ),
-        .init("returnKey", type: "UIReturnKeyType", default: ".default", "The return key's label, such as `.next`, `.go`, or `.done`."),
-        .init(
-            "autofocus", type: "IMTextFieldAutofocus", default: ".off",
-            "`.off` waits for a tap. `.caretAtEnd` focuses on appear. `.caretAtStart` focuses with the caret before any pre-filled text. Shared with `IMSecureField` and `IMSearchField`; `IMTextField.Autofocus` is the same type."
-        ),
-        .init(
-            "onSubmit", type: "() -> Void", default: "{}",
-            "Runs when the return key is tapped. The keyboard stays up so a form can move to the next field."
-        ),
-        .init(
-            ".autocorrectionDisabled(_:)", type: "Bool", default: "false",
-            "SwiftUI's environment value, read like a stock `TextField`. `true` turns autocorrection off for the field and everything below it."
-        ),
-        .init(
-            ".imFocused(_:equals:)", type: "Binding<Value?>",
-            "Ties the field's focus to a binding, like SwiftUI's `.focused(_:equals:)`. Setting the binding to the field's value focuses it and `nil` dismisses the keyboard; the field writes its value when it gains focus and `nil` when it loses it. `IMSecureField` and `IMSearchField` take it too."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("A filled field reads its placeholder as its name, then the text (“Email, ada@example.com”); an empty field reads the placeholder. The clear button is a separate control spoken as “Clear”, and it appears only while there is text. In a form bound with `.imFocused`, Return moves to the next field with the keyboard still up, so the form fills in from the keyboard alone."),
-        .dynamicType("Text uses the body style and scales with text size. The row keeps 22 pt above and below the text and grows with it."),
-        .touchTarget("The whole row is the tap target: tapping the padding around the text focuses the field. The clear button takes taps across 44 × 44 pt around its glyph."),
-        .reduceMotion("No motion."),
-    ]
 }
-
-private func submit() {}
 
 private struct PreviewField: View {
     @State private var name = ""
@@ -91,64 +30,13 @@ private struct PreviewField: View {
     }
 }
 
-private struct EmailField: View {
-    @State private var email = ""
-
-    var body: some View {
-        IMTextField(
-            text: $email,
-            placeholder: "Email",
-            keyboard: .emailAddress,
-            autocapitalization: .none
-        )
-        .autocorrectionDisabled()
-        .imCard()
-    }
-}
-
-private struct PhoneField: View {
-    @State private var phone = ""
-
-    var body: some View {
-        IMTextField(text: $phone, placeholder: "Phone number", keyboard: .phonePad)
-            .imCard()
-    }
-}
-
-private struct WebsiteField: View {
-    @State private var website = ""
-
-    var body: some View {
-        IMTextField(
-            text: $website,
-            placeholder: "https://example.com",
-            keyboard: .URL,
-            autocapitalization: .none,
-            returnKey: .go,
-            onSubmit: submit
-        )
-        .autocorrectionDisabled()
-        .imCard()
-    }
-}
-
-private struct LabeledNameField: View {
-    @State private var title = "Weekly sync"
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
-            IMFieldLabel("Event title")
-            IMTextField(text: $title, placeholder: "Title")
-                .imCard()
-        }
-    }
-}
-
 private struct ContactForm: View {
-    enum Field { case name, email }
+    enum Field { case name, email, phone, website }
 
-    @State private var name = ""
+    @State private var name = "Ada Lovelace"
     @State private var email = ""
+    @State private var phone = ""
+    @State private var website = ""
     @State private var focus: Field?
 
     var body: some View {
@@ -167,10 +55,30 @@ private struct ContactForm: View {
                 placeholder: "Email",
                 keyboard: .emailAddress,
                 autocapitalization: .none,
+                returnKey: .next,
+                onSubmit: { focus = .phone }
+            )
+            .imFocused($focus, equals: .email)
+            .autocorrectionDisabled()
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMTextField(
+                text: $phone,
+                placeholder: "Phone number",
+                keyboard: .phonePad,
+                returnKey: .next,
+                onSubmit: { focus = .website }
+            )
+            .imFocused($focus, equals: .phone)
+            IMDivider(inset: IMTheme.Spacing.lg)
+            IMTextField(
+                text: $website,
+                placeholder: "Website",
+                keyboard: .URL,
+                autocapitalization: .none,
                 returnKey: .done,
                 onSubmit: { focus = nil }
             )
-            .imFocused($focus, equals: .email)
+            .imFocused($focus, equals: .website)
             .autocorrectionDisabled()
         }
         .imCard()

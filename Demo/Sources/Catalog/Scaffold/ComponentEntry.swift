@@ -6,11 +6,10 @@ import SwiftUI
 ///
 /// Identity is `id` alone, so entries work as selection tags and navigation
 /// values. Ids are the lowerCamelCase of the title (`"Button Styles"` →
-/// `"buttonStyles"`), which lets a page name a related entry before that
-/// entry's page exists.
+/// `"buttonStyles"`).
 struct ComponentEntry: Identifiable, Hashable {
     /// Stable id: lowerCamelCase of `title` (Showcase scenes add a `Scene`
-    /// suffix so they never collide with a component). Used by `related` links.
+    /// suffix so they never collide with a component).
     let id: String
     /// The category whose `<Category>Pages.entries` lists this entry.
     let category: CatalogCategory
@@ -24,9 +23,6 @@ struct ComponentEntry: Identifiable, Hashable {
     let systemImage: String
     /// Extra search terms — API spellings (`imPrimary`), synonyms ("CTA").
     let keywords: [String]
-    /// Ids of related entries, shown as links at the bottom of the page.
-    /// Ids that aren't registered yet are skipped.
-    let related: [String]
 
     private let makePage: @MainActor () -> AnyView
 
@@ -37,7 +33,6 @@ struct ComponentEntry: Identifiable, Hashable {
         summary: String,
         systemImage: String,
         keywords: [String] = [],
-        related: [String] = [],
         @ViewBuilder page: @escaping @MainActor () -> some View
     ) {
         self.id = id
@@ -46,7 +41,6 @@ struct ComponentEntry: Identifiable, Hashable {
         self.summary = summary
         self.systemImage = systemImage
         self.keywords = keywords
-        self.related = related
         self.makePage = { AnyView(page()) }
     }
 

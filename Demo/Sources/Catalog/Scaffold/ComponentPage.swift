@@ -4,82 +4,52 @@ import iOSMtrls
 /// The scaffold every component page uses, top to bottom:
 ///
 /// 1. navigation title (the component name) and the one-line summary
-/// 2. **Preview** — the default setup, live, on a stage
-/// 3. **Examples** — `ExampleGroup`s ("Variants", "Sizes", "States", …) of
-///    `Example`s and `ExamplePair`s
-/// 4. **Parameters** — `ComponentParameter` rows
-/// 5. **Accessibility** — `AccessibilityNote`s
-/// 6. **Related** — links built from `entry.related`
+/// 2. **Preview** — the component in its simplest setup, live
+/// 3. **Loaded** — one fuller composition that shows most of what the
+///    component does at a glance
 ///
-/// Every slot builder runs once, in `init`. The page holds no state; examples
+/// The two demos carry no headers or titles: the widgets speak for
+/// themselves. A page conveys the component's main ideas, not its API; the
+/// library's DocC documentation is the API reference. Every
+/// slot builder runs once, in `init`. The page holds no state; demo views
 /// own theirs.
 ///
 /// Screen-level overlays (banner, toast, sheet, …) demo through
-/// `OverlayDemoLauncher`: the example is a small screen whose
-/// root carries the real modifier, presented full-screen.
+/// `OverlayDemoLauncher`: the demo is a small screen whose root carries the
+/// real modifier, presented full-screen.
 ///
-/// `previewLayout` sets where the Preview sits (`StageLayout`); most pages
-/// keep the floating default. A component that lives either flat or in a
-/// card previews both: pass a second `card:` closure and the Preview becomes
-/// a `StagePair` — the first closure edge to edge as "Flat", the `card:` one
-/// floating within the gutters as "Card".
-struct ComponentPage<Preview: View, Examples: View>: View {
+/// `previewLayout` and `loadedLayout` set where each demo sits
+/// (`StageLayout`); most pages keep the floating default. A component that
+/// lives either flat or in a card previews flat, edge to edge
+/// (`previewLayout: .fullBleed`), and shows the card placement in its Loaded
+/// composition.
+struct ComponentPage<Preview: View, Loaded: View>: View {
     let entry: ComponentEntry
-    let parameters: [ComponentParameter]
-    let accessibility: [AccessibilityNote]
-    /// The Preview section's content: a `Stage`, or a `StagePair`.
     let preview: Preview
-    let examples: Examples
-    let related: RelatedLinks
+    let loaded: Stage<Loaded>
 
     init<Content: View>(
         _ entry: ComponentEntry,
-        parameters: [ComponentParameter],
-        accessibility: [AccessibilityNote],
         previewLayout: StageLayout = .floating,
+        loadedLayout: StageLayout = .floating,
         @ViewBuilder preview: () -> Content,
-        @ViewBuilder examples: () -> Examples
+        @ViewBuilder loaded: () -> Loaded
     ) where Preview == Stage<Content> {
         self.init(
             entry,
-            parameters: parameters,
-            accessibility: accessibility,
             preview: Stage(previewLayout, content: preview),
-            examples: examples()
-        )
-    }
-
-    /// A page whose Preview shows the flat + card pair.
-    init<Flat: View, Card: View>(
-        _ entry: ComponentEntry,
-        parameters: [ComponentParameter],
-        accessibility: [AccessibilityNote],
-        @ViewBuilder preview flat: () -> Flat,
-        @ViewBuilder card: () -> Card,
-        @ViewBuilder examples: () -> Examples
-    ) where Preview == StagePair<Flat, Card> {
-        self.init(
-            entry,
-            parameters: parameters,
-            accessibility: accessibility,
-            preview: StagePair(flat: flat(), card: card()),
-            examples: examples()
+            loaded: Stage(loadedLayout, content: loaded)
         )
     }
 
     fileprivate init(
         _ entry: ComponentEntry,
-        parameters: [ComponentParameter],
-        accessibility: [AccessibilityNote],
         preview: Preview,
-        examples: Examples
+        loaded: Stage<Loaded>
     ) {
         self.entry = entry
-        self.parameters = parameters
-        self.accessibility = accessibility
         self.preview = preview
-        self.examples = examples
-        self.related = RelatedLinks(ids: entry.related)
+        self.loaded = loaded
     }
 
     var body: some View {
@@ -90,28 +60,7 @@ struct ComponentPage<Preview: View, Examples: View>: View {
 
                     PageSection("Preview") { preview }
 
-                    // One block so `-catalogScrollTo examples` has a target;
-                    // the groups keep the page's section rhythm.
-                    VStack(alignment: .leading, spacing: IMTheme.Spacing.xxl) {
-                        examples
-                    }
-                    .id("examples")
-
-                    if !parameters.isEmpty {
-                        PageSection("Parameters") {
-                            ParameterTable(parameters: parameters)
-                        }
-                    }
-
-                    if !accessibility.isEmpty {
-                        PageSection("Accessibility") {
-                            AccessibilityNotes(notes: accessibility)
-                        }
-                    }
-
-                    if !related.entries.isEmpty {
-                        PageSection("Related") { related }
-                    }
+                    PageSection("Loaded") { loaded }
                 }
                 .padding(.top, IMTheme.Spacing.sm)
                 .padding(.bottom, IMTheme.Spacing.xxl)

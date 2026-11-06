@@ -8,66 +8,17 @@ struct CardStackPage: View {
         title: "Card Stack",
         summary: "Swipeable deck with peeking cards",
         systemImage: "square.stack",
-        keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "currentIndex", "wraps", "visibleDepth", "accessibilityLeftAction", "accessibilityRightAction"],
-        related: ["carousel", "card", "swipeableRow", "socialScene"]
+        keywords: ["IMCardStack", "IMCardStackSwipeDirection", "swipe", "deck", "tinder", "onSwipe", "currentIndex", "wraps", "visibleDepth", "accessibilityLeftAction", "accessibilityRightAction"]
     ) { CardStackPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, parameters: Self.parameters, accessibility: Self.accessibility) {
+        ComponentPage(Self.entry) {
             ReviewDeck()
-        } examples: {
-            ExampleGroup("Variants") {
-                Example("Swipe readout") { ReadoutDeck() }
-                Example("Two cards deep") { ShallowDeck() }
-                Example("Bound to an index") { StepDeck() }
-            }
+        } loaded: {
+            StepDeck()
         }
     }
 
-    static let parameters: [ComponentParameter] = [
-        .init(
-            "items", type: "[Item]",
-            "The deck. With `onSwipe` the first item is the top card and you remove it from your own state to advance; with `currentIndex` the deck stays whole."
-        ),
-        .init(
-            "id", type: "KeyPath<Item, ID>",
-            "Identity of each item. Omit it when `Item` is `Identifiable`."
-        ),
-        .init(
-            "currentIndex", type: "Binding<Int>",
-            "The top card. A left swipe moves it to the next card, a right swipe brings the previous one back; your own writes animate the same way."
-        ),
-        .init(
-            "visibleDepth", type: "Int", default: "3",
-            "How many cards draw at once: the top card plus peeks behind it. Clamped to at least 1."
-        ),
-        .init(
-            "wraps", type: "Bool", default: "false",
-            "Steps from the last card to the first and back."
-        ),
-        .init(
-            "accessibilityLeftAction", type: "String", default: "\"Swipe Left\"",
-            "The VoiceOver name of a left swipe, such as “Pass”."
-        ),
-        .init(
-            "accessibilityRightAction", type: "String", default: "\"Swipe Right\"",
-            "The VoiceOver name of a right swipe, such as “Like”."
-        ),
-        .init(
-            "onSwipe", type: "(Item, IMCardStackSwipeDirection) -> Void",
-            "Called after a card flies off, in place of `currentIndex`. The direction is `.left` or `.right`; you decide what each means."
-        ),
-        .init(
-            "content", type: "(Item) -> some View",
-            "The card face. The stack adds no fill or shadow, so wrap it in `.imCard()` yourself and give the stack an outer `.frame(height:)`. Only a horizontal drag moves the card, so a vertical swipe that starts on the stack scrolls the page around it."
-        ),
-    ]
-
-    static let accessibility: [AccessibilityNote] = [
-        .voiceOver("The top card offers its two swipes as actions in the actions rotor, so the deck works without the drag gesture. They read “Swipe Right” and “Swipe Left” unless you name them with `accessibilityRightAction` and `accessibilityLeftAction`. Bound to `currentIndex`, it offers “Next” and “Previous” instead, each only when there's a card to move to. Cards behind it are hidden from VoiceOver."),
-        .dynamicType("Cards are pinned to the stack's frame and do not resize. Give the stack enough height for your largest text size."),
-        .reduceMotion("Dragging still follows the finger. On release, the fling becomes a fade in place, a card stepping back fades in on top, and snap-back and promotion use a short fade."),
-    ]
 }
 
 private struct Recipe: Identifiable {
@@ -109,73 +60,24 @@ private struct ReviewDeck: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            IMCardStack(deck, onSwipe: { recipe, _ in
-                deck.removeAll { $0.id == recipe.id }
-            }, content: { recipe in
-                RecipeCard(recipe: recipe)
-            })
-            .frame(height: 300)
-
-            if deck.isEmpty {
-                Button("Reset Deck") { deck = recipes }
-                    .buttonStyle(.imSecondary)
-            } else {
-                Text("Drag a card sideways and release to send it away.")
-                    .font(.caption)
-                    .foregroundStyle(IMTheme.Text.secondary)
-                    .imRowPadding()
-                    .imCard()
-            }
-        }
-    }
-}
-
-private struct ReadoutDeck: View {
-    @State private var deck = recipes
-    @State private var lastSwipe = "Nothing yet"
-
-    var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
             IMCardStack(
                 deck,
                 accessibilityLeftAction: "Skip",
                 accessibilityRightAction: "Save",
-                onSwipe: { recipe, direction in
-                    lastSwipe = "\(recipe.title): \(direction == .right ? "saved" : "skipped")"
+                onSwipe: { recipe, _ in
                     deck.removeAll { $0.id == recipe.id }
                 },
                 content: { recipe in
                     RecipeCard(recipe: recipe)
                 }
             )
-            .frame(height: 280)
+            .frame(height: 300)
 
-            Text(lastSwipe)
-                .font(.subheadline)
-                .foregroundStyle(IMTheme.Text.secondary)
-                .imRowPadding()
-                .imCard()
-
-            Button("Reset") {
-                deck = recipes
-                lastSwipe = "Nothing yet"
+            if deck.isEmpty {
+                Button("Reset Deck") { deck = recipes }
+                    .buttonStyle(.imSecondary)
             }
-            .buttonStyle(.imSecondary)
-            .disabled(deck.count == recipes.count)
         }
-    }
-}
-
-private struct ShallowDeck: View {
-    @State private var deck = recipes
-
-    var body: some View {
-        IMCardStack(deck, visibleDepth: 2, onSwipe: { recipe, _ in
-            deck.removeAll { $0.id == recipe.id }
-        }, content: { recipe in
-            RecipeCard(recipe: recipe)
-        })
-        .frame(height: 260)
     }
 }
 
@@ -184,7 +86,7 @@ private struct StepDeck: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            IMCardStack(recipes, currentIndex: $index) { recipe in
+            IMCardStack(recipes, currentIndex: $index, visibleDepth: 4) { recipe in
                 RecipeCard(recipe: recipe)
             }
             .frame(height: 280)
@@ -193,10 +95,7 @@ private struct StepDeck: View {
                 Button("Previous") { index -= 1 }
                     .buttonStyle(.imSecondary)
                     .disabled(index == 0)
-                Text("\(index + 1) of \(recipes.count)")
-                    .font(.subheadline)
-                    .monospacedDigit()
-                    .foregroundStyle(IMTheme.Text.secondary)
+                IMPageIndicator(count: recipes.count, currentIndex: index)
                     .frame(maxWidth: .infinity)
                 Button("Next") { index += 1 }
                     .buttonStyle(.imSecondary)
