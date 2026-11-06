@@ -13,12 +13,10 @@ struct PanelPage: View {
 
     var body: some View {
         ComponentPage(Self.entry) {
-            // A small app of its own: a root screen, and the panels it pushes.
-            // The catalog page is itself a pushed panel, so a push demoed
-            // inline would look like the page it came from.
-            OverlayDemoLauncher("Open Panel Demo") { ProjectsScreen() }
+            // Each row pushes its project's panel on the catalog's own stack.
+            ProjectList()
         } loaded: {
-            // Pushes inline, on the catalog's own stack: over art, the panel
+            // Pushes on the catalog's own stack too: over art, the panel
             // reads as its own screen.
             AlbumLink()
         }
@@ -39,47 +37,34 @@ private struct Project: Hashable, Identifiable {
     ]
 }
 
-private struct ProjectsScreen: View {
+/// Projects as rows; a row pushes its project's panel, titled by the item,
+/// with a Share accessory.
+private struct ProjectList: View {
     @State private var selected: Project?
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                    IMPageHeader("Projects")
-                        .padding(.horizontal, IMTheme.Spacing.lg)
-                    VStack(spacing: 0) {
-                        ForEach(Project.all) { project in
-                            Button {
-                                selected = project
-                            } label: {
-                                IMListRow(title: project.name, subtitle: project.summary, showsChevron: true)
-                            }
-                            .buttonStyle(.plain)
-                            if project.id != Project.all.last?.id {
-                                IMDivider(inset: IMTheme.Spacing.lg)
-                            }
-                        }
-                    }
-                    .imCard()
-                    .padding(.horizontal, IMTheme.Spacing.lg)
+        VStack(spacing: 0) {
+            ForEach(Project.all) { project in
+                Button {
+                    selected = project
+                } label: {
+                    IMListRow(title: project.name, subtitle: project.summary, showsChevron: true)
+                        .contentShape(Rectangle())
                 }
-                .padding(.vertical, IMTheme.Spacing.lg)
-            }
-            .background(IMTheme.Surface.page)
-            .toolbar(.hidden, for: .navigationBar)
-            // Pushed by an item: the title and the accessory read the project.
-            .imPanel(item: $selected) { project in
-                project.name
-            } trailing: { _ in
-                IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: share)
-            } content: { project in
-                ProjectDetail(project: project)
+                .buttonStyle(.plain)
+                if project.id != Project.all.last?.id {
+                    IMDivider(inset: IMTheme.Spacing.lg)
+                }
             }
         }
-        // The demo screen starts below the launcher's Close Demo button.
-        // Padding, not safe-area padding: the stack's bars ignore that.
-        .padding(.top, 44)
+        .imCard()
+        .imPanel(item: $selected) { project in
+            project.name
+        } trailing: { _ in
+            IMToolbarButton(systemImage: "square.and.arrow.up", accessibilityLabel: "Share", action: share)
+        } content: { project in
+            ProjectDetail(project: project)
+        }
     }
 }
 

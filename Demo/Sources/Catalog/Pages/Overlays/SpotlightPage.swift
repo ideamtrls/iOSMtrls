@@ -13,9 +13,9 @@ struct SpotlightPage: View {
 
     var body: some View {
         ComponentPage(Self.entry) {
-            OverlayDemoLauncher("Open Spotlight Demo") { ReadingListScreen() }
+            ReadingList()
         } loaded: {
-            OverlayDemoLauncher("Open Week Demo") { DaysScreen() }
+            ThisWeek()
         }
     }
 
@@ -33,41 +33,35 @@ private struct Article: Identifiable {
     ]
 }
 
-private struct ReadingListScreen: View {
+/// Press and hold an article to bring it up close, over its actions.
+private struct ReadingList: View {
+    @State private var overlay = CatalogOverlay()
     @State private var held: Article?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                IMPageHeader("Reading List")
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-                VStack(spacing: 0) {
-                    ForEach(Article.all) { article in
-                        IMListRow(title: article.title, subtitle: article.source)
-                            .imHoldable { held = article }
-                            .accessibilityActions {
-                                Button("Delete", action: delete)
-                                Button("Share", action: share)
-                            }
-                        if article.id != Article.all.last?.id {
-                            IMDivider(inset: IMTheme.Spacing.lg)
-                        }
+        VStack(spacing: 0) {
+            ForEach(Article.all) { article in
+                IMListRow(title: article.title, subtitle: article.source)
+                    .imHoldable { overlay.show { held = article } }
+                    .accessibilityActions {
+                        Button("Delete", action: delete)
+                        Button("Share", action: share)
                     }
+                if article.id != Article.all.last?.id {
+                    IMDivider(inset: IMTheme.Spacing.lg)
                 }
-                .imCard(fill: .frosted)
-                .padding(.horizontal, IMTheme.Spacing.lg)
             }
-            .padding(.vertical, IMTheme.Spacing.lg)
         }
-        // The demo screen starts below the launcher's Close Demo button.
-        .safeAreaPadding(.top, 44)
-        .imSpotlight(item: $held) { article in
-            IMListRow(title: article.title, subtitle: article.source)
-        } actions: { _ in
-            IMActionGridRow(
-                IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share") { held = nil },
-                IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) { held = nil }
-            )
+        .imCard()
+        .catalogOverlay(overlay, isActive: held != nil) {
+            Color.clear.imSpotlight(item: $held) { article in
+                IMListRow(title: article.title, subtitle: article.source)
+            } actions: { _ in
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share") { held = nil },
+                    IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) { held = nil }
+                )
+            }
         }
     }
 }
@@ -84,40 +78,35 @@ private struct Day: Identifiable {
     ]
 }
 
-private struct DaysScreen: View {
+/// Press and hold a day to see its plans, titled with the day's name.
+private struct ThisWeek: View {
+    @State private var overlay = CatalogOverlay()
     @State private var held: Day?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                IMPageHeader("This Week")
-                    .padding(.horizontal, IMTheme.Spacing.lg)
+        VStack(spacing: 0) {
+            ForEach(Day.week) { day in
+                IMListRow(title: day.name, subtitle: "\(day.plans.count) planned")
+                    .imHoldable { overlay.show { held = day } }
+                if day.id != Day.week.last?.id {
+                    IMDivider(inset: IMTheme.Spacing.lg)
+                }
+            }
+        }
+        .imCard()
+        .catalogOverlay(overlay, isActive: held != nil) {
+            Color.clear.imSpotlight(item: $held, title: { $0.name }) { day in
                 VStack(spacing: 0) {
-                    ForEach(Day.week) { day in
-                        IMListRow(title: day.name, subtitle: "\(day.plans.count) planned")
-                            .imHoldable { held = day }
-                        if day.id != Day.week.last?.id {
-                            IMDivider(inset: IMTheme.Spacing.lg)
-                        }
+                    ForEach(day.plans, id: \.self) { plan in
+                        IMListRow(title: plan)
                     }
                 }
-                .imCard()
-                .padding(.horizontal, IMTheme.Spacing.lg)
+            } actions: { _ in
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "plus", title: "Add Plan") { held = nil },
+                    IMActionGridButton(systemImage: "calendar", title: "Open Day") { held = nil }
+                )
             }
-            .padding(.vertical, IMTheme.Spacing.lg)
-        }
-        .safeAreaPadding(.top, 44)
-        .imSpotlight(item: $held, title: { $0.name }) { day in
-            VStack(spacing: 0) {
-                ForEach(day.plans, id: \.self) { plan in
-                    IMListRow(title: plan)
-                }
-            }
-        } actions: { _ in
-            IMActionGridRow(
-                IMActionGridButton(systemImage: "plus", title: "Add Plan") { held = nil },
-                IMActionGridButton(systemImage: "calendar", title: "Open Day") { held = nil }
-            )
         }
     }
 }

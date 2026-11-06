@@ -13,9 +13,9 @@ struct LoadingOverlayPage: View {
 
     var body: some View {
         ComponentPage(Self.entry) {
-            OverlayDemoLauncher("Open Loading Demo") { EditProfileScreen() }
+            ShowLoading()
         } loaded: {
-            OverlayDemoLauncher("Open Upload Demo") { NewPostScreen() }
+            NewPost()
         }
     }
 
@@ -25,25 +25,29 @@ struct LoadingOverlayPage: View {
 private func work() async { try? await Task.sleep(for: .seconds(2)) }
 private func uploadPhoto() async { try? await Task.sleep(for: .seconds(2)) }
 
-private struct EditProfileScreen: View {
+private struct ShowLoading: View {
+    @State private var overlay = CatalogOverlay()
     @State private var isSaving = false
 
     var body: some View {
         Button("Show Loading Overlay") {
-            Task {
-                isSaving = true
-                await work()
-                isSaving = false
+            overlay.show {
+                Task {
+                    isSaving = true
+                    await work()
+                    isSaving = false
+                }
             }
         }
         .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imLoadingOverlay(isPresented: $isSaving, message: "Loading…")
+        .catalogOverlay(overlay, isActive: isSaving) {
+            Color.clear.imLoadingOverlay(isPresented: $isSaving, message: "Loading…")
+        }
     }
 }
 
-private struct NewPostScreen: View {
+private struct NewPost: View {
+    @State private var overlay = CatalogOverlay()
     @State private var caption = "Morning light"
     @State private var isUploading = false
     @Environment(\.colorScheme) private var colorScheme
@@ -58,16 +62,18 @@ private struct NewPostScreen: View {
             IMTextField(text: $caption, placeholder: "Caption")
                 .imCard()
             Button("Share Post") {
-                Task {
-                    isUploading = true
-                    await uploadPhoto()
-                    isUploading = false
+                overlay.show {
+                    Task {
+                        isUploading = true
+                        await uploadPhoto()
+                        isUploading = false
+                    }
                 }
             }
             .buttonStyle(.imPrimary)
         }
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imLoadingOverlay(isPresented: $isUploading, message: "Uploading photo…")
+        .catalogOverlay(overlay, isActive: isUploading) {
+            Color.clear.imLoadingOverlay(isPresented: $isUploading, message: "Uploading photo…")
+        }
     }
 }

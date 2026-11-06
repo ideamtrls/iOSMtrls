@@ -28,7 +28,7 @@ struct ActionGridPage: View {
                 )
             }
         } loaded: {
-            OverlayDemoLauncher("Open Action Grid Demo") { NotesScreen() }
+            ShowMenu()
         }
     }
 
@@ -41,33 +41,35 @@ private func openFeed() {}
 private func openAlerts() {}
 private func signOut() {}
 
-private struct NotesScreen: View {
+/// A full menu of tiles in rows of two to four, over the blur.
+private struct ShowMenu: View {
+    @State private var overlay = CatalogOverlay()
     @State private var showsMenu = false
 
     var body: some View {
         Button("Show Menu") {
-            showsMenu = true
+            overlay.show { showsMenu = true }
         }
         .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imActionsOverlay(isPresented: $showsMenu) {
-            IMActionGrid {
-                IMActionGridRow(
-                    tile("pin", "Pin"),
-                    tile("plus.square.on.square", "Duplicate"),
-                    tile("square.and.arrow.up", "Share"),
-                    tile("archivebox", "Archive")
-                )
-                IMActionGridRow(
-                    tile("square.and.pencil", "Compose", action: compose),
-                    tile("magnifyingglass", "Search", action: search),
-                    tile("bell", "Alerts", action: openAlerts)
-                )
-                IMActionGridRow(
-                    tile("list.bullet.rectangle", "Feed", action: openFeed),
-                    tile("rectangle.portrait.and.arrow.right", "Exit", action: signOut)
-                )
+        .catalogOverlay(overlay, isActive: showsMenu) {
+            Color.clear.imActionsOverlay(isPresented: $showsMenu) {
+                IMActionGrid {
+                    IMActionGridRow(
+                        tile("pin", "Pin"),
+                        tile("plus.square.on.square", "Duplicate"),
+                        tile("square.and.arrow.up", "Share"),
+                        tile("archivebox", "Archive")
+                    )
+                    IMActionGridRow(
+                        tile("square.and.pencil", "Compose", action: compose),
+                        tile("magnifyingglass", "Search", action: search),
+                        tile("bell", "Alerts", action: openAlerts)
+                    )
+                    IMActionGridRow(
+                        tile("list.bullet.rectangle", "Feed", action: openFeed),
+                        tile("rectangle.portrait.and.arrow.right", "Exit", action: signOut)
+                    )
+                }
             }
         }
     }

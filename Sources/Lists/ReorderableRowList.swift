@@ -12,13 +12,12 @@ import SwiftUI
 /// Use this for traditional row content where it's acceptable for the row to
 /// shift horizontally when edit mode activates (the native iOS pattern).
 ///
-/// Out of edit mode, reorder works via long-press anywhere on a row. Pass
-/// `showsHandles: true` to mark each row as draggable with a trailing grip
-/// (the reorder handle's three lines), drawn by the list itself: the row
-/// still lifts on a long press, the grip included, and its swipe actions keep
-/// working. Prefer it to an Edit button. Pass an `editMode:` binding only
-/// when edit state has to be driven from outside; in edit mode the system's
-/// own handles replace the grip, and the List turns swipe actions off.
+/// Every row carries the reorder grip — the handle's three lines — at its
+/// trailing edge, so a reorderable list always reads as one. It's a cue, not
+/// a control: the row lifts on a long press anywhere on it, and its swipe
+/// actions keep working. Pass an `editMode:` binding only when edit state has
+/// to be driven from outside; in edit mode the system's own handles replace
+/// the grip, and the List turns swipe actions off.
 ///
 /// Pass `actions:` to give each row trailing swipe actions — the List's own
 /// `.swipeActions`, laid out and tinted like `IMSwipeableRow`'s tray: the last
@@ -31,7 +30,7 @@ import SwiftUI
 /// for anything else.
 ///
 /// ```
-/// IMReorderableRowList($queue, showsHandles: true, actions: { track in
+/// IMReorderableRowList($queue, actions: { track in
 ///     [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {
 ///         queue.removeAll { $0.id == track.id }
 ///     }]
@@ -43,7 +42,6 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
     @Binding private var items: [Item]
     private let idKeyPath: KeyPath<Item, ID>
     private let externalEditMode: Binding<EditMode>?
-    private let showsHandles: Bool
     private let rowInsets: EdgeInsets
     private let actions: (Item) -> [IMSwipeAction]
     private let content: (Item) -> Content
@@ -52,8 +50,7 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
     @State private var internalEditMode: EditMode = .inactive
 
     /// `items` is a binding because reorder writes the new order back; `id`
-    /// must be stable across reorders. `showsHandles` draws a grip at each
-    /// row's trailing edge while the list isn't in edit mode. `rowInsets` defaults to zero so
+    /// must be stable across reorders. `rowInsets` defaults to zero so
     /// full-bleed rows (`IMListRow`) touch the list edges; pass insets to
     /// float card-shaped content instead. `actions` gives each item's row its
     /// trailing swipe actions, in `IMSwipeableRow`'s visual order; the default
@@ -62,7 +59,6 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
         _ items: Binding<[Item]>,
         id: KeyPath<Item, ID>,
         editMode: Binding<EditMode>? = nil,
-        showsHandles: Bool = false,
         rowInsets: EdgeInsets = EdgeInsets(),
         actions: @escaping (Item) -> [IMSwipeAction] = { _ in [] },
         @ViewBuilder content: @escaping (Item) -> Content
@@ -70,21 +66,22 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
         self._items = items
         self.idKeyPath = id
         self.externalEditMode = editMode
-        self.showsHandles = showsHandles
         self.rowInsets = rowInsets
         self.actions = actions
         self.content = content
     }
 
     public var body: some View {
-        let showsGrip = showsHandles && !(externalEditMode?.wrappedValue ?? internalEditMode).isEditing
+        // In edit mode the system's own handles take the grip's place.
+        let showsGrip = !(externalEditMode?.wrappedValue ?? internalEditMode).isEditing
         List {
             ForEach(items, id: idKeyPath) { item in
                 let rowActions = actions(item)
                 HStack(spacing: 0) {
                     content(item)
                     if showsGrip {
-                        grip
+                        IMReorderGrip()
+                            .padding(.trailing, tokens.spacing.lg)
                     }
                 }
                 .listRowBackground(Color.clear)
@@ -109,17 +106,6 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
         .environment(\.editMode, externalEditMode ?? $internalEditMode)
     }
 
-    /// The reorder handle's three lines, where the system draws its own in
-    /// edit mode. A cue, not a control: the long press that lifts the row
-    /// works anywhere on it, so VoiceOver skips the grip.
-    private var grip: some View {
-        Image(systemName: "line.3.horizontal")
-            .font(.body)
-            .foregroundStyle(IMTheme.Text.secondary)
-            .padding(.trailing, tokens.spacing.lg)
-            .accessibilityHidden(true)
-    }
-
     private func swipeButton(_ action: IMSwipeAction) -> some View {
         Button(role: action.role == .destructive ? .destructive : nil, action: action.action) {
             Label(action.title, systemImage: action.systemImage)
@@ -130,18 +116,16 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
 
 extension IMReorderableRowList where Item: Identifiable, ID == Item.ID {
     /// Creates a reorderable list keyed on each item's `Identifiable` id —
-    /// the `ForEach(_:content:)` shape. `items`, `editMode`, `showsHandles`,
-    /// `rowInsets`, and `actions` behave as in
-    /// `init(_:id:editMode:showsHandles:rowInsets:actions:content:)`.
+    /// the `ForEach(_:content:)` shape. `items`, `editMode`, `rowInsets`, and
+    /// `actions` behave as in `init(_:id:editMode:rowInsets:actions:content:)`.
     public init(
         _ items: Binding<[Item]>,
         editMode: Binding<EditMode>? = nil,
-        showsHandles: Bool = false,
         rowInsets: EdgeInsets = EdgeInsets(),
         actions: @escaping (Item) -> [IMSwipeAction] = { _ in [] },
         @ViewBuilder content: @escaping (Item) -> Content
     ) {
-        self.init(items, id: \.id, editMode: editMode, showsHandles: showsHandles, rowInsets: rowInsets, actions: actions, content: content)
+        self.init(items, id: \.id, editMode: editMode, rowInsets: rowInsets, actions: actions, content: content)
     }
 }
 
@@ -162,7 +146,7 @@ struct ReorderableRowListPreviewContent: View {
         Track(id: 5, title: "Afterglow", artist: "Harbor Lights")
     ]
     var body: some View {
-        IMReorderableRowList($queue, showsHandles: true) { track in
+        IMReorderableRowList($queue) { track in
             IMListRow(title: track.title, subtitle: track.artist)
         }
         .background(IMTheme.Surface.page)

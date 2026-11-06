@@ -12,14 +12,12 @@ struct ReorderableCardListPage: View {
     ) { ReorderableCardListPage() }
 
     var body: some View {
-        ComponentPage(Self.entry) {
+        // The list's cells carry the page gutter as their own margins, so it
+        // runs edge to edge (`.wide`) and its cards land on the gutters.
+        ComponentPage(Self.entry, previewLayout: .wide, loadedLayout: .wide) {
             TaskBoard()
         } loaded: {
-            // The demo screen starts below the launcher's Close Demo button.
-            OverlayDemoLauncher("Open Today Demo") {
-                TodayScreen()
-                    .safeAreaPadding(.top, 44)
-            }
+            TodayList()
         }
     }
 
@@ -30,7 +28,6 @@ private struct TaskItem: Identifiable {
     let title: String
     let due: String
     let tint: IMTagTint
-    var isDone = false
 }
 
 private extension [TaskItem] {
@@ -63,50 +60,20 @@ private struct TaskBoard: View {
     }
 }
 
-private struct TodayScreen: View {
+/// Today's tasks, timed; long-press a card to drag it.
+private struct TodayList: View {
     @State private var tasks: [TaskItem] = .today
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                IMPageHeader("Today")
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-                // Scrolling off: the list is as tall as its cards and
-                // scrolls with the page, header and all.
-                IMReorderableCardList($tasks) { task in
-                    IMListCard {
-                        HStack {
-                            VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-                                Text(task.title)
-                                    .font(.headline)
-                                    .strikethrough(task.isDone)
-                                    .foregroundStyle(task.isDone ? IMTheme.Text.secondary : IMTheme.Text.primary)
-                                if !task.isDone {
-                                    IMTag(task.due, systemImage: "clock", tint: task.tint)
-                                }
-                            }
-                            Spacer()
-                            IMIconButton(
-                                systemImage: task.isDone ? "checkmark.circle.fill" : "circle",
-                                accessibilityLabel: task.isDone ? "Mark as Not Done" : "Mark as Done"
-                            ) {
-                                toggle(task)
-                            }
-                        }
-                    }
-                }
-                .scrollDisabled(true)
-                .accessibilityHint("Long-press a card, then drag it.")
+        // Scrolling off: the list is as tall as its cards and
+        // scrolls with the page.
+        IMReorderableCardList($tasks) { task in
+            IMListCard {
+                Text(task.title).font(.headline)
+                IMTag(task.due, systemImage: "clock", tint: task.tint)
             }
-            .padding(.vertical, IMTheme.Spacing.lg)
         }
-        // The header scrolls away with the cards, so there is no bar above
-        // them: soften what scrolls under the status bar.
-        .imStatusBarEdge()
-    }
-
-    private func toggle(_ task: TaskItem) {
-        guard let index = tasks.firstIndex(where: { $0.id == task.id }) else { return }
-        tasks[index].isDone.toggle()
+        .scrollDisabled(true)
+        .accessibilityHint("Long-press a card, then drag it.")
     }
 }

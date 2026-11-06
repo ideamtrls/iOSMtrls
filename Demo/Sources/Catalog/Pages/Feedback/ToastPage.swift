@@ -13,29 +13,31 @@ struct ToastPage: View {
 
     var body: some View {
         ComponentPage(Self.entry) {
-            OverlayDemoLauncher("Open Toast Demo") { ShareScreen() }
+            ShowToast()
         } loaded: {
-            OverlayDemoLauncher("Open Queue Demo") { QueueScreen() }
+            QueueCard()
         }
     }
 
 }
 
-private struct ShareScreen: View {
+private struct ShowToast: View {
+    @State private var overlay = CatalogOverlay()
     @State private var toast: IMToast.Item?
 
     var body: some View {
         Button("Show Toast") {
-            toast = IMToast.Item(text: "Link copied", systemImage: "link")
+            overlay.show { toast = IMToast.Item(text: "Link copied", systemImage: "link") }
         }
         .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imToast(item: $toast)
+        .catalogOverlay(overlay, isActive: toast != nil) {
+            Color.clear.imToast(item: $toast)
+        }
     }
 }
 
-private struct QueueScreen: View {
+private struct QueueCard: View {
+    @State private var overlay = CatalogOverlay()
     @State private var toast: IMToast.Item?
 
     var body: some View {
@@ -47,16 +49,18 @@ private struct QueueScreen: View {
             }
             .imCard()
             Button("Add to Queue") {
-                toast = IMToast.Item(
-                    text: "Added to queue",
-                    systemImage: "text.badge.plus",
-                    duration: .seconds(4)
-                )
+                overlay.show {
+                    toast = IMToast.Item(
+                        text: "Added to queue",
+                        systemImage: "text.badge.plus",
+                        duration: .seconds(4)
+                    )
+                }
             }
             .buttonStyle(.imPrimary)
         }
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imToast(item: $toast, anchor: .trailing)
+        .catalogOverlay(overlay, isActive: toast != nil) {
+            Color.clear.imToast(item: $toast, anchor: .trailing)
+        }
     }
 }

@@ -14,9 +14,10 @@ import iOSMtrls
 /// slot builder runs once, in `init`. The page holds no state; demo views
 /// own theirs.
 ///
-/// Screen-level overlays (banner, toast, sheet, …) demo through
-/// `OverlayDemoLauncher`: the demo is a small screen whose root carries the
-/// real modifier, presented full-screen.
+/// Every demo sits inline: nothing on a page is a button that opens a demo
+/// screen. Screen-level overlays (banner, toast, sheet, …) open from the
+/// demo's own button through `CatalogOverlay`, which hosts the real modifier
+/// over the whole screen.
 ///
 /// A page whose Preview would only repeat its Loaded demo shows the Loaded
 /// demo alone (`init(_:loadedLayout:loaded:)`).

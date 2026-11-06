@@ -7,10 +7,10 @@ import Foundation
 ///   its scene).
 /// - `-catalogScrollTo <target>` — scroll the opened page to a section:
 ///   `preview` or `loaded`.
-/// - `-catalogPresent <target>` — present the demo in that section
-///   (`preview` or `loaded`) once the page appears: an
-///   `OverlayDemoLauncher` opens its screen, a `catalogAutoPresent` view
-///   shows its overlay.
+/// - `-catalogPresent <target>` — once the page appears, a
+///   `catalogAutoPresent` demo in that section (`preview` or `loaded`)
+///   shows what it opens (the FAB page's hub menu). Overlay demos open from
+///   their own buttons.
 /// - `-shopFillsCheckout YES` — the Shop scene's Checkout opens with its
 ///   form already filled in.
 /// - `-demoArtwork night` — catalog pages' sample photos switch to a second

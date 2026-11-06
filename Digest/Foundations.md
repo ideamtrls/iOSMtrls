@@ -190,7 +190,7 @@ iOS 26 draws its soft scroll-edge effect (a blur and fade of scrolled content) o
 - **A panel's title bar is such a bar:** `.imPanelChrome` and `.imArtPanelChrome` host their bar in a top `safeAreaBar`, so a panel destination never adds `.imStatusBarEdge()` (`Navigation.md`).
 - **A screen with its own top bar doesn't use it:** host the bar in `safeAreaBar(edge: .top, spacing: 0)` over the scroll view (an `IMToolbar` there is an element), and the system softens content under the bar and the status bar together.
 - `.imSheet(…, title:)` hosts its title in a top `safeAreaBar` the same way, and backs it with the card surface because the system's soft edge alone doesn't keep content out of the title (`Overlays.md`).
-- Catalog: the Page Header page's Loaded demo, an `OverlayDemoLauncher` ("Open Page Header Demo") presenting a bar-less reading-list screen whose header carries a trailing count.
+- Catalog: the Page Header page's Loaded demo, the top of a reading-list screen on a `.fill` band, its header carrying a trailing count over flat rows.
 
 ## Typography roles — `IMTokens.Typography`
 

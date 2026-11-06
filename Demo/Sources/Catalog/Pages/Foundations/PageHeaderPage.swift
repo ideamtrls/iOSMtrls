@@ -12,44 +12,40 @@ struct PageHeaderPage: View {
     ) { PageHeaderPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, previewLayout: .fullBleed) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed, loadedLayout: .fill) {
             IMPageHeader("Library")
                 .foundationsStrip()
         } loaded: {
-            // The demo screen starts below the launcher's Close Demo button.
-            OverlayDemoLauncher("Open Page Header Demo") {
-                ReadingListScreen()
-                    .safeAreaPadding(.top, 44)
-            }
+            ReadingList()
         }
     }
 
 }
 
-private struct ReadingListScreen: View {
+/// The top of a reading list screen: the header, with the list's count
+/// trailing, over the first of its rows.
+private struct ReadingList: View {
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                IMPageHeader {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("Reading list")
-                        Spacer(minLength: IMTheme.Spacing.sm)
-                        Text("12")
-                            .font(.title3)
-                            .foregroundStyle(IMTheme.Text.secondary)
-                    }
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+            IMPageHeader {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("Reading list")
+                    Spacer(minLength: IMTheme.Spacing.sm)
+                    Text("12")
+                        .font(.title3)
+                        .foregroundStyle(IMTheme.Text.secondary)
                 }
-                VStack(spacing: 0) {
-                    ForEach(1...12, id: \.self) { number in
-                        IMListRow(title: "Article \(number)", subtitle: "\(number + 3) min")
-                    }
-                }
-                .imCard()
             }
-            .padding(IMTheme.Spacing.lg)
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            VStack(spacing: 0) {
+                ForEach(1...4, id: \.self) { number in
+                    if number > 1 {
+                        IMDivider(inset: IMTheme.Spacing.lg)
+                    }
+                    IMListRow(title: "Article \(number)", subtitle: "\(number + 3) min")
+                }
+            }
         }
-        // The header scrolls away with the rows, so there is no bar above
-        // them: soften what scrolls under the status bar.
-        .imStatusBarEdge()
+        .padding(.top, IMTheme.Spacing.lg)
     }
 }

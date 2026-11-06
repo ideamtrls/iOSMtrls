@@ -16,7 +16,7 @@ struct CalendarPage: View {
             MonthCalendar()
                 .background(IMTheme.Surface.primary)
         } loaded: {
-            OverlayDemoLauncher("Open Day View Demo") { DayViewScreen() }
+            DayView()
         }
     }
 
@@ -39,10 +39,12 @@ private struct MonthCalendar: View {
 
 /// A day view: a month over the selected day's things to do. Press and hold
 /// a day to peek at it in an actions overlay, with a shortcut to open it.
-private struct DayViewScreen: View {
+private struct DayView: View {
+    @State private var overlay = CatalogOverlay()
     @State private var selectedDay = Date()
     @State private var heldDay: Date?
-    /// Events by day of the month.
+    /// Events by day of the month; today always has a few, so the day view
+    /// opens on an agenda.
     private let schedule = [
         3: ["Design review"],
         7: ["Standup", "Lunch with Grace Hopper", "Sprint demo"],
@@ -50,66 +52,63 @@ private struct DayViewScreen: View {
         18: ["Dentist"],
         24: ["Sprint demo", "Planning", "Dinner"],
         28: ["Standup", "Retro"],
-    ]
+    ].merging([calendar.component(.day, from: Date()): ["Standup", "Design review", "Coffee with Grace"]]) { _, today in today }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: IMTheme.Spacing.md) {
-                IMCalendar(
-                    month: selectedDay,
-                    selection: $selectedDay,
-                    markers: { events(on: $0).count },
-                    onLongPress: { heldDay = $0 }
-                )
-                .imCard()
+        VStack(spacing: IMTheme.Spacing.md) {
+            IMCalendar(
+                month: selectedDay,
+                selection: $selectedDay,
+                markers: { events(on: $0).count },
+                onLongPress: { day in overlay.show { heldDay = day } }
+            )
+            .imCard()
 
-                let dayEvents = events(on: selectedDay)
-                if dayEvents.isEmpty {
-                    // An empty day lies on the page, never on a card.
-                    IMEmptyState(
-                        "Nothing scheduled",
-                        systemImage: "calendar",
-                        description: "No events on this day."
-                    )
-                    .frame(maxWidth: .infinity)
-                    .padding(.imBlock)
-                } else {
-                    VStack(spacing: 0) {
-                        ForEach(dayEvents, id: \.self) { event in
-                            if event != dayEvents.first {
-                                IMDivider(inset: IMTheme.Spacing.lg)
-                            }
-                            IMListRow(title: event)
+            let dayEvents = events(on: selectedDay)
+            if dayEvents.isEmpty {
+                // An empty day lies on the page, never on a card.
+                IMEmptyState(
+                    "Nothing scheduled",
+                    systemImage: "calendar",
+                    description: "No events on this day."
+                )
+                .frame(maxWidth: .infinity)
+                .padding(.imBlock)
+            } else {
+                VStack(spacing: 0) {
+                    ForEach(dayEvents, id: \.self) { event in
+                        if event != dayEvents.first {
+                            IMDivider(inset: IMTheme.Spacing.lg)
                         }
+                        IMListRow(title: event)
                     }
-                    .imCard()
                 }
+                .imCard()
             }
-            .padding(IMTheme.Spacing.lg)
         }
-        // The screen starts below the launcher's Close Demo button.
-        .safeAreaPadding(.top, 44)
-        .imActionsOverlay(isPresented: Binding(
-            get: { heldDay != nil },
-            set: { if !$0 { heldDay = nil } }
-        )) {
-            if let heldDay {
-                VStack(spacing: IMTheme.Spacing.md) {
-                    Spacer(minLength: IMTheme.Spacing.xxl)
-                    peek(heldDay)
+        .catalogOverlay(overlay, isActive: heldDay != nil) {
+            Color.clear.imActionsOverlay(isPresented: Binding(
+                get: { heldDay != nil },
+                set: { if !$0 { heldDay = nil } }
+            )) {
+                if let heldDay {
+                    VStack(spacing: IMTheme.Spacing.md) {
+                        Spacer(minLength: IMTheme.Spacing.xxl)
+                        peek(heldDay)
+                            .padding(.horizontal, IMTheme.Spacing.lg)
+                        IMActionGridRow(
+                            IMActionGridButton(systemImage: "calendar.badge.plus", title: "Add Event") {
+                                self.heldDay = nil
+                            },
+                            IMActionGridButton(systemImage: "calendar.badge.checkmark", title: "Open Day") {
+                                selectedDay = heldDay
+                                self.heldDay = nil
+                            }
+                        )
                         .padding(.horizontal, IMTheme.Spacing.lg)
-                    IMActionGridRow(
-                        IMActionGridButton(systemImage: "calendar.badge.plus", title: "Add Event") {
-                            self.heldDay = nil
-                        },
-                        IMActionGridButton(systemImage: "calendar.badge.checkmark", title: "Open Day") {
-                            selectedDay = heldDay
-                            self.heldDay = nil
-                        }
-                    )
-                    .padding(.horizontal, IMTheme.Spacing.lg)
+                    }
+                    .padding(.bottom, IMTheme.Spacing.xxl)
                 }
-                .padding(.bottom, IMTheme.Spacing.xxl)
             }
         }
     }

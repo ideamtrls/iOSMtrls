@@ -13,40 +13,43 @@ struct ActionsOverlayPage: View {
 
     var body: some View {
         ComponentPage(Self.entry) {
-            OverlayDemoLauncher("Open Actions Demo") { ShareActionsScreen() }
+            ShowActions()
         } loaded: {
-            OverlayDemoLauncher("Open Photo Actions Demo") { PhotoActionsScreen() }
+            PhotoActions()
         }
     }
 
 }
 
-private struct ShareActionsScreen: View {
+private struct ShowActions: View {
+    @State private var overlay = CatalogOverlay()
     @State private var showsActions = false
 
     var body: some View {
-        Button("Show Actions") { showsActions = true }
+        Button("Show Actions") { overlay.show { showsActions = true } }
             .buttonStyle(.imPrimary)
-            .padding(IMTheme.Spacing.lg)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .imActionsOverlay(isPresented: $showsActions) {
-            IMActionGrid {
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "message", title: "Message") { showsActions = false },
-                    IMActionGridButton(systemImage: "envelope", title: "Mail") { showsActions = false },
-                    IMActionGridButton(systemImage: "link", title: "Copy Link") { showsActions = false }
-                )
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "airplayaudio", title: "AirPlay") { showsActions = false },
-                    IMActionGridButton(systemImage: "square.and.arrow.down", title: "Save") { showsActions = false },
-                    IMActionGridButton(systemImage: "printer", title: "Print") { showsActions = false }
-                )
+            .catalogOverlay(overlay, isActive: showsActions) {
+                Color.clear.imActionsOverlay(isPresented: $showsActions) {
+                    IMActionGrid {
+                        IMActionGridRow(
+                            IMActionGridButton(systemImage: "message", title: "Message") { showsActions = false },
+                            IMActionGridButton(systemImage: "envelope", title: "Mail") { showsActions = false },
+                            IMActionGridButton(systemImage: "link", title: "Copy Link") { showsActions = false }
+                        )
+                        IMActionGridRow(
+                            IMActionGridButton(systemImage: "airplayaudio", title: "AirPlay") { showsActions = false },
+                            IMActionGridButton(systemImage: "square.and.arrow.down", title: "Save") { showsActions = false },
+                            IMActionGridButton(systemImage: "printer", title: "Print") { showsActions = false }
+                        )
+                    }
+                }
             }
-        }
     }
 }
 
-private struct PhotoActionsScreen: View {
+/// A photo over its Photo Actions button; the actions come up over the blur.
+private struct PhotoActions: View {
+    @State private var overlay = CatalogOverlay()
     @State private var showsActions = false
 
     var body: some View {
@@ -57,22 +60,22 @@ private struct PhotoActionsScreen: View {
                 accessibilityLabel: "An orchard at dusk"
             )
             .frame(height: 320)
-            Button("Photo Actions") { showsActions = true }
+            Button("Photo Actions") { overlay.show { showsActions = true } }
                 .buttonStyle(.imPrimary)
         }
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imActionsOverlay(isPresented: $showsActions) {
-            IMActionGrid {
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "heart", title: "Favorite", active: true) { showsActions = false },
-                    IMActionGridButton(systemImage: "rectangle.stack.badge.plus", title: "Add to Album") { showsActions = false }
-                )
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "crop", title: "Crop") { showsActions = false },
-                    IMActionGridButton(systemImage: "slider.horizontal.3", title: "Adjust") { showsActions = false },
-                    IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) { showsActions = false }
-                )
+        .catalogOverlay(overlay, isActive: showsActions) {
+            Color.clear.imActionsOverlay(isPresented: $showsActions) {
+                IMActionGrid {
+                    IMActionGridRow(
+                        IMActionGridButton(systemImage: "heart", title: "Favorite", active: true) { showsActions = false },
+                        IMActionGridButton(systemImage: "rectangle.stack.badge.plus", title: "Add to Album") { showsActions = false }
+                    )
+                    IMActionGridRow(
+                        IMActionGridButton(systemImage: "crop", title: "Crop") { showsActions = false },
+                        IMActionGridButton(systemImage: "slider.horizontal.3", title: "Adjust") { showsActions = false },
+                        IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) { showsActions = false }
+                    )
+                }
             }
         }
     }

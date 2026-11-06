@@ -8,7 +8,7 @@ struct ReorderableRowListPage: View {
         title: "Reorderable Row List",
         summary: "Drag-to-reorder list of flat rows",
         systemImage: "line.3.horizontal",
-        keywords: ["IMReorderableRowList", "reorder", "drag", "onMove", "showsHandles", "grip", "editMode", "EditMode", "List", "rowInsets", "swipeActions", "IMSwipeAction", "swipe", "remove"]
+        keywords: ["IMReorderableRowList", "reorder", "drag", "onMove", "grip", "editMode", "EditMode", "List", "rowInsets", "swipeActions", "IMSwipeAction", "swipe", "remove"]
     ) { ReorderableRowListPage() }
 
     var body: some View {
@@ -54,13 +54,13 @@ private struct FlatLongPress: View {
     }
 }
 
-/// Every row carries its grip, with no Edit button: long-press a row and
-/// drag it. Each row swipes to Favorite or Remove.
+/// Every row carries the list's grip, with no Edit button: long-press a row
+/// and drag it. Each row swipes to Favorite or Remove.
 private struct EditableQueue: View {
     @State private var queue: [Track] = .upNext
 
     var body: some View {
-        IMReorderableRowList($queue, showsHandles: true, actions: { track in
+        IMReorderableRowList($queue, actions: { track in
             [
                 IMSwipeAction("Favorite", systemImage: "star.fill", tint: IMTheme.Semantic.warning, action: favorite),
                 IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {

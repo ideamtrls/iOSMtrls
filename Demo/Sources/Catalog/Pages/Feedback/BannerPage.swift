@@ -13,55 +13,64 @@ struct BannerPage: View {
 
     var body: some View {
         ComponentPage(Self.entry) {
-            OverlayDemoLauncher("Open Banner Demo") { ProfileScreen() }
+            ShowBanner()
         } loaded: {
-            OverlayDemoLauncher("Open Suggestion Demo") { SuggestionScreen() }
+            SuggestName()
         }
     }
 
 }
 
-private struct ProfileScreen: View {
+private struct ShowBanner: View {
+    @State private var overlay = CatalogOverlay()
     @State private var banner: IMBanner.Item?
 
     var body: some View {
         Button("Show Banner") {
-            banner = IMBanner.Item(
-                title: "Changes Saved",
-                message: "Your profile is up to date.",
-                style: .success
-            )
+            overlay.show {
+                banner = IMBanner.Item(
+                    title: "Changes Saved",
+                    message: "Your profile is up to date.",
+                    style: .success
+                )
+            }
         }
         .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imBanner(item: $banner)
+        .catalogOverlay(overlay, isActive: banner != nil) {
+            Color.clear.imBanner(item: $banner)
+        }
     }
 }
 
-private struct SuggestionScreen: View {
+/// A name field whose suggestion arrives as a banner; tapping it fills the
+/// field.
+private struct SuggestName: View {
+    @State private var overlay = CatalogOverlay()
     @State private var banner: IMBanner.Item?
     @State private var name = ""
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
             IMFieldLabel("Project name")
             IMTextField(text: $name, placeholder: "Untitled")
+                .imCard()
             Button("Suggest a Name") {
-                banner = IMBanner.Item(
-                    title: "Try \"Harbor Lights\"",
-                    message: "Tap to use this name.",
-                    style: .info,
-                    duration: .seconds(8)
-                )
+                overlay.show {
+                    banner = IMBanner.Item(
+                        title: "Try \"Harbor Lights\"",
+                        message: "Tap to use this name.",
+                        style: .info,
+                        duration: .seconds(8)
+                    )
+                }
             }
             .buttonStyle(.imPrimary)
-            .padding(.top, IMTheme.Spacing.lg)
+            .padding(.top, IMTheme.Spacing.md)
         }
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imBanner(item: $banner) { _ in
-            name = "Harbor Lights"
+        .catalogOverlay(overlay, isActive: banner != nil) {
+            Color.clear.imBanner(item: $banner) { _ in
+                name = "Harbor Lights"
+            }
         }
     }
 }

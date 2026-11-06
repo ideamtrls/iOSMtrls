@@ -11,6 +11,12 @@ import UIKit
 /// Use this for card content (typically wrapped in `IMListCard`). For
 /// row-style content, use `IMReorderableRowList`.
 ///
+/// Every card carries the reorder grip — the handle's three lines — at its
+/// trailing edge, inside the card, so a reorderable list always reads as
+/// one. It's a cue, not a control: the long press works anywhere on the
+/// card. An `IMListCard` keeps its content clear of the grip; custom card
+/// content should leave its trailing edge free.
+///
 /// Like `ForEach`, `Identifiable` items need no `id:`; pass an `id:` key path
 /// for anything else.
 ///
@@ -154,10 +160,18 @@ public struct IMReorderableCardList<Item, ID, Content>: UIViewRepresentable
     fileprivate struct CellView: View {
         let id: ID
         let model: CellModel
+        @Environment(\.imTokens) private var tokens
 
         var body: some View {
             if let item = model.itemsByID[id] {
                 model.content(item)
+                    .environment(\.imShowsReorderGrip, true)
+                    // The grip sits inside the card, at the row inset from
+                    // its trailing edge.
+                    .overlay(alignment: .trailing) {
+                        IMReorderGrip()
+                            .padding(.trailing, tokens.spacing.lg)
+                    }
             }
         }
     }

@@ -25,6 +25,7 @@ public struct IMListCard<Content: View>: View {
     private let content: Content
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.imShowsReorderGrip) private var showsReorderGrip
 
     /// `padding: nil` (the default) pads the content with the row recipe
     /// (`.imRowPadding()`: 16 sides, 22 top/bottom); pass insets
@@ -41,6 +42,9 @@ public struct IMListCard<Content: View>: View {
         let stack = VStack(alignment: .leading, spacing: tokens.spacing.sm) {
             content
         }
+        // In a reorderable list, the list draws the grip at the card's
+        // trailing edge; the content stops short of it.
+        .padding(.trailing, showsReorderGrip ? IMReorderGrip.width + tokens.spacing.md : 0)
         if let padding {
             stack
                 .frame(maxWidth: .infinity, alignment: .leading)

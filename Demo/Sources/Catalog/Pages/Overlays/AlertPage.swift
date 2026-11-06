@@ -13,55 +13,62 @@ struct AlertPage: View {
 
     var body: some View {
         ComponentPage(Self.entry) {
-            OverlayDemoLauncher("Open Alert Demo") { TwoButtonAlertScreen() }
+            ShowAlert()
         } loaded: {
-            OverlayDemoLauncher("Open Delete Demo") { DestructiveAlertScreen() }
+            DeleteProject()
         }
     }
 
 }
 
-private struct TwoButtonAlertScreen: View {
+private struct ShowAlert: View {
+    @State private var overlay = CatalogOverlay()
     @State private var alert: IMAlert.Item?
 
     var body: some View {
         Button("Show Alert") {
-            alert = IMAlert.Item(
-                title: "Publish Draft?",
-                message: "Everyone with the link will be able to read it.",
-                confirm: IMAlert.Action(label: "Publish") {},
-                cancel: IMAlert.Action(label: "Not Now")
-            )
+            overlay.show {
+                alert = IMAlert.Item(
+                    title: "Publish Draft?",
+                    message: "Everyone with the link will be able to read it.",
+                    confirm: IMAlert.Action(label: "Publish") {},
+                    cancel: IMAlert.Action(label: "Not Now")
+                )
+            }
         }
         .buttonStyle(.imPrimary)
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imAlert(item: $alert)
+        .catalogOverlay(overlay, isActive: alert != nil) {
+            Color.clear.imAlert(item: $alert)
+        }
     }
 }
 
-private struct DestructiveAlertScreen: View {
+/// A project card over its Delete button; confirming marks it deleted.
+private struct DeleteProject: View {
+    @State private var overlay = CatalogOverlay()
     @State private var alert: IMAlert.Item?
-    @State private var status = "Project exists"
+    @State private var status = "12 tasks open"
 
     var body: some View {
-        VStack(spacing: IMTheme.Spacing.md) {
-            Text(status)
-                .foregroundStyle(IMTheme.Text.secondary)
+        VStack(spacing: IMTheme.Spacing.lg) {
+            IMListRow(title: "Harbor Survey", subtitle: status)
+                .imCard()
             Button("Delete Project", role: .destructive) {
-                alert = IMAlert.Item(
-                    title: "Delete Project?",
-                    message: "This can't be undone.",
-                    confirm: IMAlert.Action(label: "Delete", role: .destructive) {
-                        status = "Project deleted"
-                    },
-                    cancel: IMAlert.Action(label: "Keep")
-                )
+                overlay.show {
+                    alert = IMAlert.Item(
+                        title: "Delete Project?",
+                        message: "This can't be undone.",
+                        confirm: IMAlert.Action(label: "Delete", role: .destructive) {
+                            status = "Deleted"
+                        },
+                        cancel: IMAlert.Action(label: "Keep")
+                    )
+                }
             }
             .buttonStyle(.imPrimary)
         }
-        .padding(IMTheme.Spacing.lg)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .imAlert(item: $alert)
+        .catalogOverlay(overlay, isActive: alert != nil) {
+            Color.clear.imAlert(item: $alert)
+        }
     }
 }
