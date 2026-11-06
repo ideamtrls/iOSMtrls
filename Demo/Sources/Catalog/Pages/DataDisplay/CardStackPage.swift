@@ -60,28 +60,15 @@ private struct AlbumCard: View {
     }
 }
 
+/// The deck alone, with no buttons or dots: the swipe is the whole
+/// interaction. It opens on the second album so it steps both ways.
 private struct StepDeck: View {
     @State private var index = 1
 
     var body: some View {
-        // A little room between the deck and its controls.
-        VStack(spacing: IMTheme.Spacing.xl) {
-            IMCardStack(albums, currentIndex: $index, visibleDepth: 4) { album in
-                AlbumCard(album: album)
-            }
-            .frame(height: 280)
-
-            HStack(spacing: IMTheme.Spacing.md) {
-                Button("Previous") { index -= 1 }
-                    .buttonStyle(.imSecondary(elevation: .none))
-                    .disabled(index == 0)
-                IMPageIndicator(count: albums.count, currentIndex: index)
-                    .frame(maxWidth: .infinity)
-                Button("Next") { index += 1 }
-                    .buttonStyle(.imSecondary(elevation: .none))
-                    .disabled(index == albums.count - 1)
-            }
-            // No card, and flat buttons: nothing pulls focus from the swipe.
+        IMCardStack(albums, currentIndex: $index, visibleDepth: 4) { album in
+            AlbumCard(album: album)
         }
+        .frame(height: 280)
     }
 }

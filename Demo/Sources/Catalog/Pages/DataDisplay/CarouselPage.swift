@@ -45,9 +45,9 @@ private let nightStories = [
     Story(id: 4, title: "Coltrane at the Blue Note", kicker: "Live music", photo: "Ravi Coltrane at the Blue Note, March 7, 2023-L1002389.jpg"),
 ]
 
-/// A story card's height: the 120 pt photo over the kicker and title in
-/// their `spacing.md` padding, with no empty band under the title.
-private let storyHeight: CGFloat = 192
+/// A story card's height: the 120 pt photo over the kicker and title (2 pt
+/// apart) in their `spacing.md` padding, with no empty band under the title.
+private let storyHeight: CGFloat = 186
 
 /// The stories for the current appearance.
 private func stories(for scheme: ColorScheme) -> [Story] {
@@ -65,7 +65,7 @@ private struct StoryCard: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: 120)
                 .clipped()
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(story.kicker)
                     .font(.caption)
                     .foregroundStyle(IMTheme.Text.secondary)
