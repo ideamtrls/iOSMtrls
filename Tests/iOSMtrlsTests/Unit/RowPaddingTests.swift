@@ -201,9 +201,8 @@ final class RowPaddingTests: XCTestCase {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .ignoresSafeArea()
         )
-        // Render it once through the snapshot harness's own off-screen
-        // window — the one every snapshot test draws in — and read the
-        // geometry it leaves behind.
+        // Render it once through swift-snapshot-testing's off-screen
+        // window and read the geometry it leaves behind.
         let laidOut = expectation(description: "text field laid out")
         Snapshotting<UIViewController, UIImage>
             .image(on: SnapshotDevice.config)

@@ -217,9 +217,7 @@ struct ButtonsPreviewContent: View {
 }
 
 /// Frosted primary and secondary buttons side by side over a colorful
-/// substrate, the way they sit over artwork. The snapshot renderer doesn't
-/// draw the backdrop blur, so references show the crisp gradient under the
-/// translucent fill and the light edge.
+/// substrate, the way they sit over artwork.
 struct FrostedButtonsPreviewContent: View {
     private var substrate: some View {
         LinearGradient(

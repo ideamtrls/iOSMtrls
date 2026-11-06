@@ -463,9 +463,8 @@ struct PanelPreviewContent: View {
         .preferredColorScheme(.dark)
 }
 
-/// An album page under the art chrome. The renderer used by snapshot tests
-/// draws no scrolled scroll view, so `isScrolled` also offsets the content to
-/// where scrolling puts it: the cover under the bar and its strip.
+/// An album page under the art chrome. `isScrolled` also offsets the content
+/// to where scrolling puts it: the cover under the bar and its strip.
 struct ArtPanelChromePreviewContent: View {
     let isScrolled: Bool
 

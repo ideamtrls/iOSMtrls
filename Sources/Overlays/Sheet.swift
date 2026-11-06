@@ -514,8 +514,7 @@ struct SheetPreviewContent: View {
 }
 
 /// A titled sheet over a scrolling list. `listOffset` shifts the list up
-/// under the title, where scrolling that far puts it: the snapshot renderer
-/// draws no scrolled scroll view, so the scrolled reference uses it.
+/// under the title, where scrolling that far puts it.
 struct TitledSheetPreviewContent: View {
     var listOffset: CGFloat = 0
     var surface: IMSheetSurface = .primary

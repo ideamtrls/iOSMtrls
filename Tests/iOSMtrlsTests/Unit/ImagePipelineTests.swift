@@ -4,8 +4,8 @@ import XCTest
 
 /// `IMImagePipeline` memory cache, in-flight dedupe, and failure handling.
 /// Each pipeline runs on its own session whose only protocol is
-/// `ImageStubURLProtocol`, so the process-wide `OfflineURLProtocol` the
-/// snapshot suite registers on `URLSession.shared` stays untouched.
+/// `ImageStubURLProtocol`, so the process-wide `OfflineURLProtocol` that
+/// `SnapshotProcess.pin()` registers on `URLSession.shared` stays untouched.
 @MainActor
 final class ImagePipelineTests: XCTestCase {
     private func makePipeline() -> IMImagePipeline {

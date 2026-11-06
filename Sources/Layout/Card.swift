@@ -218,9 +218,7 @@ struct CardPreviewContent: View {
 
 /// A frosted card over a colorful substrate, the way it sits over artwork: a
 /// primary title over a `Frosted.secondaryText` line, a row lifted on
-/// `Frosted.highlight`, and a plain row. The snapshot renderer doesn't draw
-/// the backdrop blur, so references show the crisp gradient under the
-/// translucent fill and the light edge.
+/// `Frosted.highlight`, and a plain row.
 struct FrostedCardPreviewContent: View {
     private var substrate: some View {
         LinearGradient(
