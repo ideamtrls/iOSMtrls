@@ -109,7 +109,8 @@ extension View {
     /// The bar recipe every panel chrome shares: the native navigation bar
     /// hidden, and `bar` hosted in a top `safeAreaBar` with no spacing, so a
     /// scroll view in the destination starts exactly one bar height below the
-    /// status bar and scrolls under it.
+    /// status bar and scrolls under it. The system's swipe back, which a
+    /// hidden bar switches off, is kept by `IMPanelSwipeBack`.
     fileprivate func imPanelBar<Bar: View>(@ViewBuilder _ bar: () -> Bar) -> some View {
         modifier(IMPanelBarModifier(bar: bar()))
     }
@@ -128,6 +129,13 @@ private struct IMPanelBarModifier<Bar: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // Hiding the bar also turns the system's swipe back away;
+            // `IMPanelSwipeBack` keeps it working while the panel is on top.
+            .background {
+                IMPanelSwipeBack()
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+            }
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaBar(edge: .top, spacing: 0) {
                 bar.environment(\.imChipColorScheme, colorScheme)
@@ -155,8 +163,10 @@ extension View {
     ///
     /// Push/pop motion, the interactive finger-tracking back-swipe, and Reduce
     /// Motion all come from the system by design — the package deliberately adds
-    /// **no** transition or animation code. The title bar is the only iOSMtrls
-    /// chrome the panel supplies.
+    /// **no** transition or animation code. A hidden navigation bar would
+    /// normally switch the back-swipe off; the chrome keeps it, from the
+    /// leading edge and, as on any iOS 26 push, across the content. The title
+    /// bar is the only iOSMtrls chrome the panel supplies.
     public func imPanelChrome(title: String) -> some View {
         modifier(IMPanelChromeModifier(title: title, trailing: { EmptyView() }))
     }
@@ -307,8 +317,8 @@ extension View {
     /// Like `.imPanelChrome(title:)`, this is a styled native navigation push:
     /// attach it to a destination inside an enclosing `NavigationStack`. The
     /// back chip (read as "Back") runs the destination's `\.dismiss`, and the
-    /// system owns the push, pop, and edge-swipe back. VoiceOver reads the
-    /// title as a heading.
+    /// system owns the push, pop, and swipe back, which the chrome keeps
+    /// working under its hidden bar. VoiceOver reads the title as a heading.
     ///
     /// ```swift
     /// AlbumPage(album)

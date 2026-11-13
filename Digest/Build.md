@@ -2,7 +2,7 @@
 scope: Building and running the iOSMtrls package and Demo app (SwiftPM, XcodeGen, simulators), the motion-policy grep, the DocC catalog, and the README.
 globs: [Package.swift, Demo/project.yml, README.md, Sources/iOSMtrls.docc/FloatingActions.md, Sources/iOSMtrls.docc/GettingStarted.md, Sources/iOSMtrls.docc/Motion.md, Sources/iOSMtrls.docc/Theming.md, Sources/iOSMtrls.docc/iOSMtrls.md]
 keywords: [build, swift build, no such module UIKit, xcodebuild, xcode, xcodegen, project.yml, simulator, ios 26, swift 6.2, strict concurrency, demo, motion-policy, scripts, docc, docbuild, Topics, symbol links, documentation, readme]
-updated: 2026-11-05
+updated: 2026-11-13
 ---
 
 # Build
@@ -84,8 +84,11 @@ from `info.properties`, so change its keys in `project.yml`;
 `SWIFT_VERSION: "6.0"` (language mode 6 for the app target);
 `LM_SKIP_METADATA_EXTRACTION: YES` — the app has no App Intents, so metadata
 extraction is skipped to keep the build log free of the
-`appintentsmetadataprocessor` warning. After adding/removing files under
-`Demo/Sources`, re-run `xcodegen generate`.
+`appintentsmetadataprocessor` warning. A second target, the `DemoUITests`
+UI-test bundle (sources `Demo/UITests/`, the same signing, Swift version and
+metadata setting), is what the `Demo` scheme's test action runs
+(`Testing.md`). After adding/removing files under
+`Demo/Sources` or `Demo/UITests`, re-run `xcodegen generate`.
 
 The Demo app's Music scene imports **AVFoundation**
 (`Demo/Sources/Catalog/Scenes/Music/MusicModel.swift` streams the site's MP3s

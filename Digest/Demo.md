@@ -2,7 +2,7 @@
 scope: The demo catalog app — the split-view browser, CatalogCategory/ComponentEntry registry, the ComponentPage scaffold (preview, loaded — nothing else on a page), stage layouts, the overlay demo host, inspection controls, debug launch arguments, the app icon, and the recipe for adding a component page.
 globs: [Demo/Sources/App/CatalogRoot.swift, Demo/Sources/App/DemoApp.swift, Demo/Sources/App/Inspection.swift, Demo/Sources/Catalog/Scaffold/CatalogCategory.swift, Demo/Sources/Catalog/Scaffold/ComponentEntry.swift, Demo/Sources/Catalog/Scaffold/ComponentPage.swift, Demo/Sources/Catalog/Scaffold/Stage.swift, Demo/Sources/Catalog/Scaffold/LaunchOptions.swift, Demo/Sources/Catalog/Scaffold/CatalogOverlay.swift, Demo/Sources/Catalog/Scaffold/Reference.swift, Demo/Sources/Catalog/Scaffold/CatalogPhoto.swift, Demo/Sources/Catalog/Scaffold/LightStatusBar.swift, Demo/Sources/Catalog/Pages/**, Demo/Sources/Assets.xcassets/AppIcon.appiconset/Contents.json, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Dark.png, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Light.png, Demo/Sources/Assets.xcassets/AppIcon.appiconset/iOS-Tinted-Dark.png, Demo/Sources/Assets.xcassets/Contents.json, Demo/Sources/Info.plist]
 keywords: [Demo, catalog, CatalogRoot, NavigationSplitView, sidebar, searchable, CatalogCategory, ComponentEntry, CatalogRegistry, InputsPages, TextInputsPages, RowControlsPages, ShowcasePages, ComponentPage, Preview, Loaded, loadedLayout, no code on a page, imRowPadding, hand-built rows, FoundationsSupport, FoundationsRowTable, foundationsStrip, openEntry, Stage, StageLayout, floating, fullBleed, wide, fill, pageGutter, leading icon column, no stage box, PageSection, CatalogOverlay, catalogOverlay, no launcher buttons, catalogAutoPresent, catalogTarget, IMOverlayActivePreferenceKey, InspectionMenu, SceneAppearanceButton, catalogInspection, AppStorage, LaunchOptions, catalogEntry, catalogScrollTo, catalogPresent, shopFillsCheckout, Showcase, URLCache, XcodeGen, project.yml, Info.plist, app icon, adding a component page]
-updated: 2026-11-05
+updated: 2026-11-13
 ---
 
 # Demo
@@ -11,7 +11,7 @@ updated: 2026-11-05
 
 ## Where things live
 
-`Demo/project.yml` defines the target (see "XcodeGen workflow"). Everything else is under `Demo/Sources/`:
+`Demo/project.yml` defines the app target and the `DemoUITests` target (see "XcodeGen workflow"). Everything else of the app's is under `Demo/Sources/`:
 
 | Path | What lives there | Who edits it |
 |---|---|---|
@@ -26,6 +26,8 @@ updated: 2026-11-05
 | `Catalog/Scenes/` | the six scenes (`DemoScenes.md` and each `Scene<Name>.md`) | scene work only |
 | `Assets.xcassets/AppIcon.appiconset/` | the app icon (see "XcodeGen workflow") | shared |
 | `Info.plist` | written by XcodeGen from `project.yml`'s `info:` block; edit the YAML, not the plist | shared |
+
+`Demo/UITests/` holds the `DemoUITests` UI-test target, which drives the app through the debug launch arguments (`Testing.md`).
 
 Category folders: `Foundations`, `Actions`, `Inputs`, `Selection`, `Navigation`, `Layout`, `Lists`, `Feedback`, `Overlays`, `DataDisplay`. Each folder owns its `<Category>Pages.swift`, so a category's pages never touch a file outside its folder. `FoundationsRowTable(_ title:)` draws each subview as a `.imRowPadding()` row, `IMDivider(inset: IMTheme.Spacing.lg)` between, on an edge-to-edge `Surface.primary` strip (`.fullBleed`), with an optional `IMSectionHeader` title above: the Motion token table, the Typography ramp, and the Color swatch groups. `foundationsStrip()` pads a specimen by the gutter on the same strip (the Spacing, Page Header, and Section Header previews).
 
@@ -111,7 +113,7 @@ Holds work the same way: Spotlight's rows call `.imHoldable { overlay.show { hel
 
 ## Debug launch arguments — `LaunchOptions`
 
-For screenshots and page checks. `LaunchOptions` reads them in Debug only, so Release ignores them:
+For screenshots, page checks, and the UI tests. `LaunchOptions` reads them in Debug only, so Release ignores them:
 - `-catalogEntry <id>` — opens that entry on launch (iPhone starts on the detail column); a Showcase id presents its scene.
 - `-catalogScrollTo <target>` — scrolls the page (400 ms after it appears) to a section: `preview` or `loaded`. Case-insensitive: `LaunchOptions.scrollTarget` lowercases the argument and every `PageSection` carries a lowercased `.id`. While it's set, a page that scrolls gets the scroll view's height again as bottom content margin (`ComponentPage.scrollRoom`, from `onScrollGeometryChange`: content height past the container height — the container already excludes the bars and large title, which are its insets — read once the container has a nonzero height; the first yes is final, height included, because the room feeds back into the geometry and re-measuring would toggle it forever, hanging the app), so the target always reaches the top instead of the scroll stopping at the page's end with the section above cut under the bar; a page that doesn't scroll gets none and still doesn't.
 - `-catalogPresent <target>` — opens one `catalogAutoPresent` demo once the page appears (the FAB page's hub menu), the one whose `\.catalogTarget` matches, case-insensitively — `preview` or `loaded`. One demo per launch (`LaunchOptions.claimPresentation(for:)`). Overlay demos aren't opened this way: the screenshot tool taps their own button (e.g. `axe tap --label "Show Banner" --udid <sim>`).

@@ -34,15 +34,37 @@ targets:
         # log stays free of the appintentsmetadataprocessor warning.
         LM_SKIP_METADATA_EXTRACTION: YES
 
+  # UI tests that drive the Demo app on a simulator: behavior only a real
+  # touch shows, such as the system's swipe back under the panel chromes.
+  DemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - UITests
+    dependencies:
+      - target: Demo
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGN_STYLE: Automatic
+        PRODUCT_BUNDLE_IDENTIFIER: com.ideamtrls.iosmtrls.demo.uitests
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_VERSION: "6.0"
+        TEST_TARGET_NAME: Demo
+        LM_SKIP_METADATA_EXTRACTION: YES
+
 schemes:
   Demo:
     build:
       targets:
         Demo: all
+        DemoUITests: [test]
     run:
       config: Debug
     test:
       config: Debug
+      targets:
+        - DemoUITests
     profile:
       config: Release
     analyze:
