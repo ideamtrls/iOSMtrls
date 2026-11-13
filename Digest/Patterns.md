@@ -1,8 +1,8 @@
 ---
 scope: The framework's opinions about how to compose its parts into a screen — color under cards, the remote, folding, and press and hold. Patterns store taste; they are recipes over existing components, not new widgets.
 globs: [Sources/DataDisplay/ArtBackdrop.swift, Sources/Actions/FloatingActionButton.swift, Sources/Overlays/ActionsOverlay.swift, Sources/Inputs/DatePicker.swift]
-keywords: [solid controls, frosted, frosted sheet, sheets, empty state, imPageBackdrop, pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
-updated: 2026-11-05
+keywords: [solid controls, frosted, frosted sheet, sheets, empty state, imPageBackdrop, pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, light mode, dark mode, appearance, readable text over art, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
+updated: 2026-11-11
 ---
 
 # Patterns
@@ -26,7 +26,17 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 - **A picture as a whole app's background** goes through `.imPageBackdrop()`, which is lighter in light mode and darker in dark mode, with adjustable blur and washes. Text on it uses `Text.primary`; `.imSectionTextForeground` sets that for section headers and footers on a sharp picture. Calendar and Photos use the default heavy blur, so a picture reads as its colors; Shop lowers it so its beans read as beans.
 - **Rows go inside a card** on these views. Full-width flat rows would cut the color into strips.
 - **Views with no pictures of their own still get color.** Decoration is not a substitute: use real pictures, never drawn shapes.
-- **Text is white art text** (`imArtText()`) on darkened pictures.
+- **Text on the pictures reads against them**, light or dark (Readable text over art, below).
+
+## Readable text over art
+
+Backgrounds generated from row colors are light or dark depending on the art, so the text on them is too.
+
+- **The UI follows the system's mode entirely.** Cards, buttons, tiles, sheets, the spotlight, controls and the status bar are all light in light mode and all dark in dark mode. Nothing forces part of a screen into the other mode.
+- **Backgrounds vary.** A background generated from row colors (art rows) takes its lightness from the art, so it can be light or dark in either mode.
+- **Text adapts.** Text that sits directly on that background, not on a card, uses whichever of light or dark text reads against the art behind it, so it may differ from the mode. Text on cards follows the mode.
+- **No art means the page color.** Where there's no art (an empty state, art still loading), the background is the mode's page color (`IMTheme.Surface.page`), never a fixed dark color.
+- **The library covers dark art only.** `.imArtText()` is white only, and art rows and the art backdrop wash the art with black in both modes. That reads over dark art. Over light art it fails: a mostly white cover in light mode leaves white text unreadable. `.imPageBackdrop()` already gives a light background in light mode and a dark one in dark mode.
 
 ## The remote
 

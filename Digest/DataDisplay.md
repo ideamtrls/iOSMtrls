@@ -2,7 +2,7 @@
 scope: Read-only display primitives — avatars, tags, badges, timelines, remote images, the art backdrop and art text — plus their shared image plumbing
 globs: [Sources/DataDisplay/ArtBackdrop.swift, Sources/DataDisplay/Avatar.swift, Sources/DataDisplay/Badge.swift, Sources/DataDisplay/RemoteImage.swift, Sources/DataDisplay/Tag.swift, Sources/DataDisplay/Timeline.swift, Sources/Internal/ContentHelpers.swift, Sources/Internal/ImagePipeline.swift]
 keywords: [imPageBackdrop, page backdrop, imArtBackdrop, imArtText, imArtRow, imArtRows, row-level backdrop, art backdrop, art text, wash, contrast, crossfading, IMAvatar, initials, IMTag, IMTagTint, IMFlowLayout, wrapping tags, IMSemantic, IMBadge, numberColor, relative luminance, badge Dynamic Type, imHeaderTreatment, IMRemoteImage, IMRemoteImageFallback, accessibilityLabel, decorative image, IMAsyncImageContent, IMImagePipeline, image cache, ContentHelpers, IMTimeline, IMTimelineRow, IMTimelinePosition, IMTimelineDot, IMTimelineLabel, imTimelineFirstLine, declared first line, marker centering, djb2]
-updated: 2026-11-05
+updated: 2026-11-11
 ---
 
 # DataDisplay
@@ -62,6 +62,7 @@ The colour behind an artwork-led screen (the Music scene): `.imArtBackdrop()`, `
 
 ## Art rows — `ArtBackdrop.swift`
 Colour at the row level (the color pattern in `Patterns.md`): `.imArtRow { substrate }` on each row, `.imArtRows()` on the scrolling content, outside its horizontal gutter. Rows report their substrate and bounds through the private `IMArtRowsKey` anchor preference, in page order, and `.imArtRows()` draws them in its `backgroundPreferenceValue`, at the content's full width, so the colour scrolls with the rows and nothing behind the page swaps. The bands meet halfway between two rows. Each substrate is blurred and saturated on its own (the art-backdrop constants), which keeps every blurred layer small on a long page, and fades in over the band above it through a gradient mask across `2 × artRowBlend` (120 pt each way), so there is no line between colours. The first and last bands run `artRowBleed` (1000 pt) past the content for overscroll and short pages, and one black wash sits over all of them. The contrast figures above were measured on full-screen backdrops, not on row bands. The Music Artists and Artist pages use it (`SceneMusic.md`). No test pins it.
+Text directly on art rows reads against the art, light or dark; the black wash and white `.imArtText()` cover dark art only (readable text over art, `Patterns.md`).
 
 ## IMTimeline — `Timeline.swift`
 Vertical activity rail: markers (dots by default, any view via a slot — avatars, icons) connected by a continuous line, content beside each marker. Visual-only, draws NO surface fill — wrap in a bare `.imCard(padding: .imBlock)` for the card treatment.
