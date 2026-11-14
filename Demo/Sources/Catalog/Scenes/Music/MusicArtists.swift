@@ -113,7 +113,7 @@ struct MusicArtEntry: View {
         }
         .buttonStyle(.plain)
         .accessibilityValue(isPlaying ? "Now playing" : "")
-        .musicQueueMenu(target, model: model)
+        .musicQueueMenu(target)
     }
 }
 

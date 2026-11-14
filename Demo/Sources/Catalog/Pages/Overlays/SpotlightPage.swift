@@ -42,27 +42,26 @@ private struct ReadingList: View {
         VStack(spacing: 0) {
             ForEach(Article.all) { article in
                 IMListRow(title: article.title, subtitle: article.source)
-                    .imHoldable { overlay.show { held = article } }
-                    .accessibilityActions {
-                        Button("Delete", action: delete)
-                        Button("Share", action: share)
-                    }
+                    .imHoldable(article)
                 if article.id != Article.all.last?.id {
                     IMDivider(inset: IMTheme.Spacing.lg)
                 }
             }
         }
         .imCard()
+        .imSpotlight(item: overlay.routing($held)) { _ in EmptyView() } actions: { tiles($0) }
         .catalogOverlay(overlay, isActive: held != nil) {
             Color.clear.imSpotlight(item: $held) { article in
                 IMListRow(title: article.title, subtitle: article.source)
-            } actions: { _ in
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share") { held = nil },
-                    IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) { held = nil }
-                )
-            }
+            } actions: { tiles($0) }
         }
+    }
+
+    private func tiles(_ article: Article) -> some View {
+        IMActionGridRow(
+            IMActionGridButton(systemImage: "square.and.arrow.up", title: "Share") { held = nil },
+            IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive) { held = nil }
+        )
     }
 }
 
@@ -87,13 +86,14 @@ private struct ThisWeek: View {
         VStack(spacing: 0) {
             ForEach(Day.week) { day in
                 IMListRow(title: day.name, subtitle: "\(day.plans.count) planned")
-                    .imHoldable { overlay.show { held = day } }
+                    .imHoldable(day)
                 if day.id != Day.week.last?.id {
                     IMDivider(inset: IMTheme.Spacing.lg)
                 }
             }
         }
         .imCard()
+        .imSpotlight(item: overlay.routing($held)) { _ in EmptyView() } actions: { tiles($0) }
         .catalogOverlay(overlay, isActive: held != nil) {
             Color.clear.imSpotlight(item: $held, title: { $0.name }) { day in
                 VStack(spacing: 0) {
@@ -101,15 +101,14 @@ private struct ThisWeek: View {
                         IMListRow(title: plan)
                     }
                 }
-            } actions: { _ in
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "plus", title: "Add Plan") { held = nil },
-                    IMActionGridButton(systemImage: "calendar", title: "Open Day") { held = nil }
-                )
-            }
+            } actions: { tiles($0) }
         }
     }
-}
 
-private func share() {}
-private func delete() {}
+    private func tiles(_ day: Day) -> some View {
+        IMActionGridRow(
+            IMActionGridButton(systemImage: "plus", title: "Add Plan") { held = nil },
+            IMActionGridButton(systemImage: "calendar", title: "Open Day") { held = nil }
+        )
+    }
+}

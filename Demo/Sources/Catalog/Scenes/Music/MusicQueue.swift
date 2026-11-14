@@ -25,7 +25,7 @@ struct MusicQueueSheet: View {
                     model.removeFromQueue(entry.id)
                 }]
             }) { entry in
-                upNextRow(entry, at: upNext.firstIndex(of: entry), of: upNext.count)
+                upNextRow(entry)
             }
             // As tall as its rows, up to the sheet's room, so the card hugs a
             // short queue instead of stretching empty to the sheet's bottom.
@@ -70,10 +70,9 @@ struct MusicQueueSheet: View {
         .accessibilityValue("Now playing")
     }
 
-    /// An up-next song. Dragging is out of VoiceOver's reach, so the row
-    /// reads as one element with Move Up and Move Down actions, each left off
-    /// at its end of the list.
-    private func upNextRow(_ entry: MusicQueueEntry, at index: Int?, of count: Int) -> some View {
+    /// An up-next song, read as one element; the list gives it Move Up and
+    /// Move Down, then Remove, for VoiceOver.
+    private func upNextRow(_ entry: MusicQueueEntry) -> some View {
         let track = entry.track
 
         return IMListRow(
@@ -82,15 +81,5 @@ struct MusicQueueSheet: View {
             leading: { MusicThumb(url: track.coverURL, cover: model.cover(track.albumID)) }
         )
         .accessibilityElement(children: .combine)
-        // SwiftUI lists these actions last-first, so Move Down is written
-        // first for VoiceOver to offer Move Up, then Move Down.
-        .accessibilityActions {
-            if let index, index < count - 1 {
-                Button("Move Down") { model.moveInQueue(entry.id, by: 1) }
-            }
-            if let index, index > 0 {
-                Button("Move Up") { model.moveInQueue(entry.id, by: -1) }
-            }
-        }
     }
 }

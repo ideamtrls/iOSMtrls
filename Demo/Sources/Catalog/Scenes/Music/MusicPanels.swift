@@ -221,7 +221,7 @@ private struct MusicAlbumTrackRow: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(index + 1), \(track.title), \(duration)")
         .accessibilityValue(isCurrent ? "Now playing" : "")
-        .musicQueueMenu(.track(track, context: album), model: model)
+        .musicQueueMenu(.track(track, context: album))
     }
 }
 

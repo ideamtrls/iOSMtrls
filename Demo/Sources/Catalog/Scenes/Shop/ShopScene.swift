@@ -91,7 +91,9 @@ public struct ShopScene: View {
     private var quickAddProduct: Binding<ShopProduct?> {
         Binding(
             get: { model.showingQuickAdd ? model.quickAddProduct : nil },
-            set: { if $0 == nil { model.showingQuickAdd = false } }
+            set: { product in
+                if let product { model.showQuickAdd(product.id) } else { model.showingQuickAdd = false }
+            }
         )
     }
 }
