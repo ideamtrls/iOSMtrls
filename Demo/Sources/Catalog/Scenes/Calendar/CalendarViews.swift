@@ -44,8 +44,8 @@ struct CalendarLandingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.top, IMTheme.Spacing.lg)
-                .padding(.bottom, calendarFabClearance)
             }
+            .imFloatingActionsClearance()
             .imStatusBarEdge()
         }
         .calendarBackdrop(month: month)
@@ -291,8 +291,8 @@ struct CalendarMonthsPicker: View {
                     }
                 }
                 .scrollTargetLayout()
-                .padding(.bottom, calendarFabClearance)
             }
+            .imFloatingActionsClearance()
             .scrollPosition(id: $scrolledYear, anchor: .top)
             .imStatusBarEdge()
         }

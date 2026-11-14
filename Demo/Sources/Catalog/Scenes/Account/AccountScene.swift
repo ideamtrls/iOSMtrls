@@ -1,9 +1,6 @@
 import SwiftUI
 import iOSMtrls
 
-/// Bottom room every Account page leaves so its last control clears the FAB.
-@MainActor let accountFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
-
 /// Account — onboarding, sign-in, and settings for Margin, a read-later app.
 /// One `@Observable` `AccountModel` owns the flow and every overlay. Signed
 /// out, the phases (intro → credentials → two-factor → setup) cross-fade in
@@ -150,8 +147,8 @@ struct AccountStepPage<Content: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.top, IMTheme.Spacing.sm)
-                .padding(.bottom, accountFabClearance)
         }
+        .imFloatingActionsClearance()
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .top, spacing: 0) {
@@ -176,8 +173,8 @@ struct AccountPage<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, accountFabClearance)
         }
+        .imFloatingActionsClearance()
         .scrollBounceBehavior(.basedOnSize)
         .imStatusBarEdge()
     }

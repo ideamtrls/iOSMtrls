@@ -3,10 +3,6 @@ import iOSMtrls
 
 // MARK: - Shared sizes
 
-/// Bottom room every Shop scroll view leaves so its last row clears the FAB:
-/// the FAB's diameter plus an `xl` gap.
-@MainActor let shopFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
-
 /// A label thumbnail's edge in a row: the `IMAvatar` `.md` diameter (the
 /// Music thumb).
 let shopThumbSize: CGFloat = 44

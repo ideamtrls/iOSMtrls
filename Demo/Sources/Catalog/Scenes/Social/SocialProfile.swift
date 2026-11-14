@@ -25,8 +25,8 @@ struct SocialProfileView: View {
                 .padding(.horizontal, IMTheme.Spacing.lg)
             }
             .padding(.top, IMTheme.Spacing.md)
-            .padding(.bottom, socialFabClearance)
         }
+        .imFloatingActionsClearance()
         // The panel chrome is transparent, so the backdrop runs up behind the bar.
         .background { SocialBackdrop() }
     }

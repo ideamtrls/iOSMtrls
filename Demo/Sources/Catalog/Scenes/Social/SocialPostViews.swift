@@ -1,10 +1,6 @@
 import SwiftUI
 import iOSMtrls
 
-/// Bottom room every Social scroll view leaves so its last row clears the
-/// FAB: the FAB's diameter plus an `xl` gap.
-@MainActor let socialFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
-
 // MARK: - Identity
 
 /// Name, handle and timestamp, shared by the feed card, the post-menu

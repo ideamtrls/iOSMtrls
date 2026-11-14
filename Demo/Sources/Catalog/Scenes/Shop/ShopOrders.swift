@@ -31,8 +31,8 @@ struct ShopOrdersView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, shopFabClearance)
         }
+        .imFloatingActionsClearance()
         .imStatusBarEdge()
     }
 
@@ -110,8 +110,8 @@ struct ShopOrderPanel: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.top, IMTheme.Spacing.lg)
-                .padding(.bottom, shopFabClearance)
             }
+            .imFloatingActionsClearance()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .shopBackdrop()
             .imPanelChrome(title: "Order #\(order.number)")

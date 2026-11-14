@@ -18,8 +18,8 @@ struct SocialFeedView: View {
             }
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, socialFabClearance)
         }
+        .imFloatingActionsClearance()
         .imStatusBarEdge()
         .refreshable { await model.refresh() }
     }

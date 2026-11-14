@@ -17,7 +17,7 @@ Paths are relative to `Demo/Sources/`.
 - Scene digests: `SceneSocial.md`, `SceneMusic.md`, `ScenePhotos.md`, `SceneCalendar.md`, `SceneShop.md`, `SceneAccount.md`.
 - Sidebar registration: `Catalog/Pages/Showcase/ShowcasePages.swift`, `ShowcasePages.entries`.
 - Cover presentation: `App/CatalogRoot.swift`, `.fullScreenCover(item: $presentedScene)`.
-- FAB clearance: each scene's `<name>FabClearance` (`IMFloatingActionButton.diameter` + `spacing.xl`) is the bottom room every scroll view leaves.
+- FAB clearance: every scroll view carries `.imFloatingActionsClearance()` (`Actions.md`), which leaves the FAB's diameter + `spacing.xl` above the bottom safe area; the Account intro, which doesn't scroll, carries it too.
 - The light/dark chip: `App/Inspection.swift`, `SceneAppearanceButton`, `.catalogInspection()`.
 - Package primitives, at the repo root: `imInstantSwitch` and `imCrossfade` in `Sources/Foundations/Motion.swift`, `imStatusBarEdge` in `Sources/Foundations/ScrollEdge.swift`.
 

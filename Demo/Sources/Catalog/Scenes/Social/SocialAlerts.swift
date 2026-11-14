@@ -37,8 +37,8 @@ struct SocialAlertsView: View {
                 }
             }
             .padding(.top, isPanel ? IMTheme.Spacing.md : IMTheme.Spacing.lg)
-            .padding(.bottom, socialFabClearance)
         }
+        .imFloatingActionsClearance()
         .modifier(AlertsSurface(isPanel: isPanel))
     }
 

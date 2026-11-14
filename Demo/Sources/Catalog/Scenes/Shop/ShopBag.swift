@@ -57,8 +57,8 @@ struct ShopBagView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, isPanel ? IMTheme.Spacing.md : IMTheme.Spacing.lg)
-            .padding(.bottom, shopFabClearance)
         }
+        .imFloatingActionsClearance()
         .modifier(BagSurface(isPanel: isPanel))
     }
 }

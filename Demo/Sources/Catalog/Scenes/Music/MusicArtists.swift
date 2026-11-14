@@ -47,9 +47,9 @@ struct MusicArtistsView: View {
             }
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, musicFabClearance)
             .imArtRows()
         }
+        .imFloatingActionsClearance()
         .imStatusBarEdge()
     }
 

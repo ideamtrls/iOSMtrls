@@ -1,10 +1,6 @@
 import SwiftUI
 import iOSMtrls
 
-/// Bottom room every Photos scroll view leaves so its last row clears the
-/// FAB: the FAB's diameter plus an `xl` gap.
-@MainActor let photosFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
-
 /// The root headers' height: a toolbar chip's (the light/dark switch, the
 /// Done chip), so entering select mode doesn't move the content, and the
 /// Albums header sits where the Library's does.
@@ -83,8 +79,8 @@ struct PhotosLibraryView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, photosFabClearance)
         }
+        .imFloatingActionsClearance()
         .imStatusBarEdge()
     }
 

@@ -38,8 +38,8 @@ struct ShopHomeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, shopFabClearance)
         }
+        .imFloatingActionsClearance()
         .imStatusBarEdge()
     }
 

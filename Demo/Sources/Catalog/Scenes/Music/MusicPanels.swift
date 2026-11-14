@@ -57,9 +57,9 @@ struct MusicArtistPage: View {
                     .padding(.horizontal, IMTheme.Spacing.lg)
                 }
                 .padding(.top, IMTheme.Spacing.md)
-                .padding(.bottom, musicFabClearance)
                 .imArtRows()
             }
+            .imFloatingActionsClearance()
             .musicScrolled($isScrolled)
             .imArtPanelChrome(isScrolled: isScrolled)
         }
@@ -134,8 +134,8 @@ struct MusicAlbumPage: View {
                 }
                 .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.top, IMTheme.Spacing.md)
-                .padding(.bottom, musicFabClearance)
             }
+            .imFloatingActionsClearance()
             .musicScrolled($isScrolled)
             .imArtBackdrop(crossfading: album.id) {
                 MusicCoverImage(cover: model.cover(album.id), url: album.coverURL, cornerRadius: 0) {
