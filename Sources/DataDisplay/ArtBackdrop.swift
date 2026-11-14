@@ -281,54 +281,70 @@ private struct IMArtCrossfade<ID: Hashable, Picture: View>: View {
     }
 }
 
-/// The picture at `url`, filling its frame, from the image pipeline. It keeps
-/// the last picture it showed until the next one is ready, then dissolves to
-/// it (instantly under Reduce Motion); it draws nothing before its first
-/// picture and for a `nil` url.
+/// The picture at `url`, filling its frame, from the image pipeline at the
+/// frame's size times the display scale. It keeps the last picture it showed
+/// until the next one is ready (a new url, or the frame's new size), then
+/// dissolves to it (instantly under Reduce Motion); it draws nothing before
+/// its first picture and for a `nil` url.
 private struct IMArtPicture: View {
     let url: URL?
+
+    var body: some View {
+        GeometryReader { proxy in
+            IMArtPictureContent(url: url, size: proxy.size)
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+    }
+}
+
+private struct IMArtPictureContent: View {
+    let url: URL?
+    let size: CGSize
 
     @State private var shown: Shown?
 
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.displayScale) private var displayScale
 
     private struct Shown {
-        let url: URL
+        let request: IMImageRequest
         let image: UIImage
     }
 
     var body: some View {
-        let picture = current
+        let request = url.flatMap { IMImageRequest(url: $0, pointSize: size, scale: displayScale) }
+        let picture = current(for: request)
         ZStack {
             if let picture {
                 Image(uiImage: picture.image)
                     .resizable()
                     .scaledToFill()
-                    .id(picture.url)
+                    .id(picture.request.url)
                     .transition(.opacity)
             }
         }
-        .animation(tokens.motion.resolvedOrNil(artCrossfade, reduceMotion: reduceMotion), value: picture?.url)
-        .task(id: url) {
-            guard let url else {
-                shown = nil
+        .animation(tokens.motion.resolvedOrNil(artCrossfade, reduceMotion: reduceMotion), value: picture?.request.url)
+        .task(id: request) {
+            guard let request else {
+                if url == nil { shown = nil }
                 return
             }
-            if shown?.url == url { return }
-            guard let image = try? await IMImagePipeline.shared.image(for: url),
+            if shown?.request == request { return }
+            guard let image = try? await IMImagePipeline.shared.image(for: request),
                   !Task.isCancelled else { return }
-            shown = Shown(url: url, image: image)
+            shown = Shown(request: request, image: image)
         }
     }
 
-    /// The url's picture if it's at hand (loaded, or in the pipeline's
+    /// The request's picture if it's at hand (loaded, or in the pipeline's
     /// cache), else the last one shown — none for a `nil` url.
-    private var current: Shown? {
-        guard let url else { return nil }
-        if let shown, shown.url == url { return shown }
-        if let cached = IMImagePipeline.shared.cachedImage(for: url) {
-            return Shown(url: url, image: cached)
+    private func current(for request: IMImageRequest?) -> Shown? {
+        guard url != nil else { return nil }
+        guard let request else { return shown }
+        if let shown, shown.request == request { return shown }
+        if let cached = IMImagePipeline.shared.cachedImage(for: request) {
+            return Shown(request: request, image: cached)
         }
         return shown
     }

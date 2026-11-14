@@ -209,6 +209,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMRemoteImageFallback``
 - ``IMArtThumbnail``
 - ``IMArtCard``
+- ``IMImagePipeline``
 - ``SwiftUICore/View/imArtBackdrop(blur:lightWash:darkWash:tone:substrate:)``
 - ``SwiftUICore/View/imArtBackdrop(crossfading:blur:lightWash:darkWash:tone:substrate:)``
 - ``SwiftUICore/View/imArtBackdrop(url:blur:lightWash:darkWash:tone:)``
