@@ -789,6 +789,34 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(names(elements), order)
     }
 
+    /// With scrolling off the list is a page's content, and its rows offer
+    /// the same moves, each left off at its end, before the swipe actions;
+    /// Move Down on the first row writes the new order back.
+    func testPageFormRowOffersMovesThatWriteBack() throws {
+        let box = ChoiceBox(["One", "Two", "Three"])
+        let host = hosted(
+            IMReorderableRowList(Binding(get: { box.value }, set: { box.value = $0 }), id: \.self, actions: { _ in
+                [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {}]
+            }) { title in
+                Text(title)
+            }
+            .scrollDisabled(true)
+        )
+        let names = { (elements: [Element], label: String) in
+            elements.first { $0.label == label }?.object.accessibilityCustomActions?.map(\.name)
+        }
+        let elements = accessibilityElements(in: host) { names($0, "Three") != nil }
+        XCTAssertEqual(names(elements, "One"), ["Move Down", "Remove"])
+        XCTAssertEqual(names(elements, "Two"), ["Move Up", "Move Down", "Remove"])
+        XCTAssertEqual(names(elements, "Three"), ["Move Up", "Remove"])
+
+        let moveDown = try XCTUnwrap(
+            elements.first { $0.label == "One" }?.object.accessibilityCustomActions?.first { $0.name == "Move Down" }
+        )
+        XCTAssertTrue(perform(moveDown))
+        XCTAssertEqual(box.value, ["Two", "One", "Three"])
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(

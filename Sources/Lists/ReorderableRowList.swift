@@ -1,9 +1,11 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Reorderable list of row-style content. Pair with `IMListRow`. Wraps a
 /// SwiftUI `List` with `.onMove` so reorder runs through UIKit's native
 /// machinery — scroll, lift, and drop are all UIKit-smooth, and edit mode
-/// produces the standard iOS drag-handle UI on the trailing edge.
+/// produces the standard iOS drag-handle UI on the trailing edge. With
+/// scrolling off it is a page's content instead (below).
 ///
 /// Do NOT use `IMListCard` here — rows shift horizontally when edit mode
 /// activates (the native iOS drag-handle pattern), which looks wrong on
@@ -30,6 +32,16 @@ import SwiftUI
 /// (each left off at its end of the list), then its swipe actions, as custom
 /// actions; a row held with `.imHoldable(_:)` offers the hold's tiles first.
 ///
+/// With scrolling off (`.scrollDisabled(true)`) the list is content in the
+/// page's own `ScrollView` instead of a `List` of its own: a stack of the
+/// same rows, as tall as they are, painting no surface of its own, so it
+/// sits in a frosted card and each row can carry `.imArtRow`. There the
+/// grip is the drag handle: a press on it lifts the row, the rows make way
+/// as it moves, and the row shows dimmed where it will land. A press
+/// anywhere else on the row is the row's own (a `.imHoldable(_:)` hold
+/// included), and a vertical swipe scrolls the page. Edit mode adds no
+/// handles there; it only turns the swipe actions off.
+///
 /// Like `ForEach`, `Identifiable` items need no `id:`; pass an `id:` key path
 /// for anything else.
 ///
@@ -42,6 +54,21 @@ import SwiftUI
 ///     IMListRow(title: track.title, subtitle: track.artist)
 /// }
 /// ```
+///
+/// In a page, on art rows:
+///
+/// ```
+/// ScrollView {
+///     IMReorderableRowList($queue) { track in
+///         IMListRow(title: track.title, subtitle: track.artist)
+///             .imArtRow(url: track.coverURL)
+///     }
+///     .scrollDisabled(true)
+///     .imCard(padding: EdgeInsets(), fill: .frosted)
+///     .padding(.horizontal, IMTheme.Spacing.lg)
+///     .imArtRows()
+/// }
+/// ```
 public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, Content: View {
     @Binding private var items: [Item]
     private let idKeyPath: KeyPath<Item, ID>
@@ -52,7 +79,16 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
 
     @Environment(\.imTokens) private var tokens
     @Environment(\.imCardCornerRadius) private var cardCornerRadius
+    @Environment(\.isScrollEnabled) private var isScrollEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var internalEditMode: EditMode = .inactive
+    /// The page form's drag in progress.
+    @State private var drag = IMRowListDrag<ID>()
+
+    /// How the page form shows the row being dragged, in the place it will land.
+    private static var liftedOpacity: Double { 0.4 }
+    /// The page form's grip takes the HIG's 44 pt across.
+    private static var gripHitWidth: CGFloat { 44 }
 
     /// `items` is a binding because reorder writes the new order back; `id`
     /// must be stable across reorders. `rowInsets` defaults to zero so
@@ -84,6 +120,16 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
             items.indices.map { (items[$0][keyPath: idKeyPath], $0) },
             uniquingKeysWith: { first, _ in first }
         )
+        if isScrollEnabled {
+            list(isEditing: isEditing, positions: positions)
+        } else {
+            page(isEditing: isEditing, positions: positions)
+        }
+    }
+
+    /// The list form: a `List` that scrolls, its rows lifted by the
+    /// system's long press.
+    private func list(isEditing: Bool, positions: [ID: Int]) -> some View {
         List {
             ForEach(items, id: idKeyPath) { item in
                 // The framework's square tray, never the List's round
@@ -120,6 +166,75 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
         .environment(\.editMode, externalEditMode ?? $internalEditMode)
     }
 
+    /// The page form: a stack of rows in the caller's `ScrollView`, clear,
+    /// so the surface under them shows (and art rows reach the page). Each
+    /// row's grip starts a drag; every row is a drop target that moves the
+    /// dragged row into its place as the drag enters it.
+    private func page(isEditing: Bool, positions: [ID: Int]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(items, id: idKeyPath) { item in
+                let id = item[keyPath: idKeyPath]
+                IMSwipeableRow(
+                    moves: moves(at: positions[id]),
+                    actions: isEditing ? [] : actions(item)
+                ) {
+                    // Room for the grip where the list form draws it; the
+                    // grip's strip lies over the row, its full height.
+                    content(item)
+                        .padding(.trailing, IMReorderGrip.width + tokens.spacing.lg)
+                        .overlay(alignment: .trailing) { dragGrip(for: id) }
+                }
+                // The dragged row, dimmed, shows where it will land.
+                .opacity(drag.isLifting(id) ? Self.liftedOpacity : 1)
+                .padding(rowInsets)
+                // The whole row takes the drop, gaps included.
+                .contentShape(Rectangle())
+                .onDrop(of: [.plainText], delegate: IMRowListDropDelegate(target: id, drag: $drag) { dragged, target in
+                    move(dragged, into: target)
+                })
+            }
+        }
+        .environment(\.editMode, externalEditMode ?? $internalEditMode)
+    }
+
+    /// The page form's grip: the three lines where the list form draws them,
+    /// on a 44 pt strip the row's height that starts the system's drag. The
+    /// finger carries a small plate of the grip: the system shrinks a preview
+    /// much wider than that and centers it on the grip, so the row itself
+    /// would come out small and half off the screen.
+    private func dragGrip(for id: ID) -> some View {
+        IMReorderGrip()
+            .frame(width: Self.gripHitWidth)
+            .frame(maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .onDrag {
+                // Runs again after a drop, so the token, not this call,
+                // tells a drag of this list's from any other.
+                let token = UUID().uuidString
+                drag = IMRowListDrag(id: id, token: token)
+                let provider = NSItemProvider(object: token as NSString)
+                provider.suggestedName = token
+                return provider
+            } preview: {
+                IMReorderGrip()
+                    .frame(width: Self.gripHitWidth, height: Self.gripHitWidth)
+                    .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
+            }
+            .padding(.trailing, max(0, tokens.spacing.lg - (Self.gripHitWidth - IMReorderGrip.width) / 2))
+    }
+
+    /// Moves the dragged row into `target`'s place: below it when it comes
+    /// from above, above it when it comes from below.
+    private func move(_ dragged: ID, into target: ID) {
+        guard let from = items.firstIndex(where: { $0[keyPath: idKeyPath] == dragged }),
+              let to = items.firstIndex(where: { $0[keyPath: idKeyPath] == target }),
+              from != to
+        else { return }
+        withAnimation(tokens.motion.resolved(tokens.motion.snapSpring, reduceMotion: reduceMotion)) {
+            items.move(fromOffsets: [from], toOffset: to > from ? to + 1 : to)
+        }
+    }
+
     /// VoiceOver's stand-in for the drag: Move Up and Move Down for the row
     /// at `index`, each left off at its end of the list.
     private func moves(at index: Int?) -> [IMRowAction] {
@@ -132,6 +247,60 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
             moves.append(IMRowAction("Move Down") { items.move(fromOffsets: [index], toOffset: index + 2) })
         }
         return moves
+    }
+}
+
+/// The page form's drag: the row lifted by its grip, the token its drag
+/// carries, and whether the drag is over the rows right now. SwiftUI's
+/// `onDrag` has no end callback and runs its closure again after a drop, so
+/// the drop targets set `isActive` while the drag hovers and clear it when
+/// it leaves or drops, and they act only on a drag carrying `token`.
+private struct IMRowListDrag<ID: Hashable> {
+    var id: ID?
+    var token: String?
+    var isActive = false
+
+    func isLifting(_ row: ID) -> Bool { isActive && id == row }
+
+    /// Whether the drag `info` describes is this list's.
+    func owns(_ info: DropInfo) -> Bool {
+        guard let token else { return false }
+        return info.itemProviders(for: [.plainText]).contains { $0.suggestedName == token }
+    }
+}
+
+/// One page-form row as a drop target: a drag of the list's entering it
+/// moves the dragged row into its place, so the order changes as the finger
+/// moves; the drop itself only ends the drag.
+private struct IMRowListDropDelegate<ID: Hashable>: DropDelegate {
+    let target: ID
+    @Binding var drag: IMRowListDrag<ID>
+    let move: (_ dragged: ID, _ target: ID) -> Void
+
+    func validateDrop(info: DropInfo) -> Bool {
+        drag.owns(info)
+    }
+
+    func dropEntered(info: DropInfo) {
+        guard drag.owns(info), let dragged = drag.id else { return }
+        drag.isActive = true
+        if dragged != target { move(dragged, target) }
+    }
+
+    func dropUpdated(info: DropInfo) -> DropProposal? {
+        guard drag.owns(info) else { return DropProposal(operation: .forbidden) }
+        if !drag.isActive { drag.isActive = true }
+        return DropProposal(operation: .move)
+    }
+
+    func dropExited(info: DropInfo) {
+        drag.isActive = false
+    }
+
+    func performDrop(info: DropInfo) -> Bool {
+        let owned = drag.owns(info)
+        drag = IMRowListDrag()
+        return owned
     }
 }
 
