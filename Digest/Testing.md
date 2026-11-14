@@ -44,7 +44,7 @@ Their exact expectations live in each component's digest file:
   calendar, disabled), `.imStatusBarEdge()`, sheet titles and the discard guard,
   `.imArtPanelChrome`, `IMChipGroup` selection, `IMCardStack` (top card only, its
   swipe actions), `IMRemoteImage` labels, `IMSlider` and `IMStepper` rows, `IMIconButton`'s text form (named by
-  `accessibilityLabel`), and
+  `accessibilityLabel`) and on state (the button-style `Toggle`'s traits and value), and
   `.imKeepsPlace` roots (only the showing one has elements, scrolling or not).
 - `ArtWashTests` — the art recipe's guarantee on rendered pixels: the art backdrop over
   a black and a white cover, and art rows scanned down the middle through every band
@@ -90,7 +90,8 @@ Their exact expectations live in each component's digest file:
 - `HorizontalPanGestureTests` — `IMHorizontalPanGesture.leansHorizontal` and
   `projectedDistance`.
 - `IconButtonTests` — `IMIconButton`'s text form in a 10 pt row: one line at
-  its ideal width, as tall as each size's frame.
+  its ideal width, as tall as each size's frame; the on state's accent on solid
+  and frosted surfaces in both modes, greyed when disabled.
 - `ImagePipelineTests` — `IMImagePipeline`'s memory cache, in-flight dedupe, and
   failures. Each pipeline gets its own session with `ImageStubURLProtocol`, leaving
   `OfflineURLProtocol` on `URLSession.shared` untouched.

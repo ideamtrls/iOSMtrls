@@ -31,6 +31,13 @@ import SwiftUI
 /// `IMActionGridButton`, whose `active` defaults to `false` and *highlights*
 /// when true — those toggle *on*, this one toggles *off*.)
 ///
+/// **On state** — `isOn` makes the button a toggle: on, it's tinted with the
+/// accent (`Color.accentColor`) on every surface, frosted glass included, and
+/// VoiceOver hears a toggle button with its state, as it hears SwiftUI's
+/// button-style `Toggle`. Use it for a mode that's on while something runs —
+/// a sleep timer — with an action that changes it. `nil`, the default, is a
+/// plain button with no toggle semantics. On outranks `active: false`.
+///
 /// **Disabled state** — honors `.disabled(_:)` like any `Button`: a disabled
 /// environment greys the glyph to `IMTheme.Icon.disabled` (over the muted
 /// inactive look) and stops taps.
@@ -56,6 +63,8 @@ public struct IMIconButton: View {
     public let accessibilityLabel: String
     public var size: IMIconButtonSize
     public var active: Bool
+    /// `nil` for a plain button; `true` or `false` for a toggle in that state.
+    public var isOn: Bool?
     public var badge: IMBadge.Content?
     public var badgeTint: Color
     public let action: () -> Void
@@ -70,6 +79,7 @@ public struct IMIconButton: View {
         systemImage: String,
         size: IMIconButtonSize = .medium,
         active: Bool = true,
+        isOn: Bool? = nil,
         badge: IMBadge.Content? = nil,
         badgeTint: Color = .primary,
         accessibilityLabel: String,
@@ -79,6 +89,7 @@ public struct IMIconButton: View {
         self.label = nil
         self.size = size
         self.active = active
+        self.isOn = isOn
         self.badge = badge
         self.badgeTint = badgeTint
         self.accessibilityLabel = accessibilityLabel
@@ -98,6 +109,7 @@ public struct IMIconButton: View {
         label: String,
         size: IMIconButtonSize = .medium,
         active: Bool = true,
+        isOn: Bool? = nil,
         accessibilityLabel: String,
         action: @escaping () -> Void
     ) {
@@ -105,6 +117,7 @@ public struct IMIconButton: View {
         self.label = label
         self.size = size
         self.active = active
+        self.isOn = isOn
         self.badge = nil
         self.badgeTint = .primary
         self.accessibilityLabel = accessibilityLabel
@@ -120,6 +133,7 @@ public struct IMIconButton: View {
         }
         .buttonStyle(IMGlyphPressStyle())
         .accessibilityLabel(accessibilityLabel)
+        .modifier(IMIconButtonToggleState(isOn: isOn))
         // The glyph and the text don't grow with text size, so a long press
         // at accessibility sizes shows them in the Large Content Viewer.
         .accessibilityShowsLargeContentViewer {
@@ -142,7 +156,7 @@ public struct IMIconButton: View {
                 .font(.system(size: size.iconSize, weight: .semibold))
                 .monospacedDigit()
                 .lineLimit(1)
-                .foregroundStyle(foregroundColor)
+                .foregroundStyle(Self.foreground(enabled: isEnabled, active: active, isOn: isOn))
                 .frame(minWidth: size.tapSize)
                 .frame(height: size.tapSize)
                 .fixedSize()
@@ -152,7 +166,7 @@ public struct IMIconButton: View {
             // tap-target frame (where the badge would float in dead space).
             Image(systemName: systemImage)
                 .font(.system(size: size.iconSize, weight: .semibold))
-                .foregroundStyle(foregroundColor)
+                .foregroundStyle(Self.foreground(enabled: isEnabled, active: active, isOn: isOn))
                 .overlay(alignment: .topTrailing) {
                     if let badge {
                         IMBadge(content: badge, tint: badgeTint)
@@ -164,10 +178,30 @@ public struct IMIconButton: View {
         }
     }
 
-    private var foregroundColor: AnyShapeStyle {
-        if !isEnabled { return AnyShapeStyle(IMTheme.Icon.disabled) }
+    /// Disabled greys whatever the state; on takes the accent on every
+    /// surface (`IMTheme.Frosted` has no accent of its own); inactive mutes.
+    static func foreground(enabled: Bool, active: Bool, isOn: Bool?) -> AnyShapeStyle {
+        if !enabled { return AnyShapeStyle(IMTheme.Icon.disabled) }
+        if isOn == true { return AnyShapeStyle(Color.accentColor) }
         if !active { return AnyShapeStyle(IMTheme.Icon.muted) }
         return AnyShapeStyle(IMTheme.Text.primary)
+    }
+}
+
+/// A toggle's semantics for an `IMIconButton` with an on state: the toggle
+/// trait and a value of "1" or "0", which is how SwiftUI's button-style
+/// `Toggle` reads. A plain button gets neither.
+private struct IMIconButtonToggleState: ViewModifier {
+    let isOn: Bool?
+
+    func body(content: Content) -> some View {
+        if let isOn {
+            content
+                .accessibilityAddTraits(.isToggle)
+                .accessibilityValue(Text(verbatim: isOn ? "1" : "0"))
+        } else {
+            content
+        }
     }
 }
 
@@ -221,12 +255,14 @@ struct IconButtonPreviewContent: View {
                 IMIconButton(systemImage: "goforward.30", accessibilityLabel: "Forward 30 seconds") {}
             }
 
-            // Active / inactive (muted) / disabled
+            // Active / inactive (muted) / disabled; on (accent) and off
             HStack(spacing: IMTheme.Spacing.lg) {
                 IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle on") {}
                 IMIconButton(systemImage: "shuffle", active: false, accessibilityLabel: "Shuffle off") {}
                 IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle unavailable") {}
                     .disabled(true)
+                IMIconButton(systemImage: "moon.zzz", isOn: true, accessibilityLabel: "Sleep timer") {}
+                IMIconButton(systemImage: "moon.zzz", isOn: false, accessibilityLabel: "Sleep timer") {}
             }
 
             // Badges: state marker (default tint) and notification count

@@ -60,6 +60,7 @@ public init(
     systemImage: String,                          // content first (rule 1)
     size: IMIconButtonSize = .medium,             // config (rule 2)
     active: Bool = true,
+    isOn: Bool? = nil,
     badge: IMBadge.Content? = nil,
     badgeTint: Color = .primary,
     accessibilityLabel: String,                   // last non-closure (rule 3)

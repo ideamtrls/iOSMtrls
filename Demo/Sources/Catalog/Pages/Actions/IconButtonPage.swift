@@ -8,7 +8,7 @@ struct IconButtonPage: View {
         title: "Icon Button",
         summary: "Bare SF Symbol with a proper tap target",
         systemImage: "play.circle",
-        keywords: ["IMIconButton", "IMIconButtonSize", "glyph", "transport", "badge", "active", "muted", "toggle", "text", "speed"]
+        keywords: ["IMIconButton", "IMIconButtonSize", "glyph", "transport", "badge", "active", "muted", "toggle", "text", "speed", "on", "sleep timer"]
     ) { IconButtonPage() }
 
     var body: some View {
@@ -44,6 +44,7 @@ private struct PreviewControls: View {
 private struct NowPlayingCard: View {
     @State private var isShuffling = false
     @State private var speed = 0
+    @State private var sleepTimerRuns = false
 
     /// Playback speeds as shown and as spoken.
     private static let speeds = [
@@ -68,6 +69,9 @@ private struct NowPlayingCard: View {
                     accessibilityLabel: "Playback speed, \(Self.speeds[speed].1)"
                 ) {
                     speed = (speed + 1) % Self.speeds.count
+                }
+                IMIconButton(systemImage: "moon.zzz", size: .small, isOn: sleepTimerRuns, accessibilityLabel: "Sleep timer") {
+                    sleepTimerRuns.toggle()
                 }
                 IMIconButton(systemImage: "airplayaudio", accessibilityLabel: "AirPlay unavailable", action: openAirPlay)
                     .disabled(true)

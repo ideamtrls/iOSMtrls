@@ -2,8 +2,8 @@ import SwiftUI
 import XCTest
 @testable import iOSMtrls
 
-/// `IMIconButton`'s geometry: the text form keeps the glyph form's height on
-/// one line.
+/// `IMIconButton`'s geometry and colors: the text form keeps the glyph
+/// form's height on one line, and the on state takes the accent.
 @MainActor
 final class IconButtonTests: XCTestCase {
     /// However narrow the row, the text form stays one line at its ideal
@@ -21,5 +21,28 @@ final class IconButtonTests: XCTestCase {
             XCTAssertEqual(drawn.height, side, "\(size)")
             XCTAssertGreaterThan(drawn.width, side, "\(size): the text is wider than the frame's minimum")
         }
+    }
+
+    /// On, the button takes the accent on every surface, frosted glass
+    /// included; a disabled button greys whatever its state.
+    func testOnStateTakesTheAccent() {
+        for background in [IMContentBackground.surface, .glass] {
+            for scheme in [ColorScheme.light, .dark] {
+                XCTAssertEqual(
+                    renderedColor(of: IMIconButton.foreground(enabled: true, active: true, isOn: true), scheme: scheme, background: background),
+                    renderedColor(of: Color.accentColor, scheme: scheme, background: background),
+                    "\(background) \(scheme)"
+                )
+                XCTAssertEqual(
+                    renderedColor(of: IMIconButton.foreground(enabled: false, active: true, isOn: true), scheme: scheme, background: background),
+                    renderedColor(of: IMTheme.Icon.disabled, scheme: scheme, background: background),
+                    "\(background) \(scheme)"
+                )
+            }
+        }
+        XCTAssertEqual(
+            renderedColor(of: IMIconButton.foreground(enabled: true, active: true, isOn: false)),
+            renderedColor(of: IMTheme.Text.primary)
+        )
     }
 }

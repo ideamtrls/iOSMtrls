@@ -735,6 +735,29 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(elements.first?.traits.contains(.button), true)
     }
 
+    /// The on state reads as the system's button-style toggle does: a
+    /// toggle button whose value is its state. Without it the button is a
+    /// plain button.
+    func testIconButtonOnStateReadsAsAToggle() {
+        for isOn in [true, false] {
+            let button = accessibilityElements(of:
+                IMIconButton(systemImage: "moon.zzz", isOn: isOn, accessibilityLabel: "Sleep timer") {}
+            )
+            let toggle = accessibilityElements(of:
+                Toggle("Sleep timer", isOn: .constant(isOn)).toggleStyle(.button)
+            )
+            XCTAssertEqual(button.map(\.label), ["Sleep timer"])
+            XCTAssertEqual(button.first?.value, isOn ? "1" : "0")
+            XCTAssertEqual(button.first?.traits, toggle.first?.traits, "isOn: \(isOn)")
+            XCTAssertEqual(button.first?.value, toggle.first?.value, "isOn: \(isOn)")
+        }
+        let plain = accessibilityElements(of:
+            IMIconButton(systemImage: "play.fill", accessibilityLabel: "Play") {}
+        )
+        XCTAssertEqual(plain.first?.traits.contains(.toggleButton), false)
+        XCTAssertNil(plain.first?.value)
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(
