@@ -8,11 +8,11 @@ struct ReorderableRowListPage: View {
         title: "Reorderable Row List",
         summary: "Drag-to-reorder list of flat rows",
         systemImage: "line.3.horizontal",
-        keywords: ["IMReorderableRowList", "reorder", "drag", "onMove", "grip", "editMode", "EditMode", "List", "rowInsets", "swipeActions", "IMSwipeAction", "swipe", "remove"]
+        keywords: ["IMReorderableRowList", "reorder", "drag", "onMove", "grip", "editMode", "EditMode", "List", "rowInsets", "swipeActions", "IMSwipeAction", "swipe", "remove", "scrollDisabled", "page", "frosted", "imArtRow", "art"]
     ) { ReorderableRowListPage() }
 
     var body: some View {
-        ComponentPage(Self.entry, previewLayout: .fullBleed) {
+        ComponentPage(Self.entry, previewLayout: .fullBleed, loadedLayout: .wide) {
             FlatLongPress()
         } loaded: {
             EditableQueue()
@@ -28,6 +28,7 @@ private struct Track: Identifiable {
     let id: Int
     let title: String
     let show: String
+    var art: CatalogArt = .mountain
 }
 
 private extension [Track] {
@@ -37,8 +38,11 @@ private extension [Track] {
         .init(id: 3, title: "What \"agentic\" really means", show: "Latent Notes"),
     ]
 
-    static let upNext: [Track] = queue + [
-        .init(id: 4, title: "Shipping on a Friday", show: "Distributed Diaries"),
+    static let upNext: [Track] = [
+        .init(id: 1, title: "Reasoning about reasoning", show: "Latent Notes", art: .peaks),
+        .init(id: 2, title: "Cache-warm policies", show: "Distributed Diaries", art: .forest),
+        .init(id: 3, title: "What \"agentic\" really means", show: "Latent Notes", art: .winter),
+        .init(id: 4, title: "Shipping on a Friday", show: "Distributed Diaries", art: .valley),
     ]
 }
 
@@ -54,9 +58,11 @@ private struct FlatLongPress: View {
     }
 }
 
-/// Every row carries the list's grip, with no Edit button: long-press a row
-/// and drag it. Each row swipes to Favorite or Remove.
+/// Scrolling off, the list is the page's own content: its rows sit in a
+/// frosted card, each on its episode's art. Drag a row by its grip; each
+/// row swipes to Favorite or Remove.
 private struct EditableQueue: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var queue: [Track] = .upNext
 
     var body: some View {
@@ -68,13 +74,18 @@ private struct EditableQueue: View {
                 },
             ]
         }) { track in
+            let art = track.art.url(for: colorScheme)
             IMListRow(title: track.title, subtitle: track.show, leading: {
-                Image(systemName: "waveform")
-                    .foregroundStyle(IMTheme.Semantic.info)
-                    .frame(width: 28)
+                IMArtThumbnail(url: art, fallbackSystemImage: "waveform")
             })
+            .imArtRow(url: art)
         }
-        .frame(height: 336)
-        .imCard()
+        .scrollDisabled(true)
+        .imCard(padding: EdgeInsets(), fill: .frosted)
+        .padding(.horizontal, IMTheme.Spacing.lg)
+        .padding(.vertical, IMTheme.Spacing.xl)
+        // The art stays in the demo's band of the page.
+        .imArtRows()
+        .clipped()
     }
 }

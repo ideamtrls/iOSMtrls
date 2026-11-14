@@ -1,46 +1,50 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Queue sheet's content, under the sheet's own "Queue" title: one plain
-/// list, the playing song first, then up next in play order. Each row is a
-/// cover, the title and the album. The playing row sits above up next's
-/// IMReorderableRowList, outside it, so it never drags or swipes; up next
-/// reorders by press and hold and drag, and a swipe removes a row. With
-/// nothing up next, the playing row stands alone. Edits don't toast: the
-/// list shows the change.
+/// The Queue sheet's content, under the sheet's own "Queue" title: one
+/// frosted card that scrolls with the sheet, the playing song first, then up
+/// next in play order, each row on its album's colour (`imArtRow`). Each row
+/// is a cover, the title and the album. The playing row sits above up
+/// next's IMReorderableRowList, outside it, so it never drags or swipes; up
+/// next is the list's page form (scrolling off), so its rows sit on the art
+/// too: a row's grip drags it, and a swipe removes it. With nothing up next,
+/// the playing row stands alone. Edits don't toast: the list shows the
+/// change.
 struct MusicQueueSheet: View {
     @Bindable var model: MusicModel
-    /// The up-next rows' height, which caps the list.
-    @State private var upNextHeight: CGFloat?
 
     var body: some View {
-        let upNext = model.upNext
-
-        VStack(spacing: 0) {
-            if let track = model.currentTrack {
-                nowPlayingRow(track)
+        ScrollView {
+            VStack(spacing: 0) {
+                if let track = model.currentTrack {
+                    nowPlayingRow(track)
+                        .imArtRow { art(track) }
+                }
+                IMReorderableRowList($model.upNext, actions: { entry in
+                    [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {
+                        model.removeFromQueue(entry.id)
+                    }]
+                }) { entry in
+                    upNextRow(entry)
+                        .imArtRow { art(entry.track) }
+                }
+                // Content in the sheet's scroll view, so the rows reach
+                // the art behind them.
+                .scrollDisabled(true)
             }
-            IMReorderableRowList($model.upNext, actions: { entry in
-                [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {
-                    model.removeFromQueue(entry.id)
-                }]
-            }) { entry in
-                upNextRow(entry)
-            }
-            // As tall as its rows, up to the sheet's room, so the card hugs a
-            // short queue instead of stretching empty to the sheet's bottom.
-            // The list reports no height before its rows lay out, and capping
-            // it there would keep them from ever laying out, so a zero reading
-            // is skipped; an empty queue takes no room.
-            .onScrollGeometryChange(for: CGFloat.self) { $0.contentSize.height } action: { _, height in
-                if height > 0 { upNextHeight = height }
-            }
-            .frame(maxHeight: upNext.isEmpty ? 0 : upNextHeight)
+            .lineLimit(1)
+            .imCard(padding: EdgeInsets(), fill: .frosted)
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .padding(.bottom, IMTheme.Spacing.lg)
+            .imArtRows()
         }
-        .lineLimit(1)
-        .imCard()
-        .padding(.horizontal, IMTheme.Spacing.lg)
-        .padding(.bottom, IMTheme.Spacing.lg)
+    }
+
+    /// A row's colour: its album's cover, nothing until it's ready.
+    private func art(_ track: MusicTrack) -> some View {
+        MusicCoverImage(cover: model.cover(track.albumID), url: track.coverURL, cornerRadius: 0) {
+            Color.clear
+        }
     }
 
     // MARK: - Rows
