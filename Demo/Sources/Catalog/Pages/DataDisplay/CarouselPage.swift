@@ -28,19 +28,19 @@ private struct Story: Identifiable {
     let photo: String
 }
 
-/// Snowy mountains and forests by day; New York and its jazz clubs, in
-/// cool blues, by night.
+/// Lakes, forests, valleys and sunflowers by day; peaks and vineyards at
+/// dusk and New York's jazz clubs by night.
 /// The two sets share ids, so the carousel keeps its page across a switch.
 private let dayStories = [
-    Story(id: 1, title: "Above the Treeline", kicker: "Photo essay", photo: "Cheops Mountain seen the Sir Donald Trail.jpg"),
+    Story(id: 1, title: "Still Water at Braies", kicker: "Photo essay", photo: "Lago di Braies South Tyrol 9.jpg"),
     Story(id: 2, title: "Evening in the Forest", kicker: "Field notes", photo: "Evening sunlight through the trees, Epping Forest - geograph.org.uk - 7865603.jpg"),
-    Story(id: 3, title: "Snow Over the Valley", kicker: "Travel", photo: "Snowy Landscape - Ftan, Scuol.jpg"),
-    Story(id: 4, title: "First Snow", kicker: "Field notes", photo: "Sunlight in the snowy forest 1.jpg"),
+    Story(id: 3, title: "Down the Val Venezia", kicker: "Travel", photo: "Bergtocht van parkeerplaats bij centrale Malga Mare naar Lago Lungo. Uitzicht over Val Venezia vanaf Posto di Avvistamento Pian Venezia 04.jpg"),
+    Story(id: 4, title: "Sunflower Season", kicker: "Field notes", photo: "Dülmen, Weddern, Sonnenblumen -- 2026 -- 1996.jpg"),
 ]
 
 private let nightStories = [
-    Story(id: 1, title: "Midtown After Dark", kicker: "Photo essay", photo: "New-York-City-night-skyline-September-2014.jpg"),
-    Story(id: 2, title: "Across the Hudson", kicker: "City walks", photo: "Manhattan from Weehawken, NJ.jpg"),
+    Story(id: 1, title: "Peaks at Dusk", kicker: "Photo essay", photo: "Mount Everest Peak Rising High Above Dusk Clouds.jpg"),
+    Story(id: 2, title: "Vineyards After Sunset", kicker: "Travel", photo: "Neckarsulm - Scheuerberg - Blick vom SW-Hang kurz nach Sonnenuntergang.jpg"),
     Story(id: 3, title: "Late Set at the Blue Note", kicker: "Live music", photo: "Vladimir Cetkar prforming at Blue Note Jazz Club, NYC.jpg"),
     Story(id: 4, title: "Coltrane at the Blue Note", kicker: "Live music", photo: "Ravi Coltrane at the Blue Note, March 7, 2023-L1002389.jpg"),
 ]

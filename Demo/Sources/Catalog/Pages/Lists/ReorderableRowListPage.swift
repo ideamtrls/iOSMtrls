@@ -41,7 +41,7 @@ private extension [Track] {
     static let upNext: [Track] = [
         .init(id: 1, title: "Reasoning about reasoning", show: "Latent Notes", art: .peaks),
         .init(id: 2, title: "Cache-warm policies", show: "Distributed Diaries", art: .forest),
-        .init(id: 3, title: "What \"agentic\" really means", show: "Latent Notes", art: .winter),
+        .init(id: 3, title: "What \"agentic\" really means", show: "Latent Notes", art: .garden),
         .init(id: 4, title: "Shipping on a Friday", show: "Distributed Diaries", art: .valley),
     ]
 }

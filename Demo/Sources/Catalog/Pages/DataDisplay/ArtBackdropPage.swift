@@ -68,14 +68,14 @@ private struct CoverBackdrop: View {
     }
 }
 
-/// The Preview: an art-text title over a mostly white picture and over a
-/// mostly black one. The wash keeps both light in light mode and dark in
+/// The Preview: an art-text title over a bright picture and over a deep
+/// one. The wash keeps both light in light mode and dark in
 /// dark mode, and the text follows.
 private struct PreviewArt: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.md) {
-            sample("Snow", detail: "Ftan, Scuol", url: commonsPhoto("Snowy Landscape - Ftan, Scuol.jpg"))
-            sample("Night", detail: "New York City", url: commonsPhoto("New-York-City-night-skyline-September-2014.jpg"))
+            sample("Pastel", detail: "Burano", url: commonsPhoto("Houses of Burano painted with complementary colours.jpg"))
+            sample("Blue Hour", detail: "Islamabad", url: commonsPhoto("Blue Hour at Pakistan Monument.jpg"))
         }
     }
 
