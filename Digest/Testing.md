@@ -1,6 +1,6 @@
 ---
 scope: The XCTest unit suite and the Demo UI tests — running tests, what each test file covers, the shared pins and fixtures, layout probes, and the hostless window and accessibility techniques.
-globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightFadeTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
+globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
 keywords: [tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, PanelSwipeBackTests, ReorderPageDragTests, real touches, hostless, swift-snapshot-testing, off-screen window, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, WindowKeepingHost, GeometryRecorder, LayoutProbe, SampleItem, xcodebuild test]
 updated: 2026-11-14
 ---
@@ -29,7 +29,7 @@ throughout; every test class is `@MainActor` except the pure-math ones
 **Boot the simulator and connect an accessibility client first.** On a freshly
 booted simulator (the state `xcodebuild` boots one in) SwiftUI builds no
 accessibility nodes for the hostless hosting views, so every test that reads
-elements (`AccessibilityTests`, `CardStackMotionTests`, `SpotlightFadeTests`) finds
+elements (`AccessibilityTests`, `CardStackMotionTests`, `OverlayExitTests`) finds
 none and fails, on any commit. Once a client has connected they pass:
 `xcrun simctl boot <sim> && axe describe-ui --udid <sim>` before `xcodebuild test`.
 
@@ -118,11 +118,12 @@ Their exact expectations live in each component's digest file:
 - `SheetTests` — `.imSheet` `title:` call shapes in both forms, and `.imDiscardGuard(_:)`
   resolving inside either form's content and outside a sheet.
 - `SpotlightTests` — `.imPickerSpotlight` reports `IMOverlayActivePreferenceKey` from its control while presented, and not while closed, read as the hub reads it; one `.imSpotlight` whose `actions` builds a tile row only for held items lays a picker item's card out where the tile-less overload does, and a held item's card above its tiles (layout probes on a 402 × 874 screen).
-- `SpotlightFadeTests` — `.imSpotlight`'s fade-out over a picker card whose checked
-  row moves with the pick, in a kept window with run-loop pumping: the card leaves
-  VoiceOver as the fade starts and the tree once it ends, and a reopened card shows
-  the new pick. The thread the fade lays the card out on isn't covered: SwiftUI's
-  async render thread runs only in an app (`Overlays.md`).
+- `OverlayExitTests` — `.imSpotlight`, `.imActionsOverlay`, `.imSheet(isPresented:)`
+  and `.imSheet(item:)` each leaving over picker rows whose checked row moves with the
+  pick, in a kept window with run-loop pumping: as the overlay closes the surface
+  leaves VoiceOver while its rows stay drawn, once the exit ends they leave the tree,
+  and a reopened overlay shows the new pick. The thread the exit lays the surface out
+  on isn't covered: SwiftUI's async render thread runs only in an app (`Overlays.md`).
 - `SnapshotHarnessTests` — the shared pins themselves: the process time zone, fixture
   dates in past months, an offline `URLSession.shared`.
 - `SurfaceFillTests` — `IMTheme.Frosted.blurRadius` 24, `IMTheme.ActionGrid.tileHeight`
@@ -196,7 +197,7 @@ swift-snapshot-testing's own off-screen window,
 and reads what that leaves behind (`AccessibilityTests`, `PanelChromeTests`,
 `ReorderableCardListTests`, `RowPaddingTests`, `ScrollEdgeTests`). swift-snapshot-testing takes the
 view out of the window after rendering. A test that needs it to stay (`FocusTests`,
-`CardStackMotionTests`, `SpotlightFadeTests`, `LazyArtRowsTests`) uses a private `WindowKeepingHost`, a `UIHostingController`
+`CardStackMotionTests`, `OverlayExitTests`, `LazyArtRowsTests`) uses a private `WindowKeepingHost`, a `UIHostingController`
 subclass that remembers the window from `viewDidAppear` and goes back in as its root.
 
 ## Reading accessibility while hostless

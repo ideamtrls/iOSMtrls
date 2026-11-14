@@ -44,11 +44,14 @@ extension View {
     /// drag frame re-runs only this modifier — never the presenter or the
     /// caller's content. Apply it to the presented surface (inside the
     /// `if`), so the offset is discarded with the surface and every fresh
-    /// presentation starts at rest.
+    /// presentation starts at rest. A surface that stays in the tree while it
+    /// leaves (`IMPresence`) passes `isPresented`, so one presented again
+    /// before it has left springs home from where a dismissing drag let go.
     func imDragDismiss(
         direction: IMDragDismissDirection,
         threshold: CGFloat,
         springsBack: Bool = false,
+        isPresented: Bool = true,
         onDismiss: @escaping () -> Void
     ) -> some View {
         modifier(
@@ -56,6 +59,7 @@ extension View {
                 direction: direction,
                 threshold: threshold,
                 springsBack: springsBack,
+                isPresented: isPresented,
                 onDismiss: onDismiss
             )
         )
@@ -75,9 +79,13 @@ private struct IMDragDismissModifier: ViewModifier {
     /// before it discards changes), so it settles at rest rather than
     /// staying where the finger let go.
     let springsBack: Bool
+    /// Whether the surface is presented. One that leaves in the tree keeps
+    /// its offset as it goes; presented again before it has left, it springs
+    /// home.
+    let isPresented: Bool
     /// Called once when the drag crosses `threshold`. A committed dismissal
     /// leaves the offset where the finger released it — so only the
-    /// surface's removal transition plays, from the dragged position — unless
+    /// surface's exit plays, from the dragged position — unless
     /// `springsBack` is set. A rejected drag springs the offset home
     /// (softened to a gentle ease under Reduce Motion).
     let onDismiss: () -> Void
@@ -115,12 +123,12 @@ private struct IMDragDismissModifier: ViewModifier {
                         case .down: value.translation.height > threshold
                         }
                         if crossed {
-                            // Committed dismissal: hand off entirely to the removal
-                            // transition. The offset is NOT reset — `onDismiss`
-                            // removes this subtree, so the removal starts from the
-                            // dragged position and the state goes with it. Any
-                            // reset here would be a snap-back fighting the removal
-                            // transition (two curves, opposite directions).
+                            // Committed dismissal: hand off entirely to the
+                            // surface's way out. The offset is NOT reset — the
+                            // surface leaves from the dragged position and the
+                            // state goes with it. Any reset here would be a
+                            // snap-back fighting the exit (two curves, opposite
+                            // directions).
                             onDismiss()
                             // Unless the caller may keep the surface up: then it
                             // settles home exactly as a rejected drag does.
@@ -130,6 +138,9 @@ private struct IMDragDismissModifier: ViewModifier {
                         }
                     }
             )
+            .onChange(of: isPresented) { _, isPresented in
+                if isPresented, dragOffset != 0 { springHome() }
+            }
     }
 
     /// Springs the surface back to rest on `snapSpring`, softened to the

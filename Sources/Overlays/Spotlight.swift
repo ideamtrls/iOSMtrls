@@ -193,12 +193,10 @@ let spotlightModeWash = IMModalModeWash(light: 0.6, dark: 0.66)
 /// `IMSpotlightLayout`, fading in and out as one on `overlayFade`.
 ///
 /// The card fades out **in the tree**, not as a removed view under a
-/// transition. A pick usually changes what the card shows (a checked row
-/// moves), and SwiftUI lays a removed view out again on its async render
-/// thread while the fade runs, which calls the content's main-actor closures
-/// (a `ForEach`'s rows) off the main thread and traps under Swift 6. A card
-/// still in the tree is laid out on the main thread like any view, so any
-/// content is safe; it leaves the tree once the fade has finished.
+/// transition (`IMPresence`): a pick usually changes what the card shows (a
+/// checked row moves), and the card fades with that change in it, laid out on
+/// the main thread like any view, so any content is safe. It leaves the tree
+/// once the fade has finished.
 private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>: ViewModifier {
     @Binding var item: Item?
     let title: (Item) -> String?
@@ -207,11 +205,9 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
 
     /// The item the card last drew, which outlives `item` while the card
     /// fades out, so it fades with its content intact.
-    @State private var drawn = IMSpotlightDrawnItem<Item>()
-    /// Whether the card is faded in; the fade animates on it.
-    @State private var isLit = false
-    /// Whether a fade-out is running, so its end can take the card out.
-    @State private var isFadingOut = false
+    @State private var drawn = IMDrawnItem<Item>()
+    /// Whether the card is in the tree and faded in.
+    @State private var presence = IMPresence()
 
     @Environment(\.imTokens) private var tokens
 
@@ -227,7 +223,7 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
             // Up the tree, ORed in, like every overlay's report.
             .transformPreference(IMOverlayActivePreferenceKey.self) { $0 = $0 || item != nil }
             .overlay {
-                if let shown = item ?? drawn.item {
+                if item != nil || presence.isInTree, let shown = item ?? drawn.item {
                     let _ = drawn.note(shown)
                     IMModalBackdrop(modeWash: spotlightModeWash, dismiss: .dismiss(onDismiss: { self.item = nil })) {
                         IMSpotlightLayout(title: title(shown)) {
@@ -236,43 +232,17 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
                             actions(shown)
                         }
                     }
-                    .opacity(isLit ? 1 : 0)
-                    // Fading out, it takes no touches and leaves VoiceOver.
-                    .allowsHitTesting(item != nil)
-                    .accessibilityHidden(item == nil)
-                    // In and out by its own opacity, never as a removed view.
-                    .transition(.identity)
+                    .opacity(presence.isShown ? 1 : 0)
+                    .imLeaving(item == nil)
                 }
             }
             .onChange(of: item != nil, initial: true) { _, isPresented in
                 // A gentle ease already, so it reads the same under Reduce
                 // Motion.
-                if isPresented {
-                    isFadingOut = false
-                    withAnimation(tokens.motion.overlayFade) { isLit = true }
-                } else if isLit {
-                    isFadingOut = true
-                    withAnimation(tokens.motion.overlayFade) {
-                        isLit = false
-                    } completion: {
-                        // Unless it came back while fading.
-                        guard isFadingOut, item == nil else { return }
-                        drawn.item = nil
-                        isFadingOut = false
-                    }
+                presence.update(isPresented: isPresented, animation: tokens.motion.overlayFade) { [drawn] in
+                    drawn.item = nil
                 }
             }
-    }
-}
-
-/// The item the spotlight's card last drew. A reference, so the presenter
-/// can note it while it draws without invalidating itself.
-@MainActor
-private final class IMSpotlightDrawnItem<Item> {
-    var item: Item?
-
-    func note(_ item: Item) {
-        self.item = item
     }
 }
 
