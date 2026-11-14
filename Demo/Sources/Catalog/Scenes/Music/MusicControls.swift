@@ -16,6 +16,10 @@ import iOSMtrls
 struct MusicControlsCard: View {
     let model: MusicModel
 
+    /// Where the scrubber's thumb is while a finger drags it; `nil` when no
+    /// drag is under way.
+    @State private var scrubPosition: Double?
+
     /// The track the placeholder card is drawn from.
     private static let placeholderTrack = MusicTrack(
         id: "placeholder",
@@ -78,19 +82,40 @@ struct MusicControlsCard: View {
     /// Elapsed and remaining time flank the track; VoiceOver reads it as one
     /// adjustable element, "Track position, 1:02 of 3:43". The readouts set
     /// like the slider's `.text` decorations, in the frosted secondary text
-    /// colour, which holds its contrast on the glass.
+    /// colour, which holds its contrast on the glass. While a finger drags
+    /// the thumb, the thumb and readouts follow it and playback carries on;
+    /// the release seeks once, to where it let go. A change with no drag
+    /// (VoiceOver's adjust) seeks at once.
     private func scrubber(_ track: MusicTrack) -> some View {
         let duration = track.durationSeconds
-        let elapsed = musicTimeLabel(seconds: model.currentTime)
+        let position = scrubPosition ?? model.currentTime
+        let elapsed = musicTimeLabel(seconds: position)
         return IMSlider(
-            value: Binding(get: { model.currentTime }, set: model.seek),
+            value: Binding(
+                get: { scrubPosition ?? model.currentTime },
+                set: { time in
+                    if scrubPosition == nil { model.seek(to: time) } else { scrubPosition = time }
+                }
+            ),
             in: 0...max(duration, 1),
             accessibilityValue: "\(elapsed) of \(musicTimeLabel(seconds: duration))",
-            accessibilityLabel: "Track position"
+            accessibilityLabel: "Track position",
+            onEditingChanged: scrub
         ) {
             readout(elapsed)
         } trailing: {
-            readout("−" + musicTimeLabel(seconds: max(0, duration - model.currentTime)))
+            readout("−" + musicTimeLabel(seconds: max(0, duration - position)))
+        }
+    }
+
+    /// A drag starts holding the thumb where playback is; its end seeks
+    /// there once.
+    private func scrub(_ isDragging: Bool) {
+        if isDragging {
+            scrubPosition = model.currentTime
+        } else if let target = scrubPosition {
+            scrubPosition = nil
+            model.seek(to: target)
         }
     }
 

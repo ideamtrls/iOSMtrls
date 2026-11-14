@@ -124,6 +124,22 @@ final class TrailingClosureSlotTests: XCTestCase {
         XCTAssertTrue(type(of: slider) == IMSlider<EmptyView, Image>.self)
     }
 
+    func testSliderLoneClosureAfterEditingCallbackIsTrailing() {
+        let slider = IMSlider(value: .constant(0.5), in: 0...1, onEditingChanged: { _ in }) {
+            Image(systemName: "speaker.wave.3")
+        }
+        XCTAssertTrue(type(of: slider) == IMSlider<EmptyView, Image>.self)
+    }
+
+    func testSliderLeadingAndTrailingClosuresFillBothSlots() {
+        let slider = IMSlider(value: .constant(0.5), in: 0...1) {
+            Image(systemName: "speaker")
+        } trailing: {
+            Image(systemName: "speaker.wave.3")
+        }
+        XCTAssertTrue(type(of: slider) == IMSlider<Image, Image>.self)
+    }
+
     // MARK: IMReorderableRowList
 
     func testReorderableRowListLoneClosureIsContent() {
