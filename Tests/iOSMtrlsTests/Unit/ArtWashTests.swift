@@ -100,6 +100,42 @@ final class ArtWashTests: XCTestCase {
         }
     }
 
+    /// A lazy stack lays out only the rows near the screen, so only they
+    /// report. Their bands draw exactly as they do with every row laid out —
+    /// a band doesn't change as the rows around it come and go — and the
+    /// first and last run on past them with no line.
+    func testArtRowsDrawTheRowsLaidOutAsTheWholeStackDoes() throws {
+        let tints: [Color] = [.black, .white, Color(red: 0.1, green: 0.2, blue: 0.7), Color(red: 0.95, green: 0.85, blue: 0.2)]
+        let laidOut = 10...19
+        func rows(reporting reports: @escaping (Int) -> Bool) -> some View {
+            VStack(spacing: 0) {
+                ForEach(0..<30, id: \.self) { index in
+                    let row = Color.clear.frame(width: 200, height: 64)
+                    if reports(index) {
+                        row.imArtRow {
+                            LinearGradient(colors: [tints[index % 4], tints[(index + 1) % 4]], startPoint: .top, endPoint: .bottom)
+                        }
+                    } else {
+                        row
+                    }
+                }
+            }
+            .imArtRows()
+        }
+        for scheme in [ColorScheme.light, .dark] {
+            let whole = try column(of: rows { _ in true }, scheme)
+            let lazy = try column(of: rows { laidOut.contains($0) }, scheme)
+            // Clear of the blends into the rows that aren't laid out.
+            let inside = (laidOut.lowerBound * 64 + 120)..<((laidOut.upperBound + 1) * 64 - 120)
+            let drift = inside.map { y in zip(whole[y], lazy[y]).map { abs($0 - $1) }.max() ?? 0 }.max() ?? 0
+            XCTAssertLessThanOrEqual(drift, 2, "\(scheme): a band changed with the rows around it")
+            let steepest = zip(lazy, lazy.dropFirst())
+                .map { pair in zip(pair.0, pair.1).map { abs($0 - $1) }.max() ?? 0 }
+                .max() ?? 0
+            XCTAssertLessThanOrEqual(steepest, 3, "\(scheme): a hard edge past the rows laid out")
+        }
+    }
+
     /// The light wash below its secondary threshold no longer vouches for
     /// secondary text; the dark wash likewise.
     func testWashesBelowTheThresholdsDropTheSecondary() {

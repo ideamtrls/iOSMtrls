@@ -34,8 +34,9 @@ private let artSecondaryDarkWash: Double = 0.65
 /// blend reads as more of the same blur.
 private let artRowBlend: CGFloat = 120
 
-/// How far the first and last rows' colors run past the content: room for
-/// overscroll and for content shorter than the screen.
+/// How far the art rows' layer runs past the content: room for the first
+/// and last rows' colors to run on past them, into overscroll and below
+/// content shorter than the screen.
 private let artRowBleed: CGFloat = 1000
 
 /// Picture dissolve — the paused backdrop's timing, so a screen's color
@@ -352,17 +353,33 @@ private struct IMArtPictureContent: View {
 
 // MARK: - Art rows
 
-/// One row's picture and where the row sits.
-private struct IMArtRowEntry {
+/// One row's picture and where the row sits, under the row's own identity:
+/// its band keeps its picture while the rows around it come and go.
+struct IMArtRowEntry {
+    let id: UUID
     let bounds: Anchor<CGRect>
     let substrate: AnyView
 }
 
-private struct IMArtRowsKey: PreferenceKey {
+struct IMArtRowsKey: PreferenceKey {
     static var defaultValue: [IMArtRowEntry] { [] }
 
     static func reduce(value: inout [IMArtRowEntry], nextValue: () -> [IMArtRowEntry]) {
         value += nextValue()
+    }
+}
+
+/// `imArtRow`: the row reports its picture and bounds, under an identity of
+/// its own.
+private struct IMArtRowModifier: ViewModifier {
+    let substrate: AnyView
+
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content.anchorPreference(key: IMArtRowsKey.self, value: .bounds) { [id, substrate] in
+            [IMArtRowEntry(id: id, bounds: $0, substrate: substrate)]
+        }
     }
 }
 
@@ -372,13 +389,10 @@ extension View {
     /// blending into its neighbors' colors with no line between them. Pass a
     /// picture that fills the frame it's given and draws nothing until it's
     /// ready (the page color shows there), or use `imArtRow(url:)`. Rows
-    /// report in page order; a row outside an `imArtRows()` draws nothing
-    /// extra.
+    /// report in page order, from an eager stack or a lazy one; a row
+    /// outside an `imArtRows()` draws nothing extra.
     public func imArtRow<Substrate: View>(@ViewBuilder substrate: () -> Substrate) -> some View {
-        let substrate = AnyView(substrate())
-        return anchorPreference(key: IMArtRowsKey.self, value: .bounds) {
-            [IMArtRowEntry(bounds: $0, substrate: substrate)]
-        }
+        modifier(IMArtRowModifier(substrate: AnyView(substrate())))
     }
 
     /// Gives this row the picture at `url`, loaded through the library's
@@ -398,16 +412,21 @@ extension View {
     /// picks colors that read there. With no rows — still loading, or empty —
     /// it is the page color.
     ///
+    /// The rows can sit in a `LazyVStack`, so a feed of any length lays out
+    /// only the rows near the screen: the layer draws the bands of the rows
+    /// laid out, each as it would with every row laid out. Past the first
+    /// and last of them the color runs on, then fades into the page color.
+    ///
     /// The washes and `tone` work as on `imArtBackdrop`: below the defaults
     /// the art no longer guarantees its text, and frosted glass over art you
     /// wash less is yours to check.
     ///
     /// ```swift
     /// ScrollView {
-    ///     VStack {
-    ///         ForEach(artists) { artist in
-    ///             ArtistRow(artist)
-    ///                 .imArtRow(url: artist.imageURL)
+    ///     LazyVStack {
+    ///         ForEach(episodes) { episode in
+    ///             EpisodeRow(episode)
+    ///                 .imArtRow(url: episode.artURL)
     ///         }
     ///     }
     ///     .padding(.horizontal, IMTheme.Spacing.lg)
@@ -433,7 +452,7 @@ private struct IMArtRowsModifier: ViewModifier {
             .backgroundPreferenceValue(IMArtRowsKey.self) { rows in
                 GeometryReader { proxy in
                     IMArtRowsLayer(
-                        rows: rows.map { (substrate: $0.substrate, frame: proxy[$0.bounds]) },
+                        rows: rows.map { .init(id: $0.id, substrate: $0.substrate, frame: proxy[$0.bounds]) },
                         size: proxy.size,
                         wash: wash
                     )
@@ -444,24 +463,54 @@ private struct IMArtRowsModifier: ViewModifier {
     }
 }
 
-/// Each row's picture is blurred on its own, which keeps every blurred layer
-/// small however long the page gets. A band fades in where the row above's
-/// fades out, and the bands add (`plusLighter`), so their weights sum to one
-/// down the page: two pictures cross-fade with no dip, and a band with no
-/// picture yet fades its neighbors into the page color instead of cutting
-/// them off. One wash lands over the blended bands, so it holds wherever two
-/// colors meet. The layer runs `artRowBleed` past the content at both ends,
-/// on the page color.
+/// Each row's picture is blurred on its own, over the row and out to where
+/// it meets its neighbors, which keeps every blurred layer small however
+/// long the page gets. A band fades in where the row above's fades out, and
+/// the bands add (`plusLighter`), so their weights sum to one down the page:
+/// two pictures cross-fade with no dip, and a band with no picture yet fades
+/// its neighbors into the page color instead of cutting them off. One wash
+/// lands over the blended bands, so it holds wherever two colors meet.
+///
+/// Past the first and last rows laid out (the page's ends, or the edges of
+/// what a lazy stack has laid out) run copies of them, each flipped against
+/// the next, for at least `2 × artRowBlend`, and then a blank band: the
+/// color runs on past the rows and then fades into the page color, and a
+/// row's band is the same whether its neighbor is laid out or not. The layer
+/// runs `artRowBleed` past the content at both ends, on the page color.
 private struct IMArtRowsLayer: View {
-    let rows: [(substrate: AnyView, frame: CGRect)]
+    struct Row {
+        let id: UUID
+        let substrate: AnyView
+        let frame: CGRect
+    }
+
+    let rows: [Row]
     let size: CGSize
     let wash: IMArtWash
 
+    /// A row, a copy of the first or last row past it (numbered outward,
+    /// negative above), or the blank band past those.
+    private enum BandID: Hashable {
+        case row(UUID)
+        case copy(UUID, Int)
+        case blank(above: Bool)
+    }
+
+    private struct Band {
+        let id: BandID
+        let substrate: AnyView?
+        let flipped: Bool
+        let frame: CGRect
+    }
+
     var body: some View {
+        let bands = bands
         ZStack(alignment: .topLeading) {
-            ForEach(rows.indices, id: \.self) { index in
-                band(index)
-                    .blendMode(.plusLighter)
+            ForEach(Array(bands.enumerated()), id: \.element.id) { band in
+                if let substrate = band.element.substrate {
+                    self.band(band.offset, of: bands, substrate: substrate)
+                        .blendMode(.plusLighter)
+                }
             }
         }
         .compositingGroup()
@@ -471,28 +520,46 @@ private struct IMArtRowsLayer: View {
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 
-    /// Row `index`'s band, in layer coordinates (the content's top is at
-    /// `artRowBleed`). Its weight is `rise(index) - rise(index + 1)`: it
-    /// rises across the midpoint above it and falls across the one below,
-    /// each over `2 × artRowBlend`, so the bands' weights sum to one. The
-    /// first band never rises and the last never falls (they run
-    /// `artRowBleed` past the content).
-    private func band(_ index: Int) -> some View {
-        let isFirst = index == rows.startIndex
-        let isLast = index == rows.index(before: rows.endIndex)
-        let top = isFirst ? -artRowBleed : midpoint(above: index) - artRowBlend
-        let bottom = isLast ? size.height + artRowBleed : midpoint(above: index + 1) + artRowBlend
-        let height = max(bottom - top, 1)
-
-        func rise(_ row: Int, at y: CGFloat) -> CGFloat {
-            if row == rows.startIndex { return 1 }
-            if row == rows.endIndex { return 0 }
-            return min(max((y - midpoint(above: row) + artRowBlend) / (2 * artRowBlend), 0), 1)
+    /// The rows, with the copies and blank bands past each end. A copy has
+    /// its row's size and spacing, so its picture is the row's own, at the
+    /// same size.
+    private var bands: [Band] {
+        guard let first = rows.first, let last = rows.last else { return [] }
+        func gap(_ upper: Row, _ lower: Row) -> CGFloat { max(lower.frame.minY - upper.frame.maxY, 0) }
+        func past(_ row: Row, gap: CGFloat, above: Bool) -> [Band] {
+            let pitch = max(row.frame.height + gap, 1)
+            let count = min(max(Int((2 * artRowBlend / pitch).rounded(.up)), 1), 6)
+            return (1...(count + 1)).map { step in
+                let frame = row.frame.offsetBy(dx: 0, dy: (above ? -1 : 1) * CGFloat(step) * pitch)
+                guard step <= count else { return Band(id: .blank(above: above), substrate: nil, flipped: false, frame: frame) }
+                return Band(id: .copy(row.id, above ? -step : step), substrate: row.substrate, flipped: !step.isMultiple(of: 2), frame: frame)
+            }
         }
-        var kinks = [top, bottom]
-        if !isFirst { kinks += [midpoint(above: index) - artRowBlend, midpoint(above: index) + artRowBlend] }
-        if !isLast { kinks += [midpoint(above: index + 1) - artRowBlend, midpoint(above: index + 1) + artRowBlend] }
-        let stops = kinks
+        let above = past(first, gap: rows.count > 1 ? gap(first, rows[1]) : 0, above: true)
+        let below = past(last, gap: rows.count > 1 ? gap(rows[rows.count - 2], last) : 0, above: false)
+        return above.reversed()
+            + rows.map { Band(id: .row($0.id), substrate: $0.substrate, flipped: false, frame: $0.frame) }
+            + below
+    }
+
+    /// Band `index`'s picture, in layer coordinates (the content's top is at
+    /// `artRowBleed`), from halfway to the band above less `artRowBlend` to
+    /// halfway to the band below plus `artRowBlend`. Its weight is
+    /// `rise(index) - rise(index + 1)`: it rises across the midpoint above it
+    /// and falls across the one below, each over `2 × artRowBlend`, so the
+    /// bands' weights sum to one. Bands with a picture are never the first
+    /// or last: those are blank.
+    private func band(_ index: Int, of bands: [Band], substrate: AnyView) -> some View {
+        func midpoint(above band: Int) -> CGFloat {
+            (bands[band - 1].frame.maxY + bands[band].frame.minY) / 2
+        }
+        func rise(_ band: Int, at y: CGFloat) -> CGFloat {
+            min(max((y - midpoint(above: band) + artRowBlend) / (2 * artRowBlend), 0), 1)
+        }
+        let top = midpoint(above: index) - artRowBlend
+        let bottom = midpoint(above: index + 1) + artRowBlend
+        let height = max(bottom - top, 1)
+        let stops = [top, midpoint(above: index) + artRowBlend, midpoint(above: index + 1) - artRowBlend, bottom]
             .map { min(max($0, top), bottom) }
             .sorted()
             .map { y in
@@ -502,17 +569,13 @@ private struct IMArtRowsLayer: View {
                 )
             }
 
-        return IMArtBlur(blur: artBlurRadius) { rows[index].substrate }
+        return IMArtBlur(blur: artBlurRadius) { substrate }
             .frame(width: size.width, height: height)
+            .scaleEffect(x: 1, y: bands[index].flipped ? -1 : 1)
             .mask {
                 LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
             }
             .offset(y: top + artRowBleed)
-    }
-
-    /// Halfway between row `index` and the row above it.
-    private func midpoint(above index: Int) -> CGFloat {
-        (rows[index - 1].frame.maxY + rows[index].frame.minY) / 2
     }
 }
 

@@ -12,6 +12,7 @@ enum DataDisplayPages {
         ArtThumbnailPage.entry,
         ArtCardPage.entry,
         ArtBackdropPage.entry,
+        ArtRowsPage.entry,
         TimelinePage.entry,
         CardStackPage.entry,
         CarouselPage.entry,
