@@ -723,6 +723,18 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(elements.first?.label, "Guests")
     }
 
+    // MARK: - Icon button
+
+    /// The text form is one button VoiceOver names by `accessibilityLabel`,
+    /// not by the text it shows.
+    func testTextIconButtonSpeaksItsNameNotItsText() {
+        let elements = accessibilityElements(of:
+            IMIconButton(label: "1.25×", accessibilityLabel: "Playback speed, 1.25 times") {}
+        )
+        XCTAssertEqual(elements.map(\.label), ["Playback speed, 1.25 times"])
+        XCTAssertEqual(elements.first?.traits.contains(.button), true)
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(
