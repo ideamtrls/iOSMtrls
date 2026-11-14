@@ -41,7 +41,7 @@ Their exact expectations live in each component's digest file:
   element, severity, tap action), the three bridged fields' names, `IMTextEditor`'s
   placeholder, `IMCalendar` days (selected, event count, today, the "Preview"
   action), `.imRow` date-picker pills (readings, full date, locale, time zone,
-  calendar, disabled), `.imStatusBarEdge()`, sheet titles and the discard guard,
+  calendar, disabled), `.imStatusBarEdge()`, sheet titles and the discard guard, a held reorderable swipeable row's action order,
   `.imArtPanelChrome`, `IMChipGroup` selection, `IMCardStack` (top card only, its
   swipe actions), `IMRemoteImage` labels, `IMSlider` and `IMStepper` rows, `IMIconButton`'s text form (named by
   `accessibilityLabel`) and on state (the button-style `Toggle`'s traits and value), and

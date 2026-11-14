@@ -20,7 +20,9 @@ extension View {
     /// Setting `item` non-nil presents; a tap outside, a drag down, or the
     /// VoiceOver escape gesture sets it back to `nil`, and so should each
     /// tile's action. Attach to your scene-root view so the blur covers the
-    /// full screen. Open it from a press and hold with `.imHoldable(onHold:)`.
+    /// full screen. Open it from a press and hold with `.imHoldable(_:)` on
+    /// each item inside the receiver: the hold sets `item`, and VoiceOver
+    /// gets the item's tiles as its custom actions, so the two can't drift.
     ///
     /// The screen behind is blurred and washed toward the mode — white in
     /// light mode, black in dark — so the title reads over anything,
@@ -43,7 +45,8 @@ extension View {
     ///     none: it is the thing you were just touching.
     ///   - content: The item up close.
     ///   - actions: What to do with it: one `IMActionGridRow` of two to four
-    ///     tiles, at the `IMActionGrid` insets.
+    ///     tiles, at the `IMActionGrid` insets. The same tiles are a held
+    ///     item's VoiceOver actions, named by their accessibility labels.
     public func imSpotlight<Item, Content: View, Actions: View>(
         item: Binding<Item?>,
         title: @escaping (Item) -> String? = { _ in nil },
@@ -74,9 +77,85 @@ extension View {
     /// receiver tap-only.
     ///
     /// The hold is a touch gesture: give VoiceOver the same actions on the
-    /// item directly with `.accessibilityActions`.
+    /// item directly with `.accessibilityActions`. To open an item's
+    /// `.imSpotlight`, hold it with `.imHoldable(_:)`, which does that for
+    /// you.
     public func imHoldable(isEnabled: Bool = true, onHold: @escaping () -> Void) -> some View {
         modifier(IMHoldableModifier(isEnabled: isEnabled, onHold: onHold))
+    }
+
+    /// Press and hold that brings `item` into the enclosing
+    /// `.imSpotlight` for its type: the hold sets that spotlight's `item`,
+    /// with the same half-second press, light impact and tap and scroll
+    /// behavior as `.imHoldable(isEnabled:onHold:)`.
+    ///
+    /// VoiceOver can't hold, so the receiver offers the spotlight's tiles
+    /// for `item` as its custom actions, in tile order, each named by the
+    /// tile's accessibility label and running the tile's action. The tiles
+    /// are defined once, in the spotlight's `actions`, so what a hold shows
+    /// and what VoiceOver offers never drift apart. On a row that swipes or
+    /// reorders, the tiles come first, then the moves, then the swipe
+    /// actions. On a container, every element in it offers them.
+    ///
+    /// Outside a spotlight for `Item`, or with `isEnabled: false`, the
+    /// receiver is left tap-only and offers nothing.
+    ///
+    /// - Parameters:
+    ///   - item: The item the receiver shows, as the spotlight takes it.
+    ///   - isEnabled: Whether the hold, and its actions, are on.
+    public func imHoldable<Item>(_ item: Item, isEnabled: Bool = true) -> some View {
+        modifier(IMHeldItemModifier(item: item, isEnabled: isEnabled))
+    }
+}
+
+/// What `.imSpotlight` hands the holds inside it, keyed by its item's type:
+/// how to bring an item up, and the item's tiles.
+struct IMHeldSpotlight<Item> {
+    let present: (Item) -> Void
+    let tiles: (Item) -> AnyView
+}
+
+extension EnvironmentValues {
+    /// The enclosing spotlights, an `IMHeldSpotlight<Item>` for each item
+    /// type, keyed by `ObjectIdentifier(Item.self)`.
+    @Entry var imHeldSpotlights: [ObjectIdentifier: Any] = [:]
+
+    /// Whether the tiles are being read as VoiceOver actions rather than
+    /// drawn: `IMActionGridButton` is then a plain button named by its
+    /// accessibility label, and `IMActionGridRow` is just its tiles.
+    @Entry var imTilesAsActions = false
+}
+
+/// `.imHoldable(_:)`: the hold, opening the enclosing spotlight, and the
+/// item's tiles (after the row's moves and swipes, when it has any) as its
+/// VoiceOver actions.
+private struct IMHeldItemModifier<Item>: ViewModifier {
+    let item: Item
+    let isEnabled: Bool
+
+    @Environment(\.imHeldSpotlights) private var spotlights
+    @Environment(\.imRowActions) private var rowActions
+
+    func body(content: Content) -> some View {
+        let spotlight = isEnabled ? spotlights[ObjectIdentifier(Item.self)] as? IMHeldSpotlight<Item> : nil
+        // The row's moves and swipes are declared here, inside the tiles, so
+        // VoiceOver offers them after the tiles; the row is told it needn't.
+        let row = spotlight == nil ? [] : rowActions
+
+        content
+            .modifier(IMHoldableModifier(isEnabled: spotlight != nil) { spotlight?.present(item) })
+            .imOfferedActions(row)
+            .accessibilityActions {
+                if let spotlight {
+                    // Declared last-first, so VoiceOver offers them in tile
+                    // order.
+                    Group(subviews: spotlight.tiles(item)) { tiles in
+                        ForEach(tiles.reversed()) { $0 }
+                    }
+                    .environment(\.imTilesAsActions, true)
+                }
+            }
+            .transformPreference(IMRowActionsTakenKey.self) { $0 = $0 || !row.isEmpty }
     }
 }
 
@@ -138,6 +217,13 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
 
     func body(content: Content) -> some View {
         content
+            // The holds inside open it and offer its tiles to VoiceOver.
+            .transformEnvironment(\.imHeldSpotlights) { [$item, actions] spotlights in
+                spotlights[ObjectIdentifier(Item.self)] = IMHeldSpotlight<Item>(
+                    present: { $item.wrappedValue = $0 },
+                    tiles: { AnyView(actions($0)) }
+                )
+            }
             // Up the tree, ORed in, like every overlay's report.
             .transformPreference(IMOverlayActivePreferenceKey.self) { $0 = $0 || item != nil }
             .overlay {
@@ -435,7 +521,7 @@ struct SpotlightPreviewContent: View {
             VStack(spacing: 0) {
                 ForEach(["Reasoning about reasoning", "Cache-warm policies", "Long context vs. retrieval"], id: \.self) { name in
                     IMListRow(title: name, subtitle: "Latent Notes")
-                        .imHoldable { held = name }
+                        .imHoldable(name)
                 }
             }
             .imCard(fill: .frosted)

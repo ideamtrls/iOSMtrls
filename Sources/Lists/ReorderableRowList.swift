@@ -24,7 +24,11 @@ import SwiftUI
 /// space the row slides away from, the last against the trailing edge — never
 /// the List's own `.swipeActions`, whose round buttons don't fit the system.
 /// A destructive action that removes its item from `items` animates the row
-/// out with the List. VoiceOver offers each action in its actions rotor.
+/// out with the List.
+///
+/// VoiceOver can't drag or swipe, so each row offers Move Up and Move Down
+/// (each left off at its end of the list), then its swipe actions, as custom
+/// actions; a row held with `.imHoldable(_:)` offers the hold's tiles first.
 ///
 /// Like `ForEach`, `Identifiable` items need no `id:`; pass an `id:` key path
 /// for anything else.
@@ -75,11 +79,19 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
     public var body: some View {
         // In edit mode the system's own handles take the grip's place.
         let isEditing = (externalEditMode?.wrappedValue ?? internalEditMode).isEditing
+        // Each row's place, for its moves; first wins on a duplicate id.
+        let positions = Dictionary(
+            items.indices.map { (items[$0][keyPath: idKeyPath], $0) },
+            uniquingKeysWith: { first, _ in first }
+        )
         List {
             ForEach(items, id: idKeyPath) { item in
                 // The framework's square tray, never the List's round
                 // swipe buttons; no swiping in edit mode.
-                IMSwipeableRow(actions: isEditing ? [] : actions(item)) {
+                IMSwipeableRow(
+                    moves: moves(at: positions[item[keyPath: idKeyPath]]),
+                    actions: isEditing ? [] : actions(item)
+                ) {
                     HStack(spacing: 0) {
                         content(item)
                         if !isEditing {
@@ -106,6 +118,20 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
         // In a card, the solid rows keep to its rounded corners.
         .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius ?? 0, style: .continuous))
         .environment(\.editMode, externalEditMode ?? $internalEditMode)
+    }
+
+    /// VoiceOver's stand-in for the drag: Move Up and Move Down for the row
+    /// at `index`, each left off at its end of the list.
+    private func moves(at index: Int?) -> [IMRowAction] {
+        guard let index else { return [] }
+        var moves: [IMRowAction] = []
+        if index > 0 {
+            moves.append(IMRowAction("Move Up") { items.move(fromOffsets: [index], toOffset: index - 1) })
+        }
+        if index < items.count - 1 {
+            moves.append(IMRowAction("Move Down") { items.move(fromOffsets: [index], toOffset: index + 2) })
+        }
+        return moves
     }
 }
 

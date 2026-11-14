@@ -61,10 +61,10 @@ Secondary content folds into single rows that open in place, so you never leave 
 
 The remote for one specific thing. Holding an item blurs the screen and shows a solid preview card of it with 2 or 3 tiles of things to do with it, low on the screen where the remote's tiles sit.
 
-- **The library owns it:** `.imHoldable(onHold:)` is the hold and its haptic, `.imSpotlight(item:content:actions:)` the presentation (`Overlays.md`). The held item always comes up solid, whatever it was on the screen — a frosted card on a backdrop, a translucent row over art — so the thing in focus is the clearest thing on the screen.
+- **The library owns it:** `.imHoldable(_:)` on the item is the hold and its haptic, `.imSpotlight(item:content:actions:)` at the scene root the presentation and the one definition of each item's tiles (`Overlays.md`). The held item always comes up solid, whatever it was on the screen — a frosted card on a backdrop, a translucent row over art — so the thing in focus is the clearest thing on the screen.
 
 - A tap still does the item's main thing, and a vertical drag that starts on it still scrolls.
-- The hold gives a light haptic. VoiceOver users get the same actions directly on the item.
+- The hold gives a light haptic. VoiceOver users get the same tiles directly on the item, as its custom actions in tile order, with no app code.
 - Nothing underneath changes unless you pick a tile.
 - A visible button opens it only where people wouldn't otherwise find it.
 

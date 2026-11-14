@@ -118,11 +118,18 @@ extension IMTokens {
 /// of the row, so N tiles split the width into N equal columns.
 public struct IMActionGridRow<Content: View>: View {
     @Environment(\.imTokens) private var tokens
+    /// Read as a held item's VoiceOver actions (`.imHoldable(_:)`), not
+    /// drawn: the row is then just its tiles, one action each.
+    @Environment(\.imTilesAsActions) private var isActions
     private let content: Content
 
     public var body: some View {
-        HStack(spacing: tokens.spacing.md) {
+        if isActions {
             content
+        } else {
+            HStack(spacing: tokens.spacing.md) {
+                content
+            }
         }
     }
 }

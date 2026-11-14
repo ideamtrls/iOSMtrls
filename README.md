@@ -143,7 +143,7 @@ scene-root view, not to a sub-component.
 | | `.imDiscardGuard(_:)` | Inside a sheet's content: while there are unsaved changes, a drag, a tap outside, or escape asks "Discard Changes?" before closing. |
 | | `.imAlert(item:)` | Blocking confirmation dialog. |
 | | `.imActionsOverlay(isPresented:)` | Blurred full-screen layer for a menu of actions. |
-| | `.imSpotlight(item:)`, `.imHoldable(onHold:)` | One element up close, always solid, over the blur, with optional title and tiles; opened by a press and hold or a tap. |
+| | `.imSpotlight(item:)`, `.imHoldable(_:)` | One element up close, always solid, over the blur, with optional title and tiles; opened by a press and hold or a tap. |
 | | `.imPickerSpotlight(isPresented:title:)` | A titled card of options over the blur, opened from any control, above everything. |
 | | `IMBackdropBlur`, `.imPausedBackdrop` | Gaussian backdrop blur and the paused-world blur-plus-scrim. |
 | Data Display | `IMAvatar` | Photo or initials in a circle or rounded square. |

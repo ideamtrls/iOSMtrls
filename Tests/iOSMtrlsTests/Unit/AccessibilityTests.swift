@@ -758,6 +758,37 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertNil(plain.first?.value)
     }
 
+    // MARK: - Held row
+
+    /// A held row that reorders and swipes offers one list: the spotlight's
+    /// tiles in tile order, named by their accessibility labels, then Move
+    /// Up and Move Down, then the swipe actions in array order.
+    func testHeldReorderableSwipeableRowOffersTilesThenMovesThenSwipes() throws {
+        let order = ["Play", "Add to Queue", "Move Up", "Move Down", "Archive", "Remove"]
+        let host = hosted(
+            IMReorderableRowList(.constant(["One", "Two", "Three"]), id: \.self, actions: { _ in
+                [
+                    IMSwipeAction("Archive", systemImage: "archivebox") {},
+                    IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {},
+                ]
+            }) { title in
+                Text(title).imHoldable(title)
+            }
+            .frame(height: 300)
+            .imSpotlight(item: .constant(String?.none)) { Text($0) } actions: { _ in
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "play.fill", title: "Play") {},
+                    IMActionGridButton(systemImage: "text.badge.plus", title: "Queue", accessibilityLabel: "Add to Queue") {}
+                )
+            }
+        )
+        let names = { (elements: [Element]) in
+            elements.first { $0.label == "Two" }?.object.accessibilityCustomActions?.map(\.name)
+        }
+        let elements = accessibilityElements(in: host) { names($0) == order }
+        XCTAssertEqual(names(elements), order)
+    }
+
     // MARK: - Support
 
     private static let banner = IMBanner.Item(

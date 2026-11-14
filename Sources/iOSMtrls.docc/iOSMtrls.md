@@ -188,6 +188,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imSpotlight(item:title:content:actions:)``
 - ``SwiftUICore/View/imSpotlight(item:title:content:)``
 - ``SwiftUICore/View/imPickerSpotlight(isPresented:title:content:)``
+- ``SwiftUICore/View/imHoldable(_:isEnabled:)``
 - ``SwiftUICore/View/imHoldable(isEnabled:onHold:)``
 - ``IMBackdropBlur``
 - ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:)``
