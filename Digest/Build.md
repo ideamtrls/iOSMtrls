@@ -2,7 +2,7 @@
 scope: Building and running the iOSMtrls package and Demo app (SwiftPM, XcodeGen, simulators), the motion-policy grep, the DocC catalog, and the README.
 globs: [Package.swift, Demo/project.yml, README.md, Sources/iOSMtrls.docc/FloatingActions.md, Sources/iOSMtrls.docc/GettingStarted.md, Sources/iOSMtrls.docc/Motion.md, Sources/iOSMtrls.docc/Theming.md, Sources/iOSMtrls.docc/iOSMtrls.md]
 keywords: [build, swift build, no such module UIKit, xcodebuild, xcode, xcodegen, project.yml, simulator, ios 26, swift 6.2, strict concurrency, demo, motion-policy, scripts, docc, docbuild, Topics, symbol links, documentation, readme]
-updated: 2026-11-13
+updated: 2026-11-14
 ---
 
 # Build
@@ -13,6 +13,7 @@ How to build, run, and document the SPM package and its Demo catalog app.
 - Package manifest: `Package.swift`. Demo project spec: `Demo/project.yml`, which generates the gitignored `Demo/Demo.xcodeproj/`.
 - Human docs: `README.md`; the DocC catalog `Sources/iOSMtrls.docc/` — `iOSMtrls.md` (landing page and `## Topics` index) and the articles `GettingStarted.md`, `Theming.md`, `FloatingActions.md`, `Motion.md`.
 - The motion primitives the demo may use: `Sources/Foundations/Motion.swift`.
+- Scratch files: screenshots and logs from a build or a check go in `.notes/shots/`, other throwaway files in `.notes/scratch/` (both under the gitignored `.notes/`, cleared when done; see `Notes.md`).
 
 ## The package (Package.swift)
 
