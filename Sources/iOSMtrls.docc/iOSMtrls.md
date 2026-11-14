@@ -112,6 +112,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 - ``IMSegmentedControl``
 - ``IMMenuPicker``
+- ``IMPickerOptions``
 - ``IMChipGroup``
 - ``IMFlowLayout``
 - ``IMCalendar``
@@ -186,6 +187,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imActionsOverlay(isPresented:content:)``
 - ``SwiftUICore/View/imSpotlight(item:title:content:actions:)``
 - ``SwiftUICore/View/imSpotlight(item:title:content:)``
+- ``SwiftUICore/View/imPickerSpotlight(isPresented:title:content:)``
 - ``SwiftUICore/View/imHoldable(isEnabled:onHold:)``
 - ``IMBackdropBlur``
 - ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:)``

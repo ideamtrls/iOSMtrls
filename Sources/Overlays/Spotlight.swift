@@ -7,8 +7,8 @@ import SwiftUI
 // element in focus looks and behaves the same: solid, low on the screen, and
 // gone again on a tap outside, a drag down, or the escape gesture.
 //
-// Presentation surfaces are modifier-only: `.imSpotlight` is the public
-// entry, and the layout stays internal.
+// Presentation surfaces are modifier-only: `.imSpotlight` and
+// `.imPickerSpotlight` are the public entries, and the layout stays internal.
 
 extension View {
     /// Brings one item into the spotlight over the receiver: the screen
@@ -194,10 +194,10 @@ private final class IMSpotlightDrawnItem<Item> {
 /// optional section-header title, the element on a solid card, and an
 /// optional row of tiles, low on the screen where the remote's tiles sit.
 ///
-/// **Internal.** `.imSpotlight` and the picker rows' `imFieldSpotlight` (the
-/// date, color and menu pickers, which present from inside sheets through a
-/// full-screen cover) both lay out through it, so every element in focus
-/// looks the same.
+/// **Internal.** `.imSpotlight` and `imFieldSpotlight` (behind
+/// `.imPickerSpotlight` and the date, color and menu pickers, which present
+/// from inside sheets through a full-screen cover) both lay out through it,
+/// so every element in focus looks the same.
 ///
 /// - The card and the tiles are always solid: the card draws `fill: .solid`,
 ///   and the whole layout sits under an explicit `.elevated` surface style,
@@ -282,30 +282,121 @@ extension IMSpotlightLayout where Actions == EmptyView {
     }
 }
 
-// MARK: - A field in the spotlight
+// MARK: - A picker in the spotlight
 
 extension View {
-    /// A field's picker in the spotlight: the field's name over its picker on
-    /// the solid card, no tiles, until a tap outside, a drag down or escape.
+    /// Brings a set of options into the spotlight from the receiver — any
+    /// control, a text button showing the playback speed or a sleep-timer
+    /// glyph: the screen blurs, and `title` sits over the options on the
+    /// solid card, low on the screen, with no tiles under it.
     ///
-    /// **Internal**, for the picker rows (`.imRow` dates, `IMColorPicker`,
-    /// `IMMenuPicker`). They sit inside sheets and cards, where a scene-root
-    /// `.imSpotlight` can't reach, so this presents through an unanimated
-    /// full-screen cover with a clear background — above everything, a sheet
-    /// included — and fades the backdrop in itself. Open it with
-    /// `imInstantSwitch { isPresented = true }`, so the cover adds no motion of
-    /// its own; it closes the same way.
+    /// Setting `isPresented` to `true` opens it; a tap outside, a drag down,
+    /// or the VoiceOver escape gesture closes it, and so does a pick in
+    /// `IMPickerOptions`, the option rows `IMMenuPicker` opens: the current
+    /// option checked, a tap that writes the selection and closes. Content of
+    /// your own closes it by setting `isPresented` to `false`. Either way it
+    /// opens and closes with no motion but its own fade.
+    ///
+    /// Attach it to the control that opens it, not the scene root: it
+    /// presents above everything — a sheet, the remote and its menu — so it
+    /// works from inside any of them. The control has to stay on screen while
+    /// it is open.
+    ///
+    /// The screen behind is blurred and washed toward the mode, so the title
+    /// reads over anything, and the card is always solid. Give `content` its
+    /// own padding; the card hugs its width and centers, and scrolls when
+    /// large text makes it taller than the screen.
+    ///
+    /// While presented it reports `true` through
+    /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
+    /// hub fades its button out of the way.
+    ///
+    /// ```swift
+    /// IMIconButton(label: speed.title, accessibilityLabel: "Playback speed") {
+    ///     choosingSpeed = true
+    /// }
+    /// .imPickerSpotlight(isPresented: $choosingSpeed, title: "Playback speed") {
+    ///     IMPickerOptions(selection: $speed, options: Speed.allCases, display: \.title)
+    /// }
+    /// ```
+    ///
+    /// - Parameters:
+    ///   - isPresented: Whether the options are up.
+    ///   - title: What is being picked, as a section header over the card —
+    ///     the control opening it may be a glyph that doesn't say.
+    ///   - content: The options, usually `IMPickerOptions`.
+    public func imPickerSpotlight<Content: View>(
+        isPresented: Binding<Bool>,
+        title: String,
+        @ViewBuilder content: @escaping () -> Content
+    ) -> some View {
+        imFieldSpotlight(isPresented: isPresented, title: title, content: content)
+    }
+
+    /// A field's picker in the spotlight, `.imPickerSpotlight` with an
+    /// optional title: the picker rows (`.imRow` dates, `IMColorPicker`,
+    /// `IMMenuPicker`) present through it, and a menu picker with a custom
+    /// label has no title.
     func imFieldSpotlight<Content: View>(
         isPresented: Binding<Bool>,
         title: String?,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        fullScreenCover(isPresented: isPresented) {
-            IMFieldSpotlight(title: title, content: content) {
-                imInstantSwitch { isPresented.wrappedValue = false }
+        modifier(IMFieldSpotlightModifier(isPresented: isPresented, title: title, spotlightContent: content))
+    }
+}
+
+extension EnvironmentValues {
+    /// The picker spotlight the view sits in; `nil` outside one.
+    /// `IMPickerOptions` closes it after a pick.
+    @Entry var imPickerSpotlight: IMPickerSpotlightCover? = nil
+}
+
+/// Whether a picker spotlight's cover is up. A reference held in the
+/// presenter's state, so the environment hands it to the content without
+/// invalidating anything, and the content can close it.
+@MainActor @Observable
+final class IMPickerSpotlightCover {
+    var isUp = false
+
+    /// Takes the cover down with no motion of its own.
+    func close() {
+        imInstantSwitch { isUp = false }
+    }
+}
+
+/// `imFieldSpotlight`'s presenter. The controls it opens from sit inside
+/// sheets, cards and the remote's menu, where a scene-root overlay can't
+/// reach, so it presents through a full-screen cover with a clear background
+/// — above everything, a sheet included. The cover follows `isPresented`
+/// through `imInstantSwitch`, so it adds no motion of its own whoever flips
+/// the binding, and writes it back when it closes; the backdrop fades in
+/// itself.
+private struct IMFieldSpotlightModifier<SpotlightContent: View>: ViewModifier {
+    @Binding var isPresented: Bool
+    let title: String?
+    let spotlightContent: () -> SpotlightContent
+
+    @State private var cover = IMPickerSpotlightCover()
+
+    func body(content: Content) -> some View {
+        content
+            // Up the tree, ORed in, like every overlay's report: the cover's
+            // own content reports to its own presentation, not to the hub.
+            .transformPreference(IMOverlayActivePreferenceKey.self) { $0 = $0 || isPresented }
+            .onChange(of: isPresented, initial: true) { _, isPresented in
+                guard cover.isUp != isPresented else { return }
+                imInstantSwitch { cover.isUp = isPresented }
             }
-            .presentationBackground(.clear)
-        }
+            .onChange(of: cover.isUp) { _, isUp in
+                guard !isUp, isPresented else { return }
+                imInstantSwitch { isPresented = false }
+            }
+            .fullScreenCover(isPresented: $cover.isUp) {
+                IMFieldSpotlight(title: title, content: spotlightContent, onDismiss: cover.close)
+                    .environment(\.imPickerSpotlight, cover)
+                    .presentationBackground(.clear)
+            }
     }
 }
 

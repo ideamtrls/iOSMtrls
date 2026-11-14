@@ -113,7 +113,7 @@ scene-root view, not to a sub-component.
 | | `IMFieldLabel` | Micro-label above an input that can't label itself. |
 | | `IMSlider`, `IMStepper`, `IMColorPicker` | Flat row widgets for values and colors; the color row opens Apple's picker in the spotlight. |
 | | `.toggleStyle(.imRow)`, `.datePickerStyle(.imRow)` | Row styles for stock `Toggle` and `DatePicker`. A date picker opens over the blurred screen, named by `.imDatePickerTitle`. |
-| Selection | `IMSegmentedControl`, `IMMenuPicker` | Single choice from a segmented strip, or from options the row brings into the spotlight. |
+| Selection | `IMSegmentedControl`, `IMMenuPicker`, `IMPickerOptions` | Single choice from a segmented strip, or from options the row, or any control, brings into the spotlight. |
 | | `IMChipGroup` | Wrapping flow of multi-select chips. |
 | | `IMFlowLayout` | Wrapping row layout for tags, chips, and other pills. |
 | | `IMCalendar` | Month grid with today, selection, and event markers. |
@@ -144,6 +144,7 @@ scene-root view, not to a sub-component.
 | | `.imAlert(item:)` | Blocking confirmation dialog. |
 | | `.imActionsOverlay(isPresented:)` | Blurred full-screen layer for a menu of actions. |
 | | `.imSpotlight(item:)`, `.imHoldable(onHold:)` | One element up close, always solid, over the blur, with optional title and tiles; opened by a press and hold or a tap. |
+| | `.imPickerSpotlight(isPresented:title:)` | A titled card of options over the blur, opened from any control, above everything. |
 | | `IMBackdropBlur`, `.imPausedBackdrop` | Gaussian backdrop blur and the paused-world blur-plus-scrim. |
 | Data Display | `IMAvatar` | Photo or initials in a circle or rounded square. |
 | | `IMBadge`, `.imBadge` | Dot or count badge. |
