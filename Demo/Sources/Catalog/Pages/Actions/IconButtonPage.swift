@@ -8,7 +8,7 @@ struct IconButtonPage: View {
         title: "Icon Button",
         summary: "Bare SF Symbol with a proper tap target",
         systemImage: "play.circle",
-        keywords: ["IMIconButton", "IMIconButtonSize", "glyph", "transport", "badge", "active", "muted", "toggle", "text", "speed", "on", "sleep timer"]
+        keywords: ["IMIconButton", "IMIconButtonSize", "glyph", "transport", "badge", "active", "muted", "toggle", "text", "speed", "on", "sleep timer", "imPickerSpotlight", "IMPickerOptions"]
     ) { IconButtonPage() }
 
     var body: some View {
@@ -44,6 +44,7 @@ private struct PreviewControls: View {
 private struct NowPlayingCard: View {
     @State private var isShuffling = false
     @State private var speed = 0
+    @State private var choosingSpeed = false
     @State private var sleepTimerRuns = false
 
     /// Playback speeds as shown and as spoken.
@@ -68,7 +69,10 @@ private struct NowPlayingCard: View {
                     size: .small,
                     accessibilityLabel: "Playback speed, \(Self.speeds[speed].1)"
                 ) {
-                    speed = (speed + 1) % Self.speeds.count
+                    choosingSpeed = true
+                }
+                .imPickerSpotlight(isPresented: $choosingSpeed, title: "Playback speed") {
+                    IMPickerOptions(selection: $speed, options: Array(Self.speeds.indices)) { Self.speeds[$0].0 }
                 }
                 IMIconButton(systemImage: "moon.zzz", size: .small, isOn: sleepTimerRuns, accessibilityLabel: "Sleep timer") {
                     sleepTimerRuns.toggle()
