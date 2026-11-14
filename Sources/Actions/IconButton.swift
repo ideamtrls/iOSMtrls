@@ -32,8 +32,8 @@ import SwiftUI
 /// when true — those toggle *on*, this one toggles *off*.)
 ///
 /// **On state** — `isOn` makes the button a toggle: on, it's tinted with the
-/// accent (`Color.accentColor`) on every surface, frosted glass included, and
-/// VoiceOver hears a toggle button with its state, as it hears SwiftUI's
+/// accent (`Color.accentColor`), and on frosted glass with
+/// `IMTheme.Frosted.tint`, which holds 4.5:1 there; VoiceOver hears a toggle button with its state, as it hears SwiftUI's
 /// button-style `Toggle`. Use it for a mode that's on while something runs —
 /// a sleep timer — with an action that changes it. `nil`, the default, is a
 /// plain button with no toggle semantics. On outranks `active: false`.
@@ -178,11 +178,11 @@ public struct IMIconButton: View {
         }
     }
 
-    /// Disabled greys whatever the state; on takes the accent on every
-    /// surface (`IMTheme.Frosted` has no accent of its own); inactive mutes.
+    /// Disabled greys whatever the state; on takes the accent, and
+    /// `IMTheme.Frosted.tint` on glass; inactive mutes.
     static func foreground(enabled: Bool, active: Bool, isOn: Bool?) -> AnyShapeStyle {
         if !enabled { return AnyShapeStyle(IMTheme.Icon.disabled) }
-        if isOn == true { return AnyShapeStyle(Color.accentColor) }
+        if isOn == true { return AnyShapeStyle(IMTextStyle.tint) }
         if !active { return AnyShapeStyle(IMTheme.Icon.muted) }
         return AnyShapeStyle(IMTheme.Text.primary)
     }

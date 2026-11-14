@@ -306,7 +306,7 @@ private struct IMDatePickerPill: View {
     }
 
     private var foreground: AnyShapeStyle {
-        if isOpen && isEnabled { return AnyShapeStyle(Color.accentColor) }
+        if isOpen && isEnabled { return AnyShapeStyle(IMTextStyle.tint) }
         return IMTheme.controlForeground(enabled: isEnabled, role: nil)
     }
 }

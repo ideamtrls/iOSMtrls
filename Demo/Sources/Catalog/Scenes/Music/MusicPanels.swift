@@ -170,7 +170,7 @@ struct MusicAlbumPage: View {
 /// A track on the album's frosted card: its number in a fixed slot, the title
 /// on one line, then the duration, at the row rule's padding. The playing row
 /// sits on the frosted highlight with the speaker mark in the number's slot
-/// and its title in the now-playing tint, and says "Now playing" to
+/// and its title in `IMTheme.Frosted.tint`, and says "Now playing" to
 /// VoiceOver. A tap plays the album from this track; press and hold opens
 /// the queue menu on it.
 private struct MusicAlbumTrackRow: View {
@@ -205,7 +205,7 @@ private struct MusicAlbumTrackRow: View {
 
                 Text(track.title)
                     .font(IMTheme.Typography.rowTitle)
-                    .foregroundStyle(isCurrent ? AnyShapeStyle(musicNowPlayingTint) : AnyShapeStyle(IMTheme.Text.primary))
+                    .foregroundStyle(isCurrent ? AnyShapeStyle(IMTheme.Frosted.tint) : AnyShapeStyle(IMTheme.Text.primary))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
 

@@ -2,8 +2,8 @@ import SwiftUI
 import iOSMtrls
 
 /// The Music scene's artwork pieces: the album cover image, the square art
-/// card, the cover thumbnail, and the now-playing marks — the tint, the
-/// speaker mark and the badge that carries it on an art card.
+/// card, the cover thumbnail, and the now-playing marks — the speaker mark
+/// and the badge that carries it on an art card.
 
 // MARK: - Solid art
 
@@ -112,19 +112,8 @@ struct MusicThumb: View {
 
 // MARK: - Now playing
 
-/// The now-playing tint: the now-playing title, the speaker mark, and the
-/// Shuffle and Repeat on-states on frosted surfaces, where the stock accent
-/// fails contrast. `#004A99` in light mode, `#6CB0FF` in dark: over the
-/// darkest cover, the light tint holds 4.5:1 as a title on the frosted
-/// highlight and 3:1 as a glyph on the frosted fill.
-let musicNowPlayingTint = Color(uiColor: UIColor { trait in
-    trait.userInterfaceStyle == .dark
-        ? UIColor(red: 0x6C / 255, green: 0xB0 / 255, blue: 0xFF / 255, alpha: 1)
-        : UIColor(red: 0x00 / 255, green: 0x4A / 255, blue: 0x99 / 255, alpha: 1)
-})
-
-/// The now-playing mark: `speaker.wave.2.fill` at `size` points, in the
-/// now-playing tint. Decorative: the playing entry says "Now playing" to
+/// The now-playing mark: `speaker.wave.2.fill` at `size` points, in
+/// `IMTheme.Frosted.tint`. Decorative: the playing entry says "Now playing" to
 /// VoiceOver itself.
 struct MusicSpeakerMark: View {
     var size: CGFloat = 18
@@ -132,7 +121,7 @@ struct MusicSpeakerMark: View {
     var body: some View {
         Image(systemName: "speaker.wave.2.fill")
             .font(.system(size: size))
-            .foregroundStyle(musicNowPlayingTint)
+            .foregroundStyle(IMTheme.Frosted.tint)
             .accessibilityHidden(true)
     }
 }

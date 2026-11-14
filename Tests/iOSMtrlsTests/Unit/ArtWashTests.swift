@@ -5,8 +5,8 @@ import XCTest
 /// The art recipe's guarantee, measured on rendered pixels: with the default
 /// washes, text on art in the mode's tone — primary, secondary and
 /// destructive — holds its contrast over any picture, a white or a black
-/// one, and wherever two rows' colors blend; and where there's no art the
-/// page color shows exactly.
+/// one, and wherever two rows' colors blend; the frosted tint holds on glass
+/// over it; and where there's no art the page color shows exactly.
 @MainActor
 final class ArtWashTests: XCTestCase {
     /// The art's text colors per tone (`IMArtInk`), as sRGB bytes.
@@ -97,6 +97,28 @@ final class ArtWashTests: XCTestCase {
         ))
         context.draw(image, in: CGRect(x: -CGFloat(image.width / 2), y: 0, width: CGFloat(image.width), height: CGFloat(height)))
         return stride(from: 0, to: bytes.count, by: 4).map { [Int(bytes[$0]), Int(bytes[$0 + 1]), Int(bytes[$0 + 2])] }
+    }
+
+    /// Links and tinted glyphs on frosted glass over art at the default
+    /// washes: `Frosted.tint` holds 4.5:1 on the glass's fill and on its
+    /// highlight, over a white or a black cover, in both modes.
+    func testFrostedTintHoldsOnGlassOverArt() throws {
+        for scheme in [ColorScheme.light, .dark] {
+            let tint = luminance(Array(renderedColor(of: IMTheme.Frosted.tint, scheme: scheme).prefix(3)))
+            for cover in [Color.white, .black] {
+                for lifted in [false, true] {
+                    let glass = Color.clear
+                        .frame(width: 200, height: 400)
+                        .imArtBackdrop { cover }
+                        .overlay { IMTheme.Frosted.fill }
+                        .overlay { if lifted { IMTheme.Frosted.highlight } }
+                    let worst = try column(of: glass, scheme).map { contrast(tint, luminance($0)) }.min() ?? 0
+                    let layer = lifted ? "highlight" : "fill"
+                    XCTAssertGreaterThanOrEqual(worst, 4.5, "\(scheme) \(cover) \(layer)")
+                    print("FROSTED-TINT \(scheme) \(cover) \(layer): \(worst)")
+                }
+            }
+        }
     }
 
     private func worstContrast(_ column: [[Int]], _ scheme: ColorScheme) -> (primary: Double, secondary: Double, destructive: Double) {

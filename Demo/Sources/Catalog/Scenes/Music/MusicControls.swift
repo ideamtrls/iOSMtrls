@@ -104,15 +104,13 @@ struct MusicControlsCard: View {
 
     /// Shuffle · Previous · Play/Pause · Next · Repeat, centred, `lg` apart.
     /// Play/Pause is the large button. Previous and Next grey out at the
-    /// queue's ends unless Repeat All wraps; Shuffle and Repeat show their
-    /// on state in the now-playing tint.
+    /// queue's ends unless Repeat All wraps; Shuffle and Repeat are on
+    /// (`isOn`) while shuffling or repeating, tinted for the glass.
     private var transport: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
-            IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle") {
+            IMIconButton(systemImage: "shuffle", isOn: model.isShuffling, accessibilityLabel: "Shuffle") {
                 model.toggleShuffle()
             }
-            .accessibilityValue(model.isShuffling ? "On" : "Off")
-            .musicOnState(model.isShuffling)
 
             IMIconButton(systemImage: "backward.fill", accessibilityLabel: "Previous") {
                 model.previous()
@@ -132,11 +130,14 @@ struct MusicControlsCard: View {
             }
             .disabled(!model.canGoForward)
 
-            IMIconButton(systemImage: model.repeatMode.systemImage, accessibilityLabel: "Repeat") {
+            IMIconButton(
+                systemImage: model.repeatMode.systemImage,
+                isOn: model.repeatMode != .off,
+                accessibilityLabel: "Repeat"
+            ) {
                 model.cycleRepeat()
             }
             .accessibilityValue(model.repeatMode.spokenValue)
-            .musicOnState(model.repeatMode != .off)
         }
     }
 }
@@ -167,26 +168,6 @@ private struct MusicControlsPlacement: ViewModifier {
                 .bottom,
                 tokens.spacing.xxl + IMTheme.ActionGrid.tileHeight + tokens.spacing.md
             )
-    }
-}
-
-// MARK: - On state
-
-private extension View {
-    /// Paints an `IMIconButton`'s glyph in the now-playing tint while `isOn`.
-    /// `IMIconButton` draws its glyph in a fixed colour, so the tint goes on
-    /// top, kept to the glyph's own pixels; the button's size, hit area and
-    /// press dimming are unchanged.
-    func musicOnState(_ isOn: Bool) -> some View {
-        overlay {
-            if isOn {
-                musicNowPlayingTint
-                    .blendMode(.sourceAtop)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
-        .compositingGroup()
     }
 }
 

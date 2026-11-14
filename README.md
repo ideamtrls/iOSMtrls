@@ -98,7 +98,7 @@ scene-root view, not to a sub-component.
 | | `IMElevation`, `.imElevation(_:)` | The two-layer drop-shadow levels: `none`, `low`, `medium`, and `text`. |
 | | `.imHairline(_:color:width:)` | The 0.5 pt outline stroke shared by every surface. |
 | | `IMSurfaceStyle`, `.imSurfaceStyle(_:)` | Elevated or flat surface treatment, so nested surfaces never stack shadows. |
-| | `IMSurfaceFill`, `IMTheme.Frosted` | Solid or frosted surface fill: frosted is glass over artwork, with its own edge, highlight, and secondary-text colors. |
+| | `IMSurfaceFill`, `IMTheme.Frosted` | Solid or frosted surface fill: frosted is glass over artwork, with its own edge, highlight, secondary-text, and tint colors. |
 | | `IMSemantic` | The shared info, success, warning, and destructive axis. |
 | | `IMPageHeader`, `IMSectionHeader` | Screen titles and sentence-case section headers that stay legible over blur. |
 | | `.imStatusBarEdge()` | The system's soft scroll edge under the status bar, for a screen with no top bar. |

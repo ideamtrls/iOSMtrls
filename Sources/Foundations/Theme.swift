@@ -41,8 +41,8 @@ public enum IMTheme {
     public enum Frosted {
         /// The glass tint over the blur: `Surface.primary`, translucent —
         /// white at 0.6 in light mode, black at 0.5 in dark mode. The light
-        /// fill keeps `Text.primary`, `secondaryText` and dark accents on
-        /// `highlight` at 4.5:1 or better even over near-black art.
+        /// fill keeps `Text.primary`, `secondaryText` and `tint` at 4.5:1 or
+        /// better even over near-black art.
         public static let fill = Color(uiColor: UIColor { trait in
             UIColor.systemBackground.resolvedColor(with: trait)
                 .withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.5 : 0.6)
@@ -65,6 +65,20 @@ public enum IMTheme {
             trait.userInterfaceStyle == .dark
                 ? UIColor(red: 209/255, green: 209/255, blue: 214/255, alpha: 1)
                 : UIColor(red: 44/255, green: 44/255, blue: 46/255, alpha: 1)
+        })
+
+        /// Links, on states and tinted glyphs on a frosted surface, where the
+        /// stock accent fails contrast: `#004A99` in light mode, `#6CB0FF` in
+        /// dark. Over art at the default washes it holds 4.5:1 on `fill` and
+        /// on `highlight` in both modes — at worst 6.5:1 on the light fill
+        /// over a black cover and 4.5:1 on the dark highlight over a white
+        /// one. The library's own tinted controls take it on glass by
+        /// themselves (`IMIconButton`'s on state); use it for an app's own
+        /// tinted text and glyphs there.
+        public static let tint = Color(uiColor: UIColor { trait in
+            trait.userInterfaceStyle == .dark
+                ? UIColor(red: 0x6C / 255, green: 0xB0 / 255, blue: 0xFF / 255, alpha: 1)
+                : UIColor(red: 0x00 / 255, green: 0x4A / 255, blue: 0x99 / 255, alpha: 1)
         })
 
         /// Backdrop blur radius under a frosted surface, in points. Pure

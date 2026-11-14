@@ -51,7 +51,8 @@ Their exact expectations live in each component's digest file:
   blend (white/black, black/white and two saturated sets), in both modes — the art's
   primary text ≥ 8.5:1 and secondary ≥ 5.5:1 everywhere; no rows and a clear picture
   render the page color exactly; the art's destructive reds ≥ 4.7:1 over a black and a
-  white cover; `IMArtWash.holdsSecondary(in:)` thresholds.
+  white cover; `Frosted.tint` ≥ 4.5:1 on the frosted fill and highlight over the
+  backdrop on a black and a white cover; `IMArtWash.holdsSecondary(in:)` thresholds.
 - `AvatarTests` — `IMAvatar.extractInitials`, the djb2 `hue(for:)` against values
   from an independent implementation, the size presets' diameters.
 - `BadgeTests` — the count number's luminance rule (`IMBadge.numberColor(on:)`,
@@ -91,7 +92,7 @@ Their exact expectations live in each component's digest file:
   `projectedDistance`.
 - `IconButtonTests` — `IMIconButton`'s text form in a 10 pt row: one line at
   its ideal width, as tall as each size's frame; the on state's accent on solid
-  and frosted surfaces in both modes, greyed when disabled.
+  surfaces and `Frosted.tint` on frosted ones in both modes, greyed when disabled.
 - `ImagePipelineTests` — `IMImagePipeline`'s memory cache, in-flight dedupe, and
   failures. Each pipeline gets its own session with `ImageStubURLProtocol`, leaving
   `OfflineURLProtocol` on `URLSession.shared` untouched.

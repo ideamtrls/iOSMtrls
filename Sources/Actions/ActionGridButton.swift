@@ -106,11 +106,12 @@ public struct IMActionGridButton<Label: View>: View {
         .accessibilityLabel(accessibilityLabel)
     }
 
-    /// Label tint precedence: an active (and enabled) tile takes the accent;
+    /// Label tint precedence: an active (and enabled) tile takes the accent
+    /// (`IMTheme.Frosted.tint` when the tile is flat on glass);
     /// everything else follows the shared control cascade — disabled greys to
     /// `Icon.disabled`, a `.destructive` role reddens, otherwise primary text.
     private var labelForeground: AnyShapeStyle {
-        if active && isEnabled { return AnyShapeStyle(Color.accentColor) }
+        if active && isEnabled { return AnyShapeStyle(IMTextStyle.tint) }
         return IMTheme.controlForeground(enabled: isEnabled, role: role)
     }
 }

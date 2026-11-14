@@ -45,7 +45,7 @@ struct MusicQueueSheet: View {
 
     // MARK: - Rows
 
-    /// The playing song: its title in the now-playing tint, and the speaker
+    /// The playing song: its title in `IMTheme.Frosted.tint`, and the speaker
     /// mark trailing. The content slot restates the row's stock label
     /// (`rowTitle` over a secondary caption, 2 pt apart), whose title is
     /// always primary, so its text sets like the rows under it.
@@ -57,7 +57,7 @@ struct MusicQueueSheet: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(track.title)
                         .font(IMTheme.Typography.rowTitle)
-                        .foregroundStyle(musicNowPlayingTint)
+                        .foregroundStyle(IMTheme.Frosted.tint)
                     if let album = model.currentAlbum {
                         Text(album.title)
                             .font(IMTheme.Typography.caption)
