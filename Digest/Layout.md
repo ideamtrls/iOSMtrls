@@ -2,7 +2,7 @@
 scope: Static layout frames — .imCard(), the .imRowPadding() row recipe, IMSection, the card disclosure, and IMDivider — plus nested-surface behavior and row stacking at accessibility sizes
 globs: [Sources/Layout/Card.swift, Sources/Layout/Disclosure.swift, Sources/Layout/Divider.swift, Sources/Layout/Section.swift]
 keywords: [imCard, fill, IMSurfaceFill, frosted, imRowPadding, imCardCornerRadius, NamedCoordinateSpace.imCard, containerShape, row recipe, 64 pt row, rowVerticalPadding, RowPaddingModifier, RowPaddingTests, accessibility sizes, isAccessibilitySize, dynamicTypeSize, stacked trailing content, IMPickerRowStack, imElevatedSurface, imFlatRowSurface, IMSection, IMSection.Style, rows style, row card, SectionRowsPreviewContent, IMCardDisclosureGroupStyle, disclosureToggleSpring, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, double padding, stacked shadows, square fill over rounded corners, hairline]
-updated: 2026-11-05
+updated: 2026-11-13
 ---
 
 # Layout
@@ -20,7 +20,7 @@ Static frames a screen lives *inside* — "I sit here." Always-present chrome co
 - `IMTheme.rowVerticalPadding`, `IMTheme.Frosted`: `Sources/Foundations/Theme.swift`; `IMTokens.rowInsets` / `.blockInsets`: `Sources/Foundations/Tokens.swift`
 - `IMSectionHeader`: `Sources/Foundations/SectionHeader.swift`
 - `IMPickerRowStack`: `Sources/Internal/PickerRow.swift`; `listRowTitleSubtitleSpacing`: `Sources/Lists/ListRow.swift`
-- Tests: `RowPaddingTests` and `SurfaceFillTests` (frosted card size and nesting) in `Tests/iOSMtrlsTests/Unit/`
+- Tests: `RowPaddingTests` and `SurfaceFillTests` (frosted card size and nesting, the frosted disclosure) in `Tests/iOSMtrlsTests/Unit/`
 - Catalog pages: `CardPage`, `SectionPage`, `DisclosurePage`, `DividerPage` in `Demo/Sources/Catalog/Pages/Layout/`
 
 ## `.imCard()` — the base surface treatment
@@ -64,6 +64,7 @@ Implemented as `IMCardDisclosureGroupStyle` (a conformance, not a wrapper view) 
 - The divider is full-width. The body stacks the content at `spacing.md` and pads it `spacing.lg` at the sides and `spacing.md` above and below; a row widget placed there keeps its own row padding on top of that inset.
 - Toggle animation is a bespoke `disclosureToggleSpring = .spring(response: 0.35, dampingFraction: 0.86)` (between `snapSpring` and `presentSpring`). Under Reduce Motion the toggle animation softens to `overlayFade` and the transition drops to `.opacity`.
 - Header carries `.imRowPadding()`, so it sits at the same inset and height as the rows around it.
+- **`fill:`** — `.disclosureGroupStyle(.imCard(fill:))` passes the fill to the private `DisclosureBody`, whose one `.imCard(fill:)` holds header and body, so `.frosted` draws the whole disclosure on glass (the Shop product panel's). `.imCard` is `.solid`. `SurfaceFillTests.testFrostedDisclosureDrawsFrosted` pins it.
 
 ## `IMDivider`
 Themed hairline = `Rectangle().fill(IMTheme.separator)` at `IMTheme.hairlineWidth`. `inset:` is leading padding (default 0, full width); **pass `IMTheme.Spacing.lg` (16) between rows of any kind** — list rows, labeled content, inputs, pickers, `.imRowPadding()` rows all put their text at that inset — the doc comment names the token.

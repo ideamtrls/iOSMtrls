@@ -87,7 +87,8 @@ Their exact expectations live in each component's digest file:
   76, an `IMActionGridButton` laid out exactly that tall, a frosted card and button
   the size of their solid forms, and a frosted card nested in a solid card drawing
   nothing (the outer card's `ImageRenderer` pixels match its bare content's, light
-  and dark).
+  and dark), and the card disclosure drawing the fill it's given (frosted, its
+  content isn't on a solid surface and its header isn't opaque white).
 - `TabsBuilderTests` — `IMTabsBuilder` statement forms (`if`, `if`/`else`, `switch`,
   `for`, `if #available`).
 - `TokensTests` — `IMTokens` defaults, `.imTokens` override and composition, derived

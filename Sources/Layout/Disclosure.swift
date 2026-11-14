@@ -26,7 +26,7 @@ public struct IMCardDisclosureGroupStyle: DisclosureGroupStyle {
     nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        DisclosureBody(configuration: configuration)
+        DisclosureBody(configuration: configuration, fill: fill)
     }
 }
 
@@ -52,6 +52,7 @@ private let disclosureToggleSpring: Animation = .spring(response: 0.35, dampingF
 /// pickers, toggles); the body carries its own padding.
 private struct DisclosureBody: View {
     let configuration: IMCardDisclosureGroupStyle.Configuration
+    let fill: IMSurfaceFill
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -103,7 +104,7 @@ private struct DisclosureBody: View {
                 .zIndex(0)
             }
         }
-        .imCard()
+        .imCard(fill: fill)
     }
 }
 
