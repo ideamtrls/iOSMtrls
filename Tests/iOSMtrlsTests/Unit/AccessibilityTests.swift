@@ -294,6 +294,37 @@ final class AccessibilityTests: XCTestCase {
 
     // MARK: - Status bar edge
 
+    // MARK: - Kept place
+
+    /// Roots kept in place under one another: only the showing one has
+    /// elements, whether the hidden ones scroll or not.
+    func testHiddenKeptPlaceRootsHaveNoElements() {
+        for showing in ["Feed", "Downloads", "Player"] {
+            let elements = accessibilityElements(of:
+                ZStack {
+                    VStack {
+                        IMPageHeader("Feed")
+                        Text("Yesterday")
+                    }
+                    .imKeepsPlace(isShowing: showing == "Feed")
+                    VStack(alignment: .leading) {
+                        IMPageHeader("Downloads")
+                        Text("Nothing Downloaded")
+                    }
+                    .imKeepsPlace(isShowing: showing == "Downloads")
+                    Text("Nothing Playing")
+                        .imKeepsPlace(isShowing: showing == "Player")
+                }
+            )
+            let expected = [
+                "Feed": ["Feed", "Yesterday"],
+                "Downloads": ["Downloads", "Nothing Downloaded"],
+                "Player": ["Nothing Playing"],
+            ][showing]
+            XCTAssertEqual(elements.compactMap(\.label), expected, "showing \(showing)")
+        }
+    }
+
     func testStatusBarEdgeAddsNoElement() {
         let elements = accessibilityElements(of:
             Text("Settings")
