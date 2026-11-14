@@ -150,6 +150,7 @@ scene-root view, not to a sub-component.
 | | `IMBadge`, `.imBadge` | Dot or count badge. |
 | | `IMTag` | Tinted status or category pill. |
 | | `IMRemoteImage` | Cached async image with a fallback. |
+| | `IMArtThumbnail`, `IMArtCard` | Art as a row's square thumbnail, with a placeholder glyph, or as an elevated card. |
 | | `.imArtBackdrop`, `.imArtText` | Art behind a screen, blurred and washed light in light mode and dark in dark mode, with adjustable blur and washes, and the text that sits on it. |
 | | `.imArtRow`, `.imArtRows` | The same color at the row level: it scrolls with each row and blends into its neighbors. |
 | | `IMTimeline` | Vertical rail of timeline entries. |

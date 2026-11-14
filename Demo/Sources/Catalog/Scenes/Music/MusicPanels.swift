@@ -72,12 +72,8 @@ struct MusicArtistPage: View {
     private func hero(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
         VStack(spacing: IMTheme.Spacing.md) {
             // A card over the backdrop, like the album entries below it.
-            MusicCoverImage(cover: nil, url: artist.imageURL, cornerRadius: IMTheme.Radius.lg) {
-                Color.clear
-            }
-            .aspectRatio(artist.imageAspectRatio, contentMode: .fit)
-            .imElevation(.low)
-            .padding(.horizontal, IMTheme.Spacing.lg)
+            MusicArtCard(url: artist.imageURL, aspectRatio: artist.imageAspectRatio)
+                .padding(.horizontal, IMTheme.Spacing.lg)
 
             VStack(spacing: 2) {
                 Text(artist.name)

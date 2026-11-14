@@ -9,6 +9,8 @@ enum DataDisplayPages {
         TagPage.entry,
         BadgePage.entry,
         RemoteImagePage.entry,
+        ArtThumbnailPage.entry,
+        ArtCardPage.entry,
         ArtBackdropPage.entry,
         TimelinePage.entry,
         CardStackPage.entry,
