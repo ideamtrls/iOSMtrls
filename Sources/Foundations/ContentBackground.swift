@@ -74,6 +74,9 @@ extension View {
 ///
 /// On art the colors follow the art's tone, not the mode. Secondary text on
 /// art an app washed too lightly to hold it at 4.5:1 takes the primary color.
+/// A destructive label (a destructive ghost button) takes the overridable
+/// `semantic.destructive` token on surfaces and glass, and on art a red that
+/// holds 4.5:1 in that tone: `#7A1C17` on light art, `#FFB5B0` on dark.
 public struct IMTextStyle: ShapeStyle {
     enum Role: Sendable, Hashable {
         case primary, secondary, destructive
@@ -104,7 +107,7 @@ public struct IMTextStyle: ShapeStyle {
             case .primary: IMArtInk.primary(tone)
             case .secondary:
                 environment.imArtSecondaryHolds ? IMArtInk.secondary(tone) : IMArtInk.primary(tone)
-            case .destructive: environment.imTokens.semantic.destructive
+            case .destructive: IMArtInk.destructive(tone)
             }
         }
     }
@@ -125,5 +128,13 @@ enum IMArtInk {
         tone == .light
             ? Color(.sRGB, red: 44 / 255, green: 44 / 255, blue: 46 / 255)
             : Color(.sRGB, red: 209 / 255, green: 209 / 255, blue: 214 / 255)
+    }
+
+    /// The system red's hue, dark enough on light art and light enough on
+    /// dark art to hold 4.5:1 over the default washes' farthest pixel.
+    static func destructive(_ tone: IMArtTone) -> Color {
+        tone == .light
+            ? Color(.sRGB, red: 122 / 255, green: 28 / 255, blue: 23 / 255)
+            : Color(.sRGB, red: 255 / 255, green: 181 / 255, blue: 176 / 255)
     }
 }

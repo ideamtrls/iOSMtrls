@@ -22,7 +22,10 @@ extension View {
     /// tile's action. Attach to your scene-root view so the blur covers the
     /// full screen. Open it from a press and hold with `.imHoldable(onHold:)`.
     ///
-    /// The card is always solid, whatever the scene's surfaces are: a
+    /// The screen behind is blurred and washed toward the mode — white in
+    /// light mode, black in dark — so the title reads over anything,
+    /// including sharp art. The card is always solid, whatever the scene's
+    /// surfaces are: a
     /// frosted card or a translucent row comes up opaque, so the thing in
     /// focus is the clearest thing on the screen. Give `content` its own
     /// padding; a card it brings is nested in the spotlight's and draws
@@ -100,6 +103,13 @@ private struct IMHoldableModifier: ViewModifier {
     }
 }
 
+/// The spotlight's backdrop washes the blurred screen toward the mode, so its
+/// title, set directly on the blur as on art in the mode's tone, holds its
+/// contrast over anything behind it, sharp or blurred: white 0.6 holds the
+/// light art secondary (`#2C2C2E`) at 4.89:1 over black, and black 0.66
+/// holds the dark one (`#D1D1D6`) at 4.77:1 over white.
+let spotlightModeWash = IMModalModeWash(light: 0.6, dark: 0.66)
+
 /// `.imSpotlight`'s presenter: the shared dismissable `IMModalBackdrop` over
 /// `IMSpotlightLayout`, fading in and out as one on `overlayFade`.
 ///
@@ -133,7 +143,7 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
             .overlay {
                 if let shown = item ?? drawn.item {
                     let _ = drawn.note(shown)
-                    IMModalBackdrop(dismiss: .dismiss(onDismiss: { self.item = nil })) {
+                    IMModalBackdrop(modeWash: spotlightModeWash, dismiss: .dismiss(onDismiss: { self.item = nil })) {
                         IMSpotlightLayout(title: title(shown)) {
                             spotlightContent(shown)
                         } actions: {
@@ -207,6 +217,7 @@ struct IMSpotlightLayout<Focus: View, Actions: View>: View {
     let actions: Actions
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.colorScheme) private var colorScheme
 
     init(
         title: String? = nil,
@@ -226,6 +237,9 @@ struct IMSpotlightLayout<Focus: View, Actions: View>: View {
                     if let title {
                         IMSectionHeader(title)
                             .accessibilityAddTraits(.isHeader)
+                            // On the washed blur, as on art in the mode's tone.
+                            .imContentBackground(.art(IMArtTone(colorScheme)))
+                            .environment(\.imArtSecondaryHolds, true)
                     }
                     ViewThatFits(in: .vertical) {
                         card
@@ -306,7 +320,7 @@ private struct IMFieldSpotlight<Content: View>: View {
     @Environment(\.imTokens) private var tokens
 
     var body: some View {
-        IMModalBackdrop(dismiss: .dismiss(onDismiss: onDismiss)) {
+        IMModalBackdrop(modeWash: spotlightModeWash, dismiss: .dismiss(onDismiss: onDismiss)) {
             IMSpotlightLayout(title: title) {
                 content()
             }

@@ -49,7 +49,8 @@ Their exact expectations live in each component's digest file:
   a black and a white cover, and art rows scanned down the middle through every band
   blend (white/black, black/white and two saturated sets), in both modes — the art's
   primary text ≥ 8.5:1 and secondary ≥ 5.5:1 everywhere; no rows and a clear picture
-  render the page color exactly; `IMArtWash.holdsSecondary(in:)` thresholds.
+  render the page color exactly; the art's destructive reds ≥ 4.7:1 over a black and a
+  white cover; `IMArtWash.holdsSecondary(in:)` thresholds.
 - `AvatarTests` — `IMAvatar.extractInitials`, the djb2 `hue(for:)` against values
   from an independent implementation, the size presets' diameters.
 - `BadgeTests` — the count number's luminance rule (`IMBadge.numberColor(on:)`,
@@ -72,8 +73,10 @@ Their exact expectations live in each component's digest file:
 - `ContentBackgroundTests` — `IMTheme.Text.primary`/`.secondary` resolved on each
   `IMContentBackground` in both modes (rendered pixels: system labels on `.surface`,
   the frosted secondary on `.glass`, the fixed tone colors on `.art`, primary for
-  secondary where the art's washes don't hold it), and what elevated cards, a
-  frosted button, nested cards and flat rows tell their content.
+  secondary where the art's washes don't hold it, the destructive token off art
+  and the art's reds on it), what elevated cards, a frosted button, nested cards
+  and flat rows tell their content, the tone the art reports up the tree, and an
+  empty state on dark art drawing light text in light mode.
 - `FloatingActionButtonTests` — the lift's animation with and without Reduce Motion.
 - `FlowLayoutTests` — `IMFlowLayout` laid out directly over fixed-size boxes
   (default `spacing.sm`, `spacing`, `lineSpacing`, line height, the oversize clamp,
@@ -119,8 +122,8 @@ Their exact expectations live in each component's digest file:
   insets, the Reduce Motion resolvers, `IMSemantic`, `controlForeground` precedence
   (compared as rendered pixels, since it returns a shape style),
   `IMOverlayActivePreferenceKey`'s OR-reduce.
-- `TrailingClosureSlotTests` — compile-level `IMListRow`, `IMToolbar`, `IMSlider`, and
-  `IMReorderableRowList` trailing-closure call shapes, pinned by resolved generic
+- `TrailingClosureSlotTests` — compile-level `IMListRow`, `IMToolbar`, `IMSlider`,
+  `IMReorderableRowList` and `IMSection` (title and `header:`) trailing-closure call shapes, pinned by resolved generic
   type.
 - `TypographyTests` — `IMTheme.Typography` defaults, and an override reaching
   `IMSectionHeader`, `IMFieldLabel`, `IMPageHeader`, `IMListRow`, and `IMTag` layout.

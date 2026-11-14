@@ -19,7 +19,7 @@ struct MusicArtistsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 HStack {
-                    IMPageHeader { Text("Artists").imArtText() }
+                    IMPageHeader("Artists")
                     Spacer()
                     SceneAppearanceButton()
                 }

@@ -9,9 +9,11 @@ import SwiftUI
 extension View {
     /// The shared header treatment behind `IMPageHeader` and `IMSectionHeader`:
     /// the header's type role read from the live `IMTokens.Typography` set (so
-    /// `.imTokens` overrides reach it), its locked foreground color, the
-    /// two-layer `.imElevation(.text)` legibility shadow so the header survives
-    /// over an `IMBackdropBlur`, and a leading-aligned full-width frame — plus
+    /// `.imTokens` overrides reach it), its foreground (an `IMTheme.Text`
+    /// style, which resolves from what the header sits on), a legibility
+    /// shadow — the two-layer `.imElevation(.text)` so the header survives over
+    /// an `IMBackdropBlur`, or on art the art-text shadows in the art's tone —
+    /// and a leading-aligned full-width frame — plus
     /// the `.isHeader` accessibility trait, so both headers land in VoiceOver's
     /// headings rotor. The two headers differ only in `role` and `foreground`,
     /// so defining the rest here keeps them from drifting if the legibility
@@ -33,9 +35,24 @@ private struct IMHeaderTreatment: ViewModifier {
         content
             .font(tokens.typography[keyPath: role])
             .foregroundStyle(foreground)
-            .imElevation(.text)
+            .modifier(IMHeaderLegibility())
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// The header's legibility shadow: on art, the art-text shadows in the art's
+/// tone; elsewhere, the text elevation.
+private struct IMHeaderLegibility: ViewModifier {
+    @Environment(\.imContentBackground) private var background
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if case .art(let tone) = background {
+            content.imArtTextShadow(tone)
+        } else {
+            content.imElevation(.text)
+        }
     }
 }
 

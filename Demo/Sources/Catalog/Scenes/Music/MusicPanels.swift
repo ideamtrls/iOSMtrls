@@ -37,7 +37,7 @@ struct MusicArtistPage: View {
                         .padding(.horizontal, IMTheme.Spacing.lg)
 
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                        IMSectionHeader { Text("Albums").imArtText() }
+                        IMSectionHeader("Albums")
 
                         VStack(spacing: IMTheme.Spacing.xl) {
                             ForEach(albums) { album in

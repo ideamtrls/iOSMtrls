@@ -186,23 +186,22 @@ extension View {
 
 // MARK: - Art panel chrome
 
-/// Opacity of the black wash in the art bar strip, over its blur, per
-/// colour scheme. In light mode a frosted card can scroll under the strip,
-/// and its light glass would leave too little contrast for the bar's white
-/// title; 0.55 holds white art text at 4.5:1 or better over the lightest
-/// frosted surface. In dark mode everything under the strip is already
-/// dark.
-private let artStripLightWashOpacity: Double = 0.55
-private let artStripDarkWashOpacity: Double = 0.25
+/// The art bar strip's wash over its blur, toward the art's tone — white on
+/// light art, black on dark — the art's own default wash. Whatever scrolls
+/// under the strip, sharp or blurred (a black cover card, a white frosted
+/// card), the bar's primary text holds 8.5:1 and its secondary 5.5:1.
+private let artStripWashOpacity: Double = 0.7
 
 /// Blur radius of the art bar strip — the frosted surfaces' blur.
 private let artStripBlurRadius: CGFloat = 24
 
-/// Opacity of the white hairline along the art bar strip's bottom edge.
-private let artStripHairlineOpacity: Double = 0.25
+/// Opacity of the hairline along the art bar strip's bottom edge, in the
+/// tone opposite the strip: white on a dark strip, black on a light one.
+private let artStripDarkHairlineOpacity: Double = 0.25
+private let artStripLightHairlineOpacity: Double = 0.12
 
 /// The art panel chrome's bar: the shared back chip, then the title over the
-/// subtitle in art text, leading and one line each, padded by
+/// subtitle in art text in `tone`, leading and one line each, padded by
 /// `tokens.titleBarInsets`. Behind it, the art bar strip fades in while
 /// `isScrolled`, covering the bar and the status bar.
 ///
@@ -212,6 +211,7 @@ struct IMArtPanelTitleBar: View {
     let title: String?
     let subtitle: String?
     let isScrolled: Bool
+    let tone: IMArtTone
     let onBack: () -> Void
 
     @Environment(\.imTokens) private var tokens
@@ -240,29 +240,34 @@ struct IMArtPanelTitleBar: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(tokens.titleBarInsets)
+        // The bar sits on the art, or on the strip in the art's tone.
+        .imContentBackground(.art(tone))
         .background {
-            IMArtBarStrip()
+            IMArtBarStrip(tone: tone)
                 .opacity(isScrolled ? 1 : 0)
                 .animation(tokens.motion.resolvedOrNil(tokens.motion.overlayFade, reduceMotion: reduceMotion), value: isScrolled)
         }
     }
 }
 
-/// The dark frosted strip behind a scrolled art bar: black at 0.55 (light)
-/// or 0.25 (dark) over a pure blur of the content beneath, with a white
-/// hairline along its bottom edge. It reaches up through the status bar,
-/// never takes touches, and is hidden from VoiceOver.
+/// The frosted strip behind a scrolled art bar, in the art's tone: white at
+/// 0.7 on light art, black at 0.7 on dark, over a pure blur of the content
+/// beneath, with a hairline in the other tone along its bottom edge. It
+/// reaches up through the status bar, never takes touches, and is hidden
+/// from VoiceOver.
 private struct IMArtBarStrip: View {
-    @Environment(\.colorScheme) private var colorScheme
+    let tone: IMArtTone
 
     var body: some View {
         ZStack {
             IMBackdropBlur(radius: artStripBlurRadius)
-            Color.black.opacity(colorScheme == .dark ? artStripDarkWashOpacity : artStripLightWashOpacity)
+            (tone == .dark ? Color.black : Color.white).opacity(artStripWashOpacity)
         }
         .overlay(alignment: .bottom) {
             Rectangle()
-                .fill(Color.white.opacity(artStripHairlineOpacity))
+                .fill(tone == .dark
+                    ? Color.white.opacity(artStripDarkHairlineOpacity)
+                    : Color.black.opacity(artStripLightHairlineOpacity))
                 .frame(height: IMTheme.hairlineWidth)
         }
         .ignoresSafeArea(edges: .top)
@@ -279,10 +284,17 @@ private struct IMArtPanelChromeModifier: ViewModifier {
     let subtitle: String?
     let isScrolled: Bool
 
+    /// The tone the destination's art reports, or `nil` before it has.
+    @State private var artTone: IMArtTone?
+
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         content
+            // The art under the bar decides its tone: the mode's, or the
+            // tone the app gave it.
+            .onPreferenceChange(IMArtTonePreferenceKey.self) { artTone = $0 }
             // The strip replaces the system's top scroll edge: content runs
             // crisp under a transparent bar at rest, and under the strip once
             // scrolled.
@@ -292,6 +304,7 @@ private struct IMArtPanelChromeModifier: ViewModifier {
                     title: title,
                     subtitle: subtitle,
                     isScrolled: isScrolled,
+                    tone: artTone ?? IMArtTone(colorScheme),
                     onBack: { dismiss() }
                 )
             }
@@ -300,15 +313,18 @@ private struct IMArtPanelChromeModifier: ViewModifier {
 
 extension View {
     /// Styles this navigation destination as an iOSMtrls panel over **art**:
-    /// a screen whose background is an `imArtBackdrop()`. Hides the native
+    /// a screen on `imArtBackdrop` or `imArtRows`. Hides the native
     /// navigation bar and floats a bar in the top safe area: the panel back
-    /// chip, then — leading, beside it — the title over the subtitle in white
-    /// `imArtText()`, one line each, truncating at the tail.
+    /// chip, then — leading, beside it — the title over the subtitle in
+    /// `imArtText()`, one line each, truncating at the tail. The bar follows
+    /// the art's tone, which the art reports up: the mode's, or the `tone`
+    /// the app gave the art.
     ///
     /// At rest the bar is transparent over the art. While `isScrolled` is
-    /// `true` a dark frosted strip fades in behind the bar and the status bar,
-    /// so the white text stays legible over whatever scrolls beneath; the
-    /// strip replaces the system's top scroll edge, which this chrome hides.
+    /// `true` a frosted strip in the art's tone (white on light art, black on
+    /// dark) fades in behind the bar and the status bar, so the text stays
+    /// legible over whatever scrolls beneath; the strip replaces the system's
+    /// top scroll edge, which this chrome hides.
     /// Derive `isScrolled` from your scroll view (for example with
     /// `onScrollGeometryChange`). The fade follows Reduce Motion: the strip
     /// appears and disappears instantly under

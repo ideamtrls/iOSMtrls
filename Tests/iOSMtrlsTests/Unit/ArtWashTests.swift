@@ -3,14 +3,16 @@ import XCTest
 @testable import iOSMtrls
 
 /// The art recipe's guarantee, measured on rendered pixels: with the default
-/// washes, text on art in the mode's tone holds its contrast over any
-/// picture — a white or a black one, and wherever two rows' colors blend —
-/// and where there's no art the page color shows exactly.
+/// washes, text on art in the mode's tone — primary, secondary and
+/// destructive — holds its contrast over any picture, a white or a black
+/// one, and wherever two rows' colors blend; and where there's no art the
+/// page color shows exactly.
 @MainActor
 final class ArtWashTests: XCTestCase {
     /// The art's text colors per tone (`IMArtInk`), as sRGB bytes.
     private static let primary: [ColorScheme: [Int]] = [.light: [0, 0, 0], .dark: [255, 255, 255]]
     private static let secondary: [ColorScheme: [Int]] = [.light: [44, 44, 46], .dark: [209, 209, 214]]
+    private static let destructive: [ColorScheme: [Int]] = [.light: [122, 28, 23], .dark: [255, 181, 176]]
 
     /// Covers whose blends are the hardest on text: the two extremes, and
     /// saturated colors of very different lightness side by side.
@@ -28,7 +30,8 @@ final class ArtWashTests: XCTestCase {
                 let worst = worstContrast(column, scheme)
                 XCTAssertGreaterThanOrEqual(worst.primary, 8.5, "\(scheme) \(cover)")
                 XCTAssertGreaterThanOrEqual(worst.secondary, 5.5, "\(scheme) \(cover)")
-                print("ART-WASH backdrop \(scheme) \(cover): primary \(worst.primary) secondary \(worst.secondary)")
+                XCTAssertGreaterThanOrEqual(worst.destructive, 4.7, "\(scheme) \(cover)")
+                print("ART-WASH backdrop \(scheme) \(cover): primary \(worst.primary) secondary \(worst.secondary) destructive \(worst.destructive)")
             }
         }
     }
@@ -96,13 +99,15 @@ final class ArtWashTests: XCTestCase {
         return stride(from: 0, to: bytes.count, by: 4).map { [Int(bytes[$0]), Int(bytes[$0 + 1]), Int(bytes[$0 + 2])] }
     }
 
-    private func worstContrast(_ column: [[Int]], _ scheme: ColorScheme) -> (primary: Double, secondary: Double) {
+    private func worstContrast(_ column: [[Int]], _ scheme: ColorScheme) -> (primary: Double, secondary: Double, destructive: Double) {
         let primary = luminance(Self.primary[scheme]!), secondary = luminance(Self.secondary[scheme]!)
-        var worst = (primary: Double.infinity, secondary: Double.infinity)
+        let destructive = luminance(Self.destructive[scheme]!)
+        var worst = (primary: Double.infinity, secondary: Double.infinity, destructive: Double.infinity)
         for pixel in column {
             let background = luminance(pixel)
             worst.primary = min(worst.primary, contrast(primary, background))
             worst.secondary = min(worst.secondary, contrast(secondary, background))
+            worst.destructive = min(worst.destructive, contrast(destructive, background))
         }
         return worst
     }

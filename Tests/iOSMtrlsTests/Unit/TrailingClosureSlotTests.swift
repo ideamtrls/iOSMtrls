@@ -3,7 +3,8 @@ import XCTest
 @testable import iOSMtrls
 
 /// Compile-level checks for the single-trailing-closure call shapes of
-/// `IMListRow`, `IMToolbar`, and `IMSlider`. Their leading-only conveniences are
+/// `IMListRow`, `IMToolbar`, `IMSlider`, and `IMSection`'s title and
+/// `header:` forms. Their leading-only conveniences are
 /// `@_disfavoredOverload`, so a lone unlabeled closure fills the **trailing**
 /// slot (the accessory edge, like `LabeledContent`) instead of being
 /// ambiguous, while the labeled `leading:` / `trailing:` forms still pick their
@@ -14,6 +15,21 @@ import XCTest
 /// without a contextual type so overload resolution alone decides.
 @MainActor
 final class TrailingClosureSlotTests: XCTestCase {
+    // MARK: IMSection
+
+    /// A lone trailing closure after a title is the content; the `header:`
+    /// form takes the content first and the header after, like `Section`.
+    func testSectionTitleAndHeaderForms() {
+        let titled = IMSection("Albums", style: .rows) { Text("Row") }
+        XCTAssertTrue(type(of: titled) == IMSection<IMSectionHeaderStringLabel, Text>.self)
+        let labeled = IMSection(style: .rows) {
+            Text("Row")
+        } header: {
+            Label("Albums", systemImage: "square.stack")
+        }
+        XCTAssertTrue(type(of: labeled) == IMSection<Label<Text, Image>, Text>.self)
+    }
+
     // MARK: IMListRow
 
     func testListRowLoneClosureIsTrailing() {

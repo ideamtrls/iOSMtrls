@@ -15,6 +15,13 @@ enum IMModalDismissMode {
     case dismiss(onDismiss: () -> Void)
 }
 
+/// A modal backdrop's wash toward the mode: white at `light` in light mode,
+/// black at `dark` in dark mode, over the blur.
+struct IMModalModeWash: Equatable {
+    let light: Double
+    let dark: Double
+}
+
 /// The shared "paused world" chrome every modal overlay renders under its
 /// content: a pure `IMBackdropBlur` (no vibrancy tint), the dark-mode-only
 /// `IMDarkScrim`, a full-screen catcher, and the `.isModal` VoiceOver trait.
@@ -36,6 +43,11 @@ struct IMModalBackdrop<Content: View>: View {
     /// Opacity of the dark-mode-only black scrim layered over the blur.
     /// Defaults to `IMTheme.Overlay.scrimOpacity`.
     var scrimOpacity: Double = IMTheme.Overlay.scrimOpacity
+    /// A wash toward the mode in place of the scrim — white at `light` in
+    /// light mode, black at `dark` in dark mode — for an overlay that sets
+    /// text directly on the blur (the spotlight's title). `nil` keeps the
+    /// scrim.
+    var modeWash: IMModalModeWash? = nil
     /// Whether outside input dismisses the overlay, and how.
     let dismiss: IMModalDismissMode
     /// Content slot the presenting overlay fills — the alert card, the loading
@@ -43,6 +55,7 @@ struct IMModalBackdrop<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     @Environment(\.imTokens) private var tokens
+    @Environment(\.colorScheme) private var colorScheme
 
     /// Drag travel before the dismissal gesture engages — high enough that
     /// stray touches don't grab the gesture away from taps on the content.
@@ -54,7 +67,13 @@ struct IMModalBackdrop<Content: View>: View {
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 
-            IMDarkScrim(opacity: scrimOpacity)
+            if let modeWash {
+                (colorScheme == .dark ? Color.black.opacity(modeWash.dark) : Color.white.opacity(modeWash.light))
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+            } else {
+                IMDarkScrim(opacity: scrimOpacity)
+            }
 
             catcher
 

@@ -46,8 +46,8 @@ Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 
 ## `IMSection` — header + card + footer bundle
 
-Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, elevation: .low, inset: true) { content }`. The content is stored as a **built view** (`public let content: Content`; the non-escaping `@ViewBuilder` runs in `init`).
-- `IMSectionHeader(title)` on top, content block, optional footer in `.footnote` / `IMTheme.Text.secondary`, or the `.imSectionTextForeground(_:)` color when one is set (`Foundations.md`).
+Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Generic over `Header` and `Content`. Designated init: `IMSection(footer: String? = nil, style: .card, elevation: .low, fill: .solid, inset: true) { content } header: { label }` — the `Section { } header: { }` shape, content first so the main builder is the trailing closure — with the string form `IMSection(_ title, footer:style:elevation:fill:inset:) { content }` a constrained convenience (`where Header == IMSectionHeaderStringLabel`). Both builders run in `init` and are stored as **built views** (`public let header: Header`, `public let content: Content`). `TrailingClosureSlotTests.testSectionTitleAndHeaderForms` pins both shapes.
+- `IMSectionHeader { header }` on top (any label gets the header treatment), content block, optional footer in `.footnote` / `IMTheme.Text.secondary`, or the `.imSectionTextForeground(_:)` style when one is set (`Foundations.md`). Header and footer resolve from what the section sits on, so on art they take the art's colors (and the header the art-text shadows).
 - `IMSection.Style` (`Sendable`) has three cases, one per kind of content:
   - `.card` (default) — **block content**: wraps content in `.imCard(padding: tokens.blockInsets)`.
   - `.flat` — **full-bleed reading blocks**: content padded `spacing.lg` on every edge over a full-bleed `IMTheme.Surface.primary` fill, no corners/elevation — matches `IMListRow` for prose/reading blocks, including the nesting contract (no fill inside a card, via `imFlatRowSurface()`).

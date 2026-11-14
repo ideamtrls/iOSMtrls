@@ -195,6 +195,7 @@ private struct IMArtSurfaceModifier: ViewModifier {
             .imContentBackground(.art(tone))
             // A tone the app chose over the mode's is the app's to vouch for.
             .environment(\.imArtSecondaryHolds, tone != modeTone || wash.holdsSecondary(in: colorScheme))
+            .transformPreference(IMArtTonePreferenceKey.self) { $0 = $0 ?? tone }
     }
 }
 
@@ -479,19 +480,42 @@ private struct IMArtRowsLayer: View {
 
 // MARK: - Art text
 
-/// The art's primary color with two shadows in the opposite tone: a tight
-/// one for the glyph edges and a soft one that lifts the line off the art.
+/// The art's primary color with the art-text shadows.
 private struct IMArtTextModifier: ViewModifier {
     @Environment(\.imContentBackground) private var background
     @Environment(\.colorScheme) private var colorScheme
 
     func body(content: Content) -> some View {
         let tone: IMArtTone = if case .art(let tone) = background { tone } else { IMArtTone(colorScheme) }
-        let shadow = tone == .dark ? Color.black : Color.white
         content
             .foregroundStyle(IMArtInk.primary(tone))
+            .imArtTextShadow(tone)
+    }
+}
+
+extension View {
+    /// Two shadows in the tone opposite the text: a tight one for the glyph
+    /// edges and a soft one that lifts the line off the art. Black under the
+    /// white text of dark art, white under the near-black text of light art.
+    func imArtTextShadow(_ tone: IMArtTone) -> some View {
+        let shadow = tone == .dark ? Color.black : Color.white
+        return self
             .shadow(color: shadow.opacity(tone == .dark ? 0.30 : 0.45), radius: 1, x: 0, y: 1)
             .shadow(color: shadow.opacity(tone == .dark ? 0.28 : 0.40), radius: 6, x: 0, y: 2)
+    }
+}
+
+// MARK: - Tone up the tree
+
+/// The tone of the art a view sits on, reported up the tree by the art
+/// backdrop and art rows, so chrome drawn outside the content — the art
+/// panel's bar, the status bar — follows it. The first report wins: the
+/// art nearest the top of the tree.
+struct IMArtTonePreferenceKey: PreferenceKey {
+    static let defaultValue: IMArtTone? = nil
+
+    static func reduce(value: inout IMArtTone?, nextValue: () -> IMArtTone?) {
+        value = value ?? nextValue()
     }
 }
 

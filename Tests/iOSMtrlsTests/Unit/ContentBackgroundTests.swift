@@ -53,6 +53,52 @@ final class ContentBackgroundTests: XCTestCase {
         XCTAssertEqual(painted, [0, 0, 0, 255])
     }
 
+    /// A destructive label takes the token on surfaces and glass, and on art
+    /// the red that holds in that tone.
+    func testDestructiveTakesTheTokenOffArtAndTheArtsRedOnIt() {
+        var tokens = IMTokens.standard
+        tokens.semantic.destructive = .purple
+        for background in [IMContentBackground.surface, .glass] {
+            XCTAssertEqual(renderedColor(of: IMTextStyle.destructive, background: background, tokens: tokens), renderedColor(of: Color.purple), "\(background)")
+        }
+        for scheme in [ColorScheme.light, .dark] {
+            XCTAssertEqual(renderedColor(of: IMTextStyle.destructive, scheme: scheme, background: .art(.light), tokens: tokens), [122, 28, 23, 255])
+            XCTAssertEqual(renderedColor(of: IMTextStyle.destructive, scheme: scheme, background: .art(.dark), tokens: tokens), [255, 181, 176, 255])
+        }
+    }
+
+    /// The art reports its tone up the tree — the mode's, or the one the app
+    /// gave it — for chrome drawn outside the content.
+    func testArtReportsItsToneUpTheTree() {
+        XCTAssertEqual(reportedTone(.light) { Color.clear.imArtBackdrop { Color.white } }, .light)
+        XCTAssertEqual(reportedTone(.dark) { Color.clear.imArtBackdrop { Color.white } }, .dark)
+        XCTAssertEqual(reportedTone(.light) { Color.clear.imArtBackdrop(tone: .dark) { Color.black } }, .dark)
+        XCTAssertEqual(reportedTone(.dark) { Color.clear.imArtRows() }, .dark)
+        XCTAssertNil(reportedTone(.light) { Color.clear })
+    }
+
+    /// An empty state on dark art draws its text light, even in light mode.
+    func testEmptyStateOnArtTakesTheArtsColors() throws {
+        func brightPixels(_ background: IMContentBackground) throws -> Int {
+            let renderer = ImageRenderer(content:
+                IMEmptyState("No Music", systemImage: "music.note", description: "Songs you add show up here.")
+                    .frame(width: 300, height: 300)
+                    .environment(\.imContentBackground, background)
+                    .background(Color.black)
+                    .environment(\.colorScheme, .light)
+            )
+            renderer.scale = 1
+            let image = try XCTUnwrap(renderer.cgImage)
+            var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+            let context = CGContext(data: &bytes, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width * 4,
+                                    space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+            context?.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+            return stride(from: 0, to: bytes.count, by: 4).filter { bytes[$0] > 180 && bytes[$0 + 1] > 180 && bytes[$0 + 2] > 180 }.count
+        }
+        XCTAssertGreaterThan(try brightPixels(.art(.dark)), 500, "the empty state on dark art didn't draw light text")
+        XCTAssertLessThan(try brightPixels(.surface), 50, "the empty state on the light page drew light text")
+    }
+
     // MARK: Surfaces
 
     func testCardsTellTheirContentWhatTheyAre() {
@@ -86,9 +132,27 @@ final class ContentBackgroundTests: XCTestCase {
         renderedColor(of: style, scheme: scheme, background: background)
     }
 
+    private func reportedTone<V: View>(_ scheme: ColorScheme, _ content: () -> V) -> IMArtTone? {
+        let box = ToneBox()
+        performLayout(of:
+            content()
+                .frame(width: 100, height: 100)
+                .onPreferenceChange(IMArtTonePreferenceKey.self) { box.tone = $0 }
+                .environment(\.colorScheme, scheme),
+            width: 100
+        )
+        return box.tone
+    }
+
     private func background<V: View>(_ content: (BackgroundProbe) -> V) -> IMContentBackground? {
         let probe = BackgroundProbe()
         performLayout(of: content(probe), width: 300)
         return probe.background
     }
+}
+
+/// The tone a test read from the art's preference.
+@MainActor
+private final class ToneBox {
+    var tone: IMArtTone?
 }
