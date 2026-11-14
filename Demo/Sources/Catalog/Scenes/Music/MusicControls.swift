@@ -145,29 +145,26 @@ struct MusicControlsCard: View {
 // MARK: - Placement
 
 extension View {
-    /// Places the controls card where the FAB menu shows it: `lg` from the
-    /// sides, and its bottom edge where a stock `IMActionGrid` puts the
-    /// bottom of the row above its one tile row, `xxl` + a tile + `md` above
-    /// the safe-area bottom. The tile height is fixed, so the two edges stay
-    /// together at every text size.
+    /// Places the controls card where the FAB menu shows it: the grid's side
+    /// inset from the sides, and its bottom edge where a stock `IMActionGrid`
+    /// puts the bottom of the row above its one tile row
+    /// (`tokens.actionGrid.rowBottom(1)`). The tile height is fixed, so the
+    /// two edges stay together at every text size.
     func musicControlsPlacement() -> some View {
         modifier(MusicControlsPlacement())
     }
 }
 
-/// The placement's spacing comes from the environment's tokens, as
-/// `IMActionGrid`'s does, so the two edges stay together under an
-/// `.imTokens` override too.
+/// The placement reads the grid's metrics from the environment's tokens, as
+/// `IMActionGrid` does, so the two edges stay together under an `.imTokens`
+/// override too.
 private struct MusicControlsPlacement: ViewModifier {
     @Environment(\.imTokens) private var tokens
 
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, tokens.spacing.lg)
-            .padding(
-                .bottom,
-                tokens.spacing.xxl + IMTheme.ActionGrid.tileHeight + tokens.spacing.md
-            )
+            .padding(.horizontal, tokens.actionGrid.sideInset)
+            .padding(.bottom, tokens.actionGrid.rowBottom(1))
     }
 }
 

@@ -30,6 +30,47 @@ final class SurfaceFillTests: XCTestCase {
         XCTAssertEqual(size.height, IMTheme.ActionGrid.tileHeight, accuracy: 0.5)
     }
 
+    /// The grid's public metrics are where its rows land, counted up from
+    /// the bottom row, under a spacing override too.
+    func testActionGridRowsLandWhereTheMetricsSay() {
+        var tokens = IMTokens()
+        tokens.spacing.md = 10
+        tokens.spacing.lg = 20
+        tokens.spacing.xxl = 40
+        let metrics = tokens.actionGrid
+        let recorder = GeometryRecorder()
+        let space = NamedCoordinateSpace.named("grid")
+        let height: CGFloat = 600
+        performLayout(
+            of: IMActionGrid {
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "a.circle", title: "A") {},
+                    IMActionGridButton(systemImage: "b.circle", title: "B") {}
+                )
+                .recordFrame(into: recorder, id: 1, in: space)
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "c.circle", title: "C") {},
+                    IMActionGridButton(systemImage: "d.circle", title: "D") {}
+                )
+                .recordFrame(into: recorder, id: 0, in: space)
+            }
+            .frame(width: 390, height: height)
+            .coordinateSpace(space)
+            .imTokens(tokens),
+            width: 390
+        )
+        for row in [0, 1] {
+            guard let frame = recorder.frames[row] else {
+                return XCTFail("row \(row) was never laid out")
+            }
+            XCTAssertEqual(height - frame.maxY, metrics.rowBottom(row), accuracy: 0.5, "row \(row) bottom")
+            XCTAssertEqual(height - frame.minY, metrics.rowTop(row), accuracy: 0.5, "row \(row) top")
+            XCTAssertEqual(frame.minX, metrics.sideInset, accuracy: 0.5, "row \(row) side")
+        }
+        XCTAssertEqual(metrics.rowBottom(1), 40 + IMTheme.ActionGrid.tileHeight + 10)
+        XCTAssertEqual(IMTokens.standard.actionGrid, IMActionGrid<EmptyView>.Metrics(tokens: .standard))
+    }
+
     /// Frosted is a fill, not a layout: a frosted card and a frosted button
     /// are the size of their solid forms.
     func testFrostedKeepsTheSolidSize() {
