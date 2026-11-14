@@ -139,7 +139,7 @@ final class PhotosModel {
         photos = photosSampleLibrary
         albums = photosSampleAlbums
         assert(Set(photos.map(\.id)).count == photos.count, "Photo ids repeat")
-        assert(Set(photos.map(\.imageID)).count == photos.count, "Two photos show the same picture")
+        assert(Set(photos.map(\.file)).count == photos.count, "Two photos show the same picture")
     }
 
     // MARK: Derived state

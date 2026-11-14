@@ -22,16 +22,16 @@ struct ArtBackdropPage: View {
 }
 
 private struct Album: Hashable {
-    let seed: String
+    let photo: CatalogPhoto
     let title: String
     let detail: String
 
-    var coverURL: URL? { catalogPhoto(seed, 600) }
+    var coverURL: URL? { catalogPhoto(photo, 600) }
 }
 
 private let albums = [
-    Album(seed: "orchard", title: "Orchard", detail: "Field Notes · 9 songs · 38 min"),
-    Album(seed: "cobalt", title: "Cobalt", detail: "Field Notes · 11 songs · 44 min"),
+    Album(photo: .orchard, title: "Orchard", detail: "Field Notes · 9 songs · 38 min"),
+    Album(photo: .cobalt, title: "Cobalt", detail: "Field Notes · 11 songs · 44 min"),
 ]
 
 /// A cover behind its own art: the backdrop dissolves when the album changes.
@@ -61,7 +61,7 @@ private struct CoverBackdrop: View {
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity)
         .frame(height: 340)
-        .imArtBackdrop(crossfading: album.seed) {
+        .imArtBackdrop(crossfading: album.photo) {
             IMRemoteImage(url: album.coverURL, cornerRadius: 0) { Color.clear }
         }
         .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))

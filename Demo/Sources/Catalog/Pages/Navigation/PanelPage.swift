@@ -84,7 +84,7 @@ private struct ProjectDetail: View {
     }
 }
 
-private let albumCover = catalogPhoto("cobalt", 600)
+private let albumCover = catalogPhoto(.cobalt, 600)
 
 private let albumTracks: [(title: String, length: String)] = [
     ("Low Tide", "4:12"), ("Cobalt", "3:48"), ("Salt Roads", "5:01"),
