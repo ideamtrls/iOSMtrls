@@ -163,7 +163,7 @@ struct AlbumPanel: View {
 
         content(photos: photos, selection: selection)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { PhotosBackdrop(photo: photos.first) }
+            .photosBackdrop(photo: photos.first)
             // One chrome in both modes, so entering select mode changes the
             // title and the trailing slot but never the panel's identity.
             .imPanelChrome(title: selection?.title ?? album?.name ?? "") {

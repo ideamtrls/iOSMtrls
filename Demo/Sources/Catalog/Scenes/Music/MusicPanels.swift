@@ -24,47 +24,43 @@ struct MusicArtistPage: View {
         if let catalog = model.catalog, let artist = catalog.artist(artistID) {
             let albums = catalog.albums(by: artist)
 
-            ZStack {
-                musicBackdropFallback.ignoresSafeArea()
-
-                ScrollView {
-                    VStack(spacing: IMTheme.Spacing.xl) {
-                        hero(artist, in: catalog)
-                            .imArtRow {
-                                IMRemoteImage(url: artist.imageURL, cornerRadius: 0) {
-                                    musicBackdropFallback
-                                }
-                            }
-
-                        MusicPlayShuffleButtons(target: .artist(artist), model: model)
-                            .padding(.horizontal, IMTheme.Spacing.lg)
-
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                            IMSectionHeader { Text("Albums").imArtText() }
-
-                            VStack(spacing: IMTheme.Spacing.xl) {
-                                ForEach(albums) { album in
-                                    entry(album, in: catalog)
-                                        .imArtRow {
-                                            MusicCoverImage(
-                                                cover: model.cover(album.id),
-                                                url: album.coverURL,
-                                                cornerRadius: 0
-                                            ) {
-                                                musicBackdropFallback
-                                            }
-                                        }
-                                }
+            ScrollView {
+                VStack(spacing: IMTheme.Spacing.xl) {
+                    hero(artist, in: catalog)
+                        .imArtRow {
+                            MusicCoverImage(cover: nil, url: artist.imageURL, cornerRadius: 0) {
+                                Color.clear
                             }
                         }
+
+                    MusicPlayShuffleButtons(target: .artist(artist), model: model)
                         .padding(.horizontal, IMTheme.Spacing.lg)
+
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                        IMSectionHeader { Text("Albums").imArtText() }
+
+                        VStack(spacing: IMTheme.Spacing.xl) {
+                            ForEach(albums) { album in
+                                entry(album, in: catalog)
+                                    .imArtRow {
+                                        MusicCoverImage(
+                                            cover: model.cover(album.id),
+                                            url: album.coverURL,
+                                            cornerRadius: 0
+                                        ) {
+                                            Color.clear
+                                        }
+                                    }
+                            }
+                        }
                     }
-                    .padding(.top, IMTheme.Spacing.md)
-                    .padding(.bottom, musicFabClearance)
-                    .imArtRows()
+                    .padding(.horizontal, IMTheme.Spacing.lg)
                 }
-                .musicScrolled($isScrolled)
+                .padding(.top, IMTheme.Spacing.md)
+                .padding(.bottom, musicFabClearance)
+                .imArtRows()
             }
+            .musicScrolled($isScrolled)
             .imArtPanelChrome(isScrolled: isScrolled)
         }
     }
@@ -76,7 +72,7 @@ struct MusicArtistPage: View {
     private func hero(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
         VStack(spacing: IMTheme.Spacing.md) {
             // A card over the backdrop, like the album entries below it.
-            IMRemoteImage(url: artist.imageURL, cornerRadius: IMTheme.Radius.lg) {
+            MusicCoverImage(cover: nil, url: artist.imageURL, cornerRadius: IMTheme.Radius.lg) {
                 Color.clear
             }
             .aspectRatio(artist.imageAspectRatio, contentMode: .fit)
@@ -130,23 +126,21 @@ struct MusicAlbumPage: View {
         if let catalog = model.catalog, let album = catalog.album(albumID) {
             let tracks = catalog.tracks(in: album)
 
-            ZStack {
+            ScrollView {
+                VStack(spacing: IMTheme.Spacing.md) {
+                    MusicArtCard(url: album.coverURL, cover: model.cover(album.id))
+                    MusicPlayShuffleButtons(target: .album(album), model: model)
+                    trackList(tracks)
+                }
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.top, IMTheme.Spacing.md)
+                .padding(.bottom, musicFabClearance)
+            }
+            .musicScrolled($isScrolled)
+            .imArtBackdrop(crossfading: album.id) {
                 MusicCoverImage(cover: model.cover(album.id), url: album.coverURL, cornerRadius: 0) {
-                    musicBackdropFallback
+                    Color.clear
                 }
-                .imArtBackdrop(crossfading: album.id)
-
-                ScrollView {
-                    VStack(spacing: IMTheme.Spacing.md) {
-                        MusicArtCard(url: album.coverURL, cover: model.cover(album.id))
-                        MusicPlayShuffleButtons(target: .album(album), model: model)
-                        trackList(tracks)
-                    }
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-                    .padding(.top, IMTheme.Spacing.md)
-                    .padding(.bottom, musicFabClearance)
-                }
-                .musicScrolled($isScrolled)
             }
             .imArtPanelChrome(
                 title: album.title,

@@ -1,24 +1,30 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Music scene's artwork pieces: the backdrop fallback, the album cover
-/// image, the square art card, the cover thumbnail, and the now-playing
-/// marks — the tint, the speaker mark and the badge that carries it on an
-/// art card.
+/// The Music scene's artwork pieces: the album cover image, the square art
+/// card, the cover thumbnail, and the now-playing marks — the tint, the
+/// speaker mark and the badge that carries it on an art card.
 
-// MARK: - Backdrop fallback
+// MARK: - Solid art
 
-/// What a page's art backdrop shows while its art loads, or when there's
-/// none: a dark neutral, so the white art text over it holds its contrast
-/// in both modes.
-let musicBackdropFallback = Color(white: 0.2)
+/// `-demoArt white|black`: every cover and artist photo draws as this color
+/// instead, to check what sits on the lightest and darkest art. `nil`
+/// otherwise, and always in Release.
+@MainActor var musicSolidArt: Color? {
+    switch LaunchOptions.demoArt {
+    case "white": .white
+    case "black": .black
+    default: nil
+    }
+}
 
 // MARK: - Album cover
 
-/// An album's art in `IMRemoteImage`'s frame and clip: `cover`, the art
-/// embedded in its MP3s, once the model has read it; until then, or when it
-/// can't be read, the image at `url` (the project photo), with `fallback`
-/// while that loads.
+/// An album's art, or an artist's photo, in `IMRemoteImage`'s frame and
+/// clip: `cover`, the art embedded in an album's MP3s, once the model has
+/// read it; until then, or when it can't be read, the image at `url` (the
+/// project photo), with `fallback` while that loads. Under `-demoArt`, the
+/// solid color.
 struct MusicCoverImage<Fallback: View>: View {
     let cover: UIImage?
     let url: URL?
@@ -41,6 +47,16 @@ struct MusicCoverImage<Fallback: View>: View {
     }
 
     var body: some View {
+        if let solid = musicSolidArt {
+            solid
+                .frame(width: size, height: size)
+                .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+        } else {
+            image
+        }
+    }
+
+    private var image: some View {
         IMRemoteImage(url: cover == nil ? url : nil, size: size, cornerRadius: cornerRadius) {
             if let cover {
                 Image(uiImage: cover)

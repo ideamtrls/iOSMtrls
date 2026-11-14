@@ -33,7 +33,8 @@ private let albums = [
 ]
 
 /// An album as a photo card: the picture fills the card, and the title sits
-/// in white art text on a dark fade at the bottom.
+/// in art text on a dark fade at the bottom, which makes that corner dark
+/// art whatever the mode.
 private struct AlbumCard: View {
     let album: Album
 
@@ -48,6 +49,7 @@ private struct AlbumCard: View {
                         .font(.subheadline)
                 }
                 .imArtText()
+                .imContentBackground(.art(.dark))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(IMTheme.Spacing.lg)
                 .background(

@@ -113,7 +113,7 @@ struct ShopOrderPanel: View {
                 .padding(.bottom, shopFabClearance)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { ShopBackdrop() }
+            .shopBackdrop()
             .imPanelChrome(title: "Order #\(order.number)")
         }
     }

@@ -12,21 +12,21 @@ struct MusicPlayerView: View {
     let model: MusicModel
 
     var body: some View {
-        ZStack {
-            let album = model.currentAlbum
+        let album = model.currentAlbum
+        VStack(spacing: 0) {
+            MusicArtCard(url: album?.coverURL, cover: model.cover(album?.id))
+                .imCrossfade(value: album?.id)
+                // Room above and below when a short screen shrinks it.
+                .padding(.vertical, IMTheme.Spacing.lg)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            MusicControlsCard(model: model)
+        }
+        .musicControlsPlacement()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .imArtBackdrop(crossfading: album?.id) {
             MusicCoverImage(cover: model.cover(album?.id), url: album?.coverURL, cornerRadius: 0) {
-                IMRemoteImageFallback(systemImage: "photo")
+                Color.clear
             }
-            .imArtBackdrop(crossfading: album?.id)
-            VStack(spacing: 0) {
-                MusicArtCard(url: album?.coverURL, cover: model.cover(album?.id))
-                    .imCrossfade(value: album?.id)
-                    // Room above and below when a short screen shrinks it.
-                    .padding(.vertical, IMTheme.Spacing.lg)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                MusicControlsCard(model: model)
-            }
-            .musicControlsPlacement()
         }
     }
 }

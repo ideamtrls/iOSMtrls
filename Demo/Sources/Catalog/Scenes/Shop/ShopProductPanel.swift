@@ -48,7 +48,7 @@ private struct ShopProductPage: View {
             .padding(.bottom, shopFabClearance)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { ShopBackdrop() }
+        .shopBackdrop()
         .imPanelChrome(title: product.name)
     }
 

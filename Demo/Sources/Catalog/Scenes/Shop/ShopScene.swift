@@ -32,9 +32,6 @@ public struct ShopScene: View {
                 // hide the bar again through `imPanelChrome`.
                 .toolbar(.hidden, for: .navigationBar)
         }
-        // Headers and footers sit directly on the sharp beans, where secondary
-        // text goes faint. The sheets keep the default.
-        .imSectionTextForeground(IMTheme.Text.primary)
         .imSheet(isPresented: $model.searching, title: "Search", surface: .frosted) {
             ShopSearchSheet(model: model)
         }
@@ -64,8 +61,6 @@ public struct ShopScene: View {
 
     private var rootContent: some View {
         ZStack {
-            ShopBackdrop()
-
             ShopHomeView(model: model)
                 .imKeepsPlace(isShowing: model.currentView == .shop)
             ShopBagView(model: model)
@@ -73,6 +68,7 @@ public struct ShopScene: View {
             ShopOrdersView(model: model)
                 .imKeepsPlace(isShowing: model.currentView == .orders)
         }
+        .shopBackdrop()
     }
 
     // MARK: - Pushed panels

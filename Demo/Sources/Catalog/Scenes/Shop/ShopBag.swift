@@ -72,7 +72,7 @@ private struct BagSurface: ViewModifier {
         if isPanel {
             // The panel chrome is transparent, so the beans run up behind the
             // bar.
-            content.background { ShopBackdrop() }
+            content.shopBackdrop()
         } else {
             content.imStatusBarEdge()
         }

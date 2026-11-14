@@ -2,7 +2,7 @@ import SwiftUI
 import iOSMtrls
 
 /// The Artists root, and the art entry it shares with the Artist page: an art
-/// card over its name, and an album's counts, in white art text. On both pages each entry
+/// card over its name, and an album's counts, in art text. On both pages each entry
 /// carries its own colour (`imArtRow`), which scrolls with it and blends into
 /// its neighbors'.
 
@@ -16,45 +16,41 @@ struct MusicArtistsView: View {
     let model: MusicModel
 
     var body: some View {
-        ZStack {
-            musicBackdropFallback.ignoresSafeArea()
+        ScrollView {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
+                HStack {
+                    IMPageHeader { Text("Artists").imArtText() }
+                    Spacer()
+                    SceneAppearanceButton()
+                }
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
-                    HStack {
-                        IMPageHeader { Text("Artists").imArtText() }
-                        Spacer()
-                        SceneAppearanceButton()
-                    }
-
-                    if let catalog = model.catalog {
-                        if catalog.tracks.isEmpty {
-                            IMEmptyState(
-                                "No music",
-                                systemImage: "music.note",
-                                description: "Songs you add to your library show up here."
-                            )
-                        } else {
-                            VStack(spacing: IMTheme.Spacing.xl) {
-                                ForEach(catalog.artists) { artist in
-                                    entry(artist)
-                                        .imArtRow {
-                                            IMRemoteImage(url: artist.imageURL, cornerRadius: 0) {
-                                                musicBackdropFallback
-                                            }
+                if let catalog = model.catalog {
+                    if catalog.tracks.isEmpty {
+                        IMEmptyState(
+                            "No music",
+                            systemImage: "music.note",
+                            description: "Songs you add to your library show up here."
+                        )
+                    } else {
+                        VStack(spacing: IMTheme.Spacing.xl) {
+                            ForEach(catalog.artists) { artist in
+                                entry(artist)
+                                    .imArtRow {
+                                        MusicCoverImage(cover: nil, url: artist.imageURL, cornerRadius: 0) {
+                                            Color.clear
                                         }
-                                }
+                                    }
                             }
                         }
                     }
                 }
-                .padding(.horizontal, IMTheme.Spacing.lg)
-                .padding(.top, IMTheme.Spacing.lg)
-                .padding(.bottom, musicFabClearance)
-                .imArtRows()
             }
-            .imStatusBarEdge()
+            .padding(.horizontal, IMTheme.Spacing.lg)
+            .padding(.top, IMTheme.Spacing.lg)
+            .padding(.bottom, musicFabClearance)
+            .imArtRows()
         }
+        .imStatusBarEdge()
     }
 
     private func entry(_ artist: MusicArtist) -> some View {

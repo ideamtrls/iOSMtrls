@@ -181,15 +181,11 @@ private extension View {
     }
 }
 
-/// The scene's background: a photo as a page backdrop, or the plain page with
-/// no photo.
-struct PhotosBackdrop: View {
-    let photo: PhotoItem?
-
-    var body: some View {
-        IMRemoteImage(url: photo?.thumbURL, cornerRadius: 0) {
-            IMTheme.Surface.page
-        }
-        .imPageBackdrop(crossfading: photo?.id)
+extension View {
+    /// The scene's background behind this view: a photo as an art backdrop,
+    /// dissolving to the next once it's ready, or the plain page with no
+    /// photo.
+    func photosBackdrop(photo: PhotoItem?) -> some View {
+        imArtBackdrop(url: photo?.thumbURL)
     }
 }

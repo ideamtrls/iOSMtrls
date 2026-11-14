@@ -164,21 +164,24 @@ struct ShopTotalsRows: View {
     }
 }
 
-/// The scene's one background, so the whole app feels like a coffee shop:
-/// roasted beans as a page backdrop, blurred so they still read as beans.
-/// Light mode's white wash already softens them; dark mode's lighter wash
-/// leaves the beans' highlights hard against the dark, so dark blurs more.
-/// Public domain, from Wikimedia Commons.
-struct ShopBackdrop: View {
+extension View {
+    /// The scene's one background, so the whole app feels like a coffee
+    /// shop: roasted beans as an art backdrop behind this view, blurred so
+    /// they still read as beans. Light mode's white wash already softens
+    /// them; dark mode's black wash leaves the beans' highlights hard against
+    /// the dark, so dark blurs more. Public domain, from Wikimedia Commons.
+    func shopBackdrop() -> some View {
+        modifier(ShopBackdrop())
+    }
+}
+
+private struct ShopBackdrop: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
-    var body: some View {
-        IMRemoteImage(
+    func body(content: Content) -> some View {
+        content.imArtBackdrop(
             url: URL(string: "https://commons.wikimedia.org/wiki/Special:FilePath/Roasted_coffee_beans.jpg?width=1000"),
-            cornerRadius: 0
-        ) {
-            IMTheme.Surface.page
-        }
-        .imPageBackdrop(blur: colorScheme == .dark ? 10 : 2, lightWash: 0.55, darkWash: 0.4)
+            blur: colorScheme == .dark ? 10 : 2
+        )
     }
 }

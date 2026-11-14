@@ -290,10 +290,6 @@ enum AgendaEntry: Identifiable {
 
 // MARK: - Month art
 
-/// What the art shows while a picture loads or when there is none: a dark
-/// neutral, so white art text holds its contrast over it.
-let calendarArtFallback = Color(white: 0.2)
-
 /// One picture for each month's weather, January first, from Wikimedia Commons
 /// (each file's page there credits its author and license).
 private let calendarMonthPictures = [

@@ -201,12 +201,12 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMTagStringLabel``
 - ``IMRemoteImage``
 - ``IMRemoteImageFallback``
-- ``SwiftUICore/View/imArtBackdrop()``
-- ``SwiftUICore/View/imArtBackdrop(crossfading:)``
+- ``SwiftUICore/View/imArtBackdrop(blur:lightWash:darkWash:tone:substrate:)``
+- ``SwiftUICore/View/imArtBackdrop(crossfading:blur:lightWash:darkWash:tone:substrate:)``
+- ``SwiftUICore/View/imArtBackdrop(url:blur:lightWash:darkWash:tone:)``
 - ``SwiftUICore/View/imArtRow(substrate:)``
-- ``SwiftUICore/View/imArtRows()``
-- ``SwiftUICore/View/imPageBackdrop(blur:lightWash:darkWash:)``
-- ``SwiftUICore/View/imPageBackdrop(crossfading:blur:lightWash:darkWash:)``
+- ``SwiftUICore/View/imArtRow(url:)``
+- ``SwiftUICore/View/imArtRows(lightWash:darkWash:tone:)``
 - ``SwiftUICore/View/imArtText()``
 - ``IMTimeline``
 - ``IMTimelineRow``

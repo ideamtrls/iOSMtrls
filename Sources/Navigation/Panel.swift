@@ -494,8 +494,6 @@ struct ArtPanelChromePreviewContent: View {
     var body: some View {
         NavigationStack {
             ZStack {
-                gradient.imArtBackdrop()
-
                 ScrollView {
                     VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                         RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
@@ -516,6 +514,7 @@ struct ArtPanelChromePreviewContent: View {
                     .offset(y: isScrolled ? -240 : 0)
                 }
             }
+            .imArtBackdrop { gradient }
             .imArtPanelChrome(
                 title: "Street Fight",
                 subtitle: "American Food · 3 songs · 11 min",

@@ -194,14 +194,13 @@ private extension View {
 
 #Preview("Controls card") {
     let model = MusicModel()
-    ZStack {
-        MusicCoverImage(cover: model.cover(model.currentAlbum?.id), url: model.currentAlbum?.coverURL, cornerRadius: 0) {
-            IMRemoteImageFallback(systemImage: "photo")
+    MusicControlsCard(model: model)
+        .musicControlsPlacement()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .imArtBackdrop {
+            MusicCoverImage(cover: model.cover(model.currentAlbum?.id), url: model.currentAlbum?.coverURL, cornerRadius: 0) {
+                Color.clear
+            }
         }
-        .imArtBackdrop()
-        MusicControlsCard(model: model)
-            .musicControlsPlacement()
-            .frame(maxHeight: .infinity, alignment: .bottom)
-    }
     .task { await model.load() }
 }
