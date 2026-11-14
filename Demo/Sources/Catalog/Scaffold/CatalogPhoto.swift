@@ -30,28 +30,28 @@ enum CatalogPhoto: Hashable, Sendable {
         case .orchard: "Schenna (IT), Apfelplantage -- 2026 -- 4066.jpg"
         case .cobalt: "Mountain lake, Mylgval mountain cirque, Western Caucasus.jpg"
         case .ada: "Ada Lovelace portrait.jpg"
-        case .mountain: "Mountains in snow, Mountain lake, Chola Valley, Nepal, Himalayas.jpg"
+        case .mountain: "Val de Funes cun la Odles d'auton Südtirol.jpg"
         case .coast: "Tidepools in Santa Cruz at low tide.jpg"
-        case .morningWalk: "Path Mist Daribokgre Nokrek West Garo Oct24 A7CR 03594.jpg"
-        case .longWeekend: "Åmotdalshytta tourist cabin under Snøhetta.jpg"
-        case .fieldTrip: "Natural History Museum Main Hall, London, UK - Diliff.jpg"
-        case .lowTide: "Ocean beach at low tide against the sun.jpg"
-        case .nightOut: "Times Square nachts-20120518-RM-015143.jpg"
+        case .morningWalk: "Tübingen - Neckarinsel - Blick entlang Neckar im Herbst.jpg"
+        case .longWeekend: "Canoes on Seyhan Dam, Adana 05.jpg"
+        case .fieldTrip: "Hortus Haren (Groningen) 13-12-2025. (actm.) 02.jpg"
+        case .lowTide: "Chapel Rock July 2026 04.jpg"
+        case .nightOut: "Illuminated facade of a 3-storey restaurant with Japanese signs and red paper lanterns, Chiyoda, Tokyo.jpg"
         }
     }
 
     var night: String {
         switch self {
-        case .orchard: "Full moon in the evening in the dry paddy fields of Don Det Laos.jpg"
+        case .orchard: "Hydrangea macrophylla in front of Seongsan Ilchulbong volcano at blue hour in Jeju Island South Korea.jpg"
         case .cobalt: "Basilica Sancti Petri blue hour.jpg"
         case .ada: "Ada Byron daguerreotype by Antoine Claudet 1843 or 1850.jpg"
         case .mountain: "036 Milky Way during Perseids seen from Oeschinensee with water reflections Photo by Giles Laurent.jpg"
-        case .coast: "Ferry light trail, Rostock.jpg"
-        case .morningWalk: "018 Human looking at the stars during Perseids with the Milky Way in the background Photo by Giles Laurent.jpg"
-        case .longWeekend: "Campfire and sparks in Anttoora 3.jpg"
+        case .coast: "Latarnia morska w Kolobrzegu.jpg"
+        case .morningWalk: "Münster, Prinzipalmarkt, Arkaden -- 2021 -- 8931-3.jpg"
+        case .longWeekend: "Stuttgart - West - Johanneskirche im Feuersee zur blauen Stunde.jpg"
         case .fieldTrip: "Kimono Forest at night, Arashiyama Station, Arashiyama, Kyoto, Japan.jpg"
-        case .lowTide: "2017-04 Circumpolar trails sunset at La Hague lighthouse.jpg"
-        case .nightOut: "Manhattan at night south of Rockefeller Center (11239).jpg"
+        case .lowTide: "Illuminated Woljeonggyo Bridge at blue hour in Gyeongju South Korea.jpg"
+        case .nightOut: "Buildings with colorful neon street signs at blue hour, Shinjuku, Tokyo.jpg"
         }
     }
 }
@@ -64,9 +64,10 @@ func commonsPhoto(_ file: String, width: Int = 1000) -> URL? {
     return URL(string: "https://commons.wikimedia.org/wiki/Special:FilePath/\(name)?width=\(width)")
 }
 
-/// A wide photo for a catalog page, picked per appearance: snowy mountains
-/// and forests in light mode, New York at night in dark mode, all vetted
-/// Wikimedia Commons files. A view reads its `colorScheme` and asks
+/// A wide photo for a catalog page, picked per appearance: lakes, valleys,
+/// peaks and gardens in daylight color in light mode, the same kinds of
+/// places at dusk and blue hour in dark mode, all vetted Wikimedia Commons
+/// files. A view reads its `colorScheme` and asks
 /// `url(for:)`, so the art follows the appearance itself.
 struct CatalogArt: Sendable {
     let day: String
@@ -77,23 +78,23 @@ struct CatalogArt: Sendable {
     }
 
     static let mountain = CatalogArt(
-        day: "Cheops Mountain seen the Sir Donald Trail.jpg",
-        night: "New-York-City-night-skyline-September-2014.jpg"
+        day: "Lago di Braies South Tyrol 9.jpg",
+        night: "Mount Everest Peak Rising High Above Dusk Clouds.jpg"
     )
     static let valley = CatalogArt(
-        day: "Snowy Landscape - Ftan, Scuol.jpg",
-        night: "Manhattan from Weehawken, NJ.jpg"
+        day: "Bergtocht van parkeerplaats bij centrale Malga Mare naar Lago Lungo. Uitzicht over Val Venezia vanaf Posto di Avvistamento Pian Venezia 04.jpg",
+        night: "Neckarsulm - Scheuerberg - Blick vom SW-Hang kurz nach Sonnenuntergang.jpg"
     )
     static let forest = CatalogArt(
         day: "Evening sunlight through the trees, Epping Forest - geograph.org.uk - 7865603.jpg",
-        night: "New York City Skyline from Brooklyn.jpg"
+        night: "Loblolly Pine during blue hour LR, Virginia Beach VA.jpg"
     )
     static let peaks = CatalogArt(
-        day: "Vihren & Kutelo Pirin Mountains Bulgaria 2025.jpg",
+        day: "Mastle cun Odles Gherdëina.jpg",
         night: "Lower Manhattan from Jersey City November 2014 panorama 3.jpg"
     )
-    static let winter = CatalogArt(
-        day: "Winter in Tatry Mountains - Poland.jpg",
-        night: "Manhattan from Weehawken, NJ.jpg"
+    static let garden = CatalogArt(
+        day: "2020 Japanese Garden in Moscow - Autumn Colors 02.jpg",
+        night: "Water reflection of Donggung Palace in Wolji Pond at blue hour in Gyeongju South Korea.jpg"
     )
 }

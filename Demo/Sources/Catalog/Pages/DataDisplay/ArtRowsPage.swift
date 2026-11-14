@@ -27,7 +27,7 @@ private struct Show {
 private let shows = [
     Show(name: "Latent Notes", art: .peaks),
     Show(name: "Distributed Diaries", art: .forest),
-    Show(name: "Field Recordings", art: .winter),
+    Show(name: "Field Recordings", art: .garden),
     Show(name: "The Long Build", art: .valley),
     Show(name: "Small Hours", art: .mountain),
 ]

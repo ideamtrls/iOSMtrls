@@ -41,7 +41,7 @@ private struct RecentTrack: Identifiable {
 private let recentTracks = [
     RecentTrack(id: "peaks", title: "Above the Treeline", artist: "The Low Tides", art: .peaks),
     RecentTrack(id: "forest", title: "Evening Light", artist: "Marigold", art: .forest),
-    RecentTrack(id: "winter", title: "First Snow", artist: "Neon Atlas", art: .winter),
+    RecentTrack(id: "garden", title: "First Snow", artist: "Neon Atlas", art: .garden),
     RecentTrack(id: "demo", title: "Untitled Demo", artist: "Voice Memo", art: nil),
 ]
 

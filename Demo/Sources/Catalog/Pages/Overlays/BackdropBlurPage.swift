@@ -27,7 +27,7 @@ private struct CrispAndBlurred: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let art = CatalogArt.winter.url(for: colorScheme)
+        let art = CatalogArt.garden.url(for: colorScheme)
         HStack(spacing: IMTheme.Spacing.md) {
             IMRemoteImage(url: art, size: 140)
             ZStack {
@@ -44,7 +44,7 @@ private struct NowPlayingBlur: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        let art = CatalogArt.winter.url(for: colorScheme)
+        let art = CatalogArt.garden.url(for: colorScheme)
         ZStack {
             IMRemoteImage(url: art)
             IMBackdropBlur()
