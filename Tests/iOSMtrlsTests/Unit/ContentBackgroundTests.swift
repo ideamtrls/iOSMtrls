@@ -77,6 +77,30 @@ final class ContentBackgroundTests: XCTestCase {
         XCTAssertNil(reportedTone(.light) { Color.clear })
     }
 
+    /// `.automatic` follows the reported tone, else the scheme; the pinned
+    /// styles ignore both.
+    func testStatusBarStyleFollowsTheToneUnderIt() {
+        XCTAssertEqual(IMStatusBarStyle.automatic.resolved(reportedTone: nil, colorScheme: .light), .darkContent)
+        XCTAssertEqual(IMStatusBarStyle.automatic.resolved(reportedTone: nil, colorScheme: .dark), .lightContent)
+        XCTAssertEqual(IMStatusBarStyle.automatic.resolved(reportedTone: .dark, colorScheme: .light), .lightContent)
+        XCTAssertEqual(IMStatusBarStyle.automatic.resolved(reportedTone: .light, colorScheme: .dark), .darkContent)
+        XCTAssertEqual(IMStatusBarStyle.lightContent.resolved(reportedTone: .light, colorScheme: .light), .lightContent)
+        XCTAssertEqual(IMStatusBarStyle.darkContent.resolved(reportedTone: .dark, colorScheme: .dark), .darkContent)
+    }
+
+    /// A view can declare the tone under the status bar, and a hidden
+    /// kept-place view's art reports nothing.
+    func testStatusBarToneAndHiddenRoots() {
+        XCTAssertEqual(reportedTone(.light) { Color.clear.imStatusBarTone(.dark) }, .dark)
+        XCTAssertNil(reportedTone(.dark) { Color.clear.imArtBackdrop { Color.white }.imKeepsPlace(isShowing: false) })
+        XCTAssertEqual(reportedTone(.light) {
+            ZStack {
+                Color.clear.imArtBackdrop(tone: .dark) { Color.black }.imKeepsPlace(isShowing: false)
+                Color.clear.imArtRows().imKeepsPlace(isShowing: true)
+            }
+        }, .light)
+    }
+
     /// An empty state on dark art draws its text light, even in light mode.
     func testEmptyStateOnArtTakesTheArtsColors() throws {
         func brightPixels(_ background: IMContentBackground) throws -> Int {

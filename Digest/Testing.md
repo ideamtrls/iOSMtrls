@@ -75,8 +75,10 @@ Their exact expectations live in each component's digest file:
   the frosted secondary on `.glass`, the fixed tone colors on `.art`, primary for
   secondary where the art's washes don't hold it, the destructive token off art
   and the art's reds on it), what elevated cards, a frosted button, nested cards
-  and flat rows tell their content, the tone the art reports up the tree, and an
-  empty state on dark art drawing light text in light mode.
+  and flat rows tell their content, the tone the art reports up the tree (and
+  `.imStatusBarTone`, and none from a hidden kept-place root), the status bar
+  style each choice resolves to, and an empty state on dark art drawing light
+  text in light mode.
 - `FloatingActionButtonTests` — the lift's animation with and without Reduce Motion.
 - `FlowLayoutTests` — `IMFlowLayout` laid out directly over fixed-size boxes
   (default `spacing.sm`, `spacing`, `lineSpacing`, line height, the oversize clamp,

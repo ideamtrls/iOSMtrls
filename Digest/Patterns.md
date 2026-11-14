@@ -38,6 +38,7 @@ Art follows the mode, and text reads against the art.
 - **A sharp picture or a lighter wash names its tone.** An app that lowers the washes or shows art the washes don't decide passes the art's `tone:`, and everything on that art follows it. Frosted glass over art an app chose not to wash is the app's to check.
 - **Everything on art reads it with no caller code.** Section headers and footers, page headers, empty states, the ghost button (a destructive one in a red that holds on art), the art panel's bar and strip, and the spotlight's title follow the art's tone; the spotlight washes the blurred screen toward the mode so its title holds over any art.
 - **Text on cards follows the mode.** On a solid card the system's labels; on frosted glass the frosted secondary color, which the glass hands its content.
+- **The status bar follows what's under it.** `.imStatusBar()` at a scene root follows the tone the art at the top reports, else the mode; a sharp picture under the bar declares its tone with `.imStatusBarTone(_:)`. No scene forces light icons.
 - **No art means the page color.** No rows, no picture yet, a page between pictures: the mode's page color (`IMTheme.Surface.page`) exactly, never a fixed dark color. A row's band keeps its last picture until its new one is ready (`imArtRow(url:)`).
 
 ## The remote

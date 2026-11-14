@@ -59,6 +59,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imSectionTextForeground(_:)``
 - ``SwiftUICore/EnvironmentValues/imSectionTextForeground``
 - ``SwiftUICore/View/imStatusBarEdge()``
+- ``IMStatusBarStyle``
+- ``SwiftUICore/View/imStatusBar(_:)``
+- ``SwiftUICore/View/imStatusBarTone(_:)``
 - ``imInstantSwitch(_:)``
 - ``SwiftUICore/View/imCrossfade(value:)``
 
