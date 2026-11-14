@@ -223,22 +223,16 @@ private struct MusicAlbumTrackRow: View {
 
 // MARK: - Shared pieces
 
-/// Play and Shuffle, frosted, side by side at equal widths: Play plays
-/// `target` from its first song with shuffle off, Shuffle with it on. At
-/// accessibility text sizes, where a half-width label would break mid-word,
-/// Shuffle stacks under Play, as rows stack their trailing content there.
+/// Play and Shuffle, frosted, a button pair: Play plays `target` from its
+/// first song with shuffle off, Shuffle with it on. Side by side at equal
+/// widths, or Shuffle under Play once a label won't fit on one line at half
+/// the width (large text).
 private struct MusicPlayShuffleButtons: View {
     let target: MusicQueueTarget
     let model: MusicModel
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: IMTheme.Spacing.md))
-            : AnyLayout(HStackLayout(spacing: IMTheme.Spacing.md))
-
-        layout {
+        IMButtonPair {
             Button {
                 model.play(target, shuffled: false)
             } label: {

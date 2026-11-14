@@ -87,6 +87,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMActionGridButton``
 - ``IMActionGridButtonStringLabel``
 - ``IMFormActions``
+- ``IMButtonPair``
 
 ### Inputs
 

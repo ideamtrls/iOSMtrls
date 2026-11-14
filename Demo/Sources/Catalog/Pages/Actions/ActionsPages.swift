@@ -10,6 +10,7 @@ enum ActionsPages {
         CardButtonPage.entry,
         CardActionRowPage.entry,
         FormActionsPage.entry,
+        ButtonPairPage.entry,
         FloatingActionButtonPage.entry,
         ActionGridPage.entry,
         ActionGridButtonPage.entry,

@@ -54,7 +54,7 @@ private struct PlaylistActions: View {
         VStack(spacing: IMTheme.Spacing.md) {
             ZStack(alignment: .bottom) {
                 IMRemoteImage(url: CatalogArt.mountain.url(for: colorScheme), cornerRadius: IMTheme.Radius.lg)
-                HStack(spacing: IMTheme.Spacing.md) {
+                IMButtonPair {
                     Button("Play", action: play)
                         .buttonStyle(.imPrimary(fill: .frosted))
                     Button("Shuffle", action: shuffle)
@@ -64,7 +64,7 @@ private struct PlaylistActions: View {
             }
             .frame(height: 220)
 
-            HStack(spacing: IMTheme.Spacing.md) {
+            IMButtonPair {
                 Button("Download", action: download)
                     .buttonStyle(.imSecondary)
                     .disabled(true)

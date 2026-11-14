@@ -109,6 +109,7 @@ scene-root view, not to a sub-component.
 | | `IMFloatingActionButton`, `.imFloatingActions` | The draggable floating action button and the scene hub that presents its menu. |
 | | `IMActionGrid`, `IMActionGridRow`, `IMActionGridButton` | The bottom-anchored menu of action tiles, in rows of 2, 3, or 4, each tile `IMTheme.ActionGrid.tileHeight` tall. |
 | | `IMFormActions` | The Save and Delete button row that closes a form sheet. |
+| | `IMButtonPair` | Two page buttons that share a row at equal widths, or stack when a label won't fit in half of it. |
 | Inputs | `IMTextField`, `IMSecureField`, `IMSearchField`, `IMTextEditor` | Single-line, password, search, and multiline text inputs. |
 | | `IMFieldLabel` | Micro-label above an input that can't label itself. |
 | | `IMSlider`, `IMStepper`, `IMColorPicker` | Flat row widgets for values and colors; the color row opens Apple's picker in the spotlight. |
