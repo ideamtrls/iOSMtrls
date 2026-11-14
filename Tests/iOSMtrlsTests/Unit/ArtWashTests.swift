@@ -72,6 +72,34 @@ final class ArtWashTests: XCTestCase {
         }
     }
 
+    /// A row whose picture draws nothing (failed, or still loading) is the
+    /// page color, and its neighbors fade into it with no line; rows that
+    /// all draw nothing are the page color exactly.
+    func testArtRowsBlendIntoARowWithNoPicture() throws {
+        for scheme in [ColorScheme.light, .dark] {
+            let page = renderedColor(of: IMTheme.Surface.page, scheme: scheme).prefix(3).map { $0 }
+            let cover: Color = scheme == .light ? .black : .white
+            func rows(_ covers: [Color]) -> some View {
+                VStack(spacing: 0) {
+                    ForEach(covers.indices, id: \.self) { index in
+                        Color.clear
+                            .frame(width: 200, height: 260)
+                            .imArtRow { covers[index] }
+                    }
+                }
+                .imArtRows()
+            }
+            let gap = try column(of: rows([cover, .clear, cover]), scheme)
+            let steepest = zip(gap, gap.dropFirst())
+                .map { pair in zip(pair.0, pair.1).map { abs($0 - $1) }.max() ?? 0 }
+                .max() ?? 0
+            XCTAssertLessThanOrEqual(steepest, 3, "\(scheme): a hard edge beside the row with no picture")
+            XCTAssertEqual(gap[390], page, "\(scheme): the row with no picture is the page color")
+            let none = try column(of: rows([.clear, .clear, .clear]), scheme)
+            XCTAssertTrue(none.allSatisfy { $0 == page }, "\(scheme) no pictures: \(none.first ?? [])")
+        }
+    }
+
     /// The light wash below its secondary threshold no longer vouches for
     /// secondary text; the dark wash likewise.
     func testWashesBelowTheThresholdsDropTheSecondary() {

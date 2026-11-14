@@ -429,10 +429,13 @@ private struct IMArtRowsModifier: ViewModifier {
 }
 
 /// Each row's picture is blurred on its own, which keeps every blurred layer
-/// small however long the page gets, then fades in over the row above it.
-/// One wash lands over the blended bands, so it holds wherever two colors
-/// meet. The layer runs `artRowBleed` past the content at both ends, on the
-/// page color.
+/// small however long the page gets. A band fades in where the row above's
+/// fades out, and the bands add (`plusLighter`), so their weights sum to one
+/// down the page: two pictures cross-fade with no dip, and a band with no
+/// picture yet fades its neighbors into the page color instead of cutting
+/// them off. One wash lands over the blended bands, so it holds wherever two
+/// colors meet. The layer runs `artRowBleed` past the content at both ends,
+/// on the page color.
 private struct IMArtRowsLayer: View {
     let rows: [(substrate: AnyView, frame: CGRect)]
     let size: CGSize
@@ -442,8 +445,10 @@ private struct IMArtRowsLayer: View {
         ZStack(alignment: .topLeading) {
             ForEach(rows.indices, id: \.self) { index in
                 band(index)
+                    .blendMode(.plusLighter)
             }
         }
+        .compositingGroup()
         .frame(width: size.width, height: size.height + 2 * artRowBleed, alignment: .topLeading)
         .modifier(IMArtWashModifier(wash: wash))
         .offset(y: -artRowBleed)
@@ -451,23 +456,40 @@ private struct IMArtRowsLayer: View {
     }
 
     /// Row `index`'s band, in layer coordinates (the content's top is at
-    /// `artRowBleed`).
+    /// `artRowBleed`). Its weight is `rise(index) - rise(index + 1)`: it
+    /// rises across the midpoint above it and falls across the one below,
+    /// each over `2 × artRowBlend`, so the bands' weights sum to one. The
+    /// first band never rises and the last never falls (they run
+    /// `artRowBleed` past the content).
     private func band(_ index: Int) -> some View {
         let isFirst = index == rows.startIndex
         let isLast = index == rows.index(before: rows.endIndex)
         let top = isFirst ? -artRowBleed : midpoint(above: index) - artRowBlend
         let bottom = isLast ? size.height + artRowBleed : midpoint(above: index + 1) + artRowBlend
         let height = max(bottom - top, 1)
-        let fade = isFirst ? 0 : min(2 * artRowBlend / height, 1)
+
+        func rise(_ row: Int, at y: CGFloat) -> CGFloat {
+            if row == rows.startIndex { return 1 }
+            if row == rows.endIndex { return 0 }
+            return min(max((y - midpoint(above: row) + artRowBlend) / (2 * artRowBlend), 0), 1)
+        }
+        var kinks = [top, bottom]
+        if !isFirst { kinks += [midpoint(above: index) - artRowBlend, midpoint(above: index) + artRowBlend] }
+        if !isLast { kinks += [midpoint(above: index + 1) - artRowBlend, midpoint(above: index + 1) + artRowBlend] }
+        let stops = kinks
+            .map { min(max($0, top), bottom) }
+            .sorted()
+            .map { y in
+                Gradient.Stop(
+                    color: .black.opacity(rise(index, at: y) - rise(index + 1, at: y)),
+                    location: (y - top) / height
+                )
+            }
 
         return IMArtBlur(blur: artBlurRadius) { rows[index].substrate }
             .frame(width: size.width, height: height)
             .mask {
-                LinearGradient(
-                    stops: [.init(color: .clear, location: 0), .init(color: .black, location: fade)],
-                    startPoint: .top,
-                    endPoint: .bottom
-                )
+                LinearGradient(stops: stops, startPoint: .top, endPoint: .bottom)
             }
             .offset(y: top + artRowBleed)
     }
