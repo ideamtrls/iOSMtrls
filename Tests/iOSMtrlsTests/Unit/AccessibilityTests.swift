@@ -294,6 +294,37 @@ final class AccessibilityTests: XCTestCase {
 
     // MARK: - Status bar edge
 
+    // MARK: - Kept place
+
+    /// Roots kept in place under one another: only the showing one has
+    /// elements, whether the hidden ones scroll or not.
+    func testHiddenKeptPlaceRootsHaveNoElements() {
+        for showing in ["Feed", "Downloads", "Player"] {
+            let elements = accessibilityElements(of:
+                ZStack {
+                    VStack {
+                        IMPageHeader("Feed")
+                        Text("Yesterday")
+                    }
+                    .imKeepsPlace(isShowing: showing == "Feed")
+                    VStack(alignment: .leading) {
+                        IMPageHeader("Downloads")
+                        Text("Nothing Downloaded")
+                    }
+                    .imKeepsPlace(isShowing: showing == "Downloads")
+                    Text("Nothing Playing")
+                        .imKeepsPlace(isShowing: showing == "Player")
+                }
+            )
+            let expected = [
+                "Feed": ["Feed", "Yesterday"],
+                "Downloads": ["Downloads", "Nothing Downloaded"],
+                "Player": ["Nothing Playing"],
+            ][showing]
+            XCTAssertEqual(elements.compactMap(\.label), expected, "showing \(showing)")
+        }
+    }
+
     func testStatusBarEdgeAddsNoElement() {
         let elements = accessibilityElements(of:
             Text("Settings")
@@ -690,6 +721,100 @@ final class AccessibilityTests: XCTestCase {
         )
         XCTAssertEqual(elements.map { $0.object is UIStepper }, [false, true], "\(elements.map(\.label))")
         XCTAssertEqual(elements.first?.label, "Guests")
+    }
+
+    // MARK: - Icon button
+
+    /// The text form is one button VoiceOver names by `accessibilityLabel`,
+    /// not by the text it shows.
+    func testTextIconButtonSpeaksItsNameNotItsText() {
+        let elements = accessibilityElements(of:
+            IMIconButton(label: "1.25×", accessibilityLabel: "Playback speed, 1.25 times") {}
+        )
+        XCTAssertEqual(elements.map(\.label), ["Playback speed, 1.25 times"])
+        XCTAssertEqual(elements.first?.traits.contains(.button), true)
+    }
+
+    /// The on state reads as the system's button-style toggle does: a
+    /// toggle button whose value is its state. Without it the button is a
+    /// plain button.
+    func testIconButtonOnStateReadsAsAToggle() {
+        for isOn in [true, false] {
+            let button = accessibilityElements(of:
+                IMIconButton(systemImage: "moon.zzz", isOn: isOn, accessibilityLabel: "Sleep timer") {}
+            )
+            let toggle = accessibilityElements(of:
+                Toggle("Sleep timer", isOn: .constant(isOn)).toggleStyle(.button)
+            )
+            XCTAssertEqual(button.map(\.label), ["Sleep timer"])
+            XCTAssertEqual(button.first?.value, isOn ? "1" : "0")
+            XCTAssertEqual(button.first?.traits, toggle.first?.traits, "isOn: \(isOn)")
+            XCTAssertEqual(button.first?.value, toggle.first?.value, "isOn: \(isOn)")
+        }
+        let plain = accessibilityElements(of:
+            IMIconButton(systemImage: "play.fill", accessibilityLabel: "Play") {}
+        )
+        XCTAssertEqual(plain.first?.traits.contains(.toggleButton), false)
+        XCTAssertNil(plain.first?.value)
+    }
+
+    // MARK: - Held row
+
+    /// A held row that reorders and swipes offers one list: the spotlight's
+    /// tiles in tile order, named by their accessibility labels, then Move
+    /// Up and Move Down, then the swipe actions in array order.
+    func testHeldReorderableSwipeableRowOffersTilesThenMovesThenSwipes() throws {
+        let order = ["Play", "Add to Queue", "Move Up", "Move Down", "Archive", "Remove"]
+        let host = hosted(
+            IMReorderableRowList(.constant(["One", "Two", "Three"]), id: \.self, actions: { _ in
+                [
+                    IMSwipeAction("Archive", systemImage: "archivebox") {},
+                    IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {},
+                ]
+            }) { title in
+                Text(title).imHoldable(title)
+            }
+            .frame(height: 300)
+            .imSpotlight(item: .constant(String?.none)) { Text($0) } actions: { _ in
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "play.fill", title: "Play") {},
+                    IMActionGridButton(systemImage: "text.badge.plus", title: "Queue", accessibilityLabel: "Add to Queue") {}
+                )
+            }
+        )
+        let names = { (elements: [Element]) in
+            elements.first { $0.label == "Two" }?.object.accessibilityCustomActions?.map(\.name)
+        }
+        let elements = accessibilityElements(in: host) { names($0) == order }
+        XCTAssertEqual(names(elements), order)
+    }
+
+    /// With scrolling off the list is a page's content, and its rows offer
+    /// the same moves, each left off at its end, before the swipe actions;
+    /// Move Down on the first row writes the new order back.
+    func testPageFormRowOffersMovesThatWriteBack() throws {
+        let box = ChoiceBox(["One", "Two", "Three"])
+        let host = hosted(
+            IMReorderableRowList(Binding(get: { box.value }, set: { box.value = $0 }), id: \.self, actions: { _ in
+                [IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {}]
+            }) { title in
+                Text(title)
+            }
+            .scrollDisabled(true)
+        )
+        let names = { (elements: [Element], label: String) in
+            elements.first { $0.label == label }?.object.accessibilityCustomActions?.map(\.name)
+        }
+        let elements = accessibilityElements(in: host) { names($0, "Three") != nil }
+        XCTAssertEqual(names(elements, "One"), ["Move Down", "Remove"])
+        XCTAssertEqual(names(elements, "Two"), ["Move Up", "Move Down", "Remove"])
+        XCTAssertEqual(names(elements, "Three"), ["Move Up", "Remove"])
+
+        let moveDown = try XCTUnwrap(
+            elements.first { $0.label == "One" }?.object.accessibilityCustomActions?.first { $0.name == "Move Down" }
+        )
+        XCTAssertTrue(perform(moveDown))
+        XCTAssertEqual(box.value, ["Two", "One", "Three"])
     }
 
     // MARK: - Support

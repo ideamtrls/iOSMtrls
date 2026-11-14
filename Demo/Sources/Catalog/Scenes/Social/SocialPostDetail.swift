@@ -20,8 +20,8 @@ struct SocialPostDetailView: View {
                         .padding(.horizontal, IMTheme.Spacing.lg)
                     replyThread(post)
                 }
-                .padding(.bottom, socialFabClearance)
             }
+            .imFloatingActionsClearance()
             // The panel chrome is transparent, so the backdrop runs up behind
             // the Back chip and the status bar.
             .background { SocialBackdrop() }

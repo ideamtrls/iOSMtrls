@@ -9,9 +9,16 @@ struct FoundationsSwatch: View {
     enum Style { case fill, glyph }
 
     let name: String
-    let color: Color
+    let color: AnyShapeStyle
     var style: Style = .fill
     var note: String?
+
+    init(name: String, color: some ShapeStyle, style: Style = .fill, note: String? = nil) {
+        self.name = name
+        self.color = AnyShapeStyle(color)
+        self.style = style
+        self.note = note
+    }
 
     var body: some View {
         HStack(spacing: IMTheme.Spacing.md) {

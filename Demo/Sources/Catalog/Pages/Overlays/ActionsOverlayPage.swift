@@ -55,7 +55,7 @@ private struct PhotoActions: View {
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
             IMRemoteImage(
-                url: catalogPhoto("orchard", 800, 692),
+                url: catalogPhoto(.orchard, 800, 692),
                 cornerRadius: IMTheme.Radius.lg,
                 accessibilityLabel: "An orchard at dusk"
             )

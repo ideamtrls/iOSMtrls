@@ -47,8 +47,8 @@ public struct IMPageIndicator: View {
                 Capsule()
                     .fill(
                         index == clampedIndex
-                            ? IMTheme.Text.primary
-                            : IMTheme.Text.secondary.opacity(Self.inactiveDotOpacity)
+                            ? AnyShapeStyle(IMTheme.Text.primary)
+                            : AnyShapeStyle(IMTheme.Text.secondary.opacity(Self.inactiveDotOpacity))
                     )
                     .frame(
                         width: index == clampedIndex ? Self.activeDotWidth : Self.dotSize,

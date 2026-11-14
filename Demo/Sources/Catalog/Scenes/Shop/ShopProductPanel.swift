@@ -45,10 +45,10 @@ private struct ShopProductPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, shopFabClearance)
         }
+        .imFloatingActionsClearance()
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { ShopBackdrop() }
+        .shopBackdrop()
         .imPanelChrome(title: product.name)
     }
 

@@ -24,14 +24,14 @@ struct AvatarPage: View {
 
 }
 
-private func photoURL(seed: String) -> URL? {
-    catalogPhoto(seed, 200)
+private func photoURL(_ photo: CatalogPhoto) -> URL? {
+    catalogPhoto(photo, 200)
 }
 
 private struct PreviewAvatars: View {
     var body: some View {
         HStack(spacing: IMTheme.Spacing.md) {
-            IMAvatar(url: photoURL(seed: "ada"), name: "Ada Lovelace", size: .lg)
+            IMAvatar(url: photoURL(.ada), name: "Ada Lovelace", size: .lg)
             IMAvatar(url: nil, name: "Grace Hopper", size: .lg)
             IMAvatar(url: nil, name: "Alan Turing", size: .lg)
         }
@@ -46,7 +46,7 @@ private struct WorkspaceMembers: View {
             })
             IMDivider(inset: IMTheme.Spacing.lg)
             IMListRow(title: "Ada Lovelace", subtitle: "Owner", leading: {
-                IMAvatar(url: photoURL(seed: "ada"), name: "Ada Lovelace")
+                IMAvatar(url: photoURL(.ada), name: "Ada Lovelace")
             })
             IMDivider(inset: IMTheme.Spacing.lg)
             IMListRow(title: "Katherine Johnson", subtitle: "Flight dynamics", leading: {

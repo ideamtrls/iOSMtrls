@@ -6,6 +6,14 @@ layout, lists, feedback, overlays, data display) and the design tokens behind th
 parameter reorders are allowed), and **every public symbol iOSMtrls adds carries the
 `IM`/`im` prefix**.
 
+**Latest iOS only.** iOS 26 is the floor and is never lowered. No `#available` or
+`@available` checks, no fallbacks or back-deployment for older releases; use the newest
+SwiftUI and UIKit APIs the floor allows.
+
+**Standalone.** iOSMtrls is complete in itself and knows of no other library. Its code, docs,
+digests, tests and commit messages never name, compare with or follow another implementation;
+every decision is argued from iOS and this library's own patterns.
+
 <!-- digestmtrls:start -->
 
 ## Digest

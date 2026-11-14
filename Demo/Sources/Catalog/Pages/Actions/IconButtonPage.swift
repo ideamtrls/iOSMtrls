@@ -8,7 +8,7 @@ struct IconButtonPage: View {
         title: "Icon Button",
         summary: "Bare SF Symbol with a proper tap target",
         systemImage: "play.circle",
-        keywords: ["IMIconButton", "IMIconButtonSize", "glyph", "transport", "badge", "active", "muted", "toggle"]
+        keywords: ["IMIconButton", "IMIconButtonSize", "glyph", "transport", "badge", "active", "muted", "toggle", "text", "speed", "on", "sleep timer", "imPickerSpotlight", "IMPickerOptions"]
     ) { IconButtonPage() }
 
     var body: some View {
@@ -43,6 +43,14 @@ private struct PreviewControls: View {
 
 private struct NowPlayingCard: View {
     @State private var isShuffling = false
+    @State private var speed = 0
+    @State private var choosingSpeed = false
+    @State private var sleepTimerRuns = false
+
+    /// Playback speeds as shown and as spoken.
+    private static let speeds = [
+        ("1×", "1 times"), ("1.25×", "1.25 times"), ("1.5×", "1.5 times"), ("2×", "2 times"),
+    ]
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
@@ -56,6 +64,19 @@ private struct NowPlayingCard: View {
                         .foregroundStyle(IMTheme.Text.secondary)
                 }
                 Spacer()
+                IMIconButton(
+                    label: Self.speeds[speed].0,
+                    size: .small,
+                    accessibilityLabel: "Playback speed, \(Self.speeds[speed].1)"
+                ) {
+                    choosingSpeed = true
+                }
+                .imPickerSpotlight(isPresented: $choosingSpeed, title: "Playback speed") {
+                    IMPickerOptions(selection: $speed, options: Array(Self.speeds.indices)) { Self.speeds[$0].0 }
+                }
+                IMIconButton(systemImage: "moon.zzz", size: .small, isOn: sleepTimerRuns, accessibilityLabel: "Sleep timer") {
+                    sleepTimerRuns.toggle()
+                }
                 IMIconButton(systemImage: "airplayaudio", accessibilityLabel: "AirPlay unavailable", action: openAirPlay)
                     .disabled(true)
             }

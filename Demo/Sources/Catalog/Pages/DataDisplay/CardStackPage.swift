@@ -21,24 +21,25 @@ private struct Album: Identifiable {
     let id: Int
     let title: String
     let detail: String
-    let seed: String
+    let photo: CatalogPhoto
 }
 
 private let albums = [
-    Album(id: 1, title: "Morning Walk", detail: "12 photos", seed: "ramen"),
-    Album(id: 2, title: "Long Weekend", detail: "48 photos", seed: "tart"),
-    Album(id: 3, title: "Field Trip", detail: "23 photos", seed: "curry"),
-    Album(id: 4, title: "Low Tide", detail: "9 photos", seed: "focaccia"),
-    Album(id: 5, title: "Night Out", detail: "31 photos", seed: "gazpacho"),
+    Album(id: 1, title: "Morning Walk", detail: "12 photos", photo: .morningWalk),
+    Album(id: 2, title: "Long Weekend", detail: "48 photos", photo: .longWeekend),
+    Album(id: 3, title: "Field Trip", detail: "23 photos", photo: .fieldTrip),
+    Album(id: 4, title: "Low Tide", detail: "9 photos", photo: .lowTide),
+    Album(id: 5, title: "Night Out", detail: "31 photos", photo: .nightOut),
 ]
 
 /// An album as a photo card: the picture fills the card, and the title sits
-/// in white art text on a dark fade at the bottom.
+/// in art text on a dark fade at the bottom, which makes that corner dark
+/// art whatever the mode.
 private struct AlbumCard: View {
     let album: Album
 
     var body: some View {
-        IMRemoteImage(url: catalogPhoto(album.seed, 600, 800), cornerRadius: 0)
+        IMRemoteImage(url: catalogPhoto(album.photo, 600, 800), cornerRadius: 0)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 2) {
@@ -48,6 +49,7 @@ private struct AlbumCard: View {
                         .font(.subheadline)
                 }
                 .imArtText()
+                .imContentBackground(.art(.dark))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(IMTheme.Spacing.lg)
                 .background(

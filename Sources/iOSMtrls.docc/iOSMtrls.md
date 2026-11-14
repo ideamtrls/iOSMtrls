@@ -45,6 +45,11 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imSurfaceStyle(_:)``
 - ``SwiftUICore/EnvironmentValues/imSurfaceStyle``
 - ``IMSurfaceFill``
+- ``IMContentBackground``
+- ``IMArtTone``
+- ``IMTextStyle``
+- ``SwiftUICore/View/imContentBackground(_:)``
+- ``SwiftUICore/EnvironmentValues/imContentBackground``
 - ``SwiftUICore/EdgeInsets/imRow``
 - ``SwiftUICore/EdgeInsets/imBlock``
 - ``SwiftUICore/EdgeInsets/imTitleBar``
@@ -54,6 +59,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imSectionTextForeground(_:)``
 - ``SwiftUICore/EnvironmentValues/imSectionTextForeground``
 - ``SwiftUICore/View/imStatusBarEdge()``
+- ``IMStatusBarStyle``
+- ``SwiftUICore/View/imStatusBar(_:)``
+- ``SwiftUICore/View/imStatusBarTone(_:)``
 - ``imInstantSwitch(_:)``
 - ``SwiftUICore/View/imCrossfade(value:)``
 
@@ -79,6 +87,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMActionGridButton``
 - ``IMActionGridButtonStringLabel``
 - ``IMFormActions``
+- ``IMButtonPair``
 
 ### Inputs
 
@@ -104,6 +113,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 - ``IMSegmentedControl``
 - ``IMMenuPicker``
+- ``IMPickerOptions``
 - ``IMChipGroup``
 - ``IMFlowLayout``
 - ``IMCalendar``
@@ -178,6 +188,8 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imActionsOverlay(isPresented:content:)``
 - ``SwiftUICore/View/imSpotlight(item:title:content:actions:)``
 - ``SwiftUICore/View/imSpotlight(item:title:content:)``
+- ``SwiftUICore/View/imPickerSpotlight(isPresented:title:content:)``
+- ``SwiftUICore/View/imHoldable(_:isEnabled:)``
 - ``SwiftUICore/View/imHoldable(isEnabled:onHold:)``
 - ``IMBackdropBlur``
 - ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:)``
@@ -196,12 +208,15 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``IMTagStringLabel``
 - ``IMRemoteImage``
 - ``IMRemoteImageFallback``
-- ``SwiftUICore/View/imArtBackdrop()``
-- ``SwiftUICore/View/imArtBackdrop(crossfading:)``
+- ``IMArtThumbnail``
+- ``IMArtCard``
+- ``IMImagePipeline``
+- ``SwiftUICore/View/imArtBackdrop(blur:lightWash:darkWash:tone:substrate:)``
+- ``SwiftUICore/View/imArtBackdrop(crossfading:blur:lightWash:darkWash:tone:substrate:)``
+- ``SwiftUICore/View/imArtBackdrop(url:blur:lightWash:darkWash:tone:)``
 - ``SwiftUICore/View/imArtRow(substrate:)``
-- ``SwiftUICore/View/imArtRows()``
-- ``SwiftUICore/View/imPageBackdrop(blur:lightWash:darkWash:)``
-- ``SwiftUICore/View/imPageBackdrop(crossfading:blur:lightWash:darkWash:)``
+- ``SwiftUICore/View/imArtRow(url:)``
+- ``SwiftUICore/View/imArtRows(lightWash:darkWash:tone:)``
 - ``SwiftUICore/View/imArtText()``
 - ``IMTimeline``
 - ``IMTimelineRow``

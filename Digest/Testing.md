@@ -1,8 +1,8 @@
 ---
 scope: The XCTest unit suite and the Demo UI tests — running tests, what each test file covers, the shared pins and fixtures, layout probes, and the hostless window and accessibility techniques.
-globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift]
-keywords: [tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, PanelSwipeBackTests, real touches, hostless, swift-snapshot-testing, off-screen window, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, WindowKeepingHost, GeometryRecorder, LayoutProbe, SampleItem, xcodebuild test]
-updated: 2026-11-13
+globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/ButtonPairTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
+keywords: [tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, PanelSwipeBackTests, ReorderPageDragTests, real touches, hostless, swift-snapshot-testing, off-screen window, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, WindowKeepingHost, GeometryRecorder, LayoutProbe, SampleItem, xcodebuild test]
+updated: 2026-11-14
 ---
 
 # Testing
@@ -11,6 +11,7 @@ How the XCTest unit suite and the Demo UI tests work and what each test file cov
 
 ## Where things live
 - Shared pins: `Tests/iOSMtrlsTests/Support/SnapshotSupport.swift` (below) — `SnapshotDevice`, `SnapshotClock`, `SnapshotProcess`, `OfflineURLProtocol`.
+- Style probes: `Tests/iOSMtrlsTests/Support/StyleProbe.swift` — `renderedColor(of:scheme:background:tokens:)` (the premultiplied sRGB bytes a shape style paints, so styles can be compared) and `BackgroundProbe`/`BackgroundProbeView` (records the `imContentBackground` a view sits on).
 - Layout probes: `Tests/iOSMtrlsTests/Support/LayoutProbe.swift` — `GeometryRecorder` (the latest size, every size in order as `sizes`, frames by id), `.recordSize(into:)`, `.recordFrame(into:id:in:)`, and `performLayout(of:width:)` (a 1x `ImageRenderer` pass, which rounds a line of text up to a whole point), for asserting on geometry from layout code.
 - Shared fixtures: `Tests/iOSMtrlsTests/Support/Fixtures.swift` — `SampleItem` (`stories`), which the sheet and reorderable-list tests build from.
 - Unit tests: `Tests/iOSMtrlsTests/Unit/`.
@@ -25,6 +26,13 @@ throughout; every test class is `@MainActor` except the pure-math ones
 `IndexClampTests`). Tests run **hostless** — the `xctest` process has no
 `UIApplication`, `UIWindowScene`, or key window.
 
+**Boot the simulator and connect an accessibility client first.** On a freshly
+booted simulator (the state `xcodebuild` boots one in) SwiftUI builds no
+accessibility nodes for the hostless hosting views, so every test that reads
+elements (`AccessibilityTests`, `CardStackMotionTests`, `OverlayExitTests`) finds
+none and fails, on any commit. Once a client has connected they pass:
+`xcrun simctl boot <sim> && axe describe-ui --udid <sim>` before `xcodebuild test`.
+
 ## Unit tests
 
 Their exact expectations live in each component's digest file:
@@ -33,9 +41,20 @@ Their exact expectations live in each component's digest file:
   element, severity, tap action), the three bridged fields' names, `IMTextEditor`'s
   placeholder, `IMCalendar` days (selected, event count, today, the "Preview"
   action), `.imRow` date-picker pills (readings, full date, locale, time zone,
-  calendar, disabled), `.imStatusBarEdge()`, sheet titles and the discard guard,
+  calendar, disabled), `.imStatusBarEdge()`, sheet titles and the discard guard, a held reorderable swipeable row's action order,
   `.imArtPanelChrome`, `IMChipGroup` selection, `IMCardStack` (top card only, its
-  swipe actions), `IMRemoteImage` labels, `IMSlider` and `IMStepper` rows.
+  swipe actions), `IMRemoteImage` labels, `IMSlider` and `IMStepper` rows, `IMIconButton`'s text form (named by
+  `accessibilityLabel`) and on state (the button-style `Toggle`'s traits and value), and
+  `.imKeepsPlace` roots (only the showing one has elements, scrolling or not).
+- `ArtWashTests` — the art recipe's guarantee on rendered pixels: the art backdrop over
+  a black and a white cover, and art rows scanned down the middle through every band
+  blend (white/black, black/white and two saturated sets), in both modes — the art's
+  primary text ≥ 8.5:1 and secondary ≥ 5.5:1 everywhere; no rows and a clear picture
+  render the page color exactly; the art's destructive reds ≥ 4.7:1 over a black and a
+  white cover; `Frosted.tint` ≥ 4.5:1 on the frosted fill and highlight over the
+  backdrop on a black and a white cover; `IMArtWash.holdsSecondary(in:)` thresholds;
+  art rows of which only some report (what a lazy stack hands the layer) draw those
+  rows' bands as the whole stack does, and run on past them with no step over 3.
 - `AvatarTests` — `IMAvatar.extractInitials`, the djb2 `hue(for:)` against values
   from an independent implementation, the size presets' diameters.
 - `BadgeTests` — the count number's luminance rule (`IMBadge.numberColor(on:)`,
@@ -43,6 +62,9 @@ Their exact expectations live in each component's digest file:
 - `BannerTests` — `.imBanner(item:onTap:)` call shapes: the one-argument form
   through the defaulted `onTap`, a trailing closure as the tap action, the labeled
   `onTap:`.
+- `ButtonPairTests` — `IMButtonPair` laid out at a phone's page width (370 pt): short
+  labels share the row at equal widths, a label too long for half the row stacks the
+  pair at full width, and short labels stack at an accessibility text size.
 - `CalendarMonthTests` — `IMCalendar`'s private month-cell math, read from its
   laid-out height per week row.
 - `CalendarTests` — `IMCalendar` call shapes: `(month:selection:)`, a lone trailing
@@ -55,6 +77,15 @@ Their exact expectations live in each component's digest file:
 - `CardStackWindowTests` — the bound stack's index math (`IMCardStackWindow`,
   `IMCardStackStep`) and identity rule (`IMCardStackPass`);
   `testNoIdentityIsEverDrawnTwice` replays the stack's bookkeeping outside the view.
+- `ContentBackgroundTests` — `IMTheme.Text.primary`/`.secondary` resolved on each
+  `IMContentBackground` in both modes (rendered pixels: system labels on `.surface`,
+  the frosted secondary on `.glass`, the fixed tone colors on `.art`, primary for
+  secondary where the art's washes don't hold it, the destructive token off art
+  and the art's reds on it), what elevated cards, a frosted button, nested cards
+  and flat rows tell their content, the tone the art reports up the tree (and
+  `.imStatusBarTone`, and none from a hidden kept-place root), the status bar
+  style each choice resolves to, and an empty state on dark art drawing light
+  text in light mode.
 - `FloatingActionButtonTests` — the lift's animation with and without Reduce Motion.
 - `FlowLayoutTests` — `IMFlowLayout` laid out directly over fixed-size boxes
   (default `spacing.sm`, `spacing`, `lineSpacing`, line height, the oversize clamp,
@@ -64,10 +95,18 @@ Their exact expectations live in each component's digest file:
   window, through setting, clearing, handoff, removal, and Return's `onSubmit`.
 - `HorizontalPanGestureTests` — `IMHorizontalPanGesture.leansHorizontal` and
   `projectedDistance`.
+- `IconButtonTests` — `IMIconButton`'s text form in a 10 pt row: one line at
+  its ideal width, as tall as each size's frame; the on state's accent on solid
+  surfaces and `Frosted.tint` on frosted ones in both modes, greyed when disabled.
 - `ImagePipelineTests` — `IMImagePipeline`'s memory cache, in-flight dedupe, and
   failures. Each pipeline gets its own session with `ImageStubURLProtocol`, leaving
   `OfflineURLProtocol` on `URLSession.shared` untouched.
 - `IndexClampTests` — `imClampIndex`.
+- `LazyArtRowsTests` — 200 art rows in a `LazyVStack`, scrolled in the off-screen
+  window (a kept window, like `FocusTests`): only the rows on screen report to
+  `imArtRows()` (read through the internal `IMArtRowsKey`), in page order and scroll
+  content coordinates, each keeping its id while laid out, and again after scrolling
+  away and back.
 - `PanelChromeTests` — `.imPanelChrome` content starts one bar height below the safe
   area, with and without a trailing accessory.
 - `ReorderableCardListTests` — `IMReorderableCardList.Coordinator`'s diffable id
@@ -81,20 +120,29 @@ Their exact expectations live in each component's digest file:
 - `ScrollEdgeTests` — `.imStatusBarEdge()` adds no inset.
 - `SheetTests` — `.imSheet` `title:` call shapes in both forms, and `.imDiscardGuard(_:)`
   resolving inside either form's content and outside a sheet.
+- `SpotlightTests` — `.imPickerSpotlight` reports `IMOverlayActivePreferenceKey` from its control while presented, and not while closed, read as the hub reads it; one `.imSpotlight` whose `actions` builds a tile row only for held items lays a picker item's card out where the tile-less overload does, and a held item's card above its tiles (layout probes on a 402 × 874 screen).
+- `OverlayExitTests` — `.imSpotlight`, `.imActionsOverlay`, `.imSheet(isPresented:)`
+  and `.imSheet(item:)` each leaving over picker rows whose checked row moves with the
+  pick, in a kept window with run-loop pumping: as the overlay closes the surface
+  leaves VoiceOver while its rows stay drawn, once the exit ends they leave the tree,
+  and a reopened overlay shows the new pick. The thread the exit lays the surface out
+  on isn't covered: SwiftUI's async render thread runs only in an app (`Overlays.md`).
 - `SnapshotHarnessTests` — the shared pins themselves: the process time zone, fixture
   dates in past months, an offline `URLSession.shared`.
 - `SurfaceFillTests` — `IMTheme.Frosted.blurRadius` 24, `IMTheme.ActionGrid.tileHeight`
   76, an `IMActionGridButton` laid out exactly that tall, a frosted card and button
   the size of their solid forms, and a frosted card nested in a solid card drawing
   nothing (the outer card's `ImageRenderer` pixels match its bare content's, light
-  and dark).
+  and dark), and the card disclosure drawing the fill it's given (frosted, its
+  content isn't on a solid surface and its header isn't opaque white).
 - `TabsBuilderTests` — `IMTabsBuilder` statement forms (`if`, `if`/`else`, `switch`,
   `for`, `if #available`).
 - `TokensTests` — `IMTokens` defaults, `.imTokens` override and composition, derived
-  insets, the Reduce Motion resolvers, `IMSemantic`, `controlForeground` precedence,
+  insets, the Reduce Motion resolvers, `IMSemantic`, `controlForeground` precedence
+  (compared as rendered pixels, since it returns a shape style),
   `IMOverlayActivePreferenceKey`'s OR-reduce.
-- `TrailingClosureSlotTests` — compile-level `IMListRow`, `IMToolbar`, `IMSlider`, and
-  `IMReorderableRowList` trailing-closure call shapes, pinned by resolved generic
+- `TrailingClosureSlotTests` — compile-level `IMListRow`, `IMToolbar`, `IMSlider`,
+  `IMReorderableRowList` and `IMSection` (title and `header:`) trailing-closure call shapes, pinned by resolved generic
   type.
 - `TypographyTests` — `IMTheme.Typography` defaults, and an override reaching
   `IMSectionHeader`, `IMFieldLabel`, `IMPageHeader`, `IMListRow`, and `IMTag` layout.
@@ -120,6 +168,11 @@ class is `@MainActor`, like the unit tests.
   pops too; in the Social scene the swipe pops a post and two profiles one
   level at a time, and at the stack's root it does nothing and the feed still
   pushes afterwards.
+- `ReorderPageDragTests` — `IMReorderableRowList`'s page form (`Lists.md`)
+  on the catalog's Reorderable Row List page: after a drag scrolls the
+  Loaded card on screen, a 1 s press on the first row's grip (43 pt in from
+  the trailing edge), dragged to the third row and held, moves it below the
+  second.
 
 ## Shared pins
 
@@ -147,7 +200,7 @@ swift-snapshot-testing's own off-screen window,
 and reads what that leaves behind (`AccessibilityTests`, `PanelChromeTests`,
 `ReorderableCardListTests`, `RowPaddingTests`, `ScrollEdgeTests`). swift-snapshot-testing takes the
 view out of the window after rendering. A test that needs it to stay (`FocusTests`,
-`CardStackMotionTests`) uses a private `WindowKeepingHost`, a `UIHostingController`
+`CardStackMotionTests`, `OverlayExitTests`, `LazyArtRowsTests`) uses a private `WindowKeepingHost`, a `UIHostingController`
 subclass that remembers the window from `viewDidAppear` and goes back in as its root.
 
 ## Reading accessibility while hostless

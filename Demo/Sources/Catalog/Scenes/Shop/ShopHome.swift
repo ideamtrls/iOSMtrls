@@ -38,8 +38,8 @@ struct ShopHomeView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, shopFabClearance)
         }
+        .imFloatingActionsClearance()
         .imStatusBarEdge()
     }
 
@@ -106,7 +106,7 @@ struct ShopHomeView: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel("\(product.name), \(product.priceLabel)")
-                .shopQuickAdd(product, model: model)
+                .shopQuickAdd(product)
             }
         }
     }
@@ -140,11 +140,11 @@ struct ShopProductCard: View {
 
 private extension View {
     /// Press and hold opens the quick-add overlay on `product`, with a light
-    /// tap of haptics, and cancels the tap underneath. VoiceOver gets the
-    /// overlay's adds directly: the three sizes for coffee, Add to Bag for
-    /// gear.
-    func shopQuickAdd(_ product: ShopProduct, model: ShopModel) -> some View {
-        modifier(ShopQuickAddModifier(product: product, model: model))
+    /// tap of haptics, and cancels the tap underneath, which opens the
+    /// product. VoiceOver gets the overlay's tiles directly: the three sizes
+    /// for coffee, Add to Bag and Details for gear.
+    func shopQuickAdd(_ product: ShopProduct) -> some View {
+        imHoldable(product)
     }
 
     /// The home's loading look: this same view, redacted, shimmering, and
@@ -158,32 +158,5 @@ private extension View {
         } else {
             self
         }
-    }
-}
-
-private struct ShopQuickAddModifier: ViewModifier {
-    let product: ShopProduct
-    let model: ShopModel
-
-    func body(content: Content) -> some View {
-        content
-            // A hold opens the overlay and cancels the tap; a tap ends the
-            // hold early and opens the product.
-            .imHoldable { model.showQuickAdd(product.id) }
-            // SwiftUI lists these actions last-first, so the sizes are
-            // written largest first for VoiceOver to offer 250 g first.
-            .accessibilityActions {
-                if product.isCoffee {
-                    ForEach(ShopSize.allCases.reversed()) { size in
-                        Button("Add \(size.title)") {
-                            model.quickAdd(product.id, size: size)
-                        }
-                    }
-                } else {
-                    Button("Add to Bag") {
-                        model.quickAdd(product.id, size: nil)
-                    }
-                }
-            }
     }
 }

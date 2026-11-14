@@ -99,6 +99,10 @@ extension IMSwipeAction {
 /// }
 /// ```
 ///
+/// VoiceOver can't swipe, so the row offers its actions as custom actions,
+/// in array order. A row held with `.imHoldable(_:)` offers them after the
+/// hold's tiles, as one list.
+///
 /// The primitive owns the drag, the rubber-band overdrag, and the snap
 /// animation because choreographing them is its whole job — it hands back only
 /// the per-action closures and lets the caller decide what a swipe means.
@@ -123,6 +127,9 @@ public struct IMSwipeableRow<Content: View>: View {
     private static var overdragResistance: CGFloat { 0.3 }
 
     private let actions: [IMSwipeAction]
+    /// The reorderable list's Move Up and Move Down, which VoiceOver offers
+    /// ahead of the swipe actions.
+    private let moves: [IMRowAction]
     private let externalIsOpen: Binding<Bool>?
     private let content: Content
 
@@ -164,7 +171,19 @@ public struct IMSwipeableRow<Content: View>: View {
         isOpen: Binding<Bool>? = nil,
         @ViewBuilder content: () -> Content
     ) {
+        self.init(moves: [], actions: actions, isOpen: isOpen, content: content)
+    }
+
+    /// A row that also reorders: `moves` are its VoiceOver moves, offered
+    /// between a hold's tiles and the swipe actions.
+    init(
+        moves: [IMRowAction],
+        actions: [IMSwipeAction],
+        isOpen: Binding<Bool>? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
         self.actions = actions
+        self.moves = moves
         self.externalIsOpen = isOpen
         self.content = content()
     }
@@ -186,14 +205,12 @@ public struct IMSwipeableRow<Content: View>: View {
             }
             .offset(x: displayedOffset)
             // VoiceOver can't perform the swipe, so surface each action as a
-            // rotor custom action on the row — routed through the same
-            // `trigger` path a tap takes, so the row still closes around the
-            // call.
-            .accessibilityActions {
-                ForEach(actions.indices, id: \.self) { index in
-                    Button(actions[index].title) { trigger(actions[index]) }
-                }
-            }
+            // custom action on the row — routed through the same `trigger`
+            // path a tap takes, so the row still closes around the call —
+            // after the moves, and after a hold's tiles inside the row.
+            .imRowActions(moves + actions.map { swipe in
+                IMRowAction(swipe.title) { trigger(swipe) }
+            })
             // The tray sits behind the row as a background so it takes
             // exactly the row's height — it never stretches the row in a
             // height-limited container. Mounted from the first reveal

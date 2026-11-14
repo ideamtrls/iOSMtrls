@@ -259,7 +259,7 @@ private struct ChipLabelView<Label: View>: View {
         Button(action: action) {
             label
                 .font(tokens.typography.caption.weight(.semibold))
-                .foregroundStyle(isSelected ? Self.selectedLabel : IMTheme.Text.primary)
+                .foregroundStyle(isSelected ? AnyShapeStyle(Self.selectedLabel) : AnyShapeStyle(IMTheme.Text.primary))
                 .padding(.horizontal, tokens.spacing.md)
                 .padding(.vertical, tokens.spacing.xs + Self.verticalPadBoost)
                 .background(

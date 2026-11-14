@@ -39,8 +39,21 @@ import SwiftUI
 /// Pass `inset: false` to opt out of the header's horizontal padding for
 /// full-bleed hosting contexts.
 ///
+/// The header is a string, or any label through the `header:` builder (an
+/// icon beside the title, a count after it), drawn with the section header's
+/// treatment either way. The header and footer take their colors from what
+/// the section sits on, so on art they read in the art's tone.
+///
+/// ```swift
+/// IMSection(style: .rows, inset: false) {
+///     rows
+/// } header: {
+///     Label("Downloading", systemImage: "arrow.down.circle")
+/// }
+/// ```
+///
 /// The `IM` prefix keeps `IMSection` from shadowing SwiftUI's own `Section`.
-public struct IMSection<Content: View>: View {
+public struct IMSection<Header: View, Content: View>: View {
     public enum Style: Sendable {
         /// Block content in a card padded by the block inset.
         case card
@@ -50,7 +63,9 @@ public struct IMSection<Content: View>: View {
         case rows
     }
 
-    public let title: String
+    /// The header's label, built once at init and drawn as an
+    /// `IMSectionHeader`.
+    public let header: Header
     public let footer: String?
     public let inset: Bool
     public let style: Style
@@ -60,23 +75,25 @@ public struct IMSection<Content: View>: View {
     public let content: Content
     @Environment(\.imTokens) private var tokens
 
-    /// Creates a titled section. `footer` adds a secondary caption below the
-    /// content; `style` picks the block card, the full-bleed flat block, or
-    /// the card of rows; `elevation` sets the card's shadow for `.card` and
-    /// `.rows` (`.none` draws a flat card; the `.flat` style ignores it);
-    /// `fill` makes those cards solid or frosted (`.flat` ignores it too);
-    /// `inset: false` drops the horizontal screen-edge padding. The `content`
-    /// builder runs here, so the section stores the built view.
+    /// Creates a section with a custom header label, drawn with the section
+    /// header's treatment (`IMSectionHeader`). `footer` adds a secondary
+    /// caption below the content; `style` picks the block card, the
+    /// full-bleed flat block, or the card of rows; `elevation` sets the
+    /// card's shadow for `.card` and `.rows` (`.none` draws a flat card; the
+    /// `.flat` style ignores it); `fill` makes those cards solid or frosted
+    /// (`.flat` ignores it too); `inset: false` drops the horizontal
+    /// screen-edge padding. Both builders run here, so the section stores the
+    /// built views.
     public init(
-        _ title: String,
         footer: String? = nil,
         style: Style = .card,
         elevation: IMElevation = .low,
         fill: IMSurfaceFill = .solid,
         inset: Bool = true,
-        @ViewBuilder content: () -> Content
+        @ViewBuilder content: () -> Content,
+        @ViewBuilder header: () -> Header
     ) {
-        self.title = title
+        self.header = header()
         self.footer = footer
         self.inset = inset
         self.style = style
@@ -89,7 +106,7 @@ public struct IMSection<Content: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: tokens.spacing.md) {
-            IMSectionHeader(title)
+            IMSectionHeader { header }
                 .padding(.horizontal, inset ? tokens.spacing.lg : 0)
 
             contentBlock
@@ -97,7 +114,7 @@ public struct IMSection<Content: View>: View {
             if let footer {
                 Text(footer)
                     .font(.footnote)
-                    .foregroundStyle(sectionTextForeground ?? IMTheme.Text.secondary)
+                    .foregroundStyle(IMTheme.sectionTextStyle(sectionTextForeground))
                     .padding(.horizontal, inset ? tokens.spacing.lg : 0)
             }
         }
@@ -128,6 +145,27 @@ public struct IMSection<Content: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .imCard(elevation: elevation, fill: fill)
             .padding(.horizontal, inset ? tokens.spacing.lg : 0)
+        }
+    }
+}
+
+// MARK: - String header
+
+extension IMSection where Header == IMSectionHeaderStringLabel {
+    /// Creates a titled section: `title` as its section header, as written.
+    /// See `init(footer:style:elevation:fill:inset:content:header:)` for the
+    /// rest.
+    public init(
+        _ title: String,
+        footer: String? = nil,
+        style: Style = .card,
+        elevation: IMElevation = .low,
+        fill: IMSurfaceFill = .solid,
+        inset: Bool = true,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.init(footer: footer, style: style, elevation: elevation, fill: fill, inset: inset, content: content) {
+            IMSectionHeaderStringLabel(title)
         }
     }
 }

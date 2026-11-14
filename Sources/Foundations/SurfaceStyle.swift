@@ -64,9 +64,13 @@ extension View {
 
 private struct FlatRowSurfaceModifier: ViewModifier {
     @Environment(\.imSurfaceStyle) private var surfaceStyle
+    @Environment(\.imContentBackground) private var inheritedBackground
 
     func body(content: Content) -> some View {
         content
+            // On its own fill, text takes the mode's colors; inside a card it
+            // keeps whatever the card set.
+            .imContentBackground(surfaceStyle == .elevated ? .surface : inheritedBackground)
             // `Color.clear` rather than a conditional view keeps the row's
             // identity stable when the surface style changes.
             .background(surfaceStyle == .elevated ? IMTheme.Surface.primary : Color.clear)

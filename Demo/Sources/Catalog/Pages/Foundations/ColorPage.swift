@@ -59,10 +59,10 @@ private struct BackupRow: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.headline)
-                    .foregroundStyle(isEnabled ? IMTheme.Text.primary : IMTheme.Icon.disabled)
+                    .foregroundStyle(isEnabled ? AnyShapeStyle(IMTheme.Text.primary) : AnyShapeStyle(IMTheme.Icon.disabled))
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundStyle(isEnabled ? IMTheme.Text.secondary : IMTheme.Icon.disabled)
+                    .foregroundStyle(isEnabled ? AnyShapeStyle(IMTheme.Text.secondary) : AnyShapeStyle(IMTheme.Icon.disabled))
             }
             Spacer(minLength: IMTheme.Spacing.sm)
             Image(systemName: "chevron.right")

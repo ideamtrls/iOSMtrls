@@ -18,11 +18,7 @@ private struct IMFilledButtonBody: View {
     var body: some View {
         configuration.label
             .font(tokens.typography.body.weight(weight))
-            .foregroundStyle(IMTheme.controlForeground(
-                enabled: isEnabled,
-                role: configuration.role,
-                semantic: tokens.semantic
-            ))
+            .foregroundStyle(IMTheme.controlForeground(enabled: isEnabled, role: configuration.role))
             .opacity(configuration.isPressed ? IMTheme.Press.surfaceOpacity : 1.0)
             .frame(maxWidth: .infinity)
             // The library row rhythm, so a filled button stands as tall as the
@@ -115,11 +111,7 @@ public struct IMGhostButtonStyle: ButtonStyle {
     public func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(tokens.typography.body.weight(.medium))
-            .foregroundStyle(IMTheme.controlForeground(
-                enabled: isEnabled,
-                role: configuration.role,
-                semantic: tokens.semantic
-            ))
+            .foregroundStyle(IMTheme.controlForeground(enabled: isEnabled, role: configuration.role))
             .opacity(configuration.isPressed ? IMTheme.Press.ghostOpacity : 1.0)
             .padding(.vertical, tokens.spacing.sm)
             .padding(.horizontal, tokens.spacing.md)

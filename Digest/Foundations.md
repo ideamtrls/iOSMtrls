@@ -1,8 +1,8 @@
 ---
 scope: Design tokens (IMTheme statics + overridable IMTokens, including the typography roles), the inverted-layering look (surfaces, two-layer elevation, hairlines, frosted fill, IMSurfaceStyle nesting), IMSemantic, the app-facing motion primitives and Reduce Motion resolvers, the status-bar scroll edge, and the IMPageHeader/IMSectionHeader headers
-globs: [Sources/Foundations/Elevation.swift, Sources/Foundations/Hairline.swift, Sources/Foundations/Motion.swift, Sources/Foundations/PageHeader.swift, Sources/Foundations/ScrollEdge.swift, Sources/Foundations/SectionHeader.swift, Sources/Foundations/Semantic.swift, Sources/Foundations/SurfaceFill.swift, Sources/Foundations/SurfaceStyle.swift, Sources/Foundations/Theme.swift, Sources/Foundations/Tokens.swift]
-keywords: [imSectionTextForeground, IMSurfaceFill, solid, frosted, IMTheme.Frosted, frosted edge, frosted highlight, frosted secondaryText, blurRadius, FrostedShadow, OutsideOf, ElevatedSurfaceModifier, controlOutline, imControlSurface, imOnPrimarySurface, IMTheme.ActionGrid, tileHeight, severityLabel, imStatusBarEdge, ScrollEdge.swift, status bar, scroll edge effect, soft edge, safeAreaBar, scrollEdgeEffectStyle, bar-less screen, row recipe, rowVerticalPadding, rowInsets, blockInsets, titleBarInsets, imRow, imBlock, imTitleBar, IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, imFlatRowSurface, CardModifier, separator, Spacing, Radius, Motion, imInstantSwitch, imCrossfade, Reduce Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
-updated: 2026-11-05
+globs: [Sources/Foundations/ContentBackground.swift, Sources/Foundations/StatusBar.swift, Sources/Foundations/Elevation.swift, Sources/Foundations/Hairline.swift, Sources/Foundations/Motion.swift, Sources/Foundations/PageHeader.swift, Sources/Foundations/ScrollEdge.swift, Sources/Foundations/SectionHeader.swift, Sources/Foundations/Semantic.swift, Sources/Foundations/SurfaceFill.swift, Sources/Foundations/SurfaceStyle.swift, Sources/Foundations/Theme.swift, Sources/Foundations/Tokens.swift]
+keywords: [imStatusBar, IMStatusBarStyle, imStatusBarTone, status bar style, lightContent, darkContent, IMStatusBarWindow, overlay window, IMContentBackground, imContentBackground, IMArtTone, IMTextStyle, IMArtInk, imArtSecondaryHolds, adaptive text color, surface, glass, art tone, imSectionTextForeground, IMSurfaceFill, solid, frosted, IMTheme.Frosted, frosted edge, frosted highlight, frosted secondaryText, frosted tint, Frosted.tint, blurRadius, FrostedShadow, OutsideOf, ElevatedSurfaceModifier, controlOutline, imControlSurface, imOnPrimarySurface, IMTheme.ActionGrid, tileHeight, severityLabel, imStatusBarEdge, ScrollEdge.swift, status bar, scroll edge effect, soft edge, safeAreaBar, scrollEdgeEffectStyle, bar-less screen, row recipe, rowVerticalPadding, rowInsets, blockInsets, titleBarInsets, imRow, imBlock, imTitleBar, IMSectionHeader, IMPageHeader, imHeaderTreatment, IMHeaderTreatment, Typography, IMTokens.Typography, IMTheme.Typography, typography roles, pageTitle, sectionHeader, rowTitle, body, caption, code, sentence case, isHeader, headings rotor, IMTheme, IMTokens, imTokens, Surface.primary, Surface.page, inverted layering, IMElevation, imElevation, Shadow.near, Shadow.far, adaptiveBlack, selectionRing, selectionRingWidth, hairlineWidth, imHairline, imElevatedSurface, shadow from shape, IMSurfaceStyle, imSurfaceStyle, imFlatRowSurface, CardModifier, separator, Spacing, Radius, Motion, imInstantSwitch, imCrossfade, Reduce Motion, resolved, resolvedOrNil, IMSemantic, controlForeground, "@Entry", signature tokens, two-tier tokens]
+updated: 2026-11-14
 ---
 
 # Foundations
@@ -19,12 +19,14 @@ Under `Sources/Foundations/` unless a path says otherwise.
 - `.imHairline`, internal `.imElevatedSurface`, private `ElevatedSurfaceModifier`, `FrostedShadow`, `OutsideOf`: `Hairline.swift`
 - `IMSurfaceFill`: `SurfaceFill.swift` (only the enum, no preview)
 - `IMSurfaceStyle`, `EnvironmentValues.imSurfaceStyle`, `.imSurfaceStyle(_:)`, internal `.imFlatRowSurface()`, `EdgeInsets.imRow`/`.imBlock`/`.imTitleBar`: `SurfaceStyle.swift`
+- What text sits on and the text styles that resolve from it — `IMContentBackground`, `IMArtTone`, `EnvironmentValues.imContentBackground`, `.imContentBackground(_:)`, `IMTextStyle`, internal `IMArtInk`: `ContentBackground.swift`
 - `IMSemantic`: `Semantic.swift`
 - `imInstantSwitch`, `.imCrossfade(value:)`, `IMTokens.Motion.resolved`/`resolvedOrNil`: `Motion.swift`
 - `.imStatusBarEdge()`: `ScrollEdge.swift`
+- `.imStatusBar(_:)`, `IMStatusBarStyle`, `.imStatusBarTone(_:)`, private `IMStatusBarModifier`, `IMStatusBarWindow`: `StatusBar.swift`
 - `IMPageHeader`: `PageHeader.swift`. `IMSectionHeader`, `IMSectionHeaderStringLabel`: `SectionHeader.swift`. Their shared `imHeaderTreatment`: `Sources/Internal/ContentHelpers.swift`
 - `.imRowPadding()`, which applies `rowInsets`: `Sources/Layout/Card.swift` (`Layout.md`)
-- Tests: `Tests/iOSMtrlsTests/Unit/TokensTests.swift`, `TypographyTests.swift`, `ScrollEdgeTests.swift`
+- Tests: `Tests/iOSMtrlsTests/Unit/TokensTests.swift`, `TypographyTests.swift`, `ScrollEdgeTests.swift`, `ContentBackgroundTests.swift`
 - Catalog pages: `Demo/Sources/Catalog/Pages/Foundations/`. DocC articles: `Sources/iOSMtrls.docc/Theming.md`, `Motion.md`
 
 ## Two-tier token system (the central architecture)
@@ -106,10 +108,11 @@ Apply with `.imElevation(.low)` (via `ElevationModifier`). Most callers use this
 
 | Member | Value |
 |---|---|
-| `fill` | `Surface.primary`, translucent — white 0.6 light / black 0.5 dark (a dynamic `UIColor` over the resolved `systemBackground`). At 0.6 the light glass stays light enough over near-black art that `Text.primary`, `secondaryText`, and a dark accent on `highlight` hold 4.5:1, and a dark accent glyph on the fill 3:1. At 0.5 text can still hold 4.5:1 (with secondary text in `Text.primary`), but the Music scene's on-state accent glyph falls to 2.4:1 over the darkest cover |
+| `fill` | `Surface.primary`, translucent — white 0.6 light / black 0.5 dark (a dynamic `UIColor` over the resolved `systemBackground`). At 0.6 the light glass stays light enough over near-black art that `Text.primary`, `secondaryText`, and `tint` on the fill and on `highlight` hold 4.5:1 |
 | `edge` | white 0.6 light / white 0.15 dark (private `adaptiveWhite(dark:light:)`) |
 | `highlight` | white 0.5 light / white 0.12 dark — a lifted row (the playing track) |
-| `secondaryText` | `#2C2C2E` light / `#D1D1D6` dark — darker/lighter than `Text.secondary` so it holds contrast on the glass |
+| `secondaryText` | `#2C2C2E` light / `#D1D1D6` dark — darker/lighter than the system secondary label so it holds contrast on the glass; `Text.secondary` resolves to it on `.glass` |
+| `tint` | `#004A99` light / `#6CB0FF` dark — links, on states and tinted glyphs on the glass, where the stock accent fails 4.5:1 (3.06:1 on the light fill over a black cover). Measured over art at the default washes (0.7) under the fill and the highlight, the worst cases are 6.58:1 on the light fill over a black cover and 4.59:1 on the dark highlight over a white one (`ArtWashTests.testFrostedTintHoldsOnGlassOverArt`). The library's accent glyphs and labels resolve to it on `.glass` (the tint role below); apps use it for their own tinted text there |
 | `blurRadius` | 24 |
 
 Primary text on frosted is the ordinary `Text.primary`.
@@ -128,14 +131,33 @@ This file also defines the static `EdgeInsets` presets. Each is defined *as* its
 - `.imBlock` = uniform 16 (prose/block cards).
 - `.imTitleBar` = 10 vertical / 14 horizontal, **fixed** (not derived from spacing) — shared by the panel title bars `IMPanelTitleBar` and `IMArtPanelTitleBar` + `IMToolbar`, tighter than the row recipe so a bar reads as chrome.
 
+## What text sits on — `IMContentBackground` and `IMTextStyle` (`ContentBackground.swift`)
+
+`IMContentBackground` (`Sendable, Hashable`): `.surface` (the page, or an opaque surface in the mode's colors), `.glass` (frosted), `.art(IMArtTone)`. `IMArtTone` is `.light` / `.dark` (light art carries dark text), with `init(_ colorScheme:)` for the tone that follows a mode. It travels down in the public `EnvironmentValues.imContentBackground` (`@Entry`, default `.surface`), which `.imContentBackground(_:)` sets for an app's own surface. A second, internal entry, `imArtSecondaryHolds` (default `true`), says whether the nearest art's washes hold its secondary text at 4.5:1.
+
+**Who sets it.** `ElevatedSurfaceModifier` (`Hairline.swift`) on its content: `.surface` for `.solid`, `.glass` for `.frosted` — so every elevated card (`.imCard` and everything built on it), filled button, toolbar chip and action-grid tile tells its label what it sits on, including a frosted sheet and frosted `IMTabs`. A nested `.flat` card draws nothing and sets nothing, so its content keeps the outer card's value. The other opaque fills set `.surface`: `imFlatRowSurface()` while it paints (`.elevated`; inside a card it passes the inherited value on), solid `IMTabs`, and `.primary`/`.page` sheets. Outside every surface it is `.surface`, the page.
+
+**`IMTextStyle`** (public `ShapeStyle`, internal `Role` `.primary`/`.secondary`/`.destructive`) is what `IMTheme.Text.primary` and `.secondary` are; `resolve(in:)` reads `imContentBackground`, `imArtSecondaryHolds` and `imTokens`:
+
+| Sits on | primary | secondary |
+|---|---|---|
+| `.surface` | `Color.primary` | `Color.secondary` (the system's secondary label, unchanged) |
+| `.glass` | `Color.primary` | `Frosted.secondaryText` |
+| `.art(.light)` | black | `#2C2C2E`, or black when `imArtSecondaryHolds` is false |
+| `.art(.dark)` | white | `#D1D1D6`, or white when it is false |
+
+The destructive role takes `imTokens.semantic.destructive` on `.surface` and `.glass`, and on art a red in the system red's hue that holds 4.5:1 there: `#7A1C17` on light art, `#FFB5B0` on dark (`IMArtInk.destructive`). The tint role (internal `IMTextStyle.tint`) takes `Color.accentColor` on `.surface` and art and `Frosted.tint` on `.glass`; the library's accent-tinted text and glyphs draw in it — `IMIconButton`'s on state, an active `IMActionGridButton`'s label, an open date pill.
+
+On art the colors are fixed per tone (internal `IMArtInk`), so they read whatever the mode. The destructive role resolves to `imTokens.semantic.destructive`. Every library site that draws text in `Text.primary`/`.secondary` — row values, footers, captions, headers, button labels — follows the surface with no parameter, so apps don't pass `Frosted.secondaryText` by hand. A site that needs a `Color` (a badge tint it resolves, a shadow) uses `Color.primary`; a ternary that mixes a style with a `Color` boxes both in `AnyShapeStyle`. `ContentBackgroundTests` pins the table (rendered pixels in both modes) and which surfaces set what.
+
 ## Token group structure (under `IMTheme`)
 
 Sub-enums for roles with multiple variants; flat statics for one-offs.
 
 - `Surface` { `.primary`, `.page` }
-- `Frosted` { `fill`, `edge`, `highlight`, `secondaryText`, `blurRadius` } — the frosted surface (values above).
+- `Frosted` { `fill`, `edge`, `highlight`, `secondaryText`, `tint`, `blurRadius` } — the frosted surface (values above).
 - `ActionGrid` { `tileHeight` 76 } — the fixed height of every `IMActionGridButton`, public so a view placed around a grid row (a card sitting exactly where a menu's top row sits) reads the real metric (`Actions.md`).
-- `Text` { `.primary` = `Color.primary`, `.secondary` = `Color.secondary` }
+- `Text` { `.primary`, `.secondary` } — `IMTextStyle` shape styles that resolve from what they sit on (`IMContentBackground`, below); not `Color`s.
 - `Icon` { `.muted` = `.secondary`, `.disabled` = `.secondary.opacity(0.5)` }
 - `Shadow` { `.near`, `.far`, `.textNear`, `.textFar` }
 - `Semantic` { `.info` = `.blue`, `.success` = `.green`, `.warning` = `.yellow`, `.destructive` = `.red` } — the static *defaults* that seed the overridable `IMTokens.Semantic` set. Status primitives (`IMTag`, `IMBanner`) don't read these statics directly; they resolve through the `IMSemantic` axis enum (below), which colors against the live `IMTokens.Semantic` so overrides flow through.
@@ -145,7 +167,7 @@ Sub-enums for roles with multiple variants; flat statics for one-offs.
 - `Overlay` { blurRadius 20, scrimOpacity 0.4 } — shared modal backdrop recipe.
 - `Typography` { `pageTitle` `.title.weight(.bold)`, `sectionHeader` `.callout.weight(.semibold)` (16 pt at the default size), `rowTitle` `.headline`, `body` `.body`, `caption` `.caption`, `code` `.system(.footnote, design: .monospaced)` } — every role a system text style, so all scale with Dynamic Type (see "Typography roles" below).
 - `Motion` { `snapSpring` (resp 0.32, damp 0.86), `presentSpring` (0.35, 0.85), `modalSpring` (0.42, 0.86), `overlayFade` (easeInOut 0.18), `pressFade` (easeOut 0.12), `selectionFade` (easeInOut 0.15), `dismissThreshold` 60, `dismissThresholdCompact` 30 }.
-- Flat one-offs: `selectionRing`, `controlOutline`, `separator`, `destructive`/`success`/`warning` (also exposed inside `Semantic`), `press`, `neutralFill` (= `Color.primary.opacity(0.08)`, same recipe as `press` but a resting fill, not a transient hit overlay), `hairlineWidth` (0.5), `selectionRingWidth` (1.5), `rowVerticalPadding` (22, the `.imRow` top and bottom padding above). Plus the static func `controlForeground(enabled:role:semantic:)` (internal — the shared glyph-color cascade, below).
+- Flat one-offs: `selectionRing`, `controlOutline`, `separator`, `destructive`/`success`/`warning` (also exposed inside `Semantic`), `press`, `neutralFill` (= `Color.primary.opacity(0.08)`, same recipe as `press` but a resting fill, not a transient hit overlay), `hairlineWidth` (0.5), `selectionRingWidth` (1.5), `rowVerticalPadding` (22, the `.imRow` top and bottom padding above). Plus the static func `controlForeground(enabled:role:)` (internal — the shared glyph-color cascade, below).
 
 Note: `Semantic`, `Spacing`, `Radius`, `Typography`, `Motion` are mirrored as overridable structs inside `IMTokens`. Everything else (`Surface`, `Frosted`, `Shadow`, `selectionRing`, `selectionRingWidth`, `separator`, `Text`, `Icon`, press recipe, `Overlay`, `hairlineWidth`, `rowVerticalPadding`, `ActionGrid.tileHeight`) is NOT in `IMTokens` — signature-locked.
 
@@ -161,7 +183,7 @@ A public `enum IMSemantic: Sendable, Hashable` with exactly the four *charged* s
 
 ## Control-foreground cascade — `IMTheme.controlForeground(...)`
 
-Internal static helper `IMTheme.controlForeground(enabled: Bool, role: ButtonRole?, semantic: IMTokens.Semantic) -> Color` centralizes the label/glyph color precedence shared by the filled/ghost button styles, `IMToolbarButton`, `IMActionGridButton`, and the `IMDatePickerPill` of `.imRow` date pickers: **disabled → `Icon.disabled`; `.destructive` role → the overridable `semantic.destructive` token; otherwise `Text.primary`**. Written once so those sites can't diverge (`IMActionGridButton` resolves its extra `active` branch and the pill its presented branch first, each to the accent color, then delegate here). `IMIconButton` has its own cascade (`Actions.md`), because it needs the muted-when-inactive state `controlForeground` doesn't model.
+Internal static helper `IMTheme.controlForeground(enabled: Bool, role: ButtonRole?) -> AnyShapeStyle` centralizes the label/glyph color precedence shared by the filled/ghost button styles, `IMToolbarButton`, `IMActionGridButton`, and the `IMDatePickerPill` of `.imRow` date pickers: **disabled → `Icon.disabled`; `.destructive` role → the overridable `semantic.destructive` token (an `IMTextStyle` that reads `\.imTokens` where it is drawn); otherwise `Text.primary`** — both resolving from what the control sits on. Written once so those sites can't diverge (`IMActionGridButton` resolves its extra `active` branch and the pill its presented branch first, each to the tint role, the accent or `Frosted.tint` on glass, then delegate here). `IMIconButton` has its own cascade (`Actions.md`), because it needs the muted-when-inactive state `controlForeground` doesn't model.
 
 ## App-facing motion primitives (`Motion.swift`)
 
@@ -178,6 +200,12 @@ The `Motion` *token* group above (springs, `dismissThreshold`) is what package c
 - **`resolvedOrNil(_ full: Animation, reduceMotion: Bool) -> Animation?`** — returns `full` when RM is off, `nil` when RM is on, for sites that should animate to *nothing* under RM (the Tabs underline slide, the FAB lift and layer fade, `imCrossfade`, the paused-backdrop and `imArtBackdrop` substrate crossfades, the art panel bar's strip fade).
 
 So a component passes its own full-motion spring and the resolver applies the system policy; the RM decision is not re-written per site. (`imInstantSwitch` and overlays that are already `overlayFade` + `.opacity` — actions/loading — read correctly under RM without a resolver.)
+
+## Status bar — `.imStatusBar(_:)` and `.imStatusBarTone(_:)` (`StatusBar.swift`)
+
+SwiftUI has no status-bar style modifier, and iOS 26 resolves `.default` from what lies behind the bar, not always again after a switch of appearance. The library owns the icons: **`.imStatusBar(_ style: IMStatusBarStyle = .automatic)`**, attached once at a scene root. `IMStatusBarStyle` (`Sendable, Hashable`) mirrors UIKit's names: `.automatic`, `.lightContent`, `.darkContent`. `.automatic` follows the tone under the bar: the private `IMStatusBarModifier` reads the art tone reported up the tree (`IMArtTonePreferenceKey`, `DataDisplay.md`) with `onPreferenceChange` into `@State`, else `\.colorScheme`, through the internal `IMStatusBarStyle.resolved(reportedTone:colorScheme:)` (light icons over dark). The art backdrop and art rows report their tone (the mode's, or their `tone:`), and **`.imStatusBarTone(_ tone: IMArtTone)`** lets content the library doesn't wash (a sharp photo under the bar) declare one; a hidden `.imKeepsPlace` root reports nothing (`Navigation.md`). A tone reported from a pushed navigation destination reaches a modifier on the scene root outside the `NavigationStack` (checked on the simulator: an Album page given `tone: .dark` in light mode turns the icons light).
+
+**Mechanism (a UIKit bridge, `Conventions.md`).** The modifier's `.background` holds the private zero-size `IMStatusBarWindow` (`UIViewRepresentable`, untouchable, hidden from VoiceOver). Its `Anchor` view, on `didMoveToWindow` with a window scene, shows a second `UIWindow` on that scene — `isUserInteractionEnabled = false`, `accessibilityElementsHidden`, a clear root `StyleController` whose `preferredStatusBarStyle` is the resolved style — and hides it when the anchor leaves its window. UIKit takes the status bar from the topmost window, so the latest `.imStatusBar` shown wins (a scene presented over a root that has its own). `updateUIView` passes each new style; the controller calls `setNeedsStatusBarAppearanceUpdate()` on a change, so the icons follow a switch of appearance in both directions (checked on the simulator: light → dark → light). The topmost-window rule is observed UIKit behavior, not documented API: re-check it on each iOS release. The resolution and the reporting are unit-tested (`ContentBackgroundTests`); the window needs a real window scene, so the icons themselves are checked on the simulator.
 
 ## Status-bar scroll edge — `.imStatusBarEdge()` (`ScrollEdge.swift`)
 
@@ -215,8 +243,8 @@ Tuned per-interaction values — `IMCardStack` fling geometry, `IMSkeleton`'s sh
 
 ### IMSectionHeader — `SectionHeader.swift`
 The "labels vanish over `IMBackdropBlur`" fix. Generic over `Content`; string init renders `IMSectionHeaderStringLabel`.
-- Legibility + layout come from the shared internal `imHeaderTreatment(_ role: KeyPath<IMTokens.Typography, Font>, foreground:)` (in `Sources/Internal/ContentHelpers.swift`, a private `IMHeaderTreatment` modifier that reads `@Environment(\.imTokens)`), the one recipe `IMPageHeader` and `IMSectionHeader` both apply to their slot: `.font(tokens.typography[keyPath: role])` + the header's `foreground` + `.imElevation(.text)` + leading `frame(maxWidth: .infinity)` + `.accessibilityAddTraits(.isHeader)` (both headers join VoiceOver's headings rotor; `IMFieldLabel` removes the trait from its section header — see `Inputs.md`). `IMSectionHeader` passes `\.sectionHeader` with `IMTheme.Text.secondary`.
-- The look: **sentence case, semibold `.callout` (16 pt at the default text size, scales with Dynamic Type), muted `IMTheme.Text.secondary`** — applied by the generic body, so custom content gets it too. `.imSectionTextForeground(_:)` (the public `\.imSectionTextForeground` environment value, `nil` by default) replaces that color for the section headers and `IMSection` footers inside a view, for headers sitting directly on a sharp picture, where secondary text goes faint: Shop passes `IMTheme.Text.primary`. The string label renders the title as written (no uppercasing, no tracking) and keeps `.textCase(nil)` so a `Form`/`List` section header doesn't re-case it.
+- Legibility + layout come from the shared internal `imHeaderTreatment(_ role: KeyPath<IMTokens.Typography, Font>, foreground:)` (in `Sources/Internal/ContentHelpers.swift`, a private `IMHeaderTreatment` modifier that reads `@Environment(\.imTokens)`), the one recipe `IMPageHeader` and `IMSectionHeader` both apply to their slot: `.font(tokens.typography[keyPath: role])` + the header's `foreground` (an `AnyShapeStyle`) + a legibility shadow — `.imElevation(.text)`, or on art (`IMContentBackground.art`) the art-text shadows in the art's tone (the private `IMHeaderLegibility`, through `imArtTextShadow(_:)`, `DataDisplay.md`) — + leading `frame(maxWidth: .infinity)` + `.accessibilityAddTraits(.isHeader)` (both headers join VoiceOver's headings rotor; `IMFieldLabel` removes the trait from its section header — see `Inputs.md`). `IMSectionHeader` passes `\.sectionHeader` with `IMTheme.Text.secondary`.
+- The look: **sentence case, semibold `.callout` (16 pt at the default text size, scales with Dynamic Type), muted `IMTheme.Text.secondary`** — applied by the generic body, so custom content gets it too. `.imSectionTextForeground(_:)` (any `ShapeStyle`; the public `\.imSectionTextForeground` environment value, an `AnyShapeStyle?`, `nil` by default) replaces that style for the section headers and `IMSection` footers inside a view; the internal `IMTheme.sectionTextStyle(_:)` picks the override or `Text.secondary`. Shop passes `IMTheme.Text.primary` for headers on its sharp beans. The string label renders the title as written (no uppercasing, no tracking) and keeps `.textCase(nil)` so a `Form`/`List` section header doesn't re-case it.
 
 ### IMPageHeader — `PageHeader.swift`
 Large screen-title header, the page-title counterpart to `IMSectionHeader`. Generic over `Content`; the `where Content == Text` string init (`IMPageHeader("Library")`) renders the title **as-is — no uppercasing** (page titles are headings, not labels). Body applies the same shared `imHeaderTreatment` recipe as `IMSectionHeader` — here with `\.pageTitle` (`.title.weight(.bold)`) and `IMTheme.Text.primary` — so it gets leading alignment, the `.isHeader` trait, and the same `.imElevation(.text)` two-layer legibility shadow, surviving over a `IMBackdropBlur`. Demo scene screens title themselves with it; catalog component pages use `.navigationTitle` instead.

@@ -16,7 +16,7 @@ extension View {
     /// Present a iOSMtrls actions overlay over the receiver. The overlay
     /// applies a `IMBackdropBlur`, a dark-mode scrim, and a tap/drag
     /// dismissal layer. `isPresented` flips to `false` when the user
-    /// dismisses. Fade transition and animation are baked in. Attach to
+    /// dismisses. The fade in and out is baked in. Attach to
     /// your scene-root view so the blur covers the full screen.
     ///
     /// While presented it reports `true` through
@@ -32,14 +32,19 @@ extension View {
     }
 }
 
-/// Modifier form of `.imActionsOverlay(isPresented:content:)`. Wraps a
-/// dismissable `IMModalBackdrop` in an `if isPresented` block so the opacity
-/// transition fires on present/dismiss and the `overlayFade` animation
-/// token drives the timing.
+/// `.imActionsOverlay`'s presenter: a dismissable `IMModalBackdrop` over the
+/// caller's content, fading in and out as one on `overlayFade`. It fades out **in the tree**, not as a removed view under a transition
+/// (`IMPresence`): a tile's action usually changes what the content shows as
+/// it closes the overlay, and the content fades with that change in it, laid
+/// out on the main thread like any view. It leaves the tree once the fade has
+/// finished.
 private struct IMActionsOverlayModifier<C: View>: ViewModifier {
     @Binding var isPresented: Bool
     let overlayContent: () -> C
     @Environment(\.imTokens) private var tokens
+
+    /// Whether the backdrop is in the tree and faded in.
+    @State private var presence = IMPresence()
 
     func body(content: Content) -> some View {
         content
@@ -51,21 +56,22 @@ private struct IMActionsOverlayModifier<C: View>: ViewModifier {
             // the outermost clobbering the rest.
             .transformPreference(IMOverlayActivePreferenceKey.self) { $0 = $0 || isPresented }
             .overlay {
-                ZStack {
-                    if isPresented {
-                        // The whole backdrop (blur + scrim + catcher + content)
-                        // fades as one, exactly as before — the content rides
-                        // the group opacity, no separate content transition.
-                        IMModalBackdrop(dismiss: .dismiss(onDismiss: { isPresented = false })) {
-                            overlayContent()
-                        }
-                        .transition(.opacity)
+                if isPresented || presence.isInTree {
+                    // The whole backdrop (blur + scrim + catcher + content)
+                    // fades as one — the content rides the group opacity, no
+                    // separate content fade.
+                    IMModalBackdrop(dismiss: .dismiss(onDismiss: { isPresented = false })) {
+                        overlayContent()
                     }
+                    .opacity(presence.isShown ? 1 : 0)
+                    .imLeaving(!isPresented)
                 }
-                // `overlayFade` is already a gentle ease and the transition is a
-                // straight opacity fade, so this reads correctly under Reduce
+            }
+            .onChange(of: isPresented, initial: true) { _, isPresented in
+                // `overlayFade` is already a gentle ease and the fade a
+                // straight opacity, so this reads correctly under Reduce
                 // Motion with no further softening.
-                .animation(tokens.motion.overlayFade, value: isPresented)
+                presence.update(isPresented: isPresented, animation: tokens.motion.overlayFade)
             }
     }
 }

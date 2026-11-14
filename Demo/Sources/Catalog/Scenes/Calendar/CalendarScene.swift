@@ -1,10 +1,6 @@
 import SwiftUI
 import iOSMtrls
 
-/// Bottom room the month and years views leave so their last content clears
-/// the FAB.
-@MainActor let calendarFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
-
 /// Calendar scene root: a single-month calendar (the landing view) whose day
 /// taps show that day's agenda as a timeline beneath the grid, and whose
 /// press-and-hold peeks at a day's agenda without leaving the selected one,

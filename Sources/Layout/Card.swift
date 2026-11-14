@@ -113,16 +113,16 @@ extension View {
     /// `IMTheme.Surface.primary` card; `.frosted` is glass for a card over
     /// artwork or photos — it blurs what's behind it under a translucent
     /// fill with a light edge, and its shadow falls outside the card only.
-    /// Put text on it in `IMTheme.Text.primary` and
-    /// `IMTheme.Frosted.secondaryText`. A nested card draws nothing, whatever
-    /// its fill.
+    /// The card tells its content what it sits on (`IMContentBackground`),
+    /// so `IMTheme.Text.secondary` on glass takes the frosted secondary color
+    /// by itself. A nested card draws nothing, whatever its fill.
     ///
     /// ```swift
     /// VStack(alignment: .leading, spacing: 2) {
     ///     Text("Street Fight").font(.headline)
     ///     Text("American Food")
     ///         .font(.caption)
-    ///         .foregroundStyle(IMTheme.Frosted.secondaryText)
+    ///         .foregroundStyle(IMTheme.Text.secondary)
     /// }
     /// .imRowPadding()
     /// .imCard(fill: .frosted)
@@ -221,8 +221,9 @@ struct CardPreviewContent: View {
 }
 
 /// A frosted card over a colorful substrate, the way it sits over artwork: a
-/// primary title over a `Frosted.secondaryText` line, a row lifted on
-/// `Frosted.highlight`, and a plain row.
+/// primary title over a secondary line (the frosted secondary color, which
+/// the glass hands its content), a row lifted on `Frosted.highlight`, and a
+/// plain row.
 struct FrostedCardPreviewContent: View {
     private var substrate: some View {
         LinearGradient(
@@ -248,7 +249,7 @@ struct FrostedCardPreviewContent: View {
                         .foregroundStyle(IMTheme.Text.primary)
                     Text("American Food · 9 songs")
                         .font(.caption)
-                        .foregroundStyle(IMTheme.Frosted.secondaryText)
+                        .foregroundStyle(IMTheme.Text.secondary)
                 }
                 .imRowPadding()
                 Text("Cognitive Bosses")

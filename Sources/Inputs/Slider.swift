@@ -23,6 +23,10 @@ import SwiftUI
 /// (a media scrubber's elapsed and remaining times) takes an
 /// `accessibilityValue`, spoken in place of the percentage.
 ///
+/// `onEditingChanged` is called with `true` when a drag on the thumb begins
+/// and `false` when it ends, as on `SwiftUI.Slider`, so a media scrubber can
+/// hold its position while the finger moves and seek once on release.
+///
 /// ```swift
 /// IMSlider(
 ///     value: $volume,
@@ -42,6 +46,9 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
     public let label: String?
     public let accessibilityValue: String?
     public let accessibilityLabel: String?
+    /// Called with `true` when a drag on the thumb begins and `false` when
+    /// it ends.
+    public let onEditingChanged: (Bool) -> Void
     public let leading: Leading
     public let trailing: Trailing
 
@@ -51,13 +58,15 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
     /// flanking the track. `label`, when non-nil, renders as a headline above
     /// the track row. `accessibilityLabel` names the slider for VoiceOver in
     /// place of `label`; `accessibilityValue` is spoken in place of the
-    /// percentage.
+    /// percentage. `onEditingChanged` is called with `true` when a drag
+    /// begins and `false` when it ends.
     public init(
         value: Binding<Double>,
         in range: ClosedRange<Double>,
         label: String? = nil,
         accessibilityValue: String? = nil,
         accessibilityLabel: String? = nil,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder leading: () -> Leading,
         @ViewBuilder trailing: () -> Trailing
     ) {
@@ -66,6 +75,7 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
         self.label = label
         self.accessibilityValue = accessibilityValue
         self.accessibilityLabel = accessibilityLabel
+        self.onEditingChanged = onEditingChanged
         self.leading = leading()
         self.trailing = trailing()
     }
@@ -98,7 +108,7 @@ public struct IMSlider<Leading: View, Trailing: View>: View {
     /// non-nil `accessibilityValue` is spoken in place of the percentage.
     private var slider: some View {
         let name = accessibilityLabel ?? label
-        return SwiftUI.Slider(value: $value, in: range)
+        return SwiftUI.Slider(value: $value, in: range, onEditingChanged: onEditingChanged)
             .accessibilityLabel(name ?? "", isEnabled: name != nil)
             .accessibilityValue(accessibilityValue ?? "", isEnabled: accessibilityValue != nil)
     }
@@ -113,7 +123,8 @@ extension IMSlider where Leading == EmptyView, Trailing == EmptyView {
         in range: ClosedRange<Double>,
         label: String? = nil,
         accessibilityValue: String? = nil,
-        accessibilityLabel: String? = nil
+        accessibilityLabel: String? = nil,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(
             value: value,
@@ -121,6 +132,7 @@ extension IMSlider where Leading == EmptyView, Trailing == EmptyView {
             label: label,
             accessibilityValue: accessibilityValue,
             accessibilityLabel: accessibilityLabel,
+            onEditingChanged: onEditingChanged,
             leading: { EmptyView() },
             trailing: { EmptyView() }
         )
@@ -138,6 +150,7 @@ extension IMSlider where Trailing == EmptyView {
         label: String? = nil,
         accessibilityValue: String? = nil,
         accessibilityLabel: String? = nil,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder leading: () -> Leading
     ) {
         self.init(
@@ -146,6 +159,7 @@ extension IMSlider where Trailing == EmptyView {
             label: label,
             accessibilityValue: accessibilityValue,
             accessibilityLabel: accessibilityLabel,
+            onEditingChanged: onEditingChanged,
             leading: leading,
             trailing: { EmptyView() }
         )
@@ -160,6 +174,7 @@ extension IMSlider where Leading == EmptyView {
         label: String? = nil,
         accessibilityValue: String? = nil,
         accessibilityLabel: String? = nil,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in },
         @ViewBuilder trailing: () -> Trailing
     ) {
         self.init(
@@ -168,6 +183,7 @@ extension IMSlider where Leading == EmptyView {
             label: label,
             accessibilityValue: accessibilityValue,
             accessibilityLabel: accessibilityLabel,
+            onEditingChanged: onEditingChanged,
             leading: { EmptyView() },
             trailing: trailing
         )
@@ -193,7 +209,7 @@ public enum IMSliderDecoration: Sendable, Hashable {
 ///
 /// Public only so `IMSlider`'s icon/text initializer can name it in its
 /// `where` clause; it has no public initializer. Pass an `IMSliderDecoration`
-/// to `IMSlider(value:in:label:leading:trailing:accessibilityValue:accessibilityLabel:)`
+/// to `IMSlider(value:in:label:leading:trailing:accessibilityValue:accessibilityLabel:onEditingChanged:)`
 /// instead of building one.
 public struct IMSliderDecorationView: View {
     let decoration: IMSliderDecoration?
@@ -228,7 +244,8 @@ extension IMSlider where Leading == IMSliderDecorationView, Trailing == IMSlider
         leading: IMSliderDecoration? = nil,
         trailing: IMSliderDecoration? = nil,
         accessibilityValue: String? = nil,
-        accessibilityLabel: String? = nil
+        accessibilityLabel: String? = nil,
+        onEditingChanged: @escaping (Bool) -> Void = { _ in }
     ) {
         self.init(
             value: value,
@@ -236,6 +253,7 @@ extension IMSlider where Leading == IMSliderDecorationView, Trailing == IMSlider
             label: label,
             accessibilityValue: accessibilityValue,
             accessibilityLabel: accessibilityLabel,
+            onEditingChanged: onEditingChanged,
             leading: { IMSliderDecorationView(decoration: leading) },
             trailing: { IMSliderDecorationView(decoration: trailing) }
         )

@@ -23,8 +23,13 @@ import SwiftUI
 ///
 /// The outer recipe is fixed: rows are spaced by `spacing.md`, inset by
 /// `spacing.lg` horizontally, and lifted `spacing.xxl` off the bottom edge so
-/// the last row clears the home indicator.
+/// the last row clears the home indicator. `tokens.actionGrid`
+/// (`IMActionGridMetrics`) says where the rows land, for a view placed
+/// beside them.
 public struct IMActionGrid<Rows: View>: View {
+    /// Where an action grid puts its rows under a token set.
+    public typealias Metrics = IMActionGridMetrics
+
     /// The tile rows — one or more `IMActionGridRow`s, top to bottom.
     @ViewBuilder public let rows: Rows
 
@@ -36,14 +41,66 @@ public struct IMActionGrid<Rows: View>: View {
     }
 
     public var body: some View {
+        let metrics = tokens.actionGrid
         VStack(spacing: 0) {
             Spacer(minLength: 0)
-            VStack(spacing: tokens.spacing.md) {
+            VStack(spacing: metrics.rowSpacing) {
                 rows
             }
-            .padding(.horizontal, tokens.spacing.lg)
-            .padding(.bottom, tokens.spacing.xxl)
+            .padding(.horizontal, metrics.sideInset)
+            .padding(.bottom, metrics.bottomInset)
         }
+    }
+}
+
+// MARK: - IMActionGridMetrics
+
+/// Where `IMActionGrid` puts its rows of `IMActionGridButton` tiles, so a
+/// view placed beside them — a card resting just above the bottom row, where
+/// the menu would show it — reads the real layout instead of re-deriving it.
+/// Rows count up from the bottom: row 0 is the bottom row. Heights are
+/// measured up from the bottom of the grid's frame, which inside
+/// `.imActionsOverlay` is the bottom of the safe area.
+///
+/// ```swift
+/// @Environment(\.imTokens) private var tokens
+///
+/// card
+///     .padding(.horizontal, tokens.actionGrid.sideInset)
+///     .padding(.bottom, tokens.actionGrid.rowBottom(1))
+/// ```
+public struct IMActionGridMetrics: Sendable, Equatable {
+    /// The inset from the leading and trailing edges to the rows: `spacing.lg`.
+    public let sideInset: CGFloat
+    /// The gap between two rows: `spacing.md`.
+    public let rowSpacing: CGFloat
+    /// The bottom row's height off the bottom edge: `spacing.xxl`.
+    public let bottomInset: CGFloat
+
+    /// The metrics `IMActionGrid` lays out by under `tokens`.
+    public init(tokens: IMTokens) {
+        sideInset = tokens.spacing.lg
+        rowSpacing = tokens.spacing.md
+        bottomInset = tokens.spacing.xxl
+    }
+
+    /// The height of row `row`'s bottom edge above the bottom edge, with 0
+    /// the bottom row: `bottomInset + row × (tileHeight + rowSpacing)`.
+    public func rowBottom(_ row: Int) -> CGFloat {
+        bottomInset + CGFloat(row) * (IMTheme.ActionGrid.tileHeight + rowSpacing)
+    }
+
+    /// The height of row `row`'s top edge above the bottom edge, with 0 the
+    /// bottom row: `rowBottom(row) + tileHeight`.
+    public func rowTop(_ row: Int) -> CGFloat {
+        rowBottom(row) + IMTheme.ActionGrid.tileHeight
+    }
+}
+
+extension IMTokens {
+    /// Where `IMActionGrid` puts its rows under this token set.
+    public var actionGrid: IMActionGridMetrics {
+        IMActionGridMetrics(tokens: self)
     }
 }
 
@@ -61,11 +118,18 @@ public struct IMActionGrid<Rows: View>: View {
 /// of the row, so N tiles split the width into N equal columns.
 public struct IMActionGridRow<Content: View>: View {
     @Environment(\.imTokens) private var tokens
+    /// Read as a held item's VoiceOver actions (`.imHoldable(_:)`), not
+    /// drawn: the row is then just its tiles, one action each.
+    @Environment(\.imTilesAsActions) private var isActions
     private let content: Content
 
     public var body: some View {
-        HStack(spacing: tokens.spacing.md) {
+        if isActions {
             content
+        } else {
+            HStack(spacing: tokens.spacing.md) {
+                content
+            }
         }
     }
 }

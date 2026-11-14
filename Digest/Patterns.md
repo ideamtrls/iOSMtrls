@@ -1,8 +1,8 @@
 ---
 scope: The framework's opinions about how to compose its parts into a screen — color under cards, the remote, folding, and press and hold. Patterns store taste; they are recipes over existing components, not new widgets.
 globs: [Sources/DataDisplay/ArtBackdrop.swift, Sources/Actions/FloatingActionButton.swift, Sources/Overlays/ActionsOverlay.swift, Sources/Inputs/DatePicker.swift]
-keywords: [solid controls, frosted, frosted sheet, sheets, empty state, imPageBackdrop, pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, light mode, dark mode, appearance, readable text over art, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
-updated: 2026-11-11
+keywords: [solid controls, frosted, frosted sheet, sheets, empty state, imArtBackdrop, art tone, art follows the mode, pattern, patterns, opinion, taste, composition, complex widgets, blurred background, color under cards, row-level backdrop, light mode, dark mode, appearance, readable text over art, remote, TV remote, main navigation, tab bar, action overlay, folding, docked media, press and hold, peek, preview card, date and time overlay]
+updated: 2026-11-14
 ---
 
 # Patterns
@@ -23,20 +23,23 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 - **Sheets follow the app.** An app with frosted cards presents frosted sheets (`.imSheet(surface: .frosted)`); a solid app's sheets are solid. What a sheet holds is always solid, frosted sheet or not: its rows sit in a solid card, and its buttons and fields are solid.
 - **It needs rows.** A screen built as a grid has no rows to carry color and doesn't use this pattern.
 - **An app can use one branded backdrop instead.** Social puts the same gradient behind every screen, so it always looks like itself. The solid-control rule still applies.
-- **A picture as a whole app's background** goes through `.imPageBackdrop()`, which is lighter in light mode and darker in dark mode, with adjustable blur and washes. Text on it uses `Text.primary`; `.imSectionTextForeground` sets that for section headers and footers on a sharp picture. Calendar and Photos use the default heavy blur, so a picture reads as its colors; Shop lowers it so its beans read as beans.
+- **A picture as a whole app's background** goes through `.imArtBackdrop`, like any art: light in light mode, dark in dark mode, with adjustable blur and washes. Text on it reads against it like any text on art (below). Calendar and Photos use the default heavy blur, so a picture reads as its colors; Shop lowers it so its beans read as beans.
 - **Rows go inside a card** on these views. Full-width flat rows would cut the color into strips.
 - **Views with no pictures of their own still get color.** Decoration is not a substitute: use real pictures, never drawn shapes.
 - **Text on the pictures reads against them**, light or dark (Readable text over art, below).
 
 ## Readable text over art
 
-Backgrounds generated from row colors are light or dark depending on the art, so the text on them is too.
+Art follows the mode, and text reads against the art.
 
 - **The UI follows the system's mode entirely.** Cards, buttons, tiles, sheets, the spotlight, controls and the status bar are all light in light mode and all dark in dark mode. Nothing forces part of a screen into the other mode.
-- **Backgrounds vary.** A background generated from row colors (art rows) takes its lightness from the art, so it can be light or dark in either mode.
-- **Text adapts.** Text that sits directly on that background, not on a card, uses whichever of light or dark text reads against the art behind it, so it may differ from the mode. Text on cards follows the mode.
-- **No art means the page color.** Where there's no art (an empty state, art still loading), the background is the mode's page color (`IMTheme.Surface.page`), never a fixed dark color.
-- **The library covers dark art only.** `.imArtText()` is white only, and art rows and the art backdrop wash the art with black in both modes. That reads over dark art. Over light art it fails: a mostly white cover in light mode leaves white text unreadable. `.imPageBackdrop()` already gives a light background in light mode and a dark one in dark mode.
+- **Art follows the mode too.** The art backdrop and art rows wash every picture toward the mode — white in light mode, black in dark mode — so a screen over art is light in light mode and dark in dark mode whatever the picture, a white or black cover included, and keeps the picture's color as a pastel or a deep shade (`DataDisplay.md`).
+- **Text on art takes the art's tone.** Text lying directly on art, not on a card or glass, uses the art's colors: near-black on light art, white on dark art, each with a shadow in the other tone (`.imArtText()`), and a secondary color that holds on art (`IMTheme.Text.secondary` resolves it from the surface, `Foundations.md`). With the default washes the tone is the mode's, and the art's primary text holds 8.5:1 and its secondary 5.5:1 over any picture, where two rows' colors blend included.
+- **A sharp picture or a lighter wash names its tone.** An app that lowers the washes or shows art the washes don't decide passes the art's `tone:`, and everything on that art follows it. Frosted glass over art an app chose not to wash is the app's to check.
+- **Everything on art reads it with no caller code.** Section headers and footers, page headers, empty states, the ghost button (a destructive one in a red that holds on art), the art panel's bar and strip, and the spotlight's title follow the art's tone; the spotlight washes the blurred screen toward the mode so its title holds over any art.
+- **Text on cards follows the mode.** On a solid card the system's labels; on frosted glass the frosted secondary color, which the glass hands its content.
+- **The status bar follows what's under it.** `.imStatusBar()` at a scene root follows the tone the art at the top reports, else the mode; a sharp picture under the bar declares its tone with `.imStatusBarTone(_:)`. No scene forces light icons.
+- **No art means the page color.** No rows, no picture yet, a page between pictures: the mode's page color (`IMTheme.Surface.page`) exactly, never a fixed dark color. A row's band keeps its last picture until its new one is ready (`imArtRow(url:)`).
 
 ## The remote
 
@@ -58,10 +61,10 @@ Secondary content folds into single rows that open in place, so you never leave 
 
 The remote for one specific thing. Holding an item blurs the screen and shows a solid preview card of it with 2 or 3 tiles of things to do with it, low on the screen where the remote's tiles sit.
 
-- **The library owns it:** `.imHoldable(onHold:)` is the hold and its haptic, `.imSpotlight(item:content:actions:)` the presentation (`Overlays.md`). The held item always comes up solid, whatever it was on the screen — a frosted card on a backdrop, a translucent row over art — so the thing in focus is the clearest thing on the screen.
+- **The library owns it:** `.imHoldable(_:)` on the item is the hold and its haptic, `.imSpotlight(item:content:actions:)` at the scene root the presentation and the one definition of each item's tiles (`Overlays.md`). The held item always comes up solid, whatever it was on the screen — a frosted card on a backdrop, a translucent row over art — so the thing in focus is the clearest thing on the screen.
 
 - A tap still does the item's main thing, and a vertical drag that starts on it still scrolls.
-- The hold gives a light haptic. VoiceOver users get the same actions directly on the item.
+- The hold gives a light haptic. VoiceOver users get the same tiles directly on the item, as its custom actions in tile order, with no app code.
 - Nothing underneath changes unless you pick a tile.
 - A visible button opens it only where people wouldn't otherwise find it.
 

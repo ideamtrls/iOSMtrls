@@ -41,8 +41,9 @@ public struct IMFloatingActionButton: View {
 
     /// 56pt circle — comfortably above the 44pt HIG minimum, sized to read
     /// as *the* primary action rather than just another icon button. Public so
-    /// callers positioning around the FAB (keep-out clearance insets, bottom
-    /// padding) reference the real diameter instead of copying the literal.
+    /// callers positioning around the FAB reference the real diameter instead
+    /// of copying the literal; a scrolling screen's end clears it with
+    /// `imFloatingActionsClearance()`.
     public static let diameter: CGFloat = 56
 
     /// Glyph size — matches `IMIconButton`'s medium glyph scale.
@@ -252,7 +253,9 @@ extension View {
     ///
     /// `offset` is the caller-owned drag position (see
     /// `IMFloatingActionButton`); `bottomInset` lifts the resting button —
-    /// e.g. above a batch-selection toolbar.
+    /// e.g. above a batch-selection toolbar. Keep the end of a scrolling
+    /// screen clear of the resting button with
+    /// `imFloatingActionsClearance()`.
     ///
     /// The button honors `.disabled(_:)` from the hub's environment. Disable it
     /// — e.g. while the scene's content loads — by applying `.disabled(_:)`
@@ -276,6 +279,40 @@ extension View {
                 menu: menu
             )
         )
+    }
+}
+
+extension View {
+    /// Keeps the end of this screen's content clear of the floating action
+    /// button at rest: adds the button's diameter and `spacing.xl` (plus the
+    /// hub's `bottomInset`) into the view's bottom safe area. Apply it to the
+    /// scroll view — the content then scrolls under the button and ends
+    /// above it, over the bottom safe area, which the scroll view adds as
+    /// well — or to a screen that doesn't scroll.
+    ///
+    /// ```swift
+    /// ScrollView {
+    ///     feed
+    /// }
+    /// .imFloatingActionsClearance()
+    /// ```
+    public func imFloatingActionsClearance() -> some View {
+        modifier(IMFloatingActionsClearanceModifier())
+    }
+}
+
+extension EnvironmentValues {
+    /// The enclosing hub's `bottomInset`, so the clearance follows a lifted
+    /// button.
+    @Entry var imFloatingActionsBottomInset: CGFloat = 0
+}
+
+private struct IMFloatingActionsClearanceModifier: ViewModifier {
+    @Environment(\.imTokens) private var tokens
+    @Environment(\.imFloatingActionsBottomInset) private var bottomInset
+
+    func body(content: Content) -> some View {
+        content.safeAreaPadding(.bottom, IMFloatingActionButton.diameter + tokens.spacing.xl + bottomInset)
     }
 }
 
@@ -308,6 +345,7 @@ private struct IMFloatingActionsModifier<Menu: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            .environment(\.imFloatingActionsBottomInset, bottomInset)
             // `overlayPreferenceValue` reads the overlay-presentation
             // preference reported from anywhere inside `content` and rebuilds
             // just this layer — no state hop, no attach-order dependence.

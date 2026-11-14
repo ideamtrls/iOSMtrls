@@ -16,6 +16,10 @@ import iOSMtrls
 struct MusicControlsCard: View {
     let model: MusicModel
 
+    /// Where the scrubber's thumb is while a finger drags it; `nil` when no
+    /// drag is under way.
+    @State private var scrubPosition: Double?
+
     /// The track the placeholder card is drawn from.
     private static let placeholderTrack = MusicTrack(
         id: "placeholder",
@@ -61,7 +65,7 @@ struct MusicControlsCard: View {
                 .foregroundStyle(IMTheme.Text.primary)
             Text(subtitle(track))
                 .font(.subheadline)
-                .foregroundStyle(IMTheme.Frosted.secondaryText)
+                .foregroundStyle(IMTheme.Text.secondary)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -78,41 +82,60 @@ struct MusicControlsCard: View {
     /// Elapsed and remaining time flank the track; VoiceOver reads it as one
     /// adjustable element, "Track position, 1:02 of 3:43". The readouts set
     /// like the slider's `.text` decorations, in the frosted secondary text
-    /// colour, which holds its contrast on the glass.
+    /// colour, which holds its contrast on the glass. While a finger drags
+    /// the thumb, the thumb and readouts follow it and playback carries on;
+    /// the release seeks once, to where it let go. A change with no drag
+    /// (VoiceOver's adjust) seeks at once.
     private func scrubber(_ track: MusicTrack) -> some View {
         let duration = track.durationSeconds
-        let elapsed = musicTimeLabel(seconds: model.currentTime)
+        let position = scrubPosition ?? model.currentTime
+        let elapsed = musicTimeLabel(seconds: position)
         return IMSlider(
-            value: Binding(get: { model.currentTime }, set: model.seek),
+            value: Binding(
+                get: { scrubPosition ?? model.currentTime },
+                set: { time in
+                    if scrubPosition == nil { model.seek(to: time) } else { scrubPosition = time }
+                }
+            ),
             in: 0...max(duration, 1),
             accessibilityValue: "\(elapsed) of \(musicTimeLabel(seconds: duration))",
-            accessibilityLabel: "Track position"
+            accessibilityLabel: "Track position",
+            onEditingChanged: scrub
         ) {
             readout(elapsed)
         } trailing: {
-            readout("−" + musicTimeLabel(seconds: max(0, duration - model.currentTime)))
+            readout("−" + musicTimeLabel(seconds: max(0, duration - position)))
+        }
+    }
+
+    /// A drag starts holding the thumb where playback is; its end seeks
+    /// there once.
+    private func scrub(_ isDragging: Bool) {
+        if isDragging {
+            scrubPosition = model.currentTime
+        } else if let target = scrubPosition {
+            scrubPosition = nil
+            model.seek(to: target)
         }
     }
 
     private func readout(_ time: String) -> some View {
         Text(time)
             .font(IMTheme.Typography.caption.monospacedDigit())
-            .foregroundStyle(IMTheme.Frosted.secondaryText)
+            .foregroundStyle(IMTheme.Text.secondary)
     }
 
     // MARK: - Transport
 
     /// Shuffle · Previous · Play/Pause · Next · Repeat, centred, `lg` apart.
     /// Play/Pause is the large button. Previous and Next grey out at the
-    /// queue's ends unless Repeat All wraps; Shuffle and Repeat show their
-    /// on state in the now-playing tint.
+    /// queue's ends unless Repeat All wraps; Shuffle and Repeat are on
+    /// (`isOn`) while shuffling or repeating, tinted for the glass.
     private var transport: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
-            IMIconButton(systemImage: "shuffle", accessibilityLabel: "Shuffle") {
+            IMIconButton(systemImage: "shuffle", isOn: model.isShuffling, accessibilityLabel: "Shuffle") {
                 model.toggleShuffle()
             }
-            .accessibilityValue(model.isShuffling ? "On" : "Off")
-            .musicOnState(model.isShuffling)
 
             IMIconButton(systemImage: "backward.fill", accessibilityLabel: "Previous") {
                 model.previous()
@@ -132,11 +155,14 @@ struct MusicControlsCard: View {
             }
             .disabled(!model.canGoForward)
 
-            IMIconButton(systemImage: model.repeatMode.systemImage, accessibilityLabel: "Repeat") {
+            IMIconButton(
+                systemImage: model.repeatMode.systemImage,
+                isOn: model.repeatMode != .off,
+                accessibilityLabel: "Repeat"
+            ) {
                 model.cycleRepeat()
             }
             .accessibilityValue(model.repeatMode.spokenValue)
-            .musicOnState(model.repeatMode != .off)
         }
     }
 }
@@ -144,49 +170,26 @@ struct MusicControlsCard: View {
 // MARK: - Placement
 
 extension View {
-    /// Places the controls card where the FAB menu shows it: `lg` from the
-    /// sides, and its bottom edge where a stock `IMActionGrid` puts the
-    /// bottom of the row above its one tile row, `xxl` + a tile + `md` above
-    /// the safe-area bottom. The tile height is fixed, so the two edges stay
-    /// together at every text size.
+    /// Places the controls card where the FAB menu shows it: the grid's side
+    /// inset from the sides, and its bottom edge where a stock `IMActionGrid`
+    /// puts the bottom of the row above its one tile row
+    /// (`tokens.actionGrid.rowBottom(1)`). The tile height is fixed, so the
+    /// two edges stay together at every text size.
     func musicControlsPlacement() -> some View {
         modifier(MusicControlsPlacement())
     }
 }
 
-/// The placement's spacing comes from the environment's tokens, as
-/// `IMActionGrid`'s does, so the two edges stay together under an
-/// `.imTokens` override too.
+/// The placement reads the grid's metrics from the environment's tokens, as
+/// `IMActionGrid` does, so the two edges stay together under an `.imTokens`
+/// override too.
 private struct MusicControlsPlacement: ViewModifier {
     @Environment(\.imTokens) private var tokens
 
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, tokens.spacing.lg)
-            .padding(
-                .bottom,
-                tokens.spacing.xxl + IMTheme.ActionGrid.tileHeight + tokens.spacing.md
-            )
-    }
-}
-
-// MARK: - On state
-
-private extension View {
-    /// Paints an `IMIconButton`'s glyph in the now-playing tint while `isOn`.
-    /// `IMIconButton` draws its glyph in a fixed colour, so the tint goes on
-    /// top, kept to the glyph's own pixels; the button's size, hit area and
-    /// press dimming are unchanged.
-    func musicOnState(_ isOn: Bool) -> some View {
-        overlay {
-            if isOn {
-                musicNowPlayingTint
-                    .blendMode(.sourceAtop)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-        }
-        .compositingGroup()
+            .padding(.horizontal, tokens.actionGrid.sideInset)
+            .padding(.bottom, tokens.actionGrid.rowBottom(1))
     }
 }
 
@@ -194,14 +197,13 @@ private extension View {
 
 #Preview("Controls card") {
     let model = MusicModel()
-    ZStack {
-        MusicCoverImage(cover: model.cover(model.currentAlbum?.id), url: model.currentAlbum?.coverURL, cornerRadius: 0) {
-            IMRemoteImageFallback(systemImage: "photo")
+    MusicControlsCard(model: model)
+        .musicControlsPlacement()
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .imArtBackdrop {
+            MusicCoverImage(cover: model.cover(model.currentAlbum?.id), url: model.currentAlbum?.coverURL, cornerRadius: 0) {
+                Color.clear
+            }
         }
-        .imArtBackdrop()
-        MusicControlsCard(model: model)
-            .musicControlsPlacement()
-            .frame(maxHeight: .infinity, alignment: .bottom)
-    }
     .task { await model.load() }
 }

@@ -18,8 +18,8 @@ struct SocialFeedView: View {
             }
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, socialFabClearance)
         }
+        .imFloatingActionsClearance()
         .imStatusBarEdge()
         .refreshable { await model.refresh() }
     }
@@ -68,8 +68,9 @@ private struct PostCard: View {
         // the action-row buttons still take their own taps first.
         .contentShape(Rectangle())
         .onTapGesture { model.openPost(post.id) }
-        // Press and hold opens the post menu, as "More" does.
-        .imHoldable { model.showPostMenu(post.id) }
+        // Press and hold opens the post menu, as "More" does; VoiceOver gets
+        // its tiles as the post's actions.
+        .imHoldable(post)
     }
 
     private var actionRow: some View {

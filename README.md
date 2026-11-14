@@ -98,7 +98,7 @@ scene-root view, not to a sub-component.
 | | `IMElevation`, `.imElevation(_:)` | The two-layer drop-shadow levels: `none`, `low`, `medium`, and `text`. |
 | | `.imHairline(_:color:width:)` | The 0.5 pt outline stroke shared by every surface. |
 | | `IMSurfaceStyle`, `.imSurfaceStyle(_:)` | Elevated or flat surface treatment, so nested surfaces never stack shadows. |
-| | `IMSurfaceFill`, `IMTheme.Frosted` | Solid or frosted surface fill: frosted is glass over artwork, with its own edge, highlight, and secondary-text colors. |
+| | `IMSurfaceFill`, `IMTheme.Frosted` | Solid or frosted surface fill: frosted is glass over artwork, with its own edge, highlight, secondary-text, and tint colors. |
 | | `IMSemantic` | The shared info, success, warning, and destructive axis. |
 | | `IMPageHeader`, `IMSectionHeader` | Screen titles and sentence-case section headers that stay legible over blur. |
 | | `.imStatusBarEdge()` | The system's soft scroll edge under the status bar, for a screen with no top bar. |
@@ -109,11 +109,12 @@ scene-root view, not to a sub-component.
 | | `IMFloatingActionButton`, `.imFloatingActions` | The draggable floating action button and the scene hub that presents its menu. |
 | | `IMActionGrid`, `IMActionGridRow`, `IMActionGridButton` | The bottom-anchored menu of action tiles, in rows of 2, 3, or 4, each tile `IMTheme.ActionGrid.tileHeight` tall. |
 | | `IMFormActions` | The Save and Delete button row that closes a form sheet. |
+| | `IMButtonPair` | Two page buttons that share a row at equal widths, or stack when a label won't fit in half of it. |
 | Inputs | `IMTextField`, `IMSecureField`, `IMSearchField`, `IMTextEditor` | Single-line, password, search, and multiline text inputs. |
 | | `IMFieldLabel` | Micro-label above an input that can't label itself. |
 | | `IMSlider`, `IMStepper`, `IMColorPicker` | Flat row widgets for values and colors; the color row opens Apple's picker in the spotlight. |
 | | `.toggleStyle(.imRow)`, `.datePickerStyle(.imRow)` | Row styles for stock `Toggle` and `DatePicker`. A date picker opens over the blurred screen, named by `.imDatePickerTitle`. |
-| Selection | `IMSegmentedControl`, `IMMenuPicker` | Single choice from a segmented strip, or from options the row brings into the spotlight. |
+| Selection | `IMSegmentedControl`, `IMMenuPicker`, `IMPickerOptions` | Single choice from a segmented strip, or from options the row, or any control, brings into the spotlight. |
 | | `IMChipGroup` | Wrapping flow of multi-select chips. |
 | | `IMFlowLayout` | Wrapping row layout for tags, chips, and other pills. |
 | | `IMCalendar` | Month grid with today, selection, and event markers. |
@@ -143,14 +144,16 @@ scene-root view, not to a sub-component.
 | | `.imDiscardGuard(_:)` | Inside a sheet's content: while there are unsaved changes, a drag, a tap outside, or escape asks "Discard Changes?" before closing. |
 | | `.imAlert(item:)` | Blocking confirmation dialog. |
 | | `.imActionsOverlay(isPresented:)` | Blurred full-screen layer for a menu of actions. |
-| | `.imSpotlight(item:)`, `.imHoldable(onHold:)` | One element up close, always solid, over the blur, with optional title and tiles; opened by a press and hold or a tap. |
+| | `.imSpotlight(item:)`, `.imHoldable(_:)` | One element up close, always solid, over the blur, with optional title and tiles; opened by a press and hold or a tap. |
+| | `.imPickerSpotlight(isPresented:title:)` | A titled card of options over the blur, opened from any control, above everything. |
 | | `IMBackdropBlur`, `.imPausedBackdrop` | Gaussian backdrop blur and the paused-world blur-plus-scrim. |
 | Data Display | `IMAvatar` | Photo or initials in a circle or rounded square. |
 | | `IMBadge`, `.imBadge` | Dot or count badge. |
 | | `IMTag` | Tinted status or category pill. |
 | | `IMRemoteImage` | Cached async image with a fallback. |
-| | `.imArtBackdrop`, `.imArtText` | Heavy, saturated blur of art behind a screen, and the white text that sits on it. |
-| | `.imPageBackdrop` | A picture as a whole app's background, lighter in light mode and darker in dark mode, with adjustable blur and washes. |
+| | `IMArtThumbnail`, `IMArtCard` | Art as a row's square thumbnail, with a placeholder glyph, or as an elevated card. |
+| | `IMImagePipeline` | Loads every image at the size it's drawn, from the network or the app's own store; local files are opt-in. |
+| | `.imArtBackdrop`, `.imArtText` | Art behind a screen, blurred and washed light in light mode and dark in dark mode, with adjustable blur and washes, and the text that sits on it. |
 | | `.imArtRow`, `.imArtRows` | The same color at the row level: it scrolls with each row and blends into its neighbors. |
 | | `IMTimeline` | Vertical rail of timeline entries. |
 | | `IMCardStack` | Stack of swipeable cards. |

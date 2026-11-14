@@ -192,13 +192,18 @@ private struct IMSheetPresentedModifier<C: View>: ViewModifier {
 
 /// `item:` driver: presents while the item is non-nil and dismisses by
 /// clearing it. The content is re-identified per item `id`, so replacing
-/// one item with another starts the new content with fresh view state.
+/// one item with another starts the new content with fresh view state. The
+/// card leaves drawing the item it last drew.
 private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
     @Binding var item: Item?
     let height: IMSheetHeight
     let title: String?
     let surface: IMSheetSurface
     let sheetContent: (Item) -> C
+
+    /// The item the card last drew, which outlives `item` while the card
+    /// leaves, so it leaves with its content intact.
+    @State private var drawn = IMDrawnItem<Item>()
 
     func body(content: Content) -> some View {
         content.modifier(
@@ -208,7 +213,13 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
                 title: title,
                 surface: surface,
                 onDismiss: { item = nil },
-                sheetContent: { item.map { sheetContent($0).id($0.id) } }
+                onGone: { [drawn] in drawn.item = nil },
+                sheetContent: {
+                    (item ?? drawn.item).map { shown in
+                        drawn.note(shown)
+                        return sheetContent(shown).id(shown.id)
+                    }
+                }
             )
         )
     }
@@ -217,6 +228,12 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
 /// The sheet presentation both drivers share: preference report, tap-outside
 /// catcher, card, drag-dismiss, the discard prompt, and the present/dismiss
 /// motion.
+///
+/// The card slides out **in the tree**, not as a removed view under a
+/// transition (`IMPresence`): a sheet's own buttons usually change what it
+/// shows as they close it (a picked row, a saved draft), and the card leaves
+/// with that change in it, laid out on the main thread like any view. It
+/// leaves the tree once the slide has finished.
 private struct IMSheetPresenter<C: View>: ViewModifier {
     let isPresented: Bool
     let height: IMSheetHeight
@@ -225,6 +242,8 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
     /// Closes the sheet. Main-actor isolated so the discard prompt's
     /// Discard Changes action can call it.
     let onDismiss: @MainActor () -> Void
+    /// Called once the card has left the tree.
+    var onGone: () -> Void = {}
     let sheetContent: () -> C
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -234,6 +253,8 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
     @State private var hasChanges = false
     /// The "Discard Changes?" alert, while it's up.
     @State private var discardPrompt: IMAlert.Item?
+    /// Whether the card is in the tree and up.
+    @State private var presence = IMPresence()
 
     // Drag-handle capsule metrics — sized to read as the system sheet
     // grabber so the affordance is instantly familiar.
@@ -270,12 +291,10 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
                                 .imTapCatcher { requestDismiss() }
                                 .accessibilityAction(.escape) { requestDismiss() }
                                 .transition(.opacity)
-
-                            // `sheetCard` is the direct child of the `if`, which
-                            // is required for `.transition(.move)` to actually
-                            // fire — SwiftUI applies transitions to whatever
-                            // child of a conditional is inserted/removed, not to
-                            // arbitrarily-nested descendants.
+                        }
+                        // In the tree from the presentation until it has
+                        // slid out, so it leaves with its content live.
+                        if isPresented || presence.isInTree {
                             sheetCard(
                                 topInset: proxy.safeAreaInsets.top,
                                 bottomInset: proxy.safeAreaInsets.bottom,
@@ -291,32 +310,39 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
                                 direction: .down,
                                 threshold: tokens.motion.dismissThreshold,
                                 springsBack: hasChanges,
+                                isPresented: isPresented,
                                 onDismiss: { requestDismiss() }
                             )
-                            // Slides up from the bottom under normal motion;
-                            // straight cross-dissolve under Reduce Motion.
-                            .transition(.imPresentationEdge(.bottom, reduceMotion: reduceMotion, fade: false))
+                            .modifier(IMSheetCardPosition(isUp: presence.isShown, reduceMotion: reduceMotion))
+                            .imLeaving(!isPresented)
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                     .ignoresSafeArea()
-                    // Present/dismiss with `modalSpring`; softened to the gentle
-                    // `overlayFade` ease under Reduce Motion.
-                    .animation(tokens.motion.resolved(tokens.motion.modalSpring, reduceMotion: reduceMotion), value: isPresented)
+                    // The catcher fades on the card's motion.
+                    .animation(presentation, value: isPresented)
                 }
             }
-            // However the sheet closes, it opens clean next time, and the
-            // prompt never outlives it.
-            .onChange(of: isPresented) { _, presented in
-                if !presented {
+            // The prompt never outlives the sheet, and however the sheet
+            // closes, it opens clean next time: its card's guard reports
+            // afresh.
+            .onChange(of: isPresented, initial: true) { _, presented in
+                if !presented { discardPrompt = nil }
+                presence.update(isPresented: presented, animation: presentation) { [onGone] in
                     hasChanges = false
-                    discardPrompt = nil
+                    onGone()
                 }
             }
             // After the sheet's overlay, so the prompt covers the card. The
             // alert blocks input, so neither the catcher nor the drag can act
             // under it.
             .imAlert(item: $discardPrompt)
+    }
+
+    /// Present/dismiss with `modalSpring`; softened to the gentle
+    /// `overlayFade` ease under Reduce Motion.
+    private var presentation: Animation {
+        tokens.motion.resolved(tokens.motion.modalSpring, reduceMotion: reduceMotion)
     }
 
     /// The one dismissal the catcher, the escape action and the drag share:
@@ -405,6 +431,23 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
 
 }
 
+/// Where the sheet card sits as it comes and goes, in the tree: up, or its
+/// own height below, off the screen's bottom edge, so it slides up from the
+/// bottom and back down; under Reduce Motion it stays put and cross-dissolves.
+private struct IMSheetCardPosition: ViewModifier {
+    let isUp: Bool
+    let reduceMotion: Bool
+
+    func body(content: Content) -> some View {
+        let isBelow = !isUp && !reduceMotion
+        content
+            .opacity(isUp || !reduceMotion ? 1 : 0)
+            .visualEffect { content, geometry in
+                content.offset(y: isBelow ? geometry.size.height : 0)
+            }
+    }
+}
+
 /// The sheet card's fill, shadow and outline. An opaque surface fills the
 /// shape and casts the shadow itself, not the clipped content above it, so
 /// scrolling or pressing inside the sheet never re-renders the shadow's blur
@@ -419,6 +462,7 @@ private struct IMSheetCardSurface<S: InsettableShape>: ViewModifier {
     func body(content: Content) -> some View {
         if let color = surface.color {
             content
+                .imContentBackground(.surface)
                 .background {
                     shape
                         .fill(color)

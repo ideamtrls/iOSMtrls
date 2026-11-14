@@ -24,47 +24,43 @@ struct MusicArtistPage: View {
         if let catalog = model.catalog, let artist = catalog.artist(artistID) {
             let albums = catalog.albums(by: artist)
 
-            ZStack {
-                musicBackdropFallback.ignoresSafeArea()
-
-                ScrollView {
-                    VStack(spacing: IMTheme.Spacing.xl) {
-                        hero(artist, in: catalog)
-                            .imArtRow {
-                                IMRemoteImage(url: artist.imageURL, cornerRadius: 0) {
-                                    musicBackdropFallback
-                                }
-                            }
-
-                        MusicPlayShuffleButtons(target: .artist(artist), model: model)
-                            .padding(.horizontal, IMTheme.Spacing.lg)
-
-                        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-                            IMSectionHeader { Text("Albums").imArtText() }
-
-                            VStack(spacing: IMTheme.Spacing.xl) {
-                                ForEach(albums) { album in
-                                    entry(album, in: catalog)
-                                        .imArtRow {
-                                            MusicCoverImage(
-                                                cover: model.cover(album.id),
-                                                url: album.coverURL,
-                                                cornerRadius: 0
-                                            ) {
-                                                musicBackdropFallback
-                                            }
-                                        }
-                                }
+            ScrollView {
+                VStack(spacing: IMTheme.Spacing.xl) {
+                    hero(artist, in: catalog)
+                        .imArtRow {
+                            MusicCoverImage(cover: nil, url: artist.imageURL, cornerRadius: 0) {
+                                Color.clear
                             }
                         }
+
+                    MusicPlayShuffleButtons(target: .artist(artist), model: model)
                         .padding(.horizontal, IMTheme.Spacing.lg)
+
+                    VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                        IMSectionHeader("Albums")
+
+                        VStack(spacing: IMTheme.Spacing.xl) {
+                            ForEach(albums) { album in
+                                entry(album, in: catalog)
+                                    .imArtRow {
+                                        MusicCoverImage(
+                                            cover: model.cover(album.id),
+                                            url: album.coverURL,
+                                            cornerRadius: 0
+                                        ) {
+                                            Color.clear
+                                        }
+                                    }
+                            }
+                        }
                     }
-                    .padding(.top, IMTheme.Spacing.md)
-                    .padding(.bottom, musicFabClearance)
-                    .imArtRows()
+                    .padding(.horizontal, IMTheme.Spacing.lg)
                 }
-                .musicScrolled($isScrolled)
+                .padding(.top, IMTheme.Spacing.md)
+                .imArtRows()
             }
+            .imFloatingActionsClearance()
+            .musicScrolled($isScrolled)
             .imArtPanelChrome(isScrolled: isScrolled)
         }
     }
@@ -76,12 +72,8 @@ struct MusicArtistPage: View {
     private func hero(_ artist: MusicArtist, in catalog: MusicCatalog) -> some View {
         VStack(spacing: IMTheme.Spacing.md) {
             // A card over the backdrop, like the album entries below it.
-            IMRemoteImage(url: artist.imageURL, cornerRadius: IMTheme.Radius.lg) {
-                Color.clear
-            }
-            .aspectRatio(artist.imageAspectRatio, contentMode: .fit)
-            .imElevation(.low)
-            .padding(.horizontal, IMTheme.Spacing.lg)
+            MusicArtCard(url: artist.imageURL, aspectRatio: artist.imageAspectRatio)
+                .padding(.horizontal, IMTheme.Spacing.lg)
 
             VStack(spacing: 2) {
                 Text(artist.name)
@@ -130,23 +122,21 @@ struct MusicAlbumPage: View {
         if let catalog = model.catalog, let album = catalog.album(albumID) {
             let tracks = catalog.tracks(in: album)
 
-            ZStack {
+            ScrollView {
+                VStack(spacing: IMTheme.Spacing.md) {
+                    MusicArtCard(url: album.coverURL, cover: model.cover(album.id))
+                    MusicPlayShuffleButtons(target: .album(album), model: model)
+                    trackList(tracks)
+                }
+                .padding(.horizontal, IMTheme.Spacing.lg)
+                .padding(.top, IMTheme.Spacing.md)
+            }
+            .imFloatingActionsClearance()
+            .musicScrolled($isScrolled)
+            .imArtBackdrop(crossfading: album.id) {
                 MusicCoverImage(cover: model.cover(album.id), url: album.coverURL, cornerRadius: 0) {
-                    musicBackdropFallback
+                    Color.clear
                 }
-                .imArtBackdrop(crossfading: album.id)
-
-                ScrollView {
-                    VStack(spacing: IMTheme.Spacing.md) {
-                        MusicArtCard(url: album.coverURL, cover: model.cover(album.id))
-                        MusicPlayShuffleButtons(target: .album(album), model: model)
-                        trackList(tracks)
-                    }
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-                    .padding(.top, IMTheme.Spacing.md)
-                    .padding(.bottom, musicFabClearance)
-                }
-                .musicScrolled($isScrolled)
             }
             .imArtPanelChrome(
                 title: album.title,
@@ -176,7 +166,7 @@ struct MusicAlbumPage: View {
 /// A track on the album's frosted card: its number in a fixed slot, the title
 /// on one line, then the duration, at the row rule's padding. The playing row
 /// sits on the frosted highlight with the speaker mark in the number's slot
-/// and its title in the now-playing tint, and says "Now playing" to
+/// and its title in `IMTheme.Frosted.tint`, and says "Now playing" to
 /// VoiceOver. A tap plays the album from this track; press and hold opens
 /// the queue menu on it.
 private struct MusicAlbumTrackRow: View {
@@ -204,20 +194,20 @@ private struct MusicAlbumTrackRow: View {
                     } else {
                         Text("\(index + 1)")
                             .font(.body.monospacedDigit())
-                            .foregroundStyle(IMTheme.Frosted.secondaryText)
+                            .foregroundStyle(IMTheme.Text.secondary)
                     }
                 }
                 .frame(width: Self.numberWidth)
 
                 Text(track.title)
                     .font(IMTheme.Typography.rowTitle)
-                    .foregroundStyle(isCurrent ? musicNowPlayingTint : IMTheme.Text.primary)
+                    .foregroundStyle(isCurrent ? AnyShapeStyle(IMTheme.Frosted.tint) : AnyShapeStyle(IMTheme.Text.primary))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(duration)
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(IMTheme.Frosted.secondaryText)
+                    .foregroundStyle(IMTheme.Text.secondary)
             }
             .imRowPadding()
             .background(isCurrent ? IMTheme.Frosted.highlight : .clear)
@@ -227,28 +217,22 @@ private struct MusicAlbumTrackRow: View {
         .buttonStyle(.plain)
         .accessibilityLabel("\(index + 1), \(track.title), \(duration)")
         .accessibilityValue(isCurrent ? "Now playing" : "")
-        .musicQueueMenu(.track(track, context: album), model: model)
+        .musicQueueMenu(.track(track, context: album))
     }
 }
 
 // MARK: - Shared pieces
 
-/// Play and Shuffle, frosted, side by side at equal widths: Play plays
-/// `target` from its first song with shuffle off, Shuffle with it on. At
-/// accessibility text sizes, where a half-width label would break mid-word,
-/// Shuffle stacks under Play, as rows stack their trailing content there.
+/// Play and Shuffle, frosted, a button pair: Play plays `target` from its
+/// first song with shuffle off, Shuffle with it on. Side by side at equal
+/// widths, or Shuffle under Play once a label won't fit on one line at half
+/// the width (large text).
 private struct MusicPlayShuffleButtons: View {
     let target: MusicQueueTarget
     let model: MusicModel
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
     var body: some View {
-        let layout = dynamicTypeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(spacing: IMTheme.Spacing.md))
-            : AnyLayout(HStackLayout(spacing: IMTheme.Spacing.md))
-
-        layout {
+        IMButtonPair {
             Button {
                 model.play(target, shuffled: false)
             } label: {

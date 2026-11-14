@@ -57,8 +57,8 @@ struct ShopBagView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.top, isPanel ? IMTheme.Spacing.md : IMTheme.Spacing.lg)
-            .padding(.bottom, shopFabClearance)
         }
+        .imFloatingActionsClearance()
         .modifier(BagSurface(isPanel: isPanel))
     }
 }
@@ -72,7 +72,7 @@ private struct BagSurface: ViewModifier {
         if isPanel {
             // The panel chrome is transparent, so the beans run up behind the
             // bar.
-            content.background { ShopBackdrop() }
+            content.shopBackdrop()
         } else {
             content.imStatusBarEdge()
         }

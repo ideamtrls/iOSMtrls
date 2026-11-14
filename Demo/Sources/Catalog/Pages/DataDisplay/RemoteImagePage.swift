@@ -24,7 +24,7 @@ struct RemoteImagePage: View {
 
 }
 
-private let mountainURL = catalogPhoto("mountain", 400)
+private let mountainURL = catalogPhoto(.mountain, 400)
 
 private struct PreviewRemoteImage: View {
     var body: some View {
@@ -46,9 +46,9 @@ private struct TripAlbums: View {
                 )
                 .frame(height: 160)
                 HStack(spacing: IMTheme.Spacing.sm) {
-                    IMRemoteImage(url: catalogPhoto("orchard", 300, 400), cornerRadius: IMTheme.Radius.md)
+                    IMRemoteImage(url: catalogPhoto(.orchard, 300, 400), cornerRadius: IMTheme.Radius.md)
                         .aspectRatio(3 / 4, contentMode: .fit)
-                    IMRemoteImage(url: catalogPhoto("mountain", 300, 400), cornerRadius: IMTheme.Radius.md)
+                    IMRemoteImage(url: catalogPhoto(.mountain, 300, 400), cornerRadius: IMTheme.Radius.md)
                         .aspectRatio(3 / 4, contentMode: .fit)
                     IMRemoteImage(url: nil, cornerRadius: IMTheme.Radius.md, fallbackSystemImage: "mountain.2")
                         .aspectRatio(3 / 4, contentMode: .fit)
@@ -57,7 +57,7 @@ private struct TripAlbums: View {
             .padding(.imBlock)
             IMDivider(inset: IMTheme.Spacing.lg)
             IMListRow(title: "Coast", subtitle: "24 photos", leading: {
-                IMRemoteImage(url: catalogPhoto("salt", 200, 200), size: 44, cornerRadius: IMTheme.Radius.sm)
+                IMRemoteImage(url: catalogPhoto(.coast, 200, 200), size: 44, cornerRadius: IMTheme.Radius.sm)
             })
             IMDivider(inset: IMTheme.Spacing.lg)
             IMListRow(title: "Untitled Album", subtitle: "No photos yet", leading: {

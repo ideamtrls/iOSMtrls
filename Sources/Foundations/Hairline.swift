@@ -66,6 +66,8 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
         switch fill {
         case .solid:
             content
+                // Text on it takes the mode's colors, even over art.
+                .imContentBackground(.surface)
                 .background {
                     shape
                         .fill(IMTheme.Surface.primary)
@@ -82,6 +84,8 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
                 }
         case .frosted:
             content
+                // Secondary text on it takes the frosted secondary color.
+                .imContentBackground(.glass)
                 .background {
                     ZStack {
                         FrostedShadow(shape: shape, elevation: elevation)

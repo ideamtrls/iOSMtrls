@@ -2,7 +2,7 @@
 scope: Static layout frames — .imCard(), the .imRowPadding() row recipe, IMSection, the card disclosure, and IMDivider — plus nested-surface behavior and row stacking at accessibility sizes
 globs: [Sources/Layout/Card.swift, Sources/Layout/Disclosure.swift, Sources/Layout/Divider.swift, Sources/Layout/Section.swift]
 keywords: [imCard, fill, IMSurfaceFill, frosted, imRowPadding, imCardCornerRadius, NamedCoordinateSpace.imCard, containerShape, row recipe, 64 pt row, rowVerticalPadding, RowPaddingModifier, RowPaddingTests, accessibility sizes, isAccessibilitySize, dynamicTypeSize, stacked trailing content, IMPickerRowStack, imElevatedSurface, imFlatRowSurface, IMSection, IMSection.Style, rows style, row card, SectionRowsPreviewContent, IMCardDisclosureGroupStyle, disclosureToggleSpring, IMDivider, IMSurfaceStyle, imSurfaceStyle, elevated, flat, nested surfaces, double padding, stacked shadows, square fill over rounded corners, hairline]
-updated: 2026-11-05
+updated: 2026-11-14
 ---
 
 # Layout
@@ -20,14 +20,14 @@ Static frames a screen lives *inside* — "I sit here." Always-present chrome co
 - `IMTheme.rowVerticalPadding`, `IMTheme.Frosted`: `Sources/Foundations/Theme.swift`; `IMTokens.rowInsets` / `.blockInsets`: `Sources/Foundations/Tokens.swift`
 - `IMSectionHeader`: `Sources/Foundations/SectionHeader.swift`
 - `IMPickerRowStack`: `Sources/Internal/PickerRow.swift`; `listRowTitleSubtitleSpacing`: `Sources/Lists/ListRow.swift`
-- Tests: `RowPaddingTests` and `SurfaceFillTests` (frosted card size and nesting) in `Tests/iOSMtrlsTests/Unit/`
+- Tests: `RowPaddingTests` and `SurfaceFillTests` (frosted card size and nesting, the frosted disclosure) in `Tests/iOSMtrlsTests/Unit/`
 - Catalog pages: `CardPage`, `SectionPage`, `DisclosurePage`, `DividerPage` in `Demo/Sources/Catalog/Pages/Layout/`
 
 ## `.imCard()` — the base surface treatment
 
 The one-line floating-card modifier: a continuous-corner `RoundedRectangle` **background fill** in `IMTheme.Surface.primary` (there is no content clip — full-bleed children can overflow the rounded corners), and the elevated treatment applied through the shared internal `.imElevatedSurface(shape, elevation:, fill:)` helper — the fill casting the two-layer drop shadow via `.imElevation(_:)` (default `.low`) from the shape, never from the content, plus a **dark-mode-only** hairline; the fused recipe (color, width, placement, dark-mode conditionality) lives in `Foundations.md`. Radius defaults to `tokens.radius.lg`. Pass `padding:` to inset content (`.imBlock` for a prose or block card); omit if the caller already pads. Signature: `.imCard(padding: EdgeInsets? = nil, radius: CGFloat? = nil, elevation: IMElevation = .low, fill: IMSurfaceFill = .solid)`.
 
-`IMSection(fill:)` and `.imCard(fill:)` on the card disclosure pass their fill through to this card. **`fill:` — solid or frosted.** `.solid` (default) is the opaque `Surface.primary` card above. `.frosted` is glass for a card over artwork or photos, drawn by `imElevatedSurface`; the recipe and the colors content on it uses are in `Foundations.md`. The fill changes nothing else — padding, radius, the nesting contract, the corner-radius environment, and the `.imCard` coordinate space are the same. Preview: `FrostedCardPreviewContent`; catalog: the frosted project card over a photo at the top of the Card page's Loaded demo.
+`IMSection(fill:)` and `.imCard(fill:)` on the card disclosure pass their fill through to this card. **`fill:` — solid or frosted.** `.solid` (default) is the opaque `Surface.primary` card above. `.frosted` is glass for a card over artwork or photos, drawn by `imElevatedSurface`; the recipe and the colors content on it uses are in `Foundations.md`. The fill changes nothing else — padding, radius, the nesting contract, the corner-radius environment, and the `.imCard` coordinate space are the same. An elevated card tells its content what it sits on (`IMContentBackground`, `Foundations.md`): `.surface` when solid, `.glass` when frosted, so `IMTheme.Text.secondary` inside a frosted card is the frosted secondary color with no caller code; a nested card sets nothing. Preview: `FrostedCardPreviewContent`; catalog: the frosted project card over a photo at the top of the Card page's Loaded demo.
 
 Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 - `.elevated` (default at a screen root): draws its `fill` (above) + applies `padding`.
@@ -46,8 +46,8 @@ Key behavior — it honors and *demotes* `\.imSurfaceStyle`:
 
 ## `IMSection` — header + card + footer bundle
 
-Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Init: `IMSection(_ title, footer: String? = nil, style: .card, elevation: .low, inset: true) { content }`. The content is stored as a **built view** (`public let content: Content`; the non-escaping `@ViewBuilder` runs in `init`).
-- `IMSectionHeader(title)` on top, content block, optional footer in `.footnote` / `IMTheme.Text.secondary`, or the `.imSectionTextForeground(_:)` color when one is set (`Foundations.md`).
+Bundles the `VStack { IMSectionHeader; content; footer }` pattern into one call. Generic over `Header` and `Content`. Designated init: `IMSection(footer: String? = nil, style: .card, elevation: .low, fill: .solid, inset: true) { content } header: { label }` — the `Section { } header: { }` shape, content first so the main builder is the trailing closure — with the string form `IMSection(_ title, footer:style:elevation:fill:inset:) { content }` a constrained convenience (`where Header == IMSectionHeaderStringLabel`). Both builders run in `init` and are stored as **built views** (`public let header: Header`, `public let content: Content`). `TrailingClosureSlotTests.testSectionTitleAndHeaderForms` pins both shapes.
+- `IMSectionHeader { header }` on top (any label gets the header treatment), content block, optional footer in `.footnote` / `IMTheme.Text.secondary`, or the `.imSectionTextForeground(_:)` style when one is set (`Foundations.md`). Header and footer resolve from what the section sits on, so on art they take the art's colors (and the header the art-text shadows).
 - `IMSection.Style` (`Sendable`) has three cases, one per kind of content:
   - `.card` (default) — **block content**: wraps content in `.imCard(padding: tokens.blockInsets)`.
   - `.flat` — **full-bleed reading blocks**: content padded `spacing.lg` on every edge over a full-bleed `IMTheme.Surface.primary` fill, no corners/elevation — matches `IMListRow` for prose/reading blocks, including the nesting contract (no fill inside a card, via `imFlatRowSurface()`).
@@ -64,6 +64,7 @@ Implemented as `IMCardDisclosureGroupStyle` (a conformance, not a wrapper view) 
 - The divider is full-width. The body stacks the content at `spacing.md` and pads it `spacing.lg` at the sides and `spacing.md` above and below; a row widget placed there keeps its own row padding on top of that inset.
 - Toggle animation is a bespoke `disclosureToggleSpring = .spring(response: 0.35, dampingFraction: 0.86)` (between `snapSpring` and `presentSpring`). Under Reduce Motion the toggle animation softens to `overlayFade` and the transition drops to `.opacity`.
 - Header carries `.imRowPadding()`, so it sits at the same inset and height as the rows around it.
+- **`fill:`** — `.disclosureGroupStyle(.imCard(fill:))` passes the fill to the private `DisclosureBody`, whose one `.imCard(fill:)` holds header and body, so `.frosted` draws the whole disclosure on glass (the Shop product panel's). `.imCard` is `.solid`. `SurfaceFillTests.testFrostedDisclosureDrawsFrosted` pins it.
 
 ## `IMDivider`
 Themed hairline = `Rectangle().fill(IMTheme.separator)` at `IMTheme.hairlineWidth`. `inset:` is leading padding (default 0, full width); **pass `IMTheme.Spacing.lg` (16) between rows of any kind** — list rows, labeled content, inputs, pickers, `.imRowPadding()` rows all put their text at that inset — the doc comment names the token.

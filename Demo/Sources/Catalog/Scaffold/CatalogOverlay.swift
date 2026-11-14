@@ -50,6 +50,21 @@ final class CatalogOverlay {
         imInstantSwitch { isCovering = true }
     }
 
+    /// A spotlight's item as the holds in a demo set it: setting it covers
+    /// the screen and then sets `item`, and reading it is always `nil`. Bind
+    /// it to an `.imSpotlight` around the demo with the same tiles as the
+    /// one in the cover: it never draws, and it hands the demo's
+    /// `.imHoldable(_:)` items the hold and their VoiceOver tiles.
+    func routing<Item>(_ item: Binding<Item?>) -> Binding<Item?> {
+        Binding(
+            get: { nil },
+            set: { held in
+                guard let held else { return }
+                self.show { item.wrappedValue = held }
+            }
+        )
+    }
+
     /// Takes the cover down after the overlay's exit has played, unless the
     /// overlay came back in the meantime.
     fileprivate func closeAfterExit() {

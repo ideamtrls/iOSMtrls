@@ -15,6 +15,9 @@ import Foundation
 ///   form already filled in.
 /// - `-demoArtwork night` — catalog pages' sample photos switch to a second
 ///   set (`catalogPhoto(_:_:_:)`), for dark-mode screenshots.
+/// - `-demoArt white|black` — every cover and artist photo in the Music
+///   scene draws as solid white or solid black, to check what sits on the
+///   lightest and the darkest art.
 /// - `-demoTime <H:MM>` — the clock-driven samples (the Date Picker's
 ///   starting value, the Calendar scene's now marker) show that time of day,
 ///   24-hour, to agree with a status bar override.
@@ -23,6 +26,9 @@ import Foundation
 @MainActor
 enum LaunchOptions {
     static var entry: String? { string("catalogEntry") }
+
+    /// `-demoArt white|black`, lowercased.
+    static var demoArt: String? { string("demoArt")?.lowercased() }
 
     /// The `-catalogScrollTo` target, normalized to the lowercased ids that
     /// `PageSection` carries.

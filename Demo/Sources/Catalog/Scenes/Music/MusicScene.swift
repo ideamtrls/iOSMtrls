@@ -62,7 +62,6 @@ public struct MusicScene: View {
         // One container, so the Player's modal trait sets aside only the
         // stack beside it, and the FAB, outside the container, stays in reach.
         .accessibilityElement(children: .contain)
-        .background { LightStatusBar() }
         .imSheet(isPresented: $model.showingQueue, title: "Queue", surface: .frosted) {
             MusicQueueSheet(model: model)
         }

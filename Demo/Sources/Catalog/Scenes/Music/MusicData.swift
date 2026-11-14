@@ -377,10 +377,6 @@ enum MusicQueueTarget: Hashable {
 
 // MARK: - Shared view constants and labels
 
-/// Bottom room every Music scroll view leaves so its last entry clears the
-/// FAB: the FAB's diameter plus an `xl` gap.
-@MainActor let musicFabClearance: CGFloat = IMFloatingActionButton.diameter + IMTheme.Spacing.xl
-
 /// A duration as "m:ss", e.g. "3:41".
 func musicTimeLabel(seconds: Double) -> String {
     let total = Int(seconds.rounded())

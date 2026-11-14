@@ -25,7 +25,7 @@ struct AccountIntro: View {
             .padding(.horizontal, IMTheme.Spacing.lg)
         }
         .padding(.top, IMTheme.Spacing.lg)
-        .padding(.bottom, accountFabClearance)
+        .imFloatingActionsClearance()
     }
 }
 

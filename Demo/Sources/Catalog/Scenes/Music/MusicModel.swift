@@ -301,16 +301,6 @@ final class MusicModel {
         upNext.removeAll { $0.id == id }
     }
 
-    /// Moves an up-next entry `offset` places, stopping at either end.
-    func moveInQueue(_ id: UUID, by offset: Int) {
-        var entries = upNext
-        guard let from = entries.firstIndex(where: { $0.id == id }) else { return }
-        let to = min(max(from + offset, 0), entries.count - 1)
-        guard to != from else { return }
-        entries.insert(entries.remove(at: from), at: to)
-        upNext = entries
-    }
-
     // MARK: Navigation
 
     /// A root-view tile: lands on `view`, instantly. The menu closes outside

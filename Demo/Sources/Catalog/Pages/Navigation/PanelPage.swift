@@ -84,7 +84,7 @@ private struct ProjectDetail: View {
     }
 }
 
-private let albumCover = catalogPhoto("cobalt", 600)
+private let albumCover = catalogPhoto(.cobalt, 600)
 
 private let albumTracks: [(title: String, length: String)] = [
     ("Low Tide", "4:12"), ("Cobalt", "3:48"), ("Salt Roads", "5:01"),
@@ -118,9 +118,6 @@ private struct AlbumScreen: View {
 
     var body: some View {
         ZStack {
-            IMRemoteImage(url: albumCover, cornerRadius: 0)
-                .imArtBackdrop()
-
             ScrollView {
                 VStack(spacing: IMTheme.Spacing.md) {
                     IMRemoteImage(url: albumCover, cornerRadius: IMTheme.Radius.lg)
@@ -147,13 +144,12 @@ private struct AlbumScreen: View {
                 isScrolled = scrolled
             }
         }
+        .imArtBackdrop(url: albumCover)
         .imArtPanelChrome(
             title: "Cobalt",
             subtitle: "Field Notes · 9 songs · 38 min",
             isScrolled: isScrolled
         )
-        // The clock reads over the saturated art in light mode too.
-        .background { LightStatusBar() }
     }
 }
 

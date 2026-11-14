@@ -50,7 +50,7 @@ private struct ProjectDetail: View {
                         .foregroundStyle(IMTheme.Text.primary)
                     Text("Harbor survey · 12 tasks open")
                         .font(.caption)
-                        .foregroundStyle(IMTheme.Frosted.secondaryText)
+                        .foregroundStyle(IMTheme.Text.secondary)
                 }
                 .imRowPadding()
                 .imCard(fill: .frosted)

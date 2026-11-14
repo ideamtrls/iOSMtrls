@@ -17,6 +17,9 @@ struct DemoApp: App {
     var body: some Scene {
         WindowGroup {
             CatalogRoot()
+                // The status bar follows the tone under it; inside the
+                // inspection settings, so it reads the scheme on screen.
+                .imStatusBar()
                 .catalogInspection()
         }
     }

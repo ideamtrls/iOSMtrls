@@ -43,7 +43,9 @@ struct CatalogRoot: View {
             detailPath = []
         }
         .fullScreenCover(item: $presentedScene) { entry in
+            // A scene is a scene root: its status bar follows its own art.
             entry.page()
+                .imStatusBar()
                 .catalogInspection()
         }
     }

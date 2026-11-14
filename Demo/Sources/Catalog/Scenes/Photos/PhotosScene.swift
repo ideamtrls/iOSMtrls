@@ -54,13 +54,12 @@ public struct PhotosScene: View {
 
     private var rootContent: some View {
         ZStack {
-            PhotosBackdrop(photo: model.latestPhoto)
-
             PhotosLibraryView(model: model)
                 .imKeepsPlace(isShowing: model.rootView == .library)
             PhotosAlbumsView(model: model)
                 .imKeepsPlace(isShowing: model.rootView == .albums)
         }
+        .photosBackdrop(photo: model.latestPhoto)
     }
 
     // MARK: - Pushed panels

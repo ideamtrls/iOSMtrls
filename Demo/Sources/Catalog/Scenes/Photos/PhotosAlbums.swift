@@ -47,8 +47,8 @@ struct PhotosAlbumsView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, IMTheme.Spacing.lg)
-            .padding(.bottom, photosFabClearance)
         }
+        .imFloatingActionsClearance()
         // The header scrolls away with the cards, so there is no bar above
         // them: soften what scrolls under the status bar.
         .imStatusBarEdge()
@@ -163,7 +163,7 @@ struct AlbumPanel: View {
 
         content(photos: photos, selection: selection)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background { PhotosBackdrop(photo: photos.first) }
+            .photosBackdrop(photo: photos.first)
             // One chrome in both modes, so entering select mode changes the
             // title and the trailing slot but never the panel's identity.
             .imPanelChrome(title: selection?.title ?? album?.name ?? "") {
@@ -208,8 +208,8 @@ struct AlbumPanel: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.top, IMTheme.Spacing.lg)
-                .padding(.bottom, photosFabClearance)
             }
+            .imFloatingActionsClearance()
         }
     }
 }

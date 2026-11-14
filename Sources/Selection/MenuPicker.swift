@@ -102,19 +102,48 @@ public struct IMMenuPicker<Value: Hashable, Label: View>: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .imFieldSpotlight(isPresented: $isChoosing, title: title) {
-            optionRows
+            IMPickerOptions(selection: $selection, options: options, display: display)
         }
     }
+}
 
-    /// The options, one row each, the current one checked: a tap picks and
-    /// closes.
-    private var optionRows: some View {
+// MARK: - The options
+
+/// The options of a picker in the spotlight, one row each on its card, the
+/// current one checked: a tap writes `selection` and closes the spotlight.
+/// `IMMenuPicker` opens these; give them to `.imPickerSpotlight` to open the
+/// same options from any other control.
+///
+/// Each row is the option's text in the row title font with a trailing
+/// accent checkmark on the current one, padded by the row recipe, the whole
+/// row tappable; VoiceOver reads the current one as selected. Outside a
+/// spotlight a tap only writes `selection`.
+public struct IMPickerOptions<Value: Hashable>: View {
+    @Binding var selection: Value
+    let options: [Value]
+    let display: (Value) -> String
+
+    @Environment(\.imTokens) private var tokens
+    @Environment(\.imPickerSpotlight) private var spotlight
+
+    /// Creates the option rows. `display` renders each option's row.
+    public init(
+        selection: Binding<Value>,
+        options: [Value],
+        display: @escaping (Value) -> String
+    ) {
+        self._selection = selection
+        self.options = options
+        self.display = display
+    }
+
+    public var body: some View {
         VStack(spacing: 0) {
             ForEach(options, id: \.self) { option in
                 let isSelected = option == selection
                 Button {
                     selection = option
-                    imInstantSwitch { isChoosing = false }
+                    spotlight?.close()
                 } label: {
                     HStack(spacing: tokens.spacing.md) {
                         Text(display(option))

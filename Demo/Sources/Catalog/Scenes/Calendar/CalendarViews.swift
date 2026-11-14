@@ -31,8 +31,6 @@ struct CalendarLandingView: View {
 
     var body: some View {
         ZStack {
-            CalendarBackdrop(month: month)
-
             ScrollView {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xl) {
                     HStack {
@@ -46,10 +44,11 @@ struct CalendarLandingView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal, IMTheme.Spacing.lg)
                 .padding(.top, IMTheme.Spacing.lg)
-                .padding(.bottom, calendarFabClearance)
             }
+            .imFloatingActionsClearance()
             .imStatusBarEdge()
         }
+        .calendarBackdrop(month: month)
     }
 
     /// The month grid on a card. The calendar pads itself. A held day is
@@ -280,8 +279,6 @@ struct CalendarMonthsPicker: View {
 
     var body: some View {
         ZStack {
-            CalendarBackdrop(month: CalendarDates.startOfMonth(Date()))
-
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(CalendarDates.pickerYears, id: \.self) { year in
@@ -294,11 +291,12 @@ struct CalendarMonthsPicker: View {
                     }
                 }
                 .scrollTargetLayout()
-                .padding(.bottom, calendarFabClearance)
             }
+            .imFloatingActionsClearance()
             .scrollPosition(id: $scrolledYear, anchor: .top)
             .imStatusBarEdge()
         }
+        .calendarBackdrop(month: CalendarDates.startOfMonth(Date()))
     }
 
     /// One year: an `IMSectionHeader` over a frosted card of its twelve months.
@@ -354,14 +352,10 @@ private struct MonthRow: View {
     }
 }
 
-/// The scene's background: a month's weather picture as a page backdrop.
-struct CalendarBackdrop: View {
-    let month: Date
-
-    var body: some View {
-        IMRemoteImage(url: calendarMonthArt(month), cornerRadius: 0) {
-            calendarArtFallback
-        }
-        .imPageBackdrop(crossfading: CalendarDates.monthTitle(month))
+extension View {
+    /// The scene's background behind this view: a month's weather picture as
+    /// an art backdrop, dissolving to the next month's once it's ready.
+    func calendarBackdrop(month: Date) -> some View {
+        imArtBackdrop(url: calendarMonthArt(month))
     }
 }

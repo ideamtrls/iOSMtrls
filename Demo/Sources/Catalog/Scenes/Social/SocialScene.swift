@@ -82,7 +82,7 @@ public struct SocialScene: View {
     private var postMenuPost: Binding<SocialPost?> {
         Binding(
             get: { model.postMenuPost },
-            set: { if $0 == nil { model.postMenuID = nil } }
+            set: { model.postMenuID = $0?.id }
         )
     }
 }

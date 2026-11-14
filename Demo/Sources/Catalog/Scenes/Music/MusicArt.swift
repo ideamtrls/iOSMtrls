@@ -1,24 +1,60 @@
 import SwiftUI
 import iOSMtrls
 
-/// The Music scene's artwork pieces: the backdrop fallback, the album cover
-/// image, the square art card, the cover thumbnail, and the now-playing
-/// marks — the tint, the speaker mark and the badge that carries it on an
-/// art card.
+/// The Music scene's artwork pieces: the album cover image, the art card,
+/// the cover thumbnail, and the now-playing marks — the speaker mark
+/// and the badge that carries it on an art card.
 
-// MARK: - Backdrop fallback
+// MARK: - Solid art
 
-/// What a page's art backdrop shows while its art loads, or when there's
-/// none: a dark neutral, so the white art text over it holds its contrast
-/// in both modes.
-let musicBackdropFallback = Color(white: 0.2)
+/// `-demoArt white|black`: every cover and artist photo draws as this color
+/// instead, to check what sits on the lightest and darkest art. `nil`
+/// otherwise, and always in Release.
+@MainActor var musicSolidArt: Color? {
+    switch LaunchOptions.demoArt {
+    case "white": .white
+    case "black": .black
+    default: nil
+    }
+}
 
 // MARK: - Album cover
 
-/// An album's art in `IMRemoteImage`'s frame and clip: `cover`, the art
-/// embedded in its MP3s, once the model has read it; until then, or when it
-/// can't be read, the image at `url` (the project photo), with `fallback`
-/// while that loads.
+/// Where an album's art loads from: `url` (the project photo) until the
+/// model has read the `cover` embedded in the album's MP3s; nothing once it
+/// has, or under `-demoArt`, which `MusicArtFallback` draws instead.
+@MainActor func musicArtURL(_ url: URL?, cover: UIImage?) -> URL? {
+    cover == nil && musicSolidArt == nil ? url : nil
+}
+
+/// What an album's art shows in place of a loaded image: the solid color
+/// under `-demoArt`, the embedded `cover` once the model has read it, else
+/// `placeholder` while the image at the art's URL loads.
+struct MusicArtFallback<Placeholder: View>: View {
+    let cover: UIImage?
+    let placeholder: Placeholder
+
+    init(cover: UIImage?, @ViewBuilder placeholder: () -> Placeholder) {
+        self.cover = cover
+        self.placeholder = placeholder()
+    }
+
+    var body: some View {
+        if let solid = musicSolidArt {
+            solid
+        } else if let cover {
+            Image(uiImage: cover)
+                .resizable()
+                .scaledToFill()
+        } else {
+            placeholder
+        }
+    }
+}
+
+/// An album's art, or an artist's photo, in `IMRemoteImage`'s frame and
+/// clip, loading from `musicArtURL` with `MusicArtFallback` in its place:
+/// the substrate of the scene's backdrops and art rows.
 struct MusicCoverImage<Fallback: View>: View {
     let cover: UIImage?
     let url: URL?
@@ -41,74 +77,54 @@ struct MusicCoverImage<Fallback: View>: View {
     }
 
     var body: some View {
-        IMRemoteImage(url: cover == nil ? url : nil, size: size, cornerRadius: cornerRadius) {
-            if let cover {
-                Image(uiImage: cover)
-                    .resizable()
-                    .scaledToFill()
-            } else {
-                fallback
-            }
+        IMRemoteImage(url: musicArtURL(url, cover: cover), size: size, cornerRadius: cornerRadius) {
+            MusicArtFallback(cover: cover) { fallback }
         }
     }
 }
 
 // MARK: - Art card
 
-/// Album or artist art as a card: as wide as it's offered (callers set it in
-/// the page gutter, so it runs the container's width less two `lg`
-/// gutters), `aspectRatio` (width over height) of that tall — square for an
-/// album, the photo's own shape for an artist, so the whole photo shows —
-/// radius `lg`, the low elevation, and hard edges. An album passes its
-/// embedded `cover` too, which shows once it's read. The page surface shows
-/// while the art loads, or when there's none. Decorative: the name beside it
-/// says what it is.
+/// Album or artist art as an `IMArtCard`: as wide as it's offered (callers
+/// set it in the page gutter, so it runs the container's width less two
+/// `lg` gutters), `aspectRatio` (width over height) of that tall — square
+/// for an album, the photo's own shape for an artist, so the whole photo
+/// shows. An album passes its embedded `cover` too, which shows once it's
+/// read. The page surface shows while the art loads, or when there's none.
+/// Decorative: the name beside it says what it is.
 struct MusicArtCard: View {
     let url: URL?
     var cover: UIImage?
     var aspectRatio: CGFloat = 1
 
     var body: some View {
-        MusicCoverImage(cover: cover, url: url, cornerRadius: IMTheme.Radius.lg) {
-            IMTheme.Surface.page
+        IMArtCard(url: musicArtURL(url, cover: cover), aspectRatio: aspectRatio) {
+            MusicArtFallback(cover: cover) { IMTheme.Surface.page }
         }
-        .aspectRatio(aspectRatio, contentMode: .fit)
-        .imElevation(.low)
     }
 }
 
 // MARK: - Thumbnail
 
-/// A cover thumbnail: the embedded `cover` once it's read, else the image
-/// at `url`, with the `music.note` glyph while there's no art; decorative,
-/// since the row beside it names the track.
+/// A cover thumbnail, an `IMArtThumbnail`: the embedded `cover` once it's
+/// read, else the image at `url`, with the `music.note` glyph while there's
+/// no art; decorative, since the row beside it names the track.
 struct MusicThumb: View {
     let url: URL?
     var cover: UIImage?
     var size: CGFloat = musicThumbSize
 
     var body: some View {
-        MusicCoverImage(cover: cover, url: url, size: size, cornerRadius: IMTheme.Radius.sm) {
-            IMRemoteImageFallback(systemImage: "music.note")
+        IMArtThumbnail(url: musicArtURL(url, cover: cover), size: size) {
+            MusicArtFallback(cover: cover) { IMRemoteImageFallback(systemImage: "music.note") }
         }
     }
 }
 
 // MARK: - Now playing
 
-/// The now-playing tint: the now-playing title, the speaker mark, and the
-/// Shuffle and Repeat on-states on frosted surfaces, where the stock accent
-/// fails contrast. `#004A99` in light mode, `#6CB0FF` in dark: over the
-/// darkest cover, the light tint holds 4.5:1 as a title on the frosted
-/// highlight and 3:1 as a glyph on the frosted fill.
-let musicNowPlayingTint = Color(uiColor: UIColor { trait in
-    trait.userInterfaceStyle == .dark
-        ? UIColor(red: 0x6C / 255, green: 0xB0 / 255, blue: 0xFF / 255, alpha: 1)
-        : UIColor(red: 0x00 / 255, green: 0x4A / 255, blue: 0x99 / 255, alpha: 1)
-})
-
-/// The now-playing mark: `speaker.wave.2.fill` at `size` points, in the
-/// now-playing tint. Decorative: the playing entry says "Now playing" to
+/// The now-playing mark: `speaker.wave.2.fill` at `size` points, in
+/// `IMTheme.Frosted.tint`. Decorative: the playing entry says "Now playing" to
 /// VoiceOver itself.
 struct MusicSpeakerMark: View {
     var size: CGFloat = 18
@@ -116,7 +132,7 @@ struct MusicSpeakerMark: View {
     var body: some View {
         Image(systemName: "speaker.wave.2.fill")
             .font(.system(size: size))
-            .foregroundStyle(musicNowPlayingTint)
+            .foregroundStyle(IMTheme.Frosted.tint)
             .accessibilityHidden(true)
     }
 }

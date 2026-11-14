@@ -98,32 +98,9 @@ struct MusicQueueTiles: View {
 
 extension View {
     /// Press and hold (`.imHoldable`, with its light haptic) opens the queue
-    /// menu on `target`, and cancels the tap underneath. VoiceOver gets the menu's
-    /// actions directly: Play and Shuffle for artists and albums (a song's
-    /// tap already plays it), and Add to Queue.
-    func musicQueueMenu(_ target: MusicQueueTarget, model: MusicModel) -> some View {
-        modifier(MusicQueueMenuModifier(target: target, model: model))
-    }
-}
-
-private struct MusicQueueMenuModifier: ViewModifier {
-    let target: MusicQueueTarget
-    let model: MusicModel
-
-    func body(content: Content) -> some View {
-        content
-            .imHoldable { model.queueMenuTarget = target }
-            // SwiftUI lists these actions last-first, so they're written in
-            // reverse for VoiceOver to offer Play, Shuffle, then Add to Queue.
-            .accessibilityActions {
-                Button("Add to Queue") { model.addToQueue(target) }
-                switch target {
-                case .artist, .album:
-                    Button("Shuffle") { model.play(target, shuffled: true) }
-                    Button("Play") { model.play(target) }
-                case .track:
-                    EmptyView()
-                }
-            }
+    /// menu on `target`, and cancels the tap underneath. VoiceOver gets the
+    /// menu's tiles as the target's actions.
+    func musicQueueMenu(_ target: MusicQueueTarget) -> some View {
+        imHoldable(target)
     }
 }

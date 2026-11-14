@@ -37,11 +37,12 @@ final class BadgeTests: XCTestCase {
         XCTAssertEqual(numberColor(on: Color(uiColor: .systemYellow)), .black)
     }
 
-    /// `IMIconButton`'s default tint, `Text.primary`: a black disc with a
-    /// white number in light mode, a white disc with a black number in dark.
+    /// `IMIconButton`'s default tint, the primary label color: a black disc
+    /// with a white number in light mode, a white disc with a black number in
+    /// dark.
     func testPrimaryTextTintFlipsWithTheColorScheme() {
-        XCTAssertEqual(numberColor(on: IMTheme.Text.primary, .light), .white)
-        XCTAssertEqual(numberColor(on: IMTheme.Text.primary, .dark), .black)
+        XCTAssertEqual(numberColor(on: .primary, .light), .white)
+        XCTAssertEqual(numberColor(on: .primary, .dark), .black)
     }
 
     func testRelativeLuminanceSpansZeroToOne() {

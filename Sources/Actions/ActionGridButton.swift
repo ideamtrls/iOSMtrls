@@ -57,6 +57,8 @@ public struct IMActionGridButton<Label: View>: View {
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.imTokens) private var tokens
+    /// Read as a held item's VoiceOver action (`.imHoldable(_:)`), not drawn.
+    @Environment(\.imTilesAsActions) private var isAction
 
     /// Creates an action-grid tile with a custom label. The builder replaces
     /// the standard icon-over-title interior; tile chrome, active ring, and
@@ -79,6 +81,15 @@ public struct IMActionGridButton<Label: View>: View {
     }
 
     public var body: some View {
+        if isAction {
+            // An action is named by its button's title.
+            Button(accessibilityLabel, role: role, action: action)
+        } else {
+            tile
+        }
+    }
+
+    private var tile: some View {
         Button(role: role, action: action) {
             label
                 .frame(maxWidth: .infinity)
@@ -106,12 +117,13 @@ public struct IMActionGridButton<Label: View>: View {
         .accessibilityLabel(accessibilityLabel)
     }
 
-    /// Label tint precedence: an active (and enabled) tile takes the accent;
+    /// Label tint precedence: an active (and enabled) tile takes the accent
+    /// (`IMTheme.Frosted.tint` when the tile is flat on glass);
     /// everything else follows the shared control cascade — disabled greys to
     /// `Icon.disabled`, a `.destructive` role reddens, otherwise primary text.
-    private var labelForeground: Color {
-        if active && isEnabled { return Color.accentColor }
-        return IMTheme.controlForeground(enabled: isEnabled, role: role, semantic: tokens.semantic)
+    private var labelForeground: AnyShapeStyle {
+        if active && isEnabled { return AnyShapeStyle(IMTextStyle.tint) }
+        return IMTheme.controlForeground(enabled: isEnabled, role: role)
     }
 }
 
