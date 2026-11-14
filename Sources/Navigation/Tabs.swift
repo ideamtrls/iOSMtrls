@@ -94,6 +94,7 @@ private struct TabsSurface<S: InsettableShape>: ViewModifier {
         switch fill {
         case .solid:
             content
+                .imContentBackground(.surface)
                 .background(shape.fill(IMTheme.Surface.primary))
                 .clipShape(shape)
         case .frosted:

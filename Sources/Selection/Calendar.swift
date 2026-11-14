@@ -264,7 +264,7 @@ public struct IMCalendar: View {
                 Text("\(number)")
                     .font(.subheadline.weight(isToday ? .semibold : .regular))
                     .monospacedDigit()
-                    .foregroundStyle(isToday ? Color.white : IMTheme.Text.primary)
+                    .foregroundStyle(isToday ? AnyShapeStyle(Color.white) : AnyShapeStyle(IMTheme.Text.primary))
                     .lineLimit(1)
                     .minimumScaleFactor(IMCalendar.minimumTextScale)
                     .frame(width: IMCalendar.numberSize, height: IMCalendar.numberSize)

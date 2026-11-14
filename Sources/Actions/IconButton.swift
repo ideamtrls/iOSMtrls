@@ -27,8 +27,8 @@ import SwiftUI
 /// inactive look) and stops taps.
 ///
 /// **Badges** — badges anchor to the glyph corner (not the outer tap target)
-/// so they don't float in dead space. `badgeTint` defaults to
-/// `IMTheme.Text.primary`; pass `IMTheme.destructive` explicitly for
+/// so they don't float in dead space. `badgeTint` defaults to the primary
+/// label color; pass `IMTheme.destructive` explicitly for
 /// notification counts where red conveys urgency.
 ///
 /// Sibling primitives, when to reach for which:
@@ -50,7 +50,7 @@ public struct IMIconButton: View {
 
     @Environment(\.isEnabled) private var isEnabled
 
-    /// `badgeTint` defaults to `IMTheme.Text.primary` rather than IMBadge's
+    /// `badgeTint` defaults to the primary label color rather than IMBadge's
     /// own `.destructive` default. Icon-button badges are usually state
     /// markers (repeat-one, on/off variant) where red reads as an error;
     /// pass `IMTheme.destructive` explicitly for true notification counts.
@@ -59,7 +59,7 @@ public struct IMIconButton: View {
         size: IMIconButtonSize = .medium,
         active: Bool = true,
         badge: IMBadge.Content? = nil,
-        badgeTint: Color = IMTheme.Text.primary,
+        badgeTint: Color = .primary,
         accessibilityLabel: String,
         action: @escaping () -> Void
     ) {
@@ -101,10 +101,10 @@ public struct IMIconButton: View {
         }
     }
 
-    private var foregroundColor: Color {
-        if !isEnabled { return IMTheme.Icon.disabled }
-        if !active { return IMTheme.Icon.muted }
-        return IMTheme.Text.primary
+    private var foregroundColor: AnyShapeStyle {
+        if !isEnabled { return AnyShapeStyle(IMTheme.Icon.disabled) }
+        if !active { return AnyShapeStyle(IMTheme.Icon.muted) }
+        return AnyShapeStyle(IMTheme.Text.primary)
     }
 }
 

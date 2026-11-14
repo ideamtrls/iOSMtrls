@@ -419,6 +419,7 @@ private struct IMSheetCardSurface<S: InsettableShape>: ViewModifier {
     func body(content: Content) -> some View {
         if let color = surface.color {
             content
+                .imContentBackground(.surface)
                 .background {
                     shape
                         .fill(color)

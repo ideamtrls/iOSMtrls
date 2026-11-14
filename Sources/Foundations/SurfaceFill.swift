@@ -12,8 +12,9 @@ import SwiftUI
 ///   saturation boost), lays `IMTheme.Frosted.fill` (`Surface.primary`,
 ///   translucent) over the blur, and outlines itself with the light
 ///   `IMTheme.Frosted.edge` hairline in both modes. The elevation shadow
-///   falls outside the shape only, so it never darkens the glass. Text on
-///   it uses `IMTheme.Text.primary` and `IMTheme.Frosted.secondaryText`; a
+///   falls outside the shape only, so it never darkens the glass. It tells
+///   its content it sits on `.glass` (`IMContentBackground`), so
+///   `IMTheme.Text.secondary` on it takes `IMTheme.Frosted.secondaryText`; a
 ///   lifted row (a playing track) sits on `IMTheme.Frosted.highlight`.
 ///
 /// The fill changes only what the surface paints: its size, radius, padding

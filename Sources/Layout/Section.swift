@@ -97,7 +97,7 @@ public struct IMSection<Content: View>: View {
             if let footer {
                 Text(footer)
                     .font(.footnote)
-                    .foregroundStyle(sectionTextForeground ?? IMTheme.Text.secondary)
+                    .foregroundStyle(IMTheme.sectionTextStyle(sectionTextForeground))
                     .padding(.horizontal, inset ? tokens.spacing.lg : 0)
             }
         }

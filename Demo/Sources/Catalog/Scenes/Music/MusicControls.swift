@@ -61,7 +61,7 @@ struct MusicControlsCard: View {
                 .foregroundStyle(IMTheme.Text.primary)
             Text(subtitle(track))
                 .font(.subheadline)
-                .foregroundStyle(IMTheme.Frosted.secondaryText)
+                .foregroundStyle(IMTheme.Text.secondary)
         }
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -97,7 +97,7 @@ struct MusicControlsCard: View {
     private func readout(_ time: String) -> some View {
         Text(time)
             .font(IMTheme.Typography.caption.monospacedDigit())
-            .foregroundStyle(IMTheme.Frosted.secondaryText)
+            .foregroundStyle(IMTheme.Text.secondary)
     }
 
     // MARK: - Transport

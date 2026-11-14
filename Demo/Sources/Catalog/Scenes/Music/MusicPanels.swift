@@ -204,20 +204,20 @@ private struct MusicAlbumTrackRow: View {
                     } else {
                         Text("\(index + 1)")
                             .font(.body.monospacedDigit())
-                            .foregroundStyle(IMTheme.Frosted.secondaryText)
+                            .foregroundStyle(IMTheme.Text.secondary)
                     }
                 }
                 .frame(width: Self.numberWidth)
 
                 Text(track.title)
                     .font(IMTheme.Typography.rowTitle)
-                    .foregroundStyle(isCurrent ? musicNowPlayingTint : IMTheme.Text.primary)
+                    .foregroundStyle(isCurrent ? AnyShapeStyle(musicNowPlayingTint) : AnyShapeStyle(IMTheme.Text.primary))
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 Text(duration)
                     .font(.caption.monospacedDigit())
-                    .foregroundStyle(IMTheme.Frosted.secondaryText)
+                    .foregroundStyle(IMTheme.Text.secondary)
             }
             .imRowPadding()
             .background(isCurrent ? IMTheme.Frosted.highlight : .clear)

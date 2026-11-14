@@ -36,14 +36,23 @@ public struct IMSectionHeader<Content: View>: View {
     }
 
     public var body: some View {
-        content.imHeaderTreatment(\.sectionHeader, foreground: foreground ?? IMTheme.Text.secondary)
+        content.imHeaderTreatment(\.sectionHeader, foreground: IMTheme.sectionTextStyle(foreground))
+    }
+}
+
+extension IMTheme {
+    /// Section header and footer text: the `imSectionTextForeground`
+    /// override when one is set, else `Text.secondary` resolved from what
+    /// the section sits on.
+    static func sectionTextStyle(_ override: AnyShapeStyle?) -> AnyShapeStyle {
+        override ?? AnyShapeStyle(IMTheme.Text.secondary)
     }
 }
 
 extension EnvironmentValues {
-    /// The color of section headers and `IMSection` footers; `nil` keeps
+    /// The style of section headers and `IMSection` footers; `nil` keeps
     /// `IMTheme.Text.secondary`.
-    @Entry public var imSectionTextForeground: Color? = nil
+    @Entry public var imSectionTextForeground: AnyShapeStyle? = nil
 }
 
 extension View {
@@ -51,8 +60,8 @@ extension View {
     /// this view. Use `IMTheme.Text.primary` where they sit directly on a sharp
     /// picture, whose light and dark patches leave the default secondary text
     /// too faint.
-    public func imSectionTextForeground(_ color: Color) -> some View {
-        environment(\.imSectionTextForeground, color)
+    public func imSectionTextForeground(_ style: some ShapeStyle) -> some View {
+        environment(\.imSectionTextForeground, AnyShapeStyle(style))
     }
 }
 

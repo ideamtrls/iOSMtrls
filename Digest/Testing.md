@@ -1,6 +1,6 @@
 ---
 scope: The XCTest unit suite and the Demo UI tests — running tests, what each test file covers, the shared pins and fixtures, layout probes, and the hostless window and accessibility techniques.
-globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightFadeTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift]
+globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightFadeTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift]
 keywords: [tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, PanelSwipeBackTests, real touches, hostless, swift-snapshot-testing, off-screen window, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, WindowKeepingHost, GeometryRecorder, LayoutProbe, SampleItem, xcodebuild test]
 updated: 2026-11-14
 ---
@@ -11,6 +11,7 @@ How the XCTest unit suite and the Demo UI tests work and what each test file cov
 
 ## Where things live
 - Shared pins: `Tests/iOSMtrlsTests/Support/SnapshotSupport.swift` (below) — `SnapshotDevice`, `SnapshotClock`, `SnapshotProcess`, `OfflineURLProtocol`.
+- Style probes: `Tests/iOSMtrlsTests/Support/StyleProbe.swift` — `renderedColor(of:scheme:background:tokens:)` (the premultiplied sRGB bytes a shape style paints, so styles can be compared) and `BackgroundProbe`/`BackgroundProbeView` (records the `imContentBackground` a view sits on).
 - Layout probes: `Tests/iOSMtrlsTests/Support/LayoutProbe.swift` — `GeometryRecorder` (the latest size, every size in order as `sizes`, frames by id), `.recordSize(into:)`, `.recordFrame(into:id:in:)`, and `performLayout(of:width:)` (a 1x `ImageRenderer` pass, which rounds a line of text up to a whole point), for asserting on geometry from layout code.
 - Shared fixtures: `Tests/iOSMtrlsTests/Support/Fixtures.swift` — `SampleItem` (`stories`), which the sheet and reorderable-list tests build from.
 - Unit tests: `Tests/iOSMtrlsTests/Unit/`.
@@ -24,6 +25,13 @@ throughout; every test class is `@MainActor` except the pure-math ones
 (`CardStackCommitTests`, `CardStackWindowTests`, `HorizontalPanGestureTests`,
 `IndexClampTests`). Tests run **hostless** — the `xctest` process has no
 `UIApplication`, `UIWindowScene`, or key window.
+
+**Boot the simulator and connect an accessibility client first.** On a freshly
+booted simulator (the state `xcodebuild` boots one in) SwiftUI builds no
+accessibility nodes for the hostless hosting views, so every test that reads
+elements (`AccessibilityTests`, `CardStackMotionTests`, `SpotlightFadeTests`) finds
+none and fails, on any commit. Once a client has connected they pass:
+`xcrun simctl boot <sim> && axe describe-ui --udid <sim>` before `xcodebuild test`.
 
 ## Unit tests
 
@@ -56,6 +64,11 @@ Their exact expectations live in each component's digest file:
 - `CardStackWindowTests` — the bound stack's index math (`IMCardStackWindow`,
   `IMCardStackStep`) and identity rule (`IMCardStackPass`);
   `testNoIdentityIsEverDrawnTwice` replays the stack's bookkeeping outside the view.
+- `ContentBackgroundTests` — `IMTheme.Text.primary`/`.secondary` resolved on each
+  `IMContentBackground` in both modes (rendered pixels: system labels on `.surface`,
+  the frosted secondary on `.glass`, the fixed tone colors on `.art`, primary for
+  secondary where the art's washes don't hold it), and what elevated cards, a
+  frosted button, nested cards and flat rows tell their content.
 - `FloatingActionButtonTests` — the lift's animation with and without Reduce Motion.
 - `FlowLayoutTests` — `IMFlowLayout` laid out directly over fixed-size boxes
   (default `spacing.sm`, `spacing`, `lineSpacing`, line height, the oversize clamp,
@@ -98,7 +111,8 @@ Their exact expectations live in each component's digest file:
 - `TabsBuilderTests` — `IMTabsBuilder` statement forms (`if`, `if`/`else`, `switch`,
   `for`, `if #available`).
 - `TokensTests` — `IMTokens` defaults, `.imTokens` override and composition, derived
-  insets, the Reduce Motion resolvers, `IMSemantic`, `controlForeground` precedence,
+  insets, the Reduce Motion resolvers, `IMSemantic`, `controlForeground` precedence
+  (compared as rendered pixels, since it returns a shape style),
   `IMOverlayActivePreferenceKey`'s OR-reduce.
 - `TrailingClosureSlotTests` — compile-level `IMListRow`, `IMToolbar`, `IMSlider`, and
   `IMReorderableRowList` trailing-closure call shapes, pinned by resolved generic

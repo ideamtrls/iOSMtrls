@@ -89,9 +89,9 @@ public struct IMTag<Label: View>: View {
     // come from the inherited `\.imTokens` set. The four charged cases delegate
     // to `IMSemantic.color(_:)` — the one place that maps a role to a color —
     // while `.neutral` (no semantic charge) resolves to the flat neutral values.
-    private var foreground: Color {
-        guard let semantic = tint.semantic else { return IMTheme.Text.primary }
-        return semantic.color(tokens.semantic)
+    private var foreground: AnyShapeStyle {
+        guard let semantic = tint.semantic else { return AnyShapeStyle(IMTheme.Text.primary) }
+        return AnyShapeStyle(semantic.color(tokens.semantic))
     }
 
     private var fill: Color {

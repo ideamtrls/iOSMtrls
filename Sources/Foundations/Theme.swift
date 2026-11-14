@@ -83,11 +83,17 @@ public enum IMTheme {
     // MARK: - Text
 
     public enum Text {
-        /// Primary text and icon color on surfaces.
-        public static let primary = Color.primary
+        /// Primary text and icon color. Resolves from what it sits on
+        /// (`IMContentBackground`): the system's primary label on the page,
+        /// cards and glass; the art's tone on art.
+        public static let primary = IMTextStyle(.primary)
 
         /// Secondary text color for subtitles, captions, and supporting copy.
-        public static let secondary = Color.secondary
+        /// Resolves from what it sits on (`IMContentBackground`): the
+        /// system's secondary label on the page and solid cards,
+        /// `Frosted.secondaryText` on glass, and a secondary that holds 4.5:1
+        /// on art.
+        public static let secondary = IMTextStyle(.secondary)
     }
 
     // MARK: - Typography
@@ -139,16 +145,13 @@ public enum IMTheme {
     /// Foreground color for a control's label or glyph, by the precedence every
     /// filled/ghost button and toolbar button shares: a disabled control greys
     /// to `Icon.disabled`, a `.destructive` role reddens to the overridable
-    /// `semantic.destructive` token, otherwise the standard `Text.primary`.
+    /// `semantic.destructive` token, otherwise the standard `Text.primary` —
+    /// the last two resolving from what the control sits on.
     /// Centralizes the cascade so those sites can't drift.
-    static func controlForeground(
-        enabled: Bool,
-        role: ButtonRole?,
-        semantic: IMTokens.Semantic
-    ) -> Color {
-        if !enabled { return IMTheme.Icon.disabled }
-        if role == .destructive { return semantic.destructive }
-        return IMTheme.Text.primary
+    static func controlForeground(enabled: Bool, role: ButtonRole?) -> AnyShapeStyle {
+        if !enabled { return AnyShapeStyle(IMTheme.Icon.disabled) }
+        if role == .destructive { return AnyShapeStyle(IMTextStyle.destructive) }
+        return AnyShapeStyle(IMTheme.Text.primary)
     }
 
     // MARK: - Shadow

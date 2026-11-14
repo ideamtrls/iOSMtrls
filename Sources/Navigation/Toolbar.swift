@@ -147,8 +147,8 @@ public struct IMToolbarButton: View {
     /// out, then a destructive role reddens, otherwise the standard primary
     /// text color — the shared control cascade so toolbar chips can't drift
     /// from filled/ghost buttons.
-    private var glyphColor: Color {
-        IMTheme.controlForeground(enabled: isEnabled, role: role, semantic: tokens.semantic)
+    private var glyphColor: AnyShapeStyle {
+        IMTheme.controlForeground(enabled: isEnabled, role: role)
     }
 }
 

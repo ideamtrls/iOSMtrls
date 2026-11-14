@@ -142,15 +142,17 @@ final class TokensTests: XCTestCase {
     // MARK: Control foreground cascade
 
     func testControlForegroundPrecedence() {
-        let semantic = IMTokens.Semantic(destructive: .purple)
+        var tokens = IMTokens.standard
+        tokens.semantic.destructive = .purple
+        func painted(_ style: some ShapeStyle) -> [Int] { renderedColor(of: style, tokens: tokens) }
         // Disabled beats every role.
-        XCTAssertEqual(IMTheme.controlForeground(enabled: false, role: .destructive, semantic: semantic), IMTheme.Icon.disabled)
-        XCTAssertEqual(IMTheme.controlForeground(enabled: false, role: nil, semantic: semantic), IMTheme.Icon.disabled)
+        XCTAssertEqual(painted(IMTheme.controlForeground(enabled: false, role: .destructive)), painted(IMTheme.Icon.disabled))
+        XCTAssertEqual(painted(IMTheme.controlForeground(enabled: false, role: nil)), painted(IMTheme.Icon.disabled))
         // Destructive reads the overridable token, not the static.
-        XCTAssertEqual(IMTheme.controlForeground(enabled: true, role: .destructive, semantic: semantic), .purple)
+        XCTAssertEqual(painted(IMTheme.controlForeground(enabled: true, role: .destructive)), painted(Color.purple))
         // Everything else is primary text.
-        XCTAssertEqual(IMTheme.controlForeground(enabled: true, role: nil, semantic: semantic), IMTheme.Text.primary)
-        XCTAssertEqual(IMTheme.controlForeground(enabled: true, role: .cancel, semantic: semantic), IMTheme.Text.primary)
+        XCTAssertEqual(painted(IMTheme.controlForeground(enabled: true, role: nil)), painted(Color.primary))
+        XCTAssertEqual(painted(IMTheme.controlForeground(enabled: true, role: .cancel)), painted(Color.primary))
     }
 
     // MARK: Overlay coordination

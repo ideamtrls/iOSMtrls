@@ -30,7 +30,7 @@ public struct IMPageHeader<Content: View>: View {
     }
 
     public var body: some View {
-        content.imHeaderTreatment(\.pageTitle, foreground: IMTheme.Text.primary)
+        content.imHeaderTreatment(\.pageTitle, foreground: AnyShapeStyle(IMTheme.Text.primary))
     }
 }
 

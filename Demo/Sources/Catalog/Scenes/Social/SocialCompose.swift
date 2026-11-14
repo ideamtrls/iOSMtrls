@@ -41,7 +41,7 @@ struct SocialComposeSheet: View {
 
             Text("\(text.count)/\(limit)")
                 .font(.caption.monospacedDigit())
-                .foregroundStyle(text.count > limit ? IMTheme.Semantic.destructive : IMTheme.Text.secondary)
+                .foregroundStyle(text.count > limit ? AnyShapeStyle(IMTheme.Semantic.destructive) : AnyShapeStyle(IMTheme.Text.secondary))
                 .frame(maxWidth: .infinity, alignment: .trailing)
 
             Button(isReply ? "Reply" : "Post") {

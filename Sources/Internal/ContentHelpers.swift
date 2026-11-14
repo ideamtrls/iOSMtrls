@@ -18,7 +18,7 @@ extension View {
     /// recipe is ever retuned.
     func imHeaderTreatment(
         _ role: KeyPath<IMTokens.Typography, Font>,
-        foreground: Color
+        foreground: AnyShapeStyle
     ) -> some View {
         modifier(IMHeaderTreatment(role: role, foreground: foreground))
     }
@@ -26,7 +26,7 @@ extension View {
 
 private struct IMHeaderTreatment: ViewModifier {
     let role: KeyPath<IMTokens.Typography, Font>
-    let foreground: Color
+    let foreground: AnyShapeStyle
     @Environment(\.imTokens) private var tokens
 
     func body(content: Content) -> some View {
