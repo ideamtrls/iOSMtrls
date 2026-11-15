@@ -51,7 +51,7 @@ struct MusicControlsCard: View {
         }
         .padding(.top, IMTheme.Spacing.lg)
         .padding(.bottom, IMTheme.Spacing.sm)
-        .imCard(fill: .frosted)
+        .imCard()
     }
 
     // MARK: - Heading
@@ -82,7 +82,7 @@ struct MusicControlsCard: View {
     /// Elapsed and remaining time flank the track; VoiceOver reads it as one
     /// adjustable element, "Track position, 1:02 of 3:43". The readouts set
     /// like the slider's `.text` decorations, in the frosted secondary text
-    /// colour, which holds its contrast on the glass. While a finger drags
+    /// colour, which holds its contrast on the frost. While a finger drags
     /// the thumb, the thumb and readouts follow it and playback carries on;
     /// the release seeks once, to where it let go. A change with no drag
     /// (VoiceOver's adjust) seeks at once.
@@ -130,7 +130,7 @@ struct MusicControlsCard: View {
     /// Shuffle · Previous · Play/Pause · Next · Repeat, centred, `lg` apart.
     /// Play/Pause is the large button. Previous and Next grey out at the
     /// queue's ends unless Repeat All wraps; Shuffle and Repeat are on
-    /// (`isOn`) while shuffling or repeating, tinted for the glass.
+    /// (`isOn`) while shuffling or repeating, tinted for the frost.
     private var transport: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
             IMIconButton(systemImage: "shuffle", isOn: model.isShuffling, accessibilityLabel: "Shuffle") {

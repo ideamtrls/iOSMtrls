@@ -390,15 +390,13 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertTrue(buttons.contains("Discard Changes"))
     }
 
-    /// A titled sheet on the page surface asks too: the guard reports
-    /// through the title bar.
-    func testTitledPageSheetAsksBeforeClosing() throws {
+    /// A titled sheet asks too: the guard reports through the title bar.
+    func testTitledSheetAsksBeforeClosing() throws {
         let box = ChoiceBox(true)
         let host = hosted(
             Color.clear.imSheet(
                 isPresented: Binding(get: { box.value }, set: { box.value = $0 }),
-                title: "Checkout",
-                surface: .page
+                title: "Checkout"
             ) {
                 Text("Draft")
                     .imDiscardGuard(true)
@@ -499,6 +497,33 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(box.value, ["All", "Kyoto"])
         XCTAssertEqual(all.object.accessibilityActivate(), true)
         XCTAssertEqual(box.value, ["Kyoto"])
+    }
+
+    // MARK: - Segmented control
+
+    private static let ranges: [IMSegmentedControl<String>.Option] = [
+        .init(label: "Day", value: "day"), .init(label: "Week", value: "week"), .init(label: "Month", value: "month"),
+    ]
+
+    /// Each segment is a button; only the chosen one is selected.
+    func testSegmentedControlMarksOnlyTheChosenSegmentSelected() {
+        let elements = accessibilityElements(of: IMSegmentedControl(selection: .constant("week"), options: Self.ranges))
+        XCTAssertEqual(elements.map(\.label), ["Day", "Week", "Month"])
+        XCTAssertTrue(elements.allSatisfy { $0.traits.contains(.button) })
+        XCTAssertEqual(elements.filter { $0.traits.contains(.selected) }.map(\.label), ["Week"])
+    }
+
+    /// A tap chooses that segment's value; tapping the chosen one keeps it.
+    func testSegmentedControlTapChoosesOneValue() throws {
+        let box = ChoiceBox("week")
+        let elements = accessibilityElements(of:
+            IMSegmentedControl(selection: Binding(get: { box.value }, set: { box.value = $0 }), options: Self.ranges)
+        )
+        let month = try XCTUnwrap(elements.first { $0.label == "Month" })
+        XCTAssertEqual(month.object.accessibilityActivate(), true)
+        XCTAssertEqual(box.value, "month")
+        XCTAssertEqual(month.object.accessibilityActivate(), true)
+        XCTAssertEqual(box.value, "month")
     }
 
     // MARK: - Card stack

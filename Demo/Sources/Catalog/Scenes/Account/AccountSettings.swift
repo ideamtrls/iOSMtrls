@@ -1,7 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// Margin's settings: the account, notifications, theme, privacy, storage,
+/// Scrollies' settings: the account, notifications, theme, privacy, storage,
 /// and version, each an `IMSection(style: .rows)` (a section header over a
 /// card of bare rows), then Sign Out.
 struct AccountSettings: View {

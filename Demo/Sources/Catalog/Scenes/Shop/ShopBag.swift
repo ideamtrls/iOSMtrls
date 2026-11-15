@@ -28,7 +28,7 @@ struct ShopBagView: View {
                     )
                     .frame(maxWidth: .infinity)
                 } else {
-                    IMSection("Items", style: .rows, fill: .frosted, inset: false) {
+                    IMSection("Items", style: .rows, inset: false) {
                         ForEach(model.bag) { line in
                             IMSwipeableRow(actions: [
                                 IMSwipeAction("Remove", systemImage: "trash", role: .destructive) {
@@ -43,7 +43,7 @@ struct ShopBagView: View {
                         "Summary",
                         footer: "Standard shipping is free over $50.",
                         style: .rows,
-                        fill: .frosted, inset: false
+                        inset: false
                     ) {
                         ShopTotalsRows(
                             subtotal: model.bagSubtotal,

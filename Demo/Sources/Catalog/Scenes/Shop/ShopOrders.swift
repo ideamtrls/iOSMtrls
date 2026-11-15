@@ -14,14 +14,14 @@ struct ShopOrdersView: View {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 IMPageHeader("Orders")
                 if !inProgress.isEmpty {
-                    IMSection("In progress", style: .rows, fill: .frosted, inset: false) {
+                    IMSection("In progress", style: .rows, inset: false) {
                         ForEach(inProgress) { order in
                             row(order)
                         }
                     }
                 }
                 if !delivered.isEmpty {
-                    IMSection("Delivered", style: .rows, fill: .frosted, inset: false) {
+                    IMSection("Delivered", style: .rows, inset: false) {
                         ForEach(delivered) { order in
                             row(order)
                         }
@@ -62,8 +62,8 @@ struct ShopOrdersView: View {
 /// An order's panel, titled with its number: when it was placed and where it
 /// stands, the tracking timeline, the items, the delivery, and the totals.
 /// Draws nothing for an unknown id. The chrome is transparent, so the panel
-/// brings its own page fill, and the bar softens what scrolls under it (no
-/// status-bar edge).
+/// runs on the scene's beans backdrop, and the bar softens what scrolls under
+/// it (no status-bar edge).
 struct ShopOrderPanel: View {
     let orderID: UUID
     let model: ShopModel
@@ -83,7 +83,7 @@ struct ShopOrderPanel: View {
                         IMTag(status.title, tint: status.tint)
                     }
 
-                    IMSection("Tracking", fill: .frosted, inset: false) {
+                    IMSection("Tracking", inset: false) {
                         IMTimeline(order.steps(now: now), id: \.status, marker: { step in
                             IMTimelineDot(tint: step.isDone ? IMTheme.Semantic.success : IMTheme.selectionRing)
                         }) { step in
@@ -91,19 +91,19 @@ struct ShopOrderPanel: View {
                         }
                     }
 
-                    IMSection("Items", style: .rows, fill: .frosted, inset: false) {
+                    IMSection("Items", style: .rows, inset: false) {
                         ForEach(order.lines) { line in
                             itemRow(line)
                         }
                     }
 
-                    IMSection("Delivery", style: .rows, fill: .frosted, inset: false) {
+                    IMSection("Delivery", style: .rows, inset: false) {
                         LabeledContent("Method", value: order.delivery.title)
                         LabeledContent("Address", value: order.shipTo.summary)
                     }
                     .labeledContentStyle(.imRow)
 
-                    IMSection("Summary", style: .rows, fill: .frosted, inset: false) {
+                    IMSection("Summary", style: .rows, inset: false) {
                         ShopTotalsRows(subtotal: order.subtotal, shipping: order.shipping)
                     }
                 }

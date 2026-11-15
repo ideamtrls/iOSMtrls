@@ -42,14 +42,17 @@ public struct IMSpinnerProgressViewStyle: ProgressViewStyle {
 
 // MARK: - Bar
 
-/// Linear determinate progress on a full-bleed `IMTheme.Surface.primary` row.
-/// Renders the supplied `configuration.label` above the bar and
-/// `configuration.currentValueLabel` trailing the title, padded with the row
-/// recipe (`.imRowPadding()`: 16 sides, 22 top/bottom).
+/// Linear determinate progress on a full-bleed row. Renders the supplied
+/// `configuration.label` above the bar and `configuration.currentValueLabel`
+/// trailing the title, padded with the row recipe (`.imRowPadding()`: 16
+/// sides, 22 top/bottom).
 ///
-/// Like `IMListRow`, the row paints its own fill only when standing on the
-/// page (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` (`.flat`) it
-/// paints none, so the card's rounded corners show.
+/// Like `IMListRow`, the row paints its own fill only when standing on its
+/// own (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` (`.flat`) it
+/// paints none, so the card's rounded corners show. The fill follows the
+/// app's surface setting (`IMTokens.surfaceFill`): `IMTheme.Surface.primary`
+/// in a solid app; in a frosted app frosted on the page or over art, and the
+/// tint on frost; solid under Reduce Transparency.
 public struct IMBarProgressViewStyle: ProgressViewStyle {
     @Environment(\.imTokens) private var tokens
     /// Creates the bar style. Prefer the `.imBar` static accessor at call sites.

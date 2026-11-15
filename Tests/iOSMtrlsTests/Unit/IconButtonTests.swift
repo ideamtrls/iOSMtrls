@@ -4,7 +4,7 @@ import XCTest
 
 /// `IMIconButton`'s geometry and colors: the text form keeps the glyph
 /// form's height on one line, and the on state takes the accent, or the
-/// frosted tint on glass.
+/// frosted tint on frost.
 @MainActor
 final class IconButtonTests: XCTestCase {
     /// However narrow the row, the text form stays one line at its ideal
@@ -25,9 +25,9 @@ final class IconButtonTests: XCTestCase {
     }
 
     /// On, the button takes the accent on a surface and `Frosted.tint` on
-    /// frosted glass; a disabled button greys whatever its state.
-    func testOnStateTakesTheAccentAndTheFrostedTintOnGlass() {
-        for (background, tint) in [(IMContentBackground.surface, Color.accentColor), (.glass, IMTheme.Frosted.tint)] {
+    /// frost; a disabled button greys whatever its state.
+    func testOnStateTakesTheAccentAndTheFrostedTintOnFrost() {
+        for (background, tint) in [(IMContentBackground.surface, Color.accentColor), (.frosted, IMTheme.Frosted.tint)] {
             for scheme in [ColorScheme.light, .dark] {
                 XCTAssertEqual(
                     renderedColor(of: IMIconButton.foreground(enabled: true, active: true, isOn: true), scheme: scheme, background: background),

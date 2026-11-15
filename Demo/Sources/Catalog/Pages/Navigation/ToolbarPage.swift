@@ -8,7 +8,7 @@ struct ToolbarPage: View {
         title: "Toolbar",
         summary: "Floating action strip with a centered title",
         systemImage: "menubar.rectangle",
-        keywords: ["IMToolbar", "navigation bar", "header", "title bar", "leading", "trailing", "center"]
+        keywords: ["IMToolbar", "navigation bar", "header", "title bar", "leading", "trailing", "center", "frosted", "frost", "IMSurfaceFill"]
     ) { ToolbarPage() }
 
     var body: some View {
@@ -20,24 +20,16 @@ struct ToolbarPage: View {
             }
             .background(IMTheme.Surface.primary)
         } loaded: {
-            IMToolbar {
-                IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
-            } trailing: {
-                HStack(spacing: IMTheme.Spacing.sm) {
-                    IMToolbarButton(systemImage: "magnifyingglass", accessibilityLabel: "Search", action: search)
-                    IMToolbarButton(systemImage: "ellipsis", accessibilityLabel: "More", action: openMenu)
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedOverArt {
+                    NowPlayingToolbar(overArt: true)
+                        .padding(.vertical, IMTheme.Spacing.xl)
                 }
-            } center: {
-                VStack(spacing: 0) {
-                    Text("Now Playing")
-                        .font(.headline)
-                        .foregroundStyle(IMTheme.Text.primary)
-                    Text("Recently Added")
-                        .font(.caption)
-                        .foregroundStyle(IMTheme.Text.secondary)
-                }
+                .padding(.horizontal, StageLayout.pageGutter)
+
+                NowPlayingToolbar()
+                    .background(IMTheme.Surface.primary)
             }
-            .background(IMTheme.Surface.primary)
         }
     }
 
@@ -48,3 +40,39 @@ private func openMenu() {}
 private func compose() {}
 private func goBack() {}
 private func search() {}
+
+/// A player's toolbar: Back, a two-line title, Search and More.
+private struct NowPlayingToolbar: View {
+    var overArt = false
+
+    var body: some View {
+        IMToolbar {
+            IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
+        } trailing: {
+            HStack(spacing: IMTheme.Spacing.sm) {
+                IMToolbarButton(systemImage: "magnifyingglass", accessibilityLabel: "Search", action: search)
+                IMToolbarButton(systemImage: "ellipsis", accessibilityLabel: "More", action: openMenu)
+            }
+        } center: {
+            if overArt {
+                // On the photo itself, the title takes the art's text.
+                VStack(spacing: 0) {
+                    Text("Now Playing")
+                        .font(.headline)
+                    Text("Recently Added")
+                        .font(.caption)
+                }
+                .imArtText()
+            } else {
+                VStack(spacing: 0) {
+                    Text("Now Playing")
+                        .font(.headline)
+                        .foregroundStyle(IMTheme.Text.primary)
+                    Text("Recently Added")
+                        .font(.caption)
+                        .foregroundStyle(IMTheme.Text.secondary)
+                }
+            }
+        }
+    }
+}

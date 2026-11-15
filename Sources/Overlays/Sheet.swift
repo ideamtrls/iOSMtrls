@@ -1,27 +1,28 @@
 import SwiftUI
 
-// `.imSheet(isPresented:height:title:surface:content:)` /
-// `.imSheet(item:height:title:surface:content:)` — modal companion to `.imPanel`. A
-// content card with a drag handle that slides up from the bottom, optionally
-// titled under the handle; downward drag-to-dismiss shares
-// `.imActionsOverlay`'s dismiss-threshold token. Tap outside the card also
-// dismisses. `.imDiscardGuard(_:)` inside the content makes those three
-// gestures ask "Discard Changes?" while the content has unsaved changes.
+// `.imSheet(isPresented:height:title:content:)` /
+// `.imSheet(item:height:title:content:)` — modal companion to `.imPanel`. A
+// frosted card (opaque under Reduce Transparency) with a drag handle that
+// slides up from the bottom, optionally titled under the handle; downward
+// drag-to-dismiss shares `.imActionsOverlay`'s dismiss-threshold token. Tap
+// outside the card also dismisses. `.imDiscardGuard(_:)` inside the content
+// makes those three gestures ask "Discard Changes?" while the content has
+// unsaved changes.
 //
 // Attach `.imSheet(...)` to your scene-root view so the card rides the bottom
 // edge of the screen and the tap-catcher covers the full surface — attaching
 // to a sub-component clips the card to that component's frame.
 //
-// Unlike `.imActionsOverlay`, the sheet does *not* blur the content underneath
-// — it just floats on top, the way iOS's stock `.sheet()` does. An invisible
-// tappable scrim sits behind the card so taps outside dismiss instead of
-// landing on the underlying content.
+// Unlike `.imActionsOverlay`, the sheet does *not* blur the screen around it
+// — its frosted card just floats on top, the way iOS's stock `.sheet()` does.
+// An invisible tappable scrim sits behind the card so taps outside dismiss
+// instead of landing on the underlying content.
 //
 // Implemented as a custom overlay (rather than wrapping SwiftUI's
 // `.sheet(isPresented:)`) so that a) the underlying content stays fully
 // visible without a modal scrim, b) tap-outside dismisses without going
 // through `.presentationBackgroundInteraction`, and c) the surface
-// vocabulary (corner radius, top border, elevation) is ours, not the
+// vocabulary (corner radius, frost, edge, elevation) is ours, not the
 // system's.
 
 /// How tall an `.imSheet` card grows.
@@ -34,35 +35,9 @@ public enum IMSheetHeight: Sendable, Hashable {
     case full
 }
 
-/// The surface an `.imSheet` card is painted in.
-public enum IMSheetSurface: Sendable, Hashable {
-    /// The default card surface, `IMTheme.Surface.primary`.
-    case primary
-    /// Page gray, for sheets that hold cards (a grouped form): the cards
-    /// stand on page gray the way they do on a page. The title bar's
-    /// backing and fade take the same surface.
-    case page
-    /// Glass, for apps whose pages use frosted cards: the card blurs the
-    /// screen behind it under the `IMSurfaceFill.frosted` recipe
-    /// (`IMTheme.Frosted`), and the title bar's backing is the same glass.
-    /// What the sheet holds stays solid — rows in a solid `.imCard()`,
-    /// solid buttons and fields — so the controls are the clearest thing on
-    /// it.
-    case frosted
-
-    /// The opaque surface color, or `nil` for glass.
-    var color: Color? {
-        switch self {
-        case .primary: IMTheme.Surface.primary
-        case .page: IMTheme.Surface.page
-        case .frosted: nil
-        }
-    }
-}
-
 extension View {
     /// Present a iOSMtrls sheet over the receiver. The sheet card floats on top
-    /// without blurring the underlying content; tap-outside or downward drag
+    /// without blurring the screen around it; tap-outside or downward drag
     /// dismisses. `height` controls how tall the card grows — `.full` (default)
     /// fills the screen below the top safe area; `.content` sizes to its
     /// content. Either way the card never exceeds the screen height: taller
@@ -76,12 +51,20 @@ extension View {
     /// content starts below it and scrolls under it, softening and fading
     /// out as it reaches the title, so content never reads through it. Pass
     /// the content without a title of its own. `nil` (the default) leaves the
-    /// sheet untitled. `surface` picks the card's fill: `.primary` (default),
-    /// `.page` for a sheet that holds cards, painting the title bar's
-    /// backing and fade in the same page gray, or `.frosted` glass for an app
-    /// whose pages are frosted, with its content kept solid. Keep a presented sheet's title
-    /// either nil or non-nil for its whole presentation; switching rebuilds
-    /// the content and resets its state.
+    /// sheet untitled. Keep a presented sheet's title either nil or non-nil
+    /// for its whole presentation; switching rebuilds the content and resets
+    /// its state.
+    ///
+    /// The card is frosted whatever the app's surface setting
+    /// (``IMTokens/surfaceFill``): it blurs the screen behind it under
+    /// ``IMTheme/Frosted/fill``, with the light ``IMTheme/Frosted/edge``, and
+    /// the title's backing is the same frost. What the sheet holds sits on
+    /// that frost and follows the setting where the sheet is attached: solid
+    /// in a solid app (rows in a solid `.imCard()`, solid buttons and
+    /// fields), tinted in a frosted one. Under Reduce Transparency the card
+    /// and the title's backing are the opaque ``IMTheme/Surface/primary``,
+    /// outlined with the ``IMTheme/selectionRing`` hairline, and what the
+    /// sheet holds is solid.
     ///
     /// To ask before a drag, a tap outside or the escape gesture throws
     /// away unsaved changes, apply ``SwiftUICore/View/imDiscardGuard(_:)``
@@ -101,16 +84,15 @@ extension View {
         isPresented: Binding<Bool>,
         height: IMSheetHeight = .full,
         title: String? = nil,
-        surface: IMSheetSurface = .primary,
         @ViewBuilder content: @escaping () -> C
     ) -> some View {
-        modifier(IMSheetPresentedModifier(isPresented: isPresented, height: height, title: title, surface: surface, sheetContent: content))
+        modifier(IMSheetPresentedModifier(isPresented: isPresented, height: height, title: title, sheetContent: content))
     }
 
     /// Present a iOSMtrls sheet built from `item` whenever `item.wrappedValue`
     /// is non-nil — the `.sheet(item:)` counterpart of
-    /// `imSheet(isPresented:height:title:surface:content:)`, with the same
-    /// card, `height` behavior, `title`, `surface`, and dismissal.
+    /// ``SwiftUICore/View/imSheet(isPresented:height:title:content:)``, with
+    /// the same frosted card, `height` behavior, `title`, and dismissal.
     /// Tap-outside or downward drag sets the item back to `nil`. Replacing the item with one of a
     /// different `id` while the sheet is up swaps its content in place with
     /// fresh view state, so per-item `@State` never carries over. Attach to
@@ -127,10 +109,9 @@ extension View {
         item: Binding<Item?>,
         height: IMSheetHeight = .full,
         title: String? = nil,
-        surface: IMSheetSurface = .primary,
         @ViewBuilder content: @escaping (Item) -> C
     ) -> some View {
-        modifier(IMItemSheetModifier(item: item, height: height, title: title, surface: surface, sheetContent: content))
+        modifier(IMItemSheetModifier(item: item, height: height, title: title, sheetContent: content))
     }
 
     /// Apply inside an `.imSheet`'s content. While `hasChanges` is true, a drag
@@ -173,7 +154,6 @@ private struct IMSheetPresentedModifier<C: View>: ViewModifier {
     @Binding var isPresented: Bool
     let height: IMSheetHeight
     let title: String?
-    let surface: IMSheetSurface
     let sheetContent: () -> C
 
     func body(content: Content) -> some View {
@@ -182,7 +162,6 @@ private struct IMSheetPresentedModifier<C: View>: ViewModifier {
                 isPresented: isPresented,
                 height: height,
                 title: title,
-                surface: surface,
                 onDismiss: { isPresented = false },
                 sheetContent: sheetContent
             )
@@ -198,7 +177,6 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
     @Binding var item: Item?
     let height: IMSheetHeight
     let title: String?
-    let surface: IMSheetSurface
     let sheetContent: (Item) -> C
 
     /// The item the card last drew, which outlives `item` while the card
@@ -211,7 +189,6 @@ private struct IMItemSheetModifier<Item: Identifiable, C: View>: ViewModifier {
                 isPresented: item != nil,
                 height: height,
                 title: title,
-                surface: surface,
                 onDismiss: { item = nil },
                 onGone: { [drawn] in drawn.item = nil },
                 sheetContent: {
@@ -238,7 +215,6 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
     let isPresented: Bool
     let height: IMSheetHeight
     let title: String?
-    let surface: IMSheetSurface
     /// Closes the sheet. Main-actor isolated so the discard prompt's
     /// Discard Changes action can call it.
     let onDismiss: @MainActor () -> Void
@@ -260,6 +236,13 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
     // grabber so the affordance is instantly familiar.
     private let dragHandleWidth: CGFloat = 36
     private let dragHandleHeight: CGFloat = 5
+
+    /// The grabber strip above the content: the capsule, its top padding and
+    /// the card's gap below it — how far the card's top edge lies above a
+    /// title bar.
+    private var grabberStripHeight: CGFloat {
+        tokens.spacing.sm + dragHandleHeight + tokens.spacing.md
+    }
 
     func body(content: Content) -> some View {
         content
@@ -387,10 +370,12 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
                 .fill(IMTheme.Icon.muted)
                 .frame(width: dragHandleWidth, height: dragHandleHeight)
                 .padding(.top, tokens.spacing.sm)
+                // Over the title's backing, which reaches up under it.
+                .zIndex(1)
 
             if let title {
                 guardedContent
-                    .modifier(IMSheetTitleBar(title: title, surface: surface))
+                    .modifier(IMSheetTitleBar(title: title, reach: grabberStripHeight))
             } else {
                 guardedContent
             }
@@ -416,11 +401,9 @@ private struct IMSheetPresenter<C: View>: ViewModifier {
         // A flexible `maxHeight` frame grows to its cap whenever the proposal
         // allows, so `.content` proposes the card its ideal height instead —
         // the frame above clamps that to the cap, giving `min(ideal, cap)`.
-        // A control on a `.primary` sheet sits on black in dark mode, so it
-        // takes the brighter control outline, as in a solid card.
-        return IMSheetHeightLayout(height: height) { card.environment(\.imOnPrimarySurface, surface == .primary) }
+        return IMSheetHeightLayout(height: height) { card }
             .clipShape(shape)
-            .modifier(IMSheetCardSurface(shape: shape, surface: surface))
+            .modifier(IMSheetCardSurface(shape: shape))
             .padding(.top, height == .full ? topInset : 0)
             // The card reaches the screen's bottom edge, keyboard or not: the
             // bottom padding above, measured from that edge, is what clears
@@ -448,33 +431,40 @@ private struct IMSheetCardPosition: ViewModifier {
     }
 }
 
-/// The sheet card's fill, shadow and outline. An opaque surface fills the
-/// shape and casts the shadow itself, not the clipped content above it, so
-/// scrolling or pressing inside the sheet never re-renders the shadow's blur
-/// passes; the selection-ring hairline separates it from the content beneath.
-/// `.frosted` takes the frosted-card recipe, shadow outside the shape and
-/// light edge included (`imElevatedSurface`).
+/// The sheet card's fill, shadow and edge. Frosted in either setting: the
+/// frosted recipe (`ElevatedSurfaceBackground` and `ElevatedSurfaceEdge` in
+/// the frosted look), the backdrop blur under the frosted fill, the light
+/// edge, and the `.medium` shadow outside the shape only; the content is
+/// told it sits on frost, so it takes the next look from the app's setting:
+/// solid in a solid app, tinted in a frosted one. Under Reduce Transparency
+/// the card is opaque instead: `Surface.primary` casting the `.medium`
+/// shadow, the selection-ring hairline around it in both modes, and its
+/// content on that opaque surface. Either way the shadow is cast by a
+/// background shape, not the clipped content above it, so scrolling or
+/// pressing inside the sheet never re-renders its blur passes. Reduce
+/// Transparency changes only what the one background and the one overlay
+/// draw, so the content keeps its identity, and its state (a form's draft,
+/// its scroll position), when it is turned on or off.
 private struct IMSheetCardSurface<S: InsettableShape>: ViewModifier {
     let shape: S
-    let surface: IMSheetSurface
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
-    @ViewBuilder
     func body(content: Content) -> some View {
-        if let color = surface.color {
-            content
-                .imContentBackground(.surface)
-                .background {
-                    shape
-                        .fill(color)
-                        .imElevation(.medium)
+        content
+            .imContentBackground(reduceTransparency ? .surface : .frosted)
+            .background {
+                // Solid: `Surface.primary` casting the `.medium` shadow.
+                ElevatedSurfaceBackground(shape: shape, elevation: .medium, look: reduceTransparency ? .solid : .frosted)
+            }
+            .overlay {
+                if reduceTransparency {
+                    // The `.imHairline` ring, in both modes.
+                    Color.clear.imHairline(shape)
+                } else {
+                    ElevatedSurfaceEdge(shape: shape, look: .frosted)
                 }
-                .imHairline(shape)
-        } else {
-            content
-                .imElevatedSurface(shape, elevation: .medium, fill: .frosted)
-        }
+            }
     }
-
 }
 
 /// The sheet's title bar: the title centered under the grabber, hosted in a
@@ -483,15 +473,21 @@ private struct IMSheetCardSurface<S: InsettableShape>: ViewModifier {
 /// top scroll edge. That edge alone is a light blur that fades out toward the
 /// bar's bottom, so content scrolled under a title in the middle of the bar
 /// stays legible through it. The bar therefore backs the title with the
-/// sheet's own surface, fading out over the bar's bottom padding: content
-/// blurs and fades as it reaches the title, never reads through it, and
-/// isn't cut at a hard line. At rest the backing matches the card and shows
-/// nothing, and it stays inside the bar, so content laid out below the bar
-/// (a sheet that doesn't scroll) is never covered.
+/// card's own frost, fading out over the bar's bottom padding: content blurs
+/// away as it reaches the title, never reads through it, and isn't cut at a
+/// hard line. The backing reaches up under the grabber to the card's top
+/// edge, so it has no edge of its own inside the card: at rest it re-blurs
+/// the card's frost, already smooth, and matches the card with no seam.
+/// Under Reduce Transparency, where the card is opaque, the backing is the
+/// card's opaque `Surface.primary`, fading the same way, so content fades
+/// out as it reaches the title. It ends at the bar's bottom, so content laid
+/// out below the bar (a sheet that doesn't scroll) is never covered.
 private struct IMSheetTitleBar: ViewModifier {
     let title: String
-    let surface: IMSheetSurface
+    /// How far the card's top edge lies above the bar: the grabber strip.
+    let reach: CGFloat
     @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
         content
@@ -506,19 +502,23 @@ private struct IMSheetTitleBar: ViewModifier {
                     .padding(.horizontal, tokens.spacing.lg)
                     .padding(.top, tokens.spacing.sm)
                     .padding(.bottom, tokens.spacing.md)
-                    .background { backing }
+                    .background { backing.padding(.top, -reach) }
             }
     }
 
-    /// The card's surface behind the title, opaque down to the title's bottom
-    /// and fading out over the bar's bottom padding. On glass the backing is
-    /// the frosted blur alone, faded the same way: it blurs the scrolled
-    /// content away, and over the card at rest it blurs glass that's already
-    /// blurred, so it matches the card.
+    /// The card's surface behind the title, from the card's top edge,
+    /// opaque down to the title's bottom and fading out over the bar's
+    /// bottom padding. On frost it is the frosted blur alone: it samples the
+    /// card's frost, fill included, so it takes no fill of its own. It blurs
+    /// the scrolled content away, and over the card at rest it blurs frost
+    /// that's already blurred, so it matches the card. Under Reduce
+    /// Transparency it is the card's opaque `Surface.primary`. It takes no
+    /// touches in either look, so the bar handles them the same either way.
     @ViewBuilder
     private var backing: some View {
-        if let color = surface.color {
-            fading(color)
+        if reduceTransparency {
+            fading(IMTheme.Surface.primary)
+                .allowsHitTesting(false)
         } else {
             IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
                 .allowsHitTesting(false)
@@ -526,6 +526,8 @@ private struct IMSheetTitleBar: ViewModifier {
         }
     }
 
+    /// `color` down to the title's bottom, then fading to clear over the
+    /// bar's bottom padding.
     private func fading(_ color: Color) -> some View {
         VStack(spacing: 0) {
             color
@@ -610,14 +612,13 @@ struct SheetPreviewContent: View {
 /// under the title, where scrolling that far puts it.
 struct TitledSheetPreviewContent: View {
     var listOffset: CGFloat = 0
-    var surface: IMSheetSurface = .primary
     var flatCards = false
     @State private var presented = true
 
     var body: some View {
         Color.clear
             .background(IMTheme.Surface.page)
-            .imSheet(isPresented: $presented, title: "Reading List", surface: surface) {
+            .imSheet(isPresented: $presented, title: "Reading List") {
                 ScrollView {
                     VStack(spacing: IMTheme.Spacing.md) {
                         ForEach(0..<12, id: \.self) { i in

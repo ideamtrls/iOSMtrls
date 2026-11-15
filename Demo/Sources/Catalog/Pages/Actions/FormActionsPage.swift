@@ -8,7 +8,7 @@ struct FormActionsPage: View {
         title: "Form Actions",
         summary: "Save and Delete row that closes a form",
         systemImage: "checkmark.rectangle.stack",
-        keywords: ["IMFormActions", "save", "delete", "destructive", "primary", "sheet", "footer", "edit"]
+        keywords: ["IMFormActions", "save", "delete", "destructive", "primary", "sheet", "footer", "edit", "frosted", "frost", "IMSurfaceFill"]
     ) { FormActionsPage() }
 
     var body: some View {
@@ -19,7 +19,11 @@ struct FormActionsPage: View {
                 Button("Delete", role: .destructive, action: delete)
             }
         } loaded: {
-            EditTaskForm()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedEditTask()
+
+                EditTaskForm()
+            }
         }
     }
 
@@ -44,6 +48,25 @@ private struct EditTaskForm: View {
                     .disabled(title.isEmpty)
             } destructive: {
                 Button("Delete", role: .destructive, action: delete)
+            }
+        }
+    }
+}
+
+/// The task form's actions over a photo: Save in the frosted primary, Delete in the frosted destructive.
+private struct FrostedEditTask: View {
+    @State private var title = "Write the quarterly update"
+
+    var body: some View {
+        FrostedOverArt {
+            VStack(spacing: IMTheme.Spacing.md) {
+                IMTextField(text: $title, placeholder: "Task title")
+                    .imCard()
+                IMFormActions {
+                    Button("Save", action: save)
+                } destructive: {
+                    Button("Delete", role: .destructive, action: delete)
+                }
             }
         }
     }

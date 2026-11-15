@@ -8,7 +8,7 @@ struct SegmentedControlPage: View {
         title: "Segmented Control",
         summary: "Pick one of a few short options",
         systemImage: "rectangle.split.3x1",
-        keywords: ["IMSegmentedControl", "Picker", "segmented", "filter", "range", "toggle"]
+        keywords: ["IMSegmentedControl", "Picker", "segmented", "filter", "range", "toggle", "frosted", "frost", "IMSurfaceFill"]
     ) { SegmentedControlPage() }
 
     var body: some View {
@@ -16,7 +16,11 @@ struct SegmentedControlPage: View {
             RangePicker()
                 .padding(.horizontal, IMTheme.Spacing.lg)
         } loaded: {
-            DocumentsFilter()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedDocumentsFilter()
+
+                DocumentsFilter()
+            }
         }
     }
 
@@ -78,6 +82,21 @@ private struct DocumentsFilter: View {
                 }
             }
             .imCard()
+        }
+    }
+}
+
+/// The scope control over a photo: a frosted track, the chosen segment in the accent.
+private struct FrostedDocumentsFilter: View {
+    @State private var scope = DocumentScope.shared
+
+    var body: some View {
+        FrostedOverArt {
+            IMSegmentedControl(
+                selection: $scope,
+                options: DocumentScope.allCases.map { .init(label: $0.rawValue, value: $0) }
+            )
+            .padding(.vertical, IMTheme.Spacing.xl)
         }
     }
 }

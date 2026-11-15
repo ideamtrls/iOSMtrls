@@ -140,7 +140,7 @@ struct ShopProductCard: View {
         // own corners (`.imCard`'s `radius.lg`) clip it, here and nested in
         // the quick-add spotlight's card.
         .clipShape(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
-        .imCard(fill: .frosted)
+        .imCard()
     }
 }
 

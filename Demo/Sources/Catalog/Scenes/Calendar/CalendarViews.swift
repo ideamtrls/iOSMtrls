@@ -64,7 +64,7 @@ struct CalendarLandingView: View {
             onLongPress: onPeekDay
         )
         .frame(maxWidth: .infinity)
-        .imCard(padding: EdgeInsets(), fill: .frosted)
+        .imCard(padding: EdgeInsets())
     }
 }
 
@@ -97,7 +97,7 @@ struct DayAgenda: View {
                     .padding(.imBlock)
                 } else {
                     AgendaTimeline(entries: entries, onSelectEvent: onSelectEvent)
-                        .imCard(padding: .imBlock, elevation: .none, fill: .frosted)
+                        .imCard(padding: .imBlock, elevation: .none)
                 }
             }
         }
@@ -200,7 +200,7 @@ struct AgendaMoreLabel: View {
 private let peekEventLimit = 4
 
 /// The day peek's two halves, which the scene brings into the spotlight
-/// (`.imSpotlight`, solid and low on the screen, under the day's heading)
+/// (`.imSpotlight`, frosted and low on the screen, under the day's heading)
 /// when a day is held — like a context-menu preview: a compact agenda (its
 /// first four events, the now marker among them on today, then "+2 more";
 /// "Nothing scheduled" on a clear day), and an `[Add Event, Open Day]` row.
@@ -317,7 +317,7 @@ struct CalendarMonthsPicker: View {
                     }
                 }
             }
-            .imCard(padding: EdgeInsets(), fill: .frosted)
+            .imCard(padding: EdgeInsets())
             .padding(.horizontal, IMTheme.Spacing.lg)
         }
     }

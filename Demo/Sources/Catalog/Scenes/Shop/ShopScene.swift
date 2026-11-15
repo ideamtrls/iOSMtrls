@@ -11,6 +11,11 @@ import iOSMtrls
 /// quick-add overlay, and the `.imFloatingActions` hub attach on the stack,
 /// so they cover the pushed panels and the FAB floats above them, fading out
 /// of the way while any overlay, or its own menu, is up.
+///
+/// The Shop is a frosted app: its surface setting is `.frosted`, set
+/// outermost so the sheets, overlays and the + read it too. On the beans
+/// every card, button and chip is frosted; on the sheets' frost everything
+/// draws the tint.
 public struct ShopScene: View {
     @State private var model = ShopModel()
     @State private var fabOffset: CGSize = .zero
@@ -32,10 +37,10 @@ public struct ShopScene: View {
                 // hide the bar again through `imPanelChrome`.
                 .toolbar(.hidden, for: .navigationBar)
         }
-        .imSheet(isPresented: $model.searching, title: "Search", surface: .frosted) {
+        .imSheet(isPresented: $model.searching, title: "Search") {
             ShopSearchSheet(model: model)
         }
-        .imSheet(isPresented: $model.checkingOut, title: "Checkout", surface: .frosted) {
+        .imSheet(isPresented: $model.checkingOut, title: "Checkout") {
             ShopCheckoutSheet(model: model)
         }
         // Over the sheets, so a toast is never hidden behind them.
@@ -55,6 +60,8 @@ public struct ShopScene: View {
             ShopMenu(model: model, onExit: { dismiss() })
         }
         .task { await model.load() }
+        // Outermost, so everything attached above reads it.
+        .imTokens { $0.surfaceFill = .frosted }
     }
 
     // MARK: - Stack root

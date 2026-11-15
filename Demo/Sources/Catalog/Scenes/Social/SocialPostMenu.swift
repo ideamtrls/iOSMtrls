@@ -2,7 +2,7 @@ import SwiftUI
 import iOSMtrls
 
 /// The post menu's two halves, which the scene brings into the spotlight
-/// (`.imSpotlight`, solid and low on the screen) from `•••` on a feed card or
+/// (`.imSpotlight`, frosted and low on the screen) from `•••` on a feed card or
 /// a press and hold: a still copy of the card, and a `[Copy, Delete]` row on
 /// your own post or `[Copy, Mute]` on anyone else's.
 struct SocialPostPreview: View {

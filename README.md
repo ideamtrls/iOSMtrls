@@ -6,13 +6,18 @@ lists, feedback, overlays, and data display. It contains no app logic and no dat
 layer. Components compose like stock SwiftUI views, and they extend SwiftUI's own style
 protocols wherever those protocols can be conformed to.
 
-**The look.** Floating surfaces such as cards, buttons, chips, and sheets are pure white in
-light mode and pure black in dark mode. They sit on a page tuned to be a step away from them:
-`secondarySystemBackground` in light mode and a custom near-black in dark mode. Surfaces lift
-with a two-layer drop shadow (a tight near cast plus a soft far one) instead of a lighter fill,
-and a 0.5 pt hairline defines their edges where a shadow alone can't. Each scene's actions live
-behind a single floating action button that opens a blurred grid of action tiles, in place of
-a tab bar.
+**The look.** In the default solid setting, floating surfaces such as cards and buttons are
+pure white in light mode and pure black in dark mode, and chips and tags are quiet washes. The
+surfaces sit on a page tuned to be a step away from them: `secondarySystemBackground` in light
+mode and a custom near-black in dark mode. Surfaces lift with a two-layer drop shadow (a tight
+near cast plus a soft far one) instead of a lighter fill, and a 0.5 pt hairline defines their
+edges where a shadow alone can't. Each scene's actions live behind a single floating action
+button that opens a blurred grid of action tiles, in place of a tab bar.
+
+**One surface setting.** A screen has a backdrop (the page, or artwork) and surfaces floating on
+it. `IMTokens.surfaceFill` decides how every surface fills: `.solid` (the default) or `.frosted`,
+which blurs the backdrop behind it. Set it once with `.imTokens { $0.surfaceFill = .frosted }`.
+Sheets are frosted in either setting, and Reduce Transparency turns every surface solid.
 
 ## Requirements
 
@@ -98,12 +103,12 @@ scene-root view, not to a sub-component.
 | | `IMElevation`, `.imElevation(_:)` | The two-layer drop-shadow levels: `none`, `low`, `medium`, and `text`. |
 | | `.imHairline(_:color:width:)` | The 0.5 pt outline stroke shared by every surface. |
 | | `IMSurfaceStyle`, `.imSurfaceStyle(_:)` | Elevated or flat surface treatment, so nested surfaces never stack shadows. |
-| | `IMSurfaceFill`, `IMTheme.Frosted` | Solid or frosted surface fill: frosted is glass over artwork, with its own edge, highlight, secondary-text, and tint colors. |
+| | `IMSurfaceFill`, `IMTheme.Frosted` | The app's surface setting, solid or frosted: frosted surfaces blur the page or artwork behind them, with their own edge, highlight, secondary-text, and tint colors. |
 | | `IMSemantic` | The shared info, success, warning, and destructive axis. |
 | | `IMPageHeader`, `IMSectionHeader` | Screen titles and sentence-case section headers that stay legible over blur. |
 | | `.imStatusBarEdge()` | The system's soft scroll edge under the status bar, for a screen with no top bar. |
 | | `imInstantSwitch(_:)`, `.imCrossfade(value:)` | The two app-facing motion primitives: an instant root swap and a Reduce Motion-aware crossfade. |
-| Actions | `.imPrimary`, `.imSecondary`, `.imGhost` | Button styles: filled surface buttons, solid or frosted, and a label-only ghost. |
+| Actions | `.imPrimary`, `.imSecondary`, `.imGhost` | Button styles: filled surface buttons that follow the surface setting, and a label-only ghost. |
 | | `IMIconButton` | Bare SF Symbol button with a full-size tap target and an optional badge. |
 | | `IMCardButton`, `IMCardActionRow` | Icon-and-count actions inside a card, and the row that lays them out. |
 | | `IMFloatingActionButton`, `.imFloatingActions` | The draggable floating action button and the scene hub that presents its menu. |
@@ -125,7 +130,7 @@ scene-root view, not to a sub-component.
 | | `IMToolbar`, `IMToolbarButton` | Top action strip of round surface chips. |
 | | `IMTabs` | In-page tab strip that switches content. |
 | | `IMPageIndicator` | Dot strip for paged content. |
-| Layout | `.imCard()` | The floating surface: fill, radius, two-layer shadow; `fill: .frosted` for glass over artwork. |
+| Layout | `.imCard()` | The floating surface: fill, radius, two-layer shadow, solid or frosted with the surface setting. |
 | | `.imRowPadding()` | The one row recipe every row uses: 16 pt sides, 22 pt above and below the content. One line of text makes a 64 pt row; taller content makes a taller row. |
 | | `IMSection` | Titled group — a card of rows, a padded card block, or a flat block — with an optional footer. |
 | | `.disclosureGroupStyle(.imCard)` | Expandable card. |
@@ -144,7 +149,7 @@ scene-root view, not to a sub-component.
 | | `.imDiscardGuard(_:)` | Inside a sheet's content: while there are unsaved changes, a drag, a tap outside, or escape asks "Discard Changes?" before closing. |
 | | `.imAlert(item:)` | Blocking confirmation dialog. |
 | | `.imActionsOverlay(isPresented:)` | Blurred full-screen layer for a menu of actions. |
-| | `.imSpotlight(item:)`, `.imHoldable(_:)` | One element up close, always solid, over the blur, with optional title and tiles; opened by a press and hold or a tap. |
+| | `.imSpotlight(item:)`, `.imHoldable(_:)` | One element up close on a card over the blur, with optional title and tiles; opened by a press and hold or a tap. |
 | | `.imPickerSpotlight(isPresented:title:)` | A titled card of options over the blur, opened from any control, above everything. |
 | | `IMBackdropBlur`, `.imPausedBackdrop` | Gaussian backdrop blur and the paused-world blur-plus-scrim. |
 | Data Display | `IMAvatar` | Photo or initials in a circle or rounded square. |

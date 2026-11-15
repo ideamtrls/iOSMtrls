@@ -12,6 +12,9 @@ import SwiftUI
 /// The header carries the row recipe (`.imRowPadding()`), like inputs, toggles,
 /// and pickers, and the body its own `spacing.lg`/`spacing.md` padding;
 /// `.imCard()` provides the chrome and propagates `.flat` to nested descendants.
+/// The card follows the app's surface setting (`IMTokens.surfaceFill`), as
+/// every `.imCard()` does: solid in a solid app, frosted or tinted in a
+/// frosted one, solid under Reduce Transparency.
 ///
 /// ```
 /// DisclosureGroup("Advanced", isExpanded: $expanded) {
@@ -20,27 +23,17 @@ import SwiftUI
 /// .disclosureGroupStyle(.imCard)
 /// ```
 public struct IMCardDisclosureGroupStyle: DisclosureGroupStyle {
-    /// The card's fill: solid, or frosted over artwork or photos.
-    var fill: IMSurfaceFill = .solid
-
     nonisolated public init() {}
 
     public func makeBody(configuration: Configuration) -> some View {
-        DisclosureBody(configuration: configuration, fill: fill)
+        DisclosureBody(configuration: configuration)
     }
 }
 
 extension DisclosureGroupStyle where Self == IMCardDisclosureGroupStyle {
     /// Surface-card disclosure: rotating chevron header that toggles a content
-    /// slot below, all inside one `.imCard(fill: fill)`.
+    /// slot below, all inside one `.imCard()`.
     public static var imCard: IMCardDisclosureGroupStyle { .init() }
-
-    /// The card disclosure with a solid or frosted card.
-    public static func imCard(fill: IMSurfaceFill) -> IMCardDisclosureGroupStyle {
-        var style = IMCardDisclosureGroupStyle()
-        style.fill = fill
-        return style
-    }
 }
 
 /// Bespoke expand/collapse spring — sits between `Motion.snapSpring` and
@@ -52,7 +45,6 @@ private let disclosureToggleSpring: Animation = .spring(response: 0.35, dampingF
 /// pickers, toggles); the body carries its own padding.
 private struct DisclosureBody: View {
     let configuration: IMCardDisclosureGroupStyle.Configuration
-    let fill: IMSurfaceFill
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -104,7 +96,7 @@ private struct DisclosureBody: View {
                 .zIndex(0)
             }
         }
-        .imCard(fill: fill)
+        .imCard()
     }
 }
 

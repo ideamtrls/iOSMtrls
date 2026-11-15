@@ -9,9 +9,10 @@ import SwiftUI
 ///   width, selection ring, and text/icon colors. These are the aesthetic
 ///   point of the library and are not themable.
 /// - **Style tokens** live here: semantic tints, the spacing scale, corner
-///   radii, type roles, and motion. They flow through the SwiftUI
-///   environment, so a consumer can re-tune them per app or per subtree with
-///   `.imTokens(_:)` while every primitive keeps the signature look.
+///   radii, type roles, motion, and the surface fill. They flow through the
+///   SwiftUI environment, so a consumer can re-tune them per app or per
+///   subtree with `.imTokens(_:)` while every primitive keeps the signature
+///   look.
 ///
 /// The default value everywhere is `.standard`, whose members equal the
 /// matching `IMTheme` statics — apps that never touch `IMTokens` render
@@ -21,6 +22,10 @@ import SwiftUI
 /// // Re-tune a single token for one subtree:
 /// ContentView()
 ///     .imTokens { $0.semantic.info = .teal }
+///
+/// // Frost the app's surfaces:
+/// RootView()
+///     .imTokens { $0.surfaceFill = .frosted }
 ///
 /// // Or install a whole custom set at the app root:
 /// var brand = IMTokens.standard
@@ -168,22 +173,31 @@ public struct IMTokens: Sendable, Equatable {
     public var typography: Typography
     public var motion: Motion
 
+    /// How the app's surfaces fill their shapes: `.solid` (the default) or
+    /// `.frosted`. Set it once at the root for the whole app, or on any
+    /// subtree; the innermost setting wins. The page and the art backdrop
+    /// are the same either way — see `IMSurfaceFill` for the looks it gives
+    /// the surfaces above them.
+    public var surfaceFill: IMSurfaceFill
+
     public init(
         semantic: Semantic = .init(),
         spacing: Spacing = .init(),
         radius: Radius = .init(),
         typography: Typography = .init(),
-        motion: Motion = .init()
+        motion: Motion = .init(),
+        surfaceFill: IMSurfaceFill = .solid
     ) {
         self.semantic = semantic
         self.spacing = spacing
         self.radius = radius
         self.typography = typography
         self.motion = motion
+        self.surfaceFill = surfaceFill
     }
 
     /// The stock iOSMtrls appearance — every member equals its `IMTheme`
-    /// static counterpart.
+    /// static counterpart, and the surfaces are `.solid`.
     public static let standard = IMTokens()
 }
 

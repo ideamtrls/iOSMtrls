@@ -129,7 +129,7 @@ Build: `xcodebuild docbuild -scheme iOSMtrls -destination 'generic/platform=iOS 
 (output `iOSMtrls.doccarchive` under `<dd>/Build/Products/Debug-iphonesimulator/`).
 The build is warning-free; keep it that way. Link-syntax facts for the iOS 26
 SDK: `View`, `EdgeInsets`, and `EnvironmentValues` extensions live under
-**`SwiftUICore`** (`SwiftUICore/View/imCard(padding:radius:elevation:fill:)`),
+**`SwiftUICore`** (`SwiftUICore/View/imCard(padding:radius:elevation:)`),
 while style-protocol statics stay under `SwiftUI`
 (`SwiftUI/ButtonStyle/imPrimary`). The two `imTokens(_:)` overloads
 need disambiguation: `-(IMTokens)` for the token-set form and the hash

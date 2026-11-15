@@ -1,7 +1,7 @@
 # Theming
 
-Re-tune spacing, radii, tints, type roles, and motion through the environment. The
-signature look stays fixed.
+Re-tune spacing, radii, tints, type roles, motion, and the surface fill through the
+environment. The signature look stays fixed.
 
 ## Overview
 
@@ -10,7 +10,7 @@ iOSMtrls splits its design tokens into two tiers.
 | Tier | Type | Contents | Overridable |
 | --- | --- | --- | --- |
 | Signature | ``IMTheme`` | Surface and page colors, the two-layer shadow recipe, hairline width, selection ring, text and icon colors, press feedback, modal blur | No |
-| Style | ``IMTokens`` | Semantic tints, spacing scale, corner radii, type roles, motion curves and gesture thresholds | Yes, per app or per subtree |
+| Style | ``IMTokens`` | Semantic tints, spacing scale, corner radii, type roles, motion curves and gesture thresholds, the surface fill | Yes, per app or per subtree |
 
 The signature tier is the reason the library exists, so it is locked. Swapping the inverted
 white/black surfaces or the shadow recipe would produce a different design system, not a themed
@@ -141,6 +141,33 @@ SettingsScreen()
 Text inputs keep the system body style. The UIKit-backed fields take a `UIFont`, so they can't
 read a SwiftUI `Font`, and ``IMTextEditor`` matches them. Bar and dialog titles (``IMToolbar``,
 the panel title bar, ``IMAlert``) are not rows, so they keep `.headline`.
+
+### Surfaces
+
+``IMTokens/surfaceFill`` is the app's surface setting. The default, ``IMSurfaceFill/solid``,
+draws cards and buttons on the opaque white or black surface, and chips and tags in quiet
+washes.
+``IMSurfaceFill/frosted`` frosts them, so the page or the artwork behind shows through. Set it
+once at the root, or on any subtree; the innermost setting wins.
+
+```swift
+RootView()
+    .imTokens { $0.surfaceFill = .frosted }
+```
+
+The setting never changes the backdrop, the page or art a screen stands on; it decides how the
+surfaces above it fill. In a frosted app a surface standing on the backdrop is frosted: it blurs
+what lies behind it under ``IMTheme/Frosted/fill``. A piece sitting on frost, such as a field in
+a frosted card or a row on a sheet, takes the tint, ``IMTheme/Frosted/embeddedFill``:
+the solid surface color made translucent and drawn with no blur of its own, so it stands out
+from the frost around it. ``IMTheme/Frosted/secondaryText`` and ``IMTheme/Frosted/tint`` hold
+4.5:1 on both, over art. A sheet is frosted in either setting, so what it holds sits on frost:
+solid in a solid app and tinted in a frosted one.
+
+Under Reduce Transparency every surface is solid whatever the setting, sheets included: cards,
+buttons, tabs, rows and the floating action button draw the opaque surface, and a sheet's card
+and the backing behind its title are the opaque ``IMTheme/Surface/primary``. The quiet washes
+of a chip, a tag and the segmented control's track stay light washes with no blur.
 
 ### Motion tokens
 

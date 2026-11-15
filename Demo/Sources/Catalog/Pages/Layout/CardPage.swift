@@ -8,7 +8,7 @@ struct CardPage: View {
         title: "Card",
         summary: "The elevated surface every container builds on",
         systemImage: "rectangle.portrait",
-        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested", "fill", "frosted", "glass", "IMSurfaceFill"]
+        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested", "fill", "frosted", "frost", "IMSurfaceFill"]
     ) { CardPage() }
 
     var body: some View {
@@ -38,12 +38,9 @@ private struct ProjectSummary: View {
 
 private struct ProjectDetail: View {
     @State private var sendsReport = true
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
-            ZStack {
-                IMRemoteImage(url: CatalogArt.valley.url(for: colorScheme), cornerRadius: IMTheme.Radius.lg)
+            FrostedOverArt {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Project Atlas")
                         .font(.headline)
@@ -52,11 +49,11 @@ private struct ProjectDetail: View {
                         .font(.caption)
                         .foregroundStyle(IMTheme.Text.secondary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .imRowPadding()
-                .imCard(fill: .frosted)
-                .padding(IMTheme.Spacing.lg)
+                .imCard()
+                .padding(.vertical, IMTheme.Spacing.xl)
             }
-            .frame(height: 200)
 
             Text("Atlas keeps every survey, task, and deadline in one place so nothing slips between site visits.")
                 .font(.body)

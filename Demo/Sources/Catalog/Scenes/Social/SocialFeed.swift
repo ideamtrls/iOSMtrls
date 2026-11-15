@@ -63,7 +63,7 @@ private struct PostCard: View {
         }
         .padding(IMTheme.Spacing.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .socialCard()
+        .imCard()
         // Tapping anywhere on the card opens the post; the avatar button and
         // the action-row buttons still take their own taps first.
         .contentShape(Rectangle())

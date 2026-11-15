@@ -4,8 +4,9 @@ import iOSMtrls
 /// A product's panel, titled with its name: the label large, the price, the
 /// details and notes, the grind and size for coffee, the quantity and Add to
 /// Bag, then the guide. Adding leaves the panel as it is. Draws nothing for an
-/// unknown id. The chrome is transparent, so the panel brings its own page
-/// fill, and the bar softens what scrolls under it (no status-bar edge).
+/// unknown id. The chrome is transparent, so the panel runs on the scene's
+/// beans backdrop, and the bar softens what scrolls under it (no status-bar
+/// edge).
 ///
 /// A search result replaces the pushed panel in place, which keeps the view's
 /// identity, so the page is keyed by the product id: every product opens on
@@ -58,8 +59,8 @@ private struct ShopProductPage: View {
     /// for coffee, following the size; the price alone for gear.
     private var head: some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
-            // Floats like the cards under it: the card's surface and shadow
-            // behind the label, which covers its fill.
+            // Floats like the frosted cards under it: the card's shadow and
+            // light edge around the label, which covers its frost.
             ShopLabelArt(product: product, style: .hero)
                 .imCard()
             VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
@@ -83,7 +84,7 @@ private struct ShopProductPage: View {
     /// The facts as a two-column grid, then the notes as tags, read as one
     /// element: "Tasting notes" for coffee, "Features" for gear.
     private var details: some View {
-        IMSection("Details", fill: .frosted, inset: false) {
+        IMSection("Details", inset: false) {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 Grid(
                     alignment: .leading,
@@ -143,7 +144,7 @@ private struct ShopProductPage: View {
                     .monospacedDigit()
                     .accessibilityHidden(true)
             }
-            .imCard(fill: .frosted)
+            .imCard()
             Button("Add to Bag") {
                 model.add(
                     product.id,
@@ -171,6 +172,6 @@ private struct ShopProductPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .disclosureGroupStyle(.imCard(fill: .frosted))
+        .disclosureGroupStyle(.imCard)
     }
 }

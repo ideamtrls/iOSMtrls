@@ -8,7 +8,8 @@ import XCTest
 /// in a window with real-time run-loop pumping so the exit plays out: as it
 /// starts the surface leaves VoiceOver while its content stays drawn, once it
 /// ends the content leaves the tree, and a surface that comes back draws the
-/// current state.
+/// current state. And the actions overlay's content standing on the backdrop
+/// layer wherever the overlay is attached.
 ///
 /// A pick in a picker moves the checked row as the overlay closes, so the
 /// surface leaves with that change in it. It stays in the tree as it goes so
@@ -31,6 +32,19 @@ final class OverlayExitTests: XCTestCase {
 
     func testItemSheetLeavesInTheTree() throws {
         try assertPickLeavesInTheTree(.itemSheet, exit: 1.2)
+    }
+
+    /// The actions overlay's content stands on the blurred screen, the
+    /// backdrop layer, so its tiles are frosted in a frosted app even when
+    /// the overlay is attached on frost.
+    func testActionsOverlayStandsOnTheBackdropLayer() throws {
+        let look = LookProbe()
+        let screen = try HostedScreen(Color.clear
+            .imActionsOverlay(isPresented: .constant(true)) { LookProbeView(probe: look) }
+            .imContentBackground(.frosted)
+            .imTokens { $0.surfaceFill = .frosted })
+        screen.run(0.6)
+        XCTAssertEqual(look.look, .frosted)   // not .tinted: it stands on the blurred screen
     }
 
     private func assertPickLeavesInTheTree(_ overlay: SpeedOverlay, exit: TimeInterval) throws {
@@ -127,14 +141,14 @@ private struct SpeedOptions: View {
     }
 }
 
-/// `SpeedScreen` in swift-snapshot-testing's off-screen window, kept there
-/// (the `CardStackMotionTests` technique).
+/// A screen (`SpeedScreen`, or any other root) in swift-snapshot-testing's
+/// off-screen window, kept there (the `CardStackMotionTests` technique).
 @MainActor
-private final class HostedScreen {
-    private let host: WindowKeepingHost<SpeedScreen>
+private final class HostedScreen<Root: View> {
+    private let host: WindowKeepingHost<Root>
 
-    init(_ screen: SpeedScreen) throws {
-        host = WindowKeepingHost(rootView: screen)
+    init(_ root: Root) throws {
+        host = WindowKeepingHost(rootView: root)
         let rendered = XCTestExpectation(description: "rendered")
         Snapshotting<UIViewController, UIImage>
             .image(on: SnapshotDevice.config)

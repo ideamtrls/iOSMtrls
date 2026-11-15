@@ -28,13 +28,18 @@ private let actionGridLabelInset: CGFloat = 6
 
 // MARK: - IMActionGridButton
 
-/// A single button in an action grid. Big tap target, surface-card background.
-/// Honors `.disabled(_:)` like any `Button`: a disabled environment greys the
-/// label to `IMTheme.Icon.disabled` and ignores taps.
+/// A single button in an action grid. Big tap target, surface-card background:
+/// an `.imCard()`, so it follows the app's surface setting
+/// (`IMTokens.surfaceFill`) as every card does — solid in a solid app, ringed
+/// with the selection-ring hairline; in a frosted app frosted on the page or
+/// over art, and tinted on frost, with only the frosted edge; solid and
+/// ringed under Reduce Transparency. Honors `.disabled(_:)` like any
+/// `Button`: a disabled environment greys the label to
+/// `IMTheme.Icon.disabled` and ignores taps.
 ///
 /// The generic `Label` slot lets callers supply a custom interior while
 /// keeping every other visual treatment — tile height, icon sizing
-/// constants, card + hairline chrome, disabled dim — applied in the generic
+/// constants, card chrome and its ring, disabled dim — applied in the generic
 /// body. Use the convenience
 /// `init(systemImage:title:role:active:elevation:accessibilityLabel:action:)`
 /// for the standard icon-over-text layout. Pass `elevation: .none` for
@@ -97,7 +102,9 @@ public struct IMActionGridButton<Label: View>: View {
                 .padding(.horizontal, actionGridLabelInset)
                 // An active tile casts no shadow, so it reads pressed.
                 .imCard(elevation: active ? .none : elevation)
-                .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
+                // The selection-ring outline while solid; frost and the tint
+                // have their own edge.
+                .imSolidOutline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
                 .overlay {
                     if active {
                         // Accent selection ring marks the chosen tile in a
@@ -118,7 +125,8 @@ public struct IMActionGridButton<Label: View>: View {
     }
 
     /// Label tint precedence: an active (and enabled) tile takes the accent
-    /// (`IMTheme.Frosted.tint` when the tile is flat on glass);
+    /// (`IMTheme.Frosted.tint` on frost: a frosted or tinted tile, or one
+    /// flat on frost);
     /// everything else follows the shared control cascade — disabled greys to
     /// `Icon.disabled`, a `.destructive` role reddens, otherwise primary text.
     private var labelForeground: AnyShapeStyle {

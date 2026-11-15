@@ -4,8 +4,9 @@ import XCTest
 
 /// The spotlight as the screen around it sees it: the picker spotlight, open
 /// from any control, reports itself the way the `.imFloatingActions` hub
-/// reads it, and one `.imSpotlight` decides its tiles per item, so held
-/// items with tiles and pickers without share it.
+/// reads it, one `.imSpotlight` decides its tiles per item, so held items
+/// with tiles and pickers without share it, and its card and tiles stand on
+/// the backdrop layer wherever it is attached.
 @MainActor
 final class SpotlightTests: XCTestCase {
     func testPickerSpotlightReportsWhilePresented() {
@@ -23,6 +24,16 @@ final class SpotlightTests: XCTestCase {
         XCTAssertEqual(picker.maxY, bare.maxY, accuracy: 0.5)
         // An item with tiles sits above them.
         XCTAssertLessThanOrEqual(held.maxY, picker.maxY - IMTheme.ActionGrid.tileHeight)
+    }
+
+    /// The card and the tiles stand on the blurred screen, the backdrop
+    /// layer, wherever the spotlight is attached: a field's spotlight opened
+    /// from a sheet, on frost, still frosts them in a frosted app.
+    func testSpotlightStandsOnTheBackdropLayer() {
+        let look = LookProbe()
+        performLayout(of: IMSpotlightLayout(title: "Speed") { Text("1×") } actions: { LookProbeView(probe: look) }
+            .imContentBackground(.frosted).imTokens { $0.surfaceFill = .frosted }, width: 402)
+        XCTAssertEqual(look.look, .frosted)   // not .tinted: it stands on the blurred screen
     }
 
     // MARK: Helpers

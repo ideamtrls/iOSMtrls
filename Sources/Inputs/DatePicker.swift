@@ -146,7 +146,7 @@ private struct IMDatePickerPills: View {
 }
 
 /// What a pill opens in the field spotlight (`imFieldSpotlight`): the system
-/// picker, padded `spacing.lg` on the solid card under the field's name —
+/// picker, padded `spacing.lg` on the spotlight's card under the field's name —
 /// the calendar, with the time row when the components hold both, or the
 /// wheel for a time alone.
 private struct IMDatePickerSpotlightPicker: View {

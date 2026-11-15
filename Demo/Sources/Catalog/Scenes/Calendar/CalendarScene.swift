@@ -11,6 +11,10 @@ import iOSMtrls
 /// event sheet, the delete confirmation above it, and the day peek attach on
 /// the root content, and the `.imFloatingActions` hub wraps the scene, fading
 /// out of the way while any of them, or its own menu, is up.
+///
+/// A frosted app: the root sets `surfaceFill = .frosted` outermost, so the
+/// cards, chips and buttons, and the sheets, toast, spotlight and the + above
+/// them, all read it.
 public struct CalendarScene: View {
     /// Event-sheet context: `event == nil` presents the sheet in new mode,
     /// pre-filled to `defaultDate` (the selected day).
@@ -49,7 +53,7 @@ public struct CalendarScene: View {
     public var body: some View {
         rootContent
             .imToast(item: $toast)
-            .imSheet(isPresented: eventSheetPresented, title: eventSheetTitle, surface: .frosted) {
+            .imSheet(isPresented: eventSheetPresented, title: eventSheetTitle) {
                 if let context = eventSheet {
                     EventSheetView(
                         event: context.event,
@@ -81,6 +85,7 @@ public struct CalendarScene: View {
             ) {
                 fabMenu
             }
+            .imTokens { $0.surfaceFill = .frosted }
     }
 
     /// The scene's root content — the current view over the shared page fill,

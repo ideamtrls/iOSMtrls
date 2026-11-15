@@ -8,7 +8,7 @@ struct ReorderableCardListPage: View {
         title: "Reorderable Card List",
         summary: "Drag-to-reorder list of cards",
         systemImage: "rectangle.stack",
-        keywords: ["IMReorderableCardList", "reorder", "drag", "UICollectionView", "cards", "move", "scrollDisabled", "page"]
+        keywords: ["IMReorderableCardList", "reorder", "drag", "UICollectionView", "cards", "move", "scrollDisabled", "page", "frosted", "frost", "IMSurfaceFill"]
     ) { ReorderableCardListPage() }
 
     var body: some View {
@@ -17,7 +17,12 @@ struct ReorderableCardListPage: View {
         ComponentPage(Self.entry, previewLayout: .wide, loadedLayout: .wide) {
             TaskBoard()
         } loaded: {
-            TodayList()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedTodayList()
+                    .padding(.horizontal, StageLayout.pageGutter)
+
+                TodayList()
+            }
         }
     }
 
@@ -75,5 +80,23 @@ private struct TodayList: View {
         }
         .scrollDisabled(true)
         .accessibilityHint("Long-press a card, then drag it.")
+    }
+}
+
+/// Today's tasks over a photo: the cards frosted.
+private struct FrostedTodayList: View {
+    @State private var tasks: [TaskItem] = Array([TaskItem].today.prefix(3))
+
+    var body: some View {
+        FrostedOverArt {
+            IMReorderableCardList($tasks) { task in
+                IMListCard {
+                    Text(task.title).font(.headline)
+                    IMTag(task.due, systemImage: "clock", tint: task.tint)
+                }
+            }
+            .scrollDisabled(true)
+            .accessibilityHint("Long-press a card, then drag it.")
+        }
     }
 }

@@ -10,9 +10,12 @@ import SwiftUI
 /// to its leading edge and as close as a list row's subtitle sits to its
 /// title, in the same font and color.
 ///
-/// Like `IMListRow`, it paints its own `IMTheme.Surface.primary` fill only
-/// when standing on the page (`\.imSurfaceStyle == .elevated`); inside a
-/// `.imCard()` (`.flat`) it paints none, so the card's rounded corners show.
+/// Like `IMListRow`, it paints its own fill only when standing on its own
+/// (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` (`.flat`) it paints
+/// none, so the card's rounded corners show. The fill follows the app's
+/// surface setting (`IMTokens.surfaceFill`): `IMTheme.Surface.primary` in a
+/// solid app; in a frosted app frosted on the page or over art, and the tint
+/// on frost; solid under Reduce Transparency.
 public struct IMRowLabeledContentStyle: LabeledContentStyle {
     @Environment(\.imTokens) private var tokens
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -57,9 +60,10 @@ public struct IMRowLabeledContentStyle: LabeledContentStyle {
 }
 
 extension LabeledContentStyle where Self == IMRowLabeledContentStyle {
-    /// Full-bleed label/value row on `IMTheme.Surface.primary` — or on the
-    /// enclosing card's surface when placed inside a `.imCard()`. The value
-    /// sits trailing, and under the label at accessibility text sizes.
+    /// Full-bleed label/value row on its own surface, in the look the app's
+    /// surface setting gives it — or on the enclosing card's surface when
+    /// placed inside a `.imCard()`. The value sits trailing, and under the
+    /// label at accessibility text sizes.
     public static var imRow: IMRowLabeledContentStyle { .init() }
 }
 

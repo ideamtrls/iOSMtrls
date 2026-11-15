@@ -4,7 +4,10 @@ import SwiftUI
 /// styled `.imPrimary` and — for edit-mode sheets — a destructive secondary
 /// beside it, styled `.imSecondary`. Both fill the surface body of a filled
 /// button style, so a single `HStack` splits them into equal widths, with the
-/// destructive button leading and the primary trailing.
+/// destructive button leading and the primary trailing. Their surfaces follow
+/// the app's surface setting (`IMTokens.surfaceFill`), as every filled
+/// button's does: solid in a solid app; in a frosted app frosted on the page,
+/// and tinted on frost (on a sheet); solid under Reduce Transparency.
 ///
 /// You supply ordinary `Button`s and the row owns their arrangement and
 /// styling. Each button keeps its own state, so disable one exactly as you

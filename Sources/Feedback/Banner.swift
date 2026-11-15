@@ -44,13 +44,16 @@ private struct BannerModifier: ViewModifier {
     let onTap: ((IMBanner.Item) -> Void)?
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The banner card's look, read where the banner is attached: the scrim
+    /// takes the same one, so a frosted banner doesn't sit on an opaque band.
+    @Environment(\.imSurfaceLook) private var look
 
-    /// Height of the surface-tinted scrim behind the banner — tall enough to
-    /// cover the banner plus its slide-in travel before fading out.
+    /// Height of the scrim behind the banner — tall enough to cover the
+    /// banner plus its slide-in travel before fading out.
     private let scrimHeight: CGFloat = 220
 
     /// Gradient location where the scrim starts fading from fully opaque
-    /// surface color toward clear.
+    /// toward clear.
     private let scrimFadeStart: CGFloat = 0.2
 
     func body(content: Content) -> some View {
@@ -64,29 +67,21 @@ private struct BannerModifier: ViewModifier {
             // is scoped to the overlay's own ZStack — it can't leak into the
             // wrapped app content the way an outer `.animation(value:)` would.
             //
-            // Surface-tinted backdrop behind the banner — fills the top of the
-            // screen with `IMTheme.Surface.primary` so the banner card (also
-            // `Surface.primary`) blends into the scrim, with only the border and
-            // elevation shadow defining the card's edges. The scrim fades to
-            // clear over the lower portion so the page re-emerges below. Each
-            // layer keeps its own transition (scrim fades; banner slides in).
+            // A scrim behind the banner — fills the top of the screen in the
+            // banner card's own look, so the card blends into the scrim, with
+            // only its edge and elevation shadow defining it. The scrim fades
+            // to clear over the lower portion so the page re-emerges below.
+            // Each layer keeps its own transition (scrim fades; banner slides
+            // in).
             .overlay(alignment: .top) {
                 ZStack(alignment: .top) {
                     if item != nil {
-                        LinearGradient(
-                            stops: [
-                                .init(color: IMTheme.Surface.primary, location: 0.0),
-                                .init(color: IMTheme.Surface.primary, location: scrimFadeStart),
-                                .init(color: IMTheme.Surface.primary.opacity(0), location: 1.0),
-                            ],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                        .frame(height: scrimHeight)
-                        .frame(maxWidth: .infinity)
-                        .ignoresSafeArea(edges: [.top, .horizontal])
-                        .allowsHitTesting(false)
-                        .transition(.opacity)
+                        scrim
+                            .frame(height: scrimHeight)
+                            .frame(maxWidth: .infinity)
+                            .ignoresSafeArea(edges: [.top, .horizontal])
+                            .allowsHitTesting(false)
+                            .transition(.opacity)
                     }
 
                     if let item {
@@ -114,6 +109,38 @@ private struct BannerModifier: ViewModifier {
                 .animation(tokens.motion.resolved(tokens.motion.presentSpring, reduceMotion: reduceMotion), value: item?.id)
             }
             .imAutoDismiss($item)
+    }
+
+    /// The scrim's fill. Solid: opaque `IMTheme.Surface.primary`, like the
+    /// solid card. Otherwise the frost a frosted card draws —
+    /// `IMBackdropBlur` at `IMTheme.Frosted.blurRadius` under
+    /// `IMTheme.Frosted.fill` — so a frosted banner sits on frost, not on a
+    /// white band. Either way opaque through `scrimFadeStart`, then fading
+    /// to clear at the bottom.
+    @ViewBuilder private var scrim: some View {
+        if look == .solid {
+            scrimFade(IMTheme.Surface.primary)
+        } else {
+            ZStack {
+                IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                IMTheme.Frosted.fill
+            }
+            .mask { scrimFade(.black) }
+        }
+    }
+
+    /// `color` opaque through `scrimFadeStart`, fading to clear at the
+    /// bottom.
+    private func scrimFade(_ color: Color) -> LinearGradient {
+        LinearGradient(
+            stops: [
+                .init(color: color, location: 0.0),
+                .init(color: color, location: scrimFadeStart),
+                .init(color: color.opacity(0), location: 1.0),
+            ],
+            startPoint: .top,
+            endPoint: .bottom
+        )
     }
 
     /// A tap (or VoiceOver's activate): dismiss, then the caller's action.
@@ -175,10 +202,11 @@ private struct BannerView: View {
         }
         .padding(tokens.spacing.md)
         .imCard()
-        // Hairline outline in the selection-ring gray — matches the Sheet's
-        // top border and the Selected List Item's ring, so all transient
-        // floating surfaces read with the same definition over the page.
-        .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
+        // While solid, a hairline outline in the selection-ring gray — the
+        // Selected List Item's ring — so every transient floating surface
+        // reads with the same definition over the page. Frost and the tint
+        // carry their own edge.
+        .imSolidOutline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
         // One VoiceOver element: the severity, the title, then the message
         // ("Error, Upload failed, Check your connection").
         .accessibilityElement(children: .combine)
@@ -202,6 +230,11 @@ extension View {
     /// present another banner by setting the binding again. Swiping up and
     /// the auto-dismiss timer never call it. With an `onTap`, VoiceOver
     /// announces the banner as one button.
+    ///
+    /// The banner, and the band it rides at the top of the screen, follow
+    /// the app's surface setting (`IMTokens.surfaceFill`) where the banner is
+    /// attached: solid, or frosted in a frosted app; solid under Reduce
+    /// Transparency.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`

@@ -91,7 +91,8 @@ private struct IMPanelChromeModifier<Trailing: View>: ViewModifier {
 // MARK: - Shared panel pieces
 
 /// The back chip every panel chrome leads with: a `.regular` toolbar chip
-/// holding `chevron.left`, read as "Back". Shared by `IMPanelTitleBar` and
+/// holding `chevron.left`, read as "Back", following the app's surface
+/// setting as every toolbar chip does. Shared by `IMPanelTitleBar` and
 /// `IMArtPanelTitleBar` so the two chromes' back affordance can't drift.
 struct IMPanelBackButton: View {
     let action: () -> Void
@@ -119,7 +120,7 @@ extension View {
 /// Hosts the bar, and hands its chips the page's own color scheme. The system
 /// flips the appearance inside a `safeAreaBar` to suit what lies under it, so
 /// over dark art in light mode a chip would resolve to a black circle and show
-/// as a bare white glyph. A chip stays the solid surface of the page's mode.
+/// as a bare white glyph. A chip keeps the page's mode, solid or frosted.
 /// The rest of the bar keeps following the system, so a plain title still
 /// reads over whatever is under it.
 private struct IMPanelBarModifier<Bar: View>: ViewModifier {

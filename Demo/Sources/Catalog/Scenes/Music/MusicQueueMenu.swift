@@ -2,7 +2,7 @@ import SwiftUI
 import iOSMtrls
 
 /// The press-and-hold menu's two halves, which the scene brings into the
-/// spotlight (`.imSpotlight`, solid and low on the screen): the held target
+/// spotlight (`.imSpotlight`, frosted and low on the screen): the held target
 /// up close, and its tiles. A song gets a 2-up `[Play, Add to Queue]`; an
 /// album or an artist gets a 3-up `[Play, Shuffle, Queue]`, one word a tile,
 /// with Queue read as "Add to Queue".

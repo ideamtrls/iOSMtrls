@@ -33,17 +33,31 @@ public enum IMTheme {
 
     // MARK: - Frosted surface
 
-    /// The frosted surface recipe — `IMSurfaceFill.frosted` on `.imCard(fill:)`
-    /// and the filled button styles — and the colors content on it uses. A
-    /// frosted surface blurs what's behind it at `blurRadius`, lays `fill`
-    /// over the blur, and outlines itself with `edge`; its shadow falls
-    /// outside the shape only.
+    /// The frosted surface recipe — `IMSurfaceFill.frosted`, the app's
+    /// surface setting (`IMTokens.surfaceFill`) — the tint pieces sitting on
+    /// frost draw, and the colors content on them uses. A frosted surface blurs what's behind it
+    /// at `blurRadius`, lays `fill` over the blur, and outlines itself with
+    /// `edge`; its shadow falls outside the shape only. A tinted piece lays
+    /// `embeddedFill` over the frost with no blur, outlined with `edge`.
     public enum Frosted {
-        /// The glass tint over the blur: `Surface.primary`, translucent —
+        /// The frosted fill over the blur: `Surface.primary`, translucent —
         /// white at 0.6 in light mode, black at 0.5 in dark mode. The light
         /// fill keeps `Text.primary`, `secondaryText` and `tint` at 4.5:1 or
         /// better even over near-black art.
         public static let fill = Color(uiColor: UIColor { trait in
+            UIColor.systemBackground.resolvedColor(with: trait)
+                .withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.5 : 0.6)
+        })
+
+        /// The tint: what a piece sitting on frost draws in a frosted app — a
+        /// field, row, button or chip in a frosted card or on a sheet.
+        /// `Surface.primary`, translucent — white at 0.6 in light mode, black
+        /// at 0.5 in dark mode — drawn with no blur of its own over the
+        /// frost, with the `edge` hairline, so it reads as the solid surface
+        /// made frosty. Laid over `fill` over art at the default washes, it
+        /// holds `secondaryText` and `tint` at 4.5:1 or better in both modes.
+        /// Its own color, so retuning it never moves `fill`.
+        public static let embeddedFill = Color(uiColor: UIColor { trait in
             UIColor.systemBackground.resolvedColor(with: trait)
                 .withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.5 : 0.6)
         })
@@ -60,7 +74,7 @@ public enum IMTheme {
 
         /// Secondary text on a frosted surface — darker than
         /// `Text.secondary` in light mode (`#2C2C2E`) and lighter in dark mode
-        /// (`#D1D1D6`), so it holds its contrast over the tinted glass.
+        /// (`#D1D1D6`), so it holds its contrast over the tinted frost.
         public static let secondaryText = Color(uiColor: UIColor { trait in
             trait.userInterfaceStyle == .dark
                 ? UIColor(red: 209/255, green: 209/255, blue: 214/255, alpha: 1)
@@ -72,7 +86,7 @@ public enum IMTheme {
         /// dark. Over art at the default washes it holds 4.5:1 on `fill` and
         /// on `highlight` in both modes — at worst 6.5:1 on the light fill
         /// over a black cover and 4.5:1 on the dark highlight over a white
-        /// one. The library's own tinted controls take it on glass by
+        /// one. The library's own tinted controls take it on frost by
         /// themselves (`IMIconButton`'s on state); use it for an app's own
         /// tinted text and glyphs there.
         public static let tint = Color(uiColor: UIColor { trait in
@@ -99,13 +113,13 @@ public enum IMTheme {
     public enum Text {
         /// Primary text and icon color. Resolves from what it sits on
         /// (`IMContentBackground`): the system's primary label on the page,
-        /// cards and glass; the art's tone on art.
+        /// cards and frost; the art's tone on art.
         public static let primary = IMTextStyle(.primary)
 
         /// Secondary text color for subtitles, captions, and supporting copy.
         /// Resolves from what it sits on (`IMContentBackground`): the
         /// system's secondary label on the page and solid cards,
-        /// `Frosted.secondaryText` on glass, and a secondary that holds 4.5:1
+        /// `Frosted.secondaryText` on frost, and a secondary that holds 4.5:1
         /// on art.
         public static let secondary = IMTextStyle(.secondary)
     }
@@ -159,8 +173,9 @@ public enum IMTheme {
     /// Foreground color for a control's label or glyph, by the precedence every
     /// filled/ghost button and toolbar button shares: a disabled control greys
     /// to `Icon.disabled`, a `.destructive` role reddens to the overridable
-    /// `semantic.destructive` token, otherwise the standard `Text.primary` —
-    /// the last two resolving from what the control sits on.
+    /// `semantic.destructive` token (with the reds that hold on frost and on
+    /// art), otherwise the standard `Text.primary` — the last two resolving
+    /// from what the control sits on.
     /// Centralizes the cascade so those sites can't drift.
     static func controlForeground(enabled: Bool, role: ButtonRole?) -> AnyShapeStyle {
         if !enabled { return AnyShapeStyle(IMTheme.Icon.disabled) }
@@ -218,12 +233,12 @@ public enum IMTheme {
     })
 
     /// The dark-mode outline of a solid control — filled buttons and toolbar
-    /// chips — inside a black card or sheet, in place of `selectionRing`:
+    /// chips — inside a black card, in place of `selectionRing`:
     /// `systemGray2` (~`rgba(99,99,102)`), a step brighter, so a black control
-    /// still reads as raised on black. On the page a control keeps
-    /// `selectionRing`, like the cards around it. Light mode draws no outline
-    /// (the shadow separates the surface); the light value is
-    /// `selectionRing`'s.
+    /// still reads as raised on black. On the page or on a sheet's frost a
+    /// control keeps `selectionRing`, like the cards around it. Light mode
+    /// draws no outline (the shadow separates the surface); the light value
+    /// is `selectionRing`'s.
     public static let controlOutline = Color(uiColor: UIColor { trait in
         trait.userInterfaceStyle == .dark
             ? UIColor.systemGray2
@@ -250,11 +265,86 @@ public enum IMTheme {
     /// rows). Applied on top of `Surface.primary` while a press is active.
     public static let press = Color.primary.opacity(0.08)
 
-    /// Subtle neutral fill for resting, unselected affordances — `IMChipGroup`
-    /// chips and `IMTag`'s `.neutral` tint share it so quiet pills look the
-    /// same everywhere. Same recipe as `press` but a distinct role: `press`
-    /// is a transient hit-state overlay, this is a resting fill.
+    /// Subtle neutral fill for resting affordances — `IMTag`'s `.neutral`
+    /// tint, a remote image's placeholder, the calendar's selected day and
+    /// the segmented control's track in a solid app. Same recipe as `press`
+    /// but a distinct role: `press` is a transient hit-state overlay, this
+    /// is a resting fill. An unselected chip takes the stronger
+    /// `quietChipFill`.
     public static let neutralFill = Color.primary.opacity(0.08)
+
+    /// The quiet chip: the resting fill of an unselected chip in a solid
+    /// app. `Color.primary` at 0.16, twice `neutralFill`, so the chip reads
+    /// as a filled pill on a white card and on the page alike while staying
+    /// clearly quieter than a selected chip's accent.
+    static let quietChipFill = Color.primary.opacity(0.16)
+
+    /// The chosen segment of a segmented control in a solid app, a flat
+    /// pill on its `neutralFill` track: `Surface.primary` (white) in light
+    /// mode and `systemGray2` (~`rgb(99,99,102)`) in dark mode, close to the
+    /// gray iOS gives the chosen segment there, where a black pill would
+    /// sink into the dark track. Opaque in both modes.
+    static let segmentThumbFill = Color(uiColor: UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor.systemGray2
+            : UIColor.systemBackground
+    })
+
+    /// The label inks of `IMTag`'s charged tones: text-grade shades of the
+    /// stock semantic colors, each holding 4.5:1 over its tone's own wash on
+    /// every surface a tag stands on — the solid card, the page, frost on the
+    /// backdrop and the tint — in both modes. In light mode each is a darker
+    /// shade of the system hue; in dark mode the system color where it holds,
+    /// lifted toward white where it doesn't. The hardest base is frost over
+    /// art at the default washes: over a black cover in light mode, over a
+    /// white one in dark. A tag labels in its ink while its role keeps the
+    /// stock color; an app's own semantic color labels it as given.
+    /// `destructive` is also the stock red of a destructive label on frost
+    /// (`IMTextStyle`'s destructive role on `.frosted`).
+    enum TagInk {
+        /// `#0059A5` light, `#28A2FF` dark. At worst 4.76:1 (light, frost
+        /// over a black cover) and 4.78:1 (dark, frost over a white cover).
+        static let info = ink(light: sRGB(0x0059A5), dark: sRGB(0x28A2FF))
+
+        /// `#1C682F` light, the system green dark. At worst 4.77:1 (light,
+        /// frost over a black cover) and 5.58:1 (dark, frost over a white
+        /// cover).
+        static let success = ink(light: sRGB(0x1C682F), dark: .systemGreen)
+
+        /// `#725B00` light, the system yellow dark. At worst 4.79:1 (light,
+        /// frost over a black cover) and 6.72:1 (dark, frost over a white
+        /// cover).
+        static let warning = ink(light: sRGB(0x725B00), dark: .systemYellow)
+
+        /// `#A62528` light, `#FF696B` dark. At worst 4.78:1 (light, frost
+        /// over a black cover) and 4.77:1 (dark, frost over a white cover)
+        /// under the tag's wash; as a destructive label straight on frost,
+        /// 5.51:1 and 5.39:1.
+        static let destructive = ink(light: sRGB(0xA62528), dark: sRGB(0xFF696B))
+
+        /// The ink of `role`.
+        static func color(_ role: IMSemantic) -> Color {
+            switch role {
+            case .info:        return info
+            case .success:     return success
+            case .warning:     return warning
+            case .destructive: return destructive
+            }
+        }
+
+        /// `light` in light mode, `dark` in dark mode.
+        private static func ink(light: UIColor, dark: UIColor) -> Color {
+            Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+        }
+
+        /// An opaque sRGB color from its `0xRRGGBB` value.
+        private static func sRGB(_ hex: Int) -> UIColor {
+            UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                    green: CGFloat((hex >> 8) & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255,
+                    alpha: 1)
+        }
+    }
 
     /// Label dim levels applied while a press is active, by affordance
     /// weight: filled surface buttons dim least (the `press` overlay is

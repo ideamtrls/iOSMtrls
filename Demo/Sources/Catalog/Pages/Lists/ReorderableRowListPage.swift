@@ -59,33 +59,29 @@ private struct FlatLongPress: View {
 }
 
 /// Scrolling off, the list is the page's own content: its rows sit in a
-/// frosted card, each on its episode's art. Drag a row by its grip; each
-/// row swipes to Favorite or Remove.
+/// frosted card over a photo, each with its episode's art. Drag a row by its
+/// grip; each row swipes to Favorite or Remove.
 private struct EditableQueue: View {
     @Environment(\.colorScheme) private var colorScheme
     @State private var queue: [Track] = .upNext
 
     var body: some View {
-        IMReorderableRowList($queue, actions: { track in
-            [
-                IMSwipeAction("Favorite", systemImage: "star.fill", tint: IMTheme.Semantic.warning, action: favorite),
-                IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {
-                    queue.removeAll { $0.id == track.id }
-                },
-            ]
-        }) { track in
-            let art = track.art.url(for: colorScheme)
-            IMListRow(title: track.title, subtitle: track.show, leading: {
-                IMArtThumbnail(url: art, fallbackSystemImage: "waveform")
-            })
-            .imArtRow(url: art)
+        FrostedOverArt(art: .mountain) {
+            IMReorderableRowList($queue, actions: { track in
+                [
+                    IMSwipeAction("Favorite", systemImage: "star.fill", tint: IMTheme.Semantic.warning, action: favorite),
+                    IMSwipeAction("Remove", systemImage: "minus.circle", role: .destructive) {
+                        queue.removeAll { $0.id == track.id }
+                    },
+                ]
+            }) { track in
+                IMListRow(title: track.title, subtitle: track.show, leading: {
+                    IMArtThumbnail(url: track.art.url(for: colorScheme), fallbackSystemImage: "waveform")
+                })
+            }
+            .scrollDisabled(true)
+            .imCard(padding: EdgeInsets())
         }
-        .scrollDisabled(true)
-        .imCard(padding: EdgeInsets(), fill: .frosted)
         .padding(.horizontal, IMTheme.Spacing.lg)
-        .padding(.vertical, IMTheme.Spacing.xl)
-        // The art stays in the demo's band of the page.
-        .imArtRows()
-        .clipped()
     }
 }

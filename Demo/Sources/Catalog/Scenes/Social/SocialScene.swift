@@ -11,13 +11,16 @@ import iOSMtrls
 /// hub attach on the stack, so they cover the pushed panels and the FAB
 /// floats above them, fading out of the way while any overlay, or its own
 /// menu, is up.
+///
+/// A frosted app: the root sets `surfaceFill = .frosted` outermost, so the
+/// cards, chips and buttons, and the sheets, toast, spotlight and the + above
+/// them, all read it.
 public struct SocialScene: View {
     @State private var model = SocialModel()
     @State private var fabOffset: CGSize = .zero
     /// Read once at the scene root, so the Exit tile dismisses the whole
     /// scene. A dismiss read inside a pushed panel would pop the panel.
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var colorScheme
 
     public init() {}
 
@@ -42,10 +45,10 @@ public struct SocialScene: View {
         }
         .imToast(item: $model.toast)
         .imBanner(item: $model.banner, onTap: { _ in model.undoMute() })
-        .imSheet(isPresented: $model.composing, title: model.composeTitle, surface: colorScheme == .dark ? .frosted : .primary) {
+        .imSheet(isPresented: $model.composing, title: model.composeTitle) {
             SocialComposeSheet(model: model)
         }
-        .imSheet(isPresented: $model.searching, title: "Search", surface: colorScheme == .dark ? .frosted : .primary) {
+        .imSheet(isPresented: $model.searching, title: "Search") {
             SocialSearchSheet(model: model)
         }
         // After the sheets, so the delete alert covers them.
@@ -63,6 +66,7 @@ public struct SocialScene: View {
             SocialMenu(model: model, onExit: { dismiss() })
         }
         .task { await model.load() }
+        .imTokens { $0.surfaceFill = .frosted }
     }
 
     /// The Feed or Alerts over the backdrop. The root views carry their own

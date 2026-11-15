@@ -4,10 +4,11 @@ import SwiftUI
 /// read on it.
 ///
 /// Surfaces set it for their content: a solid card, button or tab surface is
-/// `.surface`, a frosted one `.glass`, and the art backdrop and art rows
-/// `.art(_:)` in their tone. `IMTheme.Text.primary` and `.secondary` resolve
-/// through it, so everything that sits on a surface — headers, footers, empty
-/// states, buttons, row values — takes the right colors with no caller code.
+/// `.surface`, a frosted or tinted one `.frosted`, and the art backdrop and art
+/// rows `.art(_:)` in their tone. `IMTheme.Text.primary` and `.secondary`
+/// resolve through it, so everything that sits on a surface — headers,
+/// footers, empty states, buttons, row values — takes the right colors with
+/// no caller code.
 /// Outside any surface it is `.surface`: the page.
 ///
 /// Set it yourself for a surface of your own with `.imContentBackground(_:)`.
@@ -15,9 +16,9 @@ public enum IMContentBackground: Sendable, Hashable {
     /// An opaque surface in the mode's colors: the page, or a solid card,
     /// sheet or button. Text takes the system's label colors.
     case surface
-    /// Frosted glass. Text takes the system's primary color, and
+    /// Frost. Text takes the system's primary color, and
     /// `IMTheme.Frosted.secondaryText` for secondary text.
-    case glass
+    case frosted
     /// Art washed toward a tone. Text takes that tone's colors, which read
     /// whatever the mode.
     case art(IMArtTone)
@@ -68,17 +69,19 @@ extension View {
 /// | Sits on | primary | secondary |
 /// |---|---|---|
 /// | `.surface` | the system's primary label | the system's secondary label |
-/// | `.glass` | the system's primary label | `IMTheme.Frosted.secondaryText` |
+/// | `.frosted` | the system's primary label | `IMTheme.Frosted.secondaryText` |
 /// | `.art(.light)` | near-black | `#2C2C2E` |
 /// | `.art(.dark)` | white | `#D1D1D6` |
 ///
 /// On art the colors follow the art's tone, not the mode. Secondary text on
 /// art an app washed too lightly to hold it at 4.5:1 takes the primary color.
 /// A destructive label (a destructive ghost button) takes the overridable
-/// `semantic.destructive` token on surfaces and glass, and on art a red that
+/// `semantic.destructive` token on surfaces. On frost the stock red gives way
+/// to a red that holds 4.5:1 there, `#A62528` in light mode and `#FF696B` in
+/// dark, and an app's own token is used as given. On art it takes a red that
 /// holds 4.5:1 in that tone: `#7A1C17` on light art, `#FFB5B0` on dark.
 /// A tinted label or glyph (an icon button's on state) takes the accent,
-/// and on glass `IMTheme.Frosted.tint`, which holds 4.5:1 there.
+/// and on frost `IMTheme.Frosted.tint`, which holds 4.5:1 there.
 public struct IMTextStyle: ShapeStyle {
     enum Role: Sendable, Hashable {
         case primary, secondary, destructive, tint
@@ -99,11 +102,14 @@ public struct IMTextStyle: ShapeStyle {
             case .destructive: environment.imTokens.semantic.destructive
             case .tint: Color.accentColor
             }
-        case .glass:
+        case .frosted:
             switch role {
             case .primary: Color.primary
             case .secondary: IMTheme.Frosted.secondaryText
-            case .destructive: environment.imTokens.semantic.destructive
+            case .destructive:
+                environment.imTokens.semantic.destructive == IMTheme.Semantic.destructive
+                    ? IMTheme.TagInk.destructive
+                    : environment.imTokens.semantic.destructive
             case .tint: IMTheme.Frosted.tint
             }
         case .art(let tone):
@@ -119,11 +125,12 @@ public struct IMTextStyle: ShapeStyle {
 }
 
 extension IMTextStyle {
-    /// A destructive label: the `semantic.destructive` token.
+    /// A destructive label: the `semantic.destructive` token, with the reds
+    /// that hold on frost and on art.
     static let destructive = IMTextStyle(.destructive)
 
     /// A tinted label or glyph: the accent, and `IMTheme.Frosted.tint` on
-    /// glass.
+    /// frost.
     static let tint = IMTextStyle(.tint)
 }
 

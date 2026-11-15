@@ -4,17 +4,25 @@ A SwiftUI design system for iOS 26: floating-surface components and the tokens b
 
 ## Overview
 
-iOSMtrls inverts the usual Apple layering. Floating surfaces such as cards, buttons, chips,
-and sheets are pure white in light mode and pure black in dark mode. They sit on a page tuned to
-be a step away from them: `secondarySystemBackground` in light mode and a custom near-black in
-dark mode. A surface lifts with a two-layer drop shadow (a tight near cast plus a soft far one)
-instead of a lighter fill, and a 0.5 pt hairline in the selection-ring gray outlines it wherever
-a shadow alone can't separate it from the page. The library's signature navigation pattern is
+iOSMtrls inverts the usual Apple layering. In the default solid setting, floating surfaces
+such as cards and buttons are pure white in light mode and pure black in dark mode, and chips
+and tags are quiet washes. The surfaces sit on a page tuned to be a step away from them:
+`secondarySystemBackground` in light mode and a custom near-black in dark mode. A surface lifts
+with a two-layer drop shadow (a tight near cast plus a soft far one) instead of a lighter fill,
+and a 0.5 pt hairline in the selection-ring gray outlines it wherever a shadow alone can't
+separate it from the page. The library's signature navigation pattern is
 the floating action button. Attached once at the scene root with
 ``SwiftUICore/View/imFloatingActions(isPresented:offset:alignment:bottomInset:accessibilityLabel:menu:)``,
 it opens a blurred, bottom-anchored ``IMActionGrid`` of tiles holding the scene's actions in
 place of a tab bar or a crowded toolbar, and it fades out whenever another overlay takes the
 screen.
+
+A screen has two layers. The backdrop (the page, an art backdrop, a photo, a sheet's
+background) is what it stands on, and the surfaces above it (cards, buttons, chips, tags) float
+on it. One setting, ``IMTokens/surfaceFill`` (``IMSurfaceFill``), decides how every surface
+fills: opaque and solid by default, or frosted, blurring what lies behind it. A sheet is frosted
+in either setting, and what it holds follows the setting. Reduce Transparency turns every
+surface solid, sheets included.
 
 Every public symbol carries the `IM` / `im` prefix. Stock-control stand-ins reuse the SwiftUI
 concept name behind the prefix, such as ``IMTextField`` and ``IMSlider``. Where SwiftUI has a
@@ -68,9 +76,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 ### Actions
 
 - ``SwiftUI/ButtonStyle/imPrimary``
-- ``SwiftUI/ButtonStyle/imPrimary(elevation:fill:)``
+- ``SwiftUI/ButtonStyle/imPrimary(elevation:)``
 - ``SwiftUI/ButtonStyle/imSecondary``
-- ``SwiftUI/ButtonStyle/imSecondary(elevation:fill:)``
+- ``SwiftUI/ButtonStyle/imSecondary(elevation:)``
 - ``SwiftUI/ButtonStyle/imGhost``
 - ``IMPrimaryButtonStyle``
 - ``IMSecondaryButtonStyle``
@@ -139,7 +147,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 ### Layout
 
-- ``SwiftUICore/View/imCard(padding:radius:elevation:fill:)``
+- ``SwiftUICore/View/imCard(padding:radius:elevation:)``
 - ``SwiftUICore/View/imRowPadding()``
 - ``IMSection``
 - ``SwiftUI/DisclosureGroupStyle/imCard``
@@ -178,10 +186,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 ### Overlays
 
-- ``SwiftUICore/View/imSheet(isPresented:height:title:surface:content:)``
-- ``SwiftUICore/View/imSheet(item:height:title:surface:content:)``
+- ``SwiftUICore/View/imSheet(isPresented:height:title:content:)``
+- ``SwiftUICore/View/imSheet(item:height:title:content:)``
 - ``IMSheetHeight``
-- ``IMSheetSurface``
 - ``SwiftUICore/View/imDiscardGuard(_:)``
 - ``SwiftUICore/View/imAlert(item:)``
 - ``IMAlert``

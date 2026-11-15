@@ -1,10 +1,13 @@
 import SwiftUI
 
 /// Wraps the receiver in the standard iOSMtrls surface card: a rounded-rect
-/// `IMTheme.Surface.primary` background fill at the supplied radius and a
-/// two-layer drop shadow via `.imElevation(_:)` — or, with `fill: .frosted`,
-/// the frosted surface (`IMSurfaceFill`). The content itself is never
-/// clipped — full-bleed children extend past the rounded corners.
+/// surface at the supplied radius with a two-layer drop shadow via
+/// `.imElevation(_:)`, in the look the app's surface setting
+/// (`IMTokens.surfaceFill`, `IMSurfaceFill`) gives it where it sits — the
+/// opaque `IMTheme.Surface.primary` card in a solid app; in a frosted app,
+/// frosted on the page or over art, and tinted on frost; solid under Reduce
+/// Transparency. The content itself is never clipped — full-bleed children
+/// extend past the rounded corners.
 ///
 /// `IMSection`, `IMListCard`, and `IMActionGridButton` build on this modifier.
 /// Use it when you want the same floating-surface treatment around a
@@ -13,14 +16,15 @@ import SwiftUI
 /// Honors the inherited `\.imSurfaceStyle` environment value:
 ///
 /// - **Elevated** (the default at the root of a screen): draws the rounded
-///   surface in its `fill` — solid: the surface fill, two-layer shadow, and
+///   surface in its look — solid: the surface fill, two-layer shadow, and
 ///   (dark mode only) a `selectionRing` hairline; frosted: the backdrop blur,
-///   translucent fill, shadow outside the shape, and light edge — and
+///   translucent fill, shadow outside the shape, and light edge; tinted: the
+///   tint with no blur, shadow outside the shape, and light edge — and
 ///   insets content by `padding`.
 /// - **Flat** (when nested inside another card): draws nothing — no fill,
-///   no shadow, whatever its `fill` — and skips `padding`. The content rides
-///   directly on the parent surface with the parent's own interior padding
-///   providing the only inset. This keeps nested primitives from
+///   no shadow, whatever the setting — and skips `padding`. The content
+///   rides directly on the parent surface with the parent's own interior
+///   padding providing the only inset. This keeps nested primitives from
 ///   double-padding or stacking shadows when surfaces sit inside surfaces.
 ///
 /// The card always sets `.flat` on its own content slot, so any further
@@ -30,11 +34,11 @@ import SwiftUI
 /// even though the content isn't clipped.
 private struct CardModifier: ViewModifier {
     @Environment(\.imSurfaceStyle) private var inheritedStyle
+    @Environment(\.imSurfaceLook) private var look
     @Environment(\.imTokens) private var tokens
     let padding: EdgeInsets?
     let radius: CGFloat?
     let elevation: IMElevation
-    let fill: IMSurfaceFill
 
     func body(content: Content) -> some View {
         let radius = radius ?? tokens.radius.lg
@@ -57,19 +61,20 @@ private struct CardModifier: ViewModifier {
                         .environment(\.imCardCornerRadius, radius)
                         // A control inside a solid card sits on black in dark
                         // mode, so it takes the brighter control outline.
-                        .environment(\.imOnPrimarySurface, fill == .solid)
+                        .environment(\.imOnPrimarySurface, look == .solid)
                 )
                     .coordinateSpace(.imCard)
-                    // The elevated treatment. Solid: the surface fill casting the
-                    // two-layer shadow, plus a dark-mode-only `selectionRing`
-                    // hairline (a shadow alone can't separate a pure-black card
-                    // from the near-black page; light mode lets the shadow do
-                    // the work). Frosted: the blur, the translucent fill, the
-                    // shadow outside the shape, and the light edge.
+                    // The elevated treatment, in the look resolved here.
+                    // Solid: the surface fill casting the two-layer shadow,
+                    // plus a dark-mode-only `selectionRing` hairline (a shadow
+                    // alone can't separate a pure-black card from the
+                    // near-black page; light mode lets the shadow do the
+                    // work). Frosted: the blur, the translucent fill, the
+                    // shadow outside the shape, and the light edge. Tinted:
+                    // the tint, the shadow outside the shape, and the edge.
                     .imElevatedSurface(
                         RoundedRectangle(cornerRadius: radius, style: .continuous),
-                        elevation: elevation,
-                        fill: fill
+                        elevation: elevation
                     )
             case .flat:
                 // No padding, no fill, no shadow — fully defer to the parent
@@ -109,13 +114,16 @@ extension View {
     /// omit it if the caller is already padding their own content. `radius`
     /// defaults to the inherited `\.imTokens` large radius.
     ///
-    /// `fill` picks the surface: `.solid` (the default) is the opaque
-    /// `IMTheme.Surface.primary` card; `.frosted` is glass for a card over
-    /// artwork or photos — it blurs what's behind it under a translucent
-    /// fill with a light edge, and its shadow falls outside the card only.
-    /// The card tells its content what it sits on (`IMContentBackground`),
-    /// so `IMTheme.Text.secondary` on glass takes the frosted secondary color
-    /// by itself. A nested card draws nothing, whatever its fill.
+    /// The card follows the app's surface setting (`IMTokens.surfaceFill`).
+    /// In a solid app it is the opaque `IMTheme.Surface.primary` card. In a
+    /// frosted app it is frosted where it stands on the page or over art —
+    /// it blurs what's behind it under a translucent fill with a light edge,
+    /// and its shadow falls outside the card only — and tinted where it sits
+    /// on frost (in a frosted card or on a sheet). Under Reduce Transparency
+    /// it is solid in any app. The card tells its
+    /// content what it sits on (`IMContentBackground`), so
+    /// `IMTheme.Text.secondary` on frost takes the frosted secondary color by
+    /// itself. A nested card draws nothing, whatever the setting.
     ///
     /// ```swift
     /// VStack(alignment: .leading, spacing: 2) {
@@ -125,15 +133,14 @@ extension View {
     ///         .foregroundStyle(IMTheme.Text.secondary)
     /// }
     /// .imRowPadding()
-    /// .imCard(fill: .frosted)
+    /// .imCard()
     /// ```
     public func imCard(
         padding: EdgeInsets? = nil,
         radius: CGFloat? = nil,
-        elevation: IMElevation = .low,
-        fill: IMSurfaceFill = .solid
+        elevation: IMElevation = .low
     ) -> some View {
-        modifier(CardModifier(padding: padding, radius: radius, elevation: elevation, fill: fill))
+        modifier(CardModifier(padding: padding, radius: radius, elevation: elevation))
     }
 
     /// Pads content to the row recipe — the one padding every row-like thing
@@ -148,8 +155,11 @@ extension View {
     /// plus that padding: one line of `typography.rowTitle` text makes a
     /// 64 pt row; a `typography.caption` subtitle under it, a switch, or a
     /// segmented control makes it taller by its own height. Draws no surface:
-    /// pair it with a bare `.imCard()` (no `padding:`), or a `Surface.primary`
-    /// strip for a flat row.
+    /// pair it with a bare `.imCard()` (no `padding:`), which fills in the
+    /// look the app's surface setting gives it. A `Surface.primary` strip
+    /// under a flat row is solid in any app; for flat rows that follow the
+    /// setting, use the library's self-filled rows (`IMListRow`, the `.imRow`
+    /// `LabeledContent` style).
     ///
     /// ```swift
     /// Text("Project Atlas")
@@ -220,10 +230,10 @@ struct CardPreviewContent: View {
         .preferredColorScheme(.dark)
 }
 
-/// A frosted card over a colorful substrate, the way it sits over artwork: a
-/// primary title over a secondary line (the frosted secondary color, which
-/// the glass hands its content), a row lifted on `Frosted.highlight`, and a
-/// plain row.
+/// A card in a frosted app over a colorful substrate, the way it sits over
+/// artwork: a primary title over a secondary line (the frosted secondary
+/// color, which the frost hands its content), a row lifted on
+/// `Frosted.highlight`, and a plain row.
 struct FrostedCardPreviewContent: View {
     private var substrate: some View {
         LinearGradient(
@@ -262,7 +272,8 @@ struct FrostedCardPreviewContent: View {
                     .foregroundStyle(IMTheme.Text.primary)
                     .imRowPadding()
             }
-            .imCard(fill: .frosted)
+            .imCard()
+            .imTokens { $0.surfaceFill = .frosted }
             .padding(IMTheme.Spacing.lg)
         }
     }

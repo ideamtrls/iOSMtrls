@@ -8,7 +8,7 @@ struct ButtonPairPage: View {
         title: "Button Pair",
         summary: "Two buttons that share a row or stack",
         systemImage: "rectangle.split.2x1",
-        keywords: ["IMButtonPair", "pair", "split", "equal width", "stack", "Dynamic Type", "large text"]
+        keywords: ["IMButtonPair", "pair", "split", "equal width", "stack", "Dynamic Type", "large text", "frosted", "frost", "IMSurfaceFill"]
     ) { ButtonPairPage() }
 
     var body: some View {
@@ -20,7 +20,11 @@ struct ButtonPairPage: View {
                     .buttonStyle(.imSecondary)
             }
         } loaded: {
-            EpisodeActions()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedEpisodeActions()
+
+                EpisodeActions()
+            }
         }
     }
 }
@@ -60,6 +64,22 @@ private struct EpisodeActions: View {
                     .buttonStyle(.imSecondary)
                 Button("Remove Download", systemImage: "trash", role: .destructive, action: removeDownload)
                     .buttonStyle(.imSecondary)
+            }
+        }
+    }
+}
+
+/// The episode's Play and Queue over a photo: the pair frosted, Play in the primary style.
+private struct FrostedEpisodeActions: View {
+    var body: some View {
+        FrostedOverArt {
+            VStack(spacing: IMTheme.Spacing.md) {
+                IMButtonPair {
+                    Button("Play", systemImage: "play.fill", action: play)
+                        .buttonStyle(.imPrimary)
+                    Button("Queue", systemImage: "text.badge.plus", action: queue)
+                        .buttonStyle(.imSecondary)
+                }
             }
         }
     }

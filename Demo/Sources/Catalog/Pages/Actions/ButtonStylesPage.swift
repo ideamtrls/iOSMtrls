@@ -8,7 +8,7 @@ struct ButtonStylesPage: View {
         title: "Button Styles",
         summary: "Primary, secondary, and ghost button styles",
         systemImage: "button.horizontal.top.press",
-        keywords: ["imPrimary", "imSecondary", "imGhost", "ButtonStyle", "buttonStyle", "CTA", "destructive", "disabled", "frosted", "glass", "IMSurfaceFill"]
+        keywords: ["imPrimary", "imSecondary", "imGhost", "ButtonStyle", "buttonStyle", "CTA", "destructive", "disabled", "frosted", "frost", "IMSurfaceFill"]
     ) { ButtonStylesPage() }
 
     var body: some View {
@@ -48,21 +48,17 @@ private struct PreviewButtons: View {
 }
 
 private struct PlaylistActions: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            ZStack(alignment: .bottom) {
-                IMRemoteImage(url: CatalogArt.mountain.url(for: colorScheme), cornerRadius: IMTheme.Radius.lg)
+            FrostedOverArt(art: .mountain) {
                 IMButtonPair {
                     Button("Play", action: play)
-                        .buttonStyle(.imPrimary(fill: .frosted))
+                        .buttonStyle(.imPrimary)
                     Button("Shuffle", action: shuffle)
-                        .buttonStyle(.imSecondary(fill: .frosted))
+                        .buttonStyle(.imSecondary)
                 }
-                .padding(IMTheme.Spacing.lg)
+                .padding(.top, 120)
             }
-            .frame(height: 220)
 
             IMButtonPair {
                 Button("Download", action: download)

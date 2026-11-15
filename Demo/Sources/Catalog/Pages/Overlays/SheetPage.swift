@@ -8,7 +8,7 @@ struct SheetPage: View {
         title: "Sheet",
         summary: "Bottom sheet over unblurred content",
         systemImage: "rectangle.bottomthird.inset.filled",
-        keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber", "title", "IMSheetSurface", "surface", "page", "imDiscardGuard", "discard changes"]
+        keywords: ["imSheet", "IMSheetHeight", "bottom sheet", "modal", "item", "isPresented", "grabber", "title", "imDiscardGuard", "discard changes"]
     ) { SheetPage() }
 
     var body: some View {
@@ -58,7 +58,7 @@ private struct NotificationSettings: View {
         Button("Notification Settings") { overlay.show { showsSettings = true } }
             .buttonStyle(.imPrimary)
             .catalogOverlay(overlay, isActive: showsSettings) {
-                Color.clear.imSheet(isPresented: $showsSettings, title: "Notifications", surface: .page) {
+                Color.clear.imSheet(isPresented: $showsSettings, title: "Notifications") {
                     ScrollView {
                         VStack(spacing: IMTheme.Spacing.lg) {
                             VStack(spacing: 0) {

@@ -99,7 +99,7 @@ private struct AccountProfileCard: View {
     @ViewBuilder
     private var interestTags: some View {
         if interests.isEmpty {
-            Text("No interests yet. Pick a few and Margin will suggest more to read.")
+            Text("No interests yet. Pick a few and Scrollies will suggest more to read.")
                 .font(.subheadline)
                 .foregroundStyle(IMTheme.Text.secondary)
                 .fixedSize(horizontal: false, vertical: true)

@@ -8,7 +8,7 @@ struct SectionPage: View {
         title: "Section",
         summary: "A titled group: header, card or flat block, footer",
         systemImage: "rectangle.grid.1x2",
-        keywords: ["IMSection", "group", "header", "footer", "card", "flat", "rows", "inset", "settings"]
+        keywords: ["IMSection", "group", "header", "footer", "card", "flat", "rows", "inset", "settings", "frosted", "frost", "IMSurfaceFill"]
     ) { SectionPage() }
 
     var body: some View {
@@ -31,6 +31,8 @@ private struct WorkspaceSettings: View {
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.xl) {
+            FrostedSettings()
+
             IMSection("Notifications", footer: "Email digest sends one summary a day.", style: .rows, inset: false) {
                 Toggle("Push alerts", isOn: $pushAlerts)
                 IMDivider(inset: IMTheme.Spacing.lg)
@@ -80,6 +82,30 @@ private struct AccountFields: View {
             Text("Ada Lovelace")
                 .font(.body)
                 .foregroundStyle(IMTheme.Text.primary)
+        }
+    }
+}
+
+/// The settings group over a photo: its card frosted.
+private struct FrostedSettings: View {
+    @State private var pushAlerts = true
+    @State private var emailDigest = false
+
+    var body: some View {
+        FrostedOverArt {
+            IMSection(style: .rows, inset: false) {
+                Toggle("Push alerts", isOn: $pushAlerts)
+                IMDivider(inset: IMTheme.Spacing.lg)
+                Toggle("Email digest", isOn: $emailDigest)
+                IMDivider(inset: IMTheme.Spacing.lg)
+                TeamMember(name: "Ada Lovelace", role: "Owner")
+            } header: {
+                // The header stands on the photo itself, so it takes the art's text.
+                Text("Notifications")
+                    .font(.subheadline.weight(.semibold))
+                    .imArtText()
+            }
+            .toggleStyle(.imRow)
         }
     }
 }

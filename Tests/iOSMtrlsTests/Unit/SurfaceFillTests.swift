@@ -3,8 +3,10 @@ import XCTest
 @testable import iOSMtrls
 
 /// The frosted surface's fixed metrics, its layout and nesting matching the
-/// solid surface's, and the action-grid tile height that
-/// `IMActionGridButton` draws at and callers place around.
+/// solid surface's, the look a surface takes from the app's setting and what
+/// it sits on, the ring drawn around a card only while solid, and the
+/// action-grid tile height that `IMActionGridButton` draws at and callers
+/// place around.
 @MainActor
 final class SurfaceFillTests: XCTestCase {
     func testActionGridTileHeightIsSeventySix() {
@@ -71,13 +73,13 @@ final class SurfaceFillTests: XCTestCase {
         XCTAssertEqual(IMTokens.standard.actionGrid, IMActionGrid<EmptyView>.Metrics(tokens: .standard))
     }
 
-    /// Frosted is a fill, not a layout: a frosted card and a frosted button
-    /// are the size of their solid forms.
+    /// Frosted is a fill, not a layout: a card and a filled button in a
+    /// frosted app are the size of their solid forms.
     func testFrostedKeepsTheSolidSize() {
         let solidCard = size { Text("Project Atlas").imRowPadding().imCard() }
-        let frostedCard = size { Text("Project Atlas").imRowPadding().imCard(fill: .frosted) }
+        let frostedCard = size { Text("Project Atlas").imRowPadding().imCard().imTokens { $0.surfaceFill = .frosted } }
         let solidButton = size { Button("Play") {}.buttonStyle(.imPrimary) }
-        let frostedButton = size { Button("Play") {}.buttonStyle(.imPrimary(fill: .frosted)) }
+        let frostedButton = size { Button("Play") {}.buttonStyle(.imPrimary).imTokens { $0.surfaceFill = .frosted } }
 
         XCTAssertNotNil(solidCard, "the card was never laid out")
         XCTAssertNotNil(solidButton, "the button was never laid out")
@@ -85,26 +87,26 @@ final class SurfaceFillTests: XCTestCase {
         XCTAssertEqual(frostedButton, solidButton)
     }
 
-    /// A frosted card nested in a card demotes like any nested card: it draws
-    /// nothing — no blur, fill, edge, shadow or padding — so the outer card
-    /// renders exactly as it does around the bare content. Light mode would
-    /// show a stray shadow, dark mode a stray edge.
+    /// A card nested in a card demotes in a frosted app as in a solid one: it
+    /// draws nothing — no blur, fill, edge, shadow or padding — so the outer
+    /// card renders exactly as it does around the bare content. Light mode
+    /// would show a stray shadow, dark mode a stray edge.
     func testNestedFrostedCardDrawsNothing() throws {
         for scheme in [ColorScheme.light, .dark] {
             let bare = try pixels(scheme) { Text("Project Atlas").imRowPadding() }
             let nested = try pixels(scheme) {
-                Text("Project Atlas").imRowPadding().imCard(padding: Self.inset, fill: .frosted)
+                Text("Project Atlas").imRowPadding().imCard(padding: Self.inset).imTokens { $0.surfaceFill = .frosted }
             }
             XCTAssertEqual(nested.size, bare.size, "\(scheme)")
             XCTAssertTrue(nested.bytes == bare.bytes, "the nested frosted card drew something in \(scheme) mode")
         }
     }
 
-    /// The card disclosure takes the fill it's given: frosted, it draws the
-    /// frosted card, so its content sits on glass and the card is
+    /// The card disclosure follows the setting: in a frosted app it draws
+    /// the frosted card, so its content sits on frost and the card is
     /// translucent where the solid card is opaque white. (`ImageRenderer`
-    /// draws the UIKit blur under the glass as a placeholder, so only the
-    /// difference from solid is pinned, not the glass's colour.)
+    /// draws the UIKit blur under the frost as a placeholder, so only the
+    /// difference from solid is pinned, not the frost's colour.)
     func testFrostedDisclosureDrawsFrosted() throws {
         let solidSurface = SurfaceProbe()
         let frostedSurface = SurfaceProbe()
@@ -112,20 +114,116 @@ final class SurfaceFillTests: XCTestCase {
         let frosted = try headerPixel { disclosure(.frosted, probe: frostedSurface) }
 
         XCTAssertEqual(solidSurface.onPrimarySurface, true, "the solid disclosure's content isn't on a solid card")
-        XCTAssertEqual(frostedSurface.onPrimarySurface, false, "the frosted disclosure's content isn't on glass")
+        XCTAssertEqual(frostedSurface.onPrimarySurface, false, "the frosted disclosure's content isn't on frost")
         XCTAssertEqual(solid, [255, 255, 255], "the solid card isn't opaque white")
         XCTAssertNotEqual(frosted, solid, "the frosted disclosure drew the solid card")
     }
 
+    /// A card sitting on frost in a frosted app takes the tint: exactly
+    /// `Frosted.embeddedFill` over what lies behind, with no blur of its own.
+    func testACardOnFrostDrawsTheTint() throws {
+        for (scheme, under) in [(ColorScheme.light, Color.black), (.dark, .white)] {
+            let tint = try referencePixel(of: IMTheme.Frosted.embeddedFill, scheme: scheme, over: under)
+            assertPixel(try cardPixel(scheme, over: under, fill: .frosted), tint, "\(scheme)")
+        }
+    }
+
+    /// In a solid app a card on frost stays the opaque `Surface.primary`.
+    func testASolidAppKeepsCardsOnFrostSolid() throws {
+        assertPixel(try cardPixel(.light, over: .black, fill: .solid), [255, 255, 255])
+        assertPixel(try cardPixel(.dark, over: .white, fill: .solid), [0, 0, 0])
+    }
+
+    /// What sits on a card resolves the look after the card's: solid in a
+    /// solid app, and in a frosted app the tint, on a frosted card and on a
+    /// tinted one alike.
+    func testWhatSitsOnASurfaceTakesTheNextLook() {
+        XCTAssertEqual(look { LookProbeView(probe: $0).imCard() }, .solid)
+        XCTAssertEqual(look { LookProbeView(probe: $0).imCard().imTokens { $0.surfaceFill = .frosted } }, .tinted)
+        XCTAssertEqual(look { LookProbeView(probe: $0).imCard().imContentBackground(.frosted).imTokens { $0.surfaceFill = .frosted } }, .tinted)
+    }
+
+    /// The `selectionRing` ring the tiles, the banner and the alert draw
+    /// around their card shows only while solid: a frosted or tinted card
+    /// already has the frosted edge, and a ring over it would double it.
+    func testTheSolidOutlineDrawsOnlyOnSolid() throws {
+        let ringed = Color.white.frame(width: 40, height: 40).imSolidOutline(Rectangle())
+        let edge = CGPoint(x: 0.25, y: 20)
+        XCTAssertEqual(
+            try renderedPixel(of: ringed, at: edge, scheme: .light),
+            try referencePixel(of: IMTheme.selectionRing, scheme: .light, over: .white),
+            "a solid app lost the ring"
+        )
+        XCTAssertEqual(
+            try renderedPixel(of: ringed.imTokens { $0.surfaceFill = .frosted }, at: edge, scheme: .light),
+            [255, 255, 255],
+            "a frosted app drew the ring over the frosted edge"
+        )
+    }
+
+    /// Under Reduce Transparency a frosted app's surfaces are solid, so the
+    /// ring comes back with them.
+    func testReduceTransparencyBringsTheSolidOutlineBack() throws {
+        let ringed = Color.white.frame(width: 40, height: 40).imSolidOutline(Rectangle())
+        XCTAssertEqual(
+            try renderedPixel(
+                of: ringed.imTokens { $0.surfaceFill = .frosted }.environment(\._accessibilityReduceTransparency, true),
+                at: CGPoint(x: 0.25, y: 20),
+                scheme: .light
+            ),
+            try referencePixel(of: IMTheme.selectionRing, scheme: .light, over: .white),
+            "the ring is missing under Reduce Transparency"
+        )
+    }
+
+    /// Under Reduce Transparency a card on frost in a frosted app is the
+    /// opaque `Surface.primary`, not the tint.
+    func testReduceTransparencyMakesAFrostedAppsCardSolid() throws {
+        assertPixel(try cardPixel(.light, over: .black, fill: .frosted, reduceTransparency: true), [255, 255, 255])
+        assertPixel(try cardPixel(.dark, over: .white, fill: .frosted, reduceTransparency: true), [0, 0, 0])
+    }
+
     private static let inset = EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
 
-    /// An expanded card disclosure in `fill`, its content recording the
-    /// surface it sits on.
+    /// An expanded card disclosure in an app whose setting is `fill`, its
+    /// content recording the surface it sits on.
     private func disclosure(_ fill: IMSurfaceFill, probe: SurfaceProbe) -> some View {
         DisclosureGroup("Advanced", isExpanded: .constant(true)) {
             SurfaceProbeView(probe: probe)
         }
-        .disclosureGroupStyle(.imCard(fill: fill))
+        .disclosureGroupStyle(.imCard)
+        .imTokens { $0.surfaceFill = fill }
+    }
+
+    /// The pixel 4 pt inside the leading edge of a one-line row card, 32 pt
+    /// down (the middle of its 64 pt row), standing on frost over `over` in
+    /// an app whose setting is `fill`, with or without Reduce Transparency.
+    private func cardPixel(
+        _ scheme: ColorScheme,
+        over: Color,
+        fill: IMSurfaceFill,
+        reduceTransparency: Bool = false
+    ) throws -> [Int] {
+        try renderedPixel(
+            of: Text("Atlas")
+                .imRowPadding()
+                .imCard()
+                .imContentBackground(.frosted)
+                .padding(24)
+                .background(over)
+                .imTokens { $0.surfaceFill = fill }
+                .environment(\._accessibilityReduceTransparency, reduceTransparency),
+            at: CGPoint(x: 28, y: 56),
+            scheme: scheme
+        )
+    }
+
+    /// Lays out what `make` builds around a probe and returns the look the
+    /// probe read.
+    private func look<V: View>(_ make: (LookProbe) -> V) -> IMSurfaceLook? {
+        let probe = LookProbe()
+        performLayout(of: make(probe), width: 402)
+        return probe.look
     }
 
     /// The red, green and blue of the pixel 4 pt inside the leading edge of

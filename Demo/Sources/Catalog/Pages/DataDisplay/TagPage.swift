@@ -8,7 +8,7 @@ struct TagPage: View {
         title: "Tag",
         summary: "Capsule pill for status and category",
         systemImage: "tag",
-        keywords: ["IMTag", "IMTagTint", "IMFlowLayout", "pill", "status", "label", "chip", "semantic", "wrap", "flow layout"]
+        keywords: ["IMTag", "IMTagTint", "IMFlowLayout", "pill", "status", "label", "chip", "semantic", "wrap", "flow layout", "frosted", "frost", "IMSurfaceFill"]
     ) { TagPage() }
 
     var body: some View {
@@ -18,7 +18,11 @@ struct TagPage: View {
                 .padding(.imBlock)
                 .background(IMTheme.Surface.primary)
         } loaded: {
-            ReleaseStatus()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedReleaseStatus()
+
+                ReleaseStatus()
+            }
         }
     }
 
@@ -39,7 +43,7 @@ private struct PreviewTags: View {
     }
 }
 
-private let topics = ["Payments", "Search", "Onboarding", "iOS", "Android", "Web"]
+private let topics = ["Payments", "Search", "Onboarding", "iOS", "Settings", "Web"]
 
 private struct ReleaseStatus: View {
     var body: some View {
@@ -76,5 +80,35 @@ private struct ReleaseStatus: View {
             .imRowPadding()
         }
         .imCard()
+    }
+}
+
+/// The status tags over a photo: their washes over frost, in rows of a frosted card.
+private struct FrostedReleaseStatus: View {
+    var body: some View {
+        FrostedOverArt {
+            VStack(spacing: 0) {
+                IMListRow(title: "Spring Launch", subtitle: "Ships Friday") {
+                    IMTag("Live", systemImage: "checkmark.circle.fill", tint: .success)
+                }
+                IMDivider(inset: IMTheme.Spacing.lg)
+                IMListRow(title: "Checkout flow", subtitle: "Payments") {
+                    IMTag("Delayed", systemImage: "clock", tint: .warning)
+                }
+                IMDivider(inset: IMTheme.Spacing.lg)
+                IMListRow(title: "Search index", subtitle: "Search") {
+                    IMTag("Failed", systemImage: "xmark", tint: .destructive)
+                }
+                IMDivider(inset: IMTheme.Spacing.lg)
+                IMFlowLayout {
+                    ForEach(topics.prefix(4), id: \.self) { topic in
+                        IMTag(topic)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .imRowPadding()
+            }
+            .imCard()
+        }
     }
 }
