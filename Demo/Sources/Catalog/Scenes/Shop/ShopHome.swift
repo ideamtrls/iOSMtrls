@@ -114,24 +114,32 @@ struct ShopHomeView: View {
 
 // MARK: - Product card
 
-/// A grid card: the product's square label over its name (two lines
-/// reserved, so the cards in a row match) and its price label, in a card.
-/// Not interactive itself; the grid cell and the quick-add preview hold it.
+/// A grid card: the product's square label filling the card's top edge to
+/// edge, over its name (two lines reserved, so the cards in a row match)
+/// and its price label, padded `sm`. Not interactive itself; the grid cell
+/// and the quick-add preview hold it.
 struct ShopProductCard: View {
     let product: ShopProduct
+    @Environment(\.imTokens) private var tokens
 
     var body: some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+        VStack(alignment: .leading, spacing: 0) {
             ShopLabelArt(product: product, style: .tile)
-            Text(product.name)
-                .font(.subheadline.weight(.semibold))
-                .foregroundStyle(IMTheme.Text.primary)
-                .lineLimit(2, reservesSpace: true)
-            Text(product.priceLabel)
-                .font(.subheadline.monospacedDigit())
-                .foregroundStyle(IMTheme.Text.secondary)
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                Text(product.name)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(IMTheme.Text.primary)
+                    .lineLimit(2, reservesSpace: true)
+                Text(product.priceLabel)
+                    .font(.subheadline.monospacedDigit())
+                    .foregroundStyle(IMTheme.Text.secondary)
+            }
+            .padding(IMTheme.Spacing.sm)
         }
-        .padding(IMTheme.Spacing.sm)
+        // The picture is flush with the card's top and sides; the card's
+        // own corners (`.imCard`'s `radius.lg`) clip it, here and nested in
+        // the quick-add spotlight's card.
+        .clipShape(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
         .imCard(fill: .frosted)
     }
 }

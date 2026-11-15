@@ -421,6 +421,11 @@ struct ShopSamples {
             products: products,
             featured: [
                 ShopFeature(
+                    id: "kanzu",
+                    kicker: "Roaster's pick",
+                    blurb: "A light natural from Nyamasheke: hibiscus, raspberry and honey."
+                ),
+                ShopFeature(
                     id: "gatomboya",
                     kicker: "Just landed",
                     blurb: "This year's Nyeri harvest: blackcurrant and grapefruit."
