@@ -77,6 +77,7 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 - **Shop** is a frosted app on one branded backdrop, roasted coffee beans: everything on the beans is frosted — cards, Back, the +, buttons, chips and the held card — and everything on its sheets draws the tint. Its backdrop is lighter in light mode and darker in dark mode.
 - **Photos** uses one backdrop at a time with frosted cards: the most recent photo behind the Library and Albums, and an album's first photo behind that album. Its backdrop is lighter in light mode and darker in dark mode.
 - **Calendar** uses one backdrop at a time with frosted cards: the displayed month's weather picture behind the month view, and the current month's behind the Years view. Its backdrop is lighter in light mode and darker in dark mode.
+- **Account** is a frosted app on one branded backdrop, a photo of books at the backdrop's default blur and washes: everything on the books is frosted, and everything on its sheets draws the tint. Its backdrop is lighter in light mode and darker in dark mode.
 - **Every scene** marks the current view and keeps each view's place.
 - **Social's post menu** opens from a hold or its "More" button, since a hold on a text post is hard to discover.
 - **Folding** under docked media exists only in the kitkat mockups.

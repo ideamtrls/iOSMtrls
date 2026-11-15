@@ -1,7 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// Margin's help sheet: common account questions, each a card that opens to
+/// Scrollies' help sheet: common account questions, each a card that opens to
 /// its answer. The sheet carries the "Help" title.
 struct AccountHelpSheet: View {
     var body: some View {

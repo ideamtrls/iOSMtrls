@@ -1,7 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// The first screen: Margin's logo and the two ways in.
+/// The first screen: Scrollies' logo and the two ways in.
 struct AccountIntro: View {
     let model: AccountModel
 
@@ -29,8 +29,8 @@ struct AccountIntro: View {
     }
 }
 
-/// The logo of Margin, a made-up read-later company: a serif M on a tile, with
-/// a notebook's red margin rule down its left side, over the name.
+/// The logo of Scrollies, a made-up read-later company: a serif S on a tile,
+/// with a notebook's red margin rule down its left side, over the name.
 private struct AccountLogo: View {
     /// The tile's side, scaled with the reader's text size.
     @ScaledMetric(relativeTo: .largeTitle) private var side: CGFloat = 96
@@ -41,7 +41,7 @@ private struct AccountLogo: View {
                 .fill(IMTheme.Text.primary)
                 .frame(width: side, height: side)
                 .overlay {
-                    Text(verbatim: "M")
+                    Text(verbatim: "S")
                         .font(.system(size: side * 0.56, weight: .semibold, design: .serif))
                         .foregroundStyle(IMTheme.Surface.primary)
                         .offset(x: side * 0.06)
@@ -53,12 +53,12 @@ private struct AccountLogo: View {
                         .padding(.leading, side * 0.17)
                 }
                 .clipShape(RoundedRectangle(cornerRadius: side * 0.22, style: .continuous))
-            Text(verbatim: "Margin")
+            Text(verbatim: "Scrollies")
                 .font(.system(.largeTitle, design: .serif, weight: .semibold))
                 .foregroundStyle(IMTheme.Text.primary)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Margin")
+        .accessibilityLabel("Scrollies")
         .accessibilityAddTraits(.isHeader)
     }
 }

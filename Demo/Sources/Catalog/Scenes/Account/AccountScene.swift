@@ -1,7 +1,7 @@
 import SwiftUI
 import iOSMtrls
 
-/// Account — onboarding, sign-in, and settings for Margin, a read-later app.
+/// Account — onboarding, sign-in, and settings for Scrollies, a read-later app.
 /// One `@Observable` `AccountModel` owns the flow and every overlay. Signed
 /// out, the phases (intro → credentials → two-factor → setup) cross-fade in
 /// place; signed in, the FAB swaps Profile and Settings instantly. Nothing
@@ -20,14 +20,13 @@ public struct AccountScene: View {
         @Bindable var model = model
 
         ZStack {
-            IMTheme.Surface.page.ignoresSafeArea()
-
             if model.isSignedIn {
                 signedInContent
             } else {
                 signedOutContent
             }
         }
+        .accountBackdrop()
         // The only banner is the texted sign-in code: a tap fills it in and
         // verifies.
         .imBanner(item: $model.banner, onTap: { _ in
@@ -56,6 +55,8 @@ public struct AccountScene: View {
             fabMenu
         }
         .onDisappear { model.cancelPendingWork() }
+        // Outermost, so everything attached above reads it.
+        .imTokens { $0.surfaceFill = .frosted }
     }
 
     // MARK: - Signed out
@@ -203,4 +204,16 @@ struct AccountStepHeader: View {
 
 #Preview {
     AccountScene()
+}
+
+extension View {
+    /// The scene's one background: a shelf of books as an
+    /// art backdrop behind this view, at the backdrop's default blur and
+    /// washes, so the many headers, footers and ghost links on it hold the
+    /// library's text-on-art guarantees. Loaded at 1200 px, enough at that
+    /// blur. "Books HD (8314929977).jpg", CC BY 2.0,
+    /// by Abhi Sharma, from Wikimedia Commons.
+    fileprivate func accountBackdrop() -> some View {
+        imArtBackdrop(url: commonsPhoto("Books HD (8314929977).jpg", width: 1200))
+    }
 }
