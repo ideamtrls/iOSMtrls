@@ -10,6 +10,10 @@ let shopThumbSize: CGFloat = 44
 /// The height of a featured carousel page.
 let shopFeatureHeight: CGFloat = 180
 
+/// How much of a featured page's width its type takes over a photo: the
+/// side its leading scrim darkens.
+let shopBannerTypeWidth: CGFloat = 0.6
+
 /// The width of the product card the quick-add overlay previews.
 let shopPreviewCardWidth: CGFloat = 220
 
@@ -18,7 +22,8 @@ let shopPreviewCardWidth: CGFloat = 220
 /// A product's picture: a coffee's bag photo, or for gear its typographic
 /// label, its `color` fill and `ink` type, set in fixed sizes because it is
 /// packaging art, not UI text. A photo carries no label type (the name sits
-/// beside it everywhere); the banner keeps its copy over a dark scrim. Always
+/// beside it everywhere); the banner keeps its copy over a dark scrim, darkest
+/// under the copy's leading column, as art text on dark art. Always
 /// hidden from VoiceOver, since the card or row around it names the product.
 /// Redacted (loading), it is the label in the skeleton gray, so no photo or
 /// coffee color shows before the shop lands; a photo still loading shows the
@@ -79,17 +84,40 @@ struct ShopLabelArt: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: shopFeatureHeight)
                 .overlay {
-                    LinearGradient(
-                        colors: [.black.opacity(0.45), .black.opacity(0.35), .black.opacity(0.8)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
+                    ZStack {
+                        LinearGradient(
+                            colors: [.black.opacity(0.45), .black.opacity(0.35), .black.opacity(0.8)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        LinearGradient(stops: Self.leadingScrim, startPoint: .leading, endPoint: .trailing)
+                    }
                     .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
                 }
                 .overlay {
-                    banner(kicker: kicker, blurb: blurb, ink: .white)
-                        .padding(IMTheme.Spacing.lg)
+                    // The type keeps to the side the leading scrim darkens,
+                    // as art text on dark art: the art's light ink with its
+                    // shadow under the glyphs.
+                    GeometryReader { proxy in
+                        banner(kicker: kicker, blurb: blurb, ink: nil, blurbLines: 3)
+                            .padding(IMTheme.Spacing.lg)
+                            .frame(width: proxy.size.width * shopBannerTypeWidth, height: proxy.size.height)
+                            .imArtText()
+                            .imContentBackground(.art(.dark))
+                    }
                 }
+        }
+    }
+
+    /// Darkens a banner's photo under its type, over the top-to-bottom
+    /// scrim: black at 70 % at the leading edge, easing off (70 % × (1 − t²)
+    /// for t across the type's column) to clear at `shopBannerTypeWidth`, so
+    /// it holds under the type, a printed label on the bag included, and
+    /// falls away past it, where the photo shows.
+    private static var leadingScrim: [Gradient.Stop] {
+        (0...6).map { step in
+            let t = Double(step) / 6
+            return Gradient.Stop(color: .black.opacity(0.7 * (1 - t * t)), location: t * shopBannerTypeWidth)
         }
     }
 
@@ -124,7 +152,7 @@ struct ShopLabelArt: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: shopFeatureHeight)
                 .overlay {
-                    banner(kicker: kicker, blurb: blurb, ink: product.ink)
+                    banner(kicker: kicker, blurb: blurb, ink: product.ink, blurbLines: 2)
                         .padding(IMTheme.Spacing.lg)
                 }
         }
@@ -152,29 +180,43 @@ struct ShopLabelArt: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
 
-    /// The carousel page: the kicker over the label title, the blurb and
-    /// the price label, in `ink`.
-    private func banner(kicker: String, blurb: String, ink: Color) -> some View {
+    /// The carousel page: the kicker over the label title, the blurb (up to
+    /// `blurbLines` lines) and the price label, in `ink`, or with no `ink`
+    /// in the ink the view inherits (art text over a photo); the kicker and
+    /// the blurb a little fainter.
+    private func banner(kicker: String, blurb: String, ink: Color?, blurbLines: Int) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(kicker.uppercased())
                 .font(.system(size: 11, weight: .bold))
                 .tracking(1.5)
-                .foregroundStyle(ink.opacity(0.8))
+                .shopInk(ink, opacity: 0.8)
             Spacer(minLength: 0)
             Text(product.labelTitle)
                 .font(.system(size: 36, weight: .black))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .foregroundStyle(ink)
+                .shopInk(ink)
             Text(blurb)
                 .font(.system(size: 14, weight: .medium))
-                .lineLimit(2)
-                .foregroundStyle(ink.opacity(0.85))
+                .lineLimit(blurbLines)
+                .shopInk(ink, opacity: 0.85)
             Text(product.priceLabel)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(ink)
+                .shopInk(ink)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+    }
+}
+
+private extension View {
+    /// `ink` at `opacity`; with no `ink`, the inherited ink at `opacity`.
+    @ViewBuilder
+    func shopInk(_ ink: Color?, opacity: Double = 1) -> some View {
+        if let ink {
+            foregroundStyle(ink.opacity(opacity))
+        } else {
+            self.opacity(opacity)
+        }
     }
 }
 
