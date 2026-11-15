@@ -89,7 +89,7 @@ final class PanelChromeTests: XCTestCase {
         let renderer = ImageRenderer(
             content: IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back") {}
                 .environment(\.imChipColorScheme, pinned)
-                .imContentBackground(onFrost ? .glass : .surface)
+                .imContentBackground(onFrost ? .frosted : .surface)
                 .imTokens { $0.surfaceFill = onFrost ? .frosted : .solid }
                 .environment(\.colorScheme, around)
         )

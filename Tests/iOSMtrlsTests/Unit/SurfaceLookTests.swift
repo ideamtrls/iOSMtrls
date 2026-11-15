@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class SurfaceLookTests: XCTestCase {
     func testASolidAppIsSolidOnEverything() {
-        for background in [IMContentBackground.surface, .glass, .art(.light), .art(.dark)] {
+        for background in [IMContentBackground.surface, .frosted, .art(.light), .art(.dark)] {
             XCTAssertEqual(IMSurfaceFill.solid.look(on: background), .solid, "\(background)")
         }
     }
@@ -18,13 +18,13 @@ final class SurfaceLookTests: XCTestCase {
         XCTAssertEqual(IMSurfaceFill.frosted.look(on: .surface), .frosted)
         XCTAssertEqual(IMSurfaceFill.frosted.look(on: .art(.light)), .frosted)
         XCTAssertEqual(IMSurfaceFill.frosted.look(on: .art(.dark)), .frosted)
-        XCTAssertEqual(IMSurfaceFill.frosted.look(on: .glass), .tinted)
+        XCTAssertEqual(IMSurfaceFill.frosted.look(on: .frosted), .tinted)
     }
 
     func testTheEnvironmentResolvesTheLookWhereItIsRead() {
         XCTAssertEqual(look { $0 }, .solid)
         XCTAssertEqual(look { $0.imTokens { $0.surfaceFill = .frosted } }, .frosted)
-        XCTAssertEqual(look { $0.imContentBackground(.glass).imTokens { $0.surfaceFill = .frosted } }, .tinted)
+        XCTAssertEqual(look { $0.imContentBackground(.frosted).imTokens { $0.surfaceFill = .frosted } }, .tinted)
         // The innermost setting wins, either way round.
         XCTAssertEqual(look { $0.imTokens { $0.surfaceFill = .solid }.imTokens { $0.surfaceFill = .frosted } }, .solid)
         XCTAssertEqual(look { $0.imTokens { $0.surfaceFill = .frosted }.imTokens { $0.surfaceFill = .solid } }, .frosted)

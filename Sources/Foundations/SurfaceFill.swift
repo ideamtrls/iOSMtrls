@@ -22,7 +22,7 @@ import SwiftUI
 ///   translucent) over the blur, and outlines itself with the light
 ///   `IMTheme.Frosted.edge` hairline in both modes. The elevation shadow
 ///   falls outside the shape only, so it never darkens the frost. It tells
-///   its content it sits on frost (`IMContentBackground.glass`), so
+///   its content it sits on frost (`IMContentBackground.frosted`), so
 ///   `IMTheme.Text.secondary` on it takes `IMTheme.Frosted.secondaryText`; a
 ///   lifted row (a playing track) sits on `IMTheme.Frosted.highlight`.
 /// - **Tinted** (a frosted app, a piece sitting on frost — a field, row,
@@ -71,7 +71,7 @@ extension IMSurfaceFill {
             .solid
         case .frosted:
             switch background {
-            case .glass: .tinted
+            case .frosted: .tinted
             case .surface, .art: .frosted
             }
         }

@@ -22,7 +22,7 @@ import UIKit
 /// filter stack to a single `gaussianBlur` CAFilter and hide the sibling tint
 /// subview. `CAFilter` is private — reached via `NSClassFromString` — and
 /// has been stable since iOS 9; the same path is used by every shipping app
-/// that wants frosted glass without the system tint.
+/// that wants frost without the system tint.
 public struct IMBackdropBlur: View {
     /// Gaussian blur radius. Larger values blur more aggressively. The
     /// system `.systemThinMaterial` was roughly equivalent to a 20pt blur.

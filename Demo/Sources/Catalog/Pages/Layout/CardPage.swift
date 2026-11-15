@@ -8,7 +8,7 @@ struct CardPage: View {
         title: "Card",
         summary: "The elevated surface every container builds on",
         systemImage: "rectangle.portrait",
-        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested", "fill", "frosted", "glass", "IMSurfaceFill"]
+        keywords: ["imCard", "imRowPadding", "surface", "container", "elevation", "padding", "row", "radius", "shadow", "imSurfaceStyle", "nested", "fill", "frosted", "frost", "IMSurfaceFill"]
     ) { CardPage() }
 
     var body: some View {

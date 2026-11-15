@@ -79,7 +79,7 @@ extension View {
     /// Lower `blur` to keep the picture's subject recognizable, and lower the
     /// washes, from 0 to 1, to let more of it show through. Below the default
     /// washes the art no longer guarantees its text: pass the `tone` the
-    /// picture actually has, and check the text. Frosted glass over art you
+    /// picture actually has, and check the text. Frost over art you
     /// wash less is yours to check too.
     ///
     /// ```swift
@@ -418,7 +418,7 @@ extension View {
     /// and last of them the color runs on, then fades into the page color.
     ///
     /// The washes and `tone` work as on `imArtBackdrop`: below the defaults
-    /// the art no longer guarantees its text, and frosted glass over art you
+    /// the art no longer guarantees its text, and frost over art you
     /// wash less is yours to check.
     ///
     /// ```swift

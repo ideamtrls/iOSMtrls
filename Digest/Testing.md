@@ -93,7 +93,7 @@ Their exact expectations live in each component's digest file:
   hostless, so a test hands the memory the report.
 - `ContentBackgroundTests` — `IMTheme.Text.primary`/`.secondary` resolved on each
   `IMContentBackground` in both modes (rendered pixels: system labels on `.surface`,
-  the frosted secondary on `.glass`, the fixed tone colors on `.art`, primary for
+  the frosted secondary on `.frosted`, the fixed tone colors on `.art`, primary for
   secondary where the art's washes don't hold it, the destructive token off art
   and the art's reds on it), what elevated cards (solid, frosted, tinted, and
   solid on frost or art in a solid app), a button in a frosted app, nested cards
@@ -152,7 +152,7 @@ Their exact expectations live in each component's digest file:
   trailing end right to left; the same laid-out size in every look; taller at an
   accessibility text size, and taller again when a label wraps.
 - `SheetTests` — `.imSheet` `title:` call shapes in both forms; a presented sheet's
-  content sitting on frost (`.glass`) in a solid and a frosted app and resolving the
+  content sitting on frost (`.frosted`) in a solid and a frosted app and resolving the
   next look (solid, tinted), and a bottom `safeAreaBar` in its content tinted in a
   frosted app (`BackgroundProbeView`, `LookProbeView`, in a kept window); and
   `.imDiscardGuard(_:)` resolving inside either form's content and outside a sheet.
@@ -178,7 +178,7 @@ Their exact expectations live in each component's digest file:
   solid app, tinted on a frosted or a tinted card.
 - `SurfaceLookTests` — `IMSurfaceFill.look(on:)`: a solid app solid on every
   content background, a frosted app frosted on `.surface` and art and tinted on
-  `.glass`; and `\.imSurfaceLook` read through a probe, following the innermost
+  `.frosted`; and `\.imSurfaceLook` read through a probe, following the innermost
   `.imTokens { $0.surfaceFill = … }` either way round and the content background
   around it.
 - `TabsBuilderTests` — `IMTabsBuilder` statement forms (`if`, `if`/`else`, `switch`,

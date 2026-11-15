@@ -116,7 +116,7 @@ final class SegmentedControlTests: XCTestCase {
 
     func testAFrostedAppTintsTheTrackOnFrost() throws {
         for (scheme, under) in [(ColorScheme.light, Color.black), (.dark, .white)] {
-            assertPixel(try pixel(scheme, over: under, fill: .frosted, on: .glass, chosen: "Month"),
+            assertPixel(try pixel(scheme, over: under, fill: .frosted, on: .frosted, chosen: "Month"),
                         try referencePixel(of: IMTheme.Frosted.embeddedFill, scheme: scheme, over: under), "\(scheme)")
         }
     }
@@ -132,7 +132,7 @@ final class SegmentedControlTests: XCTestCase {
     /// No white or black pill in a frosted app: the choice is the accent,
     /// on the backdrop layer and on frost alike.
     func testAFrostedAppMarksTheChoiceWithTheAccent() throws {
-        for background in [IMContentBackground.surface, .glass] {
+        for background in [IMContentBackground.surface, .frosted] {
             for (scheme, under) in [(ColorScheme.light, Color.white), (.dark, .black)] {
                 assertPixel(try pixel(scheme, over: under, fill: .frosted, on: background, chosen: "Day"),
                             try referencePixel(of: Color.accentColor, scheme: scheme, over: under),
@@ -153,7 +153,7 @@ final class SegmentedControlTests: XCTestCase {
         let solid = size(["Day", "Week", "Month"])
         XCTAssertNotNil(solid, "the control was never laid out")
         XCTAssertEqual(size(["Day", "Week", "Month"], fill: .frosted), solid)
-        XCTAssertEqual(size(["Day", "Week", "Month"], fill: .frosted, on: .glass), solid)
+        XCTAssertEqual(size(["Day", "Week", "Month"], fill: .frosted, on: .frosted), solid)
     }
 
     func testTheControlGrowsWithTheTextSizeAndWrapsALongLabel() throws {

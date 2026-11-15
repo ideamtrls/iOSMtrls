@@ -246,7 +246,7 @@ public struct IMFloatingActionButton: View {
             } else {
                 content
                     // The glyph sits on frost.
-                    .imContentBackground(.glass)
+                    .imContentBackground(.frosted)
                     .background {
                         ZStack {
                             // A translucent fill can't cast the shadow (a

@@ -139,7 +139,7 @@ final class SurfaceFillTests: XCTestCase {
     func testWhatSitsOnASurfaceTakesTheNextLook() {
         XCTAssertEqual(look { LookProbeView(probe: $0).imCard() }, .solid)
         XCTAssertEqual(look { LookProbeView(probe: $0).imCard().imTokens { $0.surfaceFill = .frosted } }, .tinted)
-        XCTAssertEqual(look { LookProbeView(probe: $0).imCard().imContentBackground(.glass).imTokens { $0.surfaceFill = .frosted } }, .tinted)
+        XCTAssertEqual(look { LookProbeView(probe: $0).imCard().imContentBackground(.frosted).imTokens { $0.surfaceFill = .frosted } }, .tinted)
     }
 
     private static let inset = EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
@@ -162,7 +162,7 @@ final class SurfaceFillTests: XCTestCase {
             of: Text("Atlas")
                 .imRowPadding()
                 .imCard()
-                .imContentBackground(.glass)
+                .imContentBackground(.frosted)
                 .padding(24)
                 .background(over)
                 .imTokens { $0.surfaceFill = fill },

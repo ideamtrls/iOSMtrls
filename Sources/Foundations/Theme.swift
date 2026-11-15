@@ -74,7 +74,7 @@ public enum IMTheme {
 
         /// Secondary text on a frosted surface — darker than
         /// `Text.secondary` in light mode (`#2C2C2E`) and lighter in dark mode
-        /// (`#D1D1D6`), so it holds its contrast over the tinted glass.
+        /// (`#D1D1D6`), so it holds its contrast over the tinted frost.
         public static let secondaryText = Color(uiColor: UIColor { trait in
             trait.userInterfaceStyle == .dark
                 ? UIColor(red: 209/255, green: 209/255, blue: 214/255, alpha: 1)
@@ -86,7 +86,7 @@ public enum IMTheme {
         /// dark. Over art at the default washes it holds 4.5:1 on `fill` and
         /// on `highlight` in both modes — at worst 6.5:1 on the light fill
         /// over a black cover and 4.5:1 on the dark highlight over a white
-        /// one. The library's own tinted controls take it on glass by
+        /// one. The library's own tinted controls take it on frost by
         /// themselves (`IMIconButton`'s on state); use it for an app's own
         /// tinted text and glyphs there.
         public static let tint = Color(uiColor: UIColor { trait in
@@ -113,13 +113,13 @@ public enum IMTheme {
     public enum Text {
         /// Primary text and icon color. Resolves from what it sits on
         /// (`IMContentBackground`): the system's primary label on the page,
-        /// cards and glass; the art's tone on art.
+        /// cards and frost; the art's tone on art.
         public static let primary = IMTextStyle(.primary)
 
         /// Secondary text color for subtitles, captions, and supporting copy.
         /// Resolves from what it sits on (`IMContentBackground`): the
         /// system's secondary label on the page and solid cards,
-        /// `Frosted.secondaryText` on glass, and a secondary that holds 4.5:1
+        /// `Frosted.secondaryText` on frost, and a secondary that holds 4.5:1
         /// on art.
         public static let secondary = IMTextStyle(.secondary)
     }

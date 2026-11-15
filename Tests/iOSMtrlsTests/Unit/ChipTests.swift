@@ -40,13 +40,13 @@ final class ChipTests: XCTestCase {
     }
 
     func testAnUnselectedChipTakesTheTintOnFrost() throws {
-        assertPixel(try chipPixel(.light, over: .black, fill: .frosted, on: .glass, selected: 2),
+        assertPixel(try chipPixel(.light, over: .black, fill: .frosted, on: .frosted, selected: 2),
                     try referencePixel(of: IMTheme.Frosted.embeddedFill, scheme: .light, over: .black))
     }
 
     func testASelectedChipKeepsTheAccentInEitherSetting() throws {
         for fill in [IMSurfaceFill.solid, .frosted] {
-            assertPixel(try chipPixel(.light, over: .white, fill: fill, on: .glass, selected: 1),
+            assertPixel(try chipPixel(.light, over: .white, fill: fill, on: .frosted, selected: 1),
                         try referencePixel(of: Color.accentColor, scheme: .light, over: .white), "\(fill)")
         }
     }

@@ -58,7 +58,7 @@ final class SheetTests: XCTestCase {
                 }
                 .imTokens { $0.surfaceFill = fill })
             screen.run(1.2)
-            XCTAssertEqual(background.background, .glass, "\(fill)")
+            XCTAssertEqual(background.background, .frosted, "\(fill)")
             XCTAssertEqual(look.look, fill == .frosted ? .tinted : .solid, "\(fill)")
         }
     }

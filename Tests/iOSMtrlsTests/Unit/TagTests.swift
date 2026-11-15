@@ -23,7 +23,7 @@ final class TagTests: XCTestCase {
     }
 
     func testATagInASolidAppIsUnchanged() throws {
-        assertPixel(try tagPixel(fill: .solid, on: .glass, over: .white),
+        assertPixel(try tagPixel(fill: .solid, on: .frosted, over: .white),
                     try referencePixel(of: IMTheme.neutralFill, scheme: .light, over: .white))
     }
 
@@ -31,6 +31,6 @@ final class TagTests: XCTestCase {
         let expected = try renderedPixel(of: Rectangle().fill(IMTheme.neutralFill).frame(height: 20)
             .background(Rectangle().fill(IMTheme.Frosted.embeddedFill)).background(Color.black),
             at: CGPoint(x: 10, y: 10), scheme: .light, width: 20)   // the wash over the tint over black
-        assertPixel(try tagPixel(fill: .frosted, on: .glass, over: .black), expected)
+        assertPixel(try tagPixel(fill: .frosted, on: .frosted, over: .black), expected)
     }
 }

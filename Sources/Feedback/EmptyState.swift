@@ -15,7 +15,7 @@ import SwiftUI
 /// Composing on `ContentUnavailableView` keeps the system accessibility story
 /// (large icon, dynamic type, VoiceOver focus order) and adds the iOSMtrls
 /// action affordance on top. Its text takes `IMTheme.Text.primary` and
-/// `.secondary`, so an empty state on glass or on art reads there with no
+/// `.secondary`, so an empty state on frost or on art reads there with no
 /// variant: on art it takes the art's colors.
 public struct IMEmptyState<Actions: View>: View {
     /// Single call-to-action for the `action:` convenience init. Short
@@ -71,7 +71,7 @@ public struct IMEmptyState<Actions: View>: View {
         }
         // The system view draws its title in the primary style and its glyph
         // and description in the secondary, so both follow what the empty
-        // state sits on: the page, glass, or art in its tone.
+        // state sits on: the page, frost, or art in its tone.
         .foregroundStyle(IMTheme.Text.primary, IMTheme.Text.secondary)
         .padding(.vertical, tokens.spacing.xl)
     }

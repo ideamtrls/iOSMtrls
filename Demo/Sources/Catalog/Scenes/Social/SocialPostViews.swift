@@ -155,7 +155,7 @@ struct SocialPostRow: View {
 
 /// The one background behind the whole scene, so it always looks branded: a
 /// light social-network blue running into a deeper one in light mode, and a
-/// slate ink running into a lighter slate in dark mode, quiet under the glass
+/// slate ink running into a lighter slate in dark mode, quiet under the frost
 /// cards. Text on it uses `Text.primary`.
 struct SocialBackdrop: View {
     @Environment(\.colorScheme) private var colorScheme

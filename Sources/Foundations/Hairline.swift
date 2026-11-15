@@ -42,7 +42,7 @@ extension View {
     ///   modes.
     ///
     /// It tells the receiver what it sits on: `.surface` when solid, frost
-    /// (`.glass`) when frosted or tinted, so text takes the frosted colors
+    /// (`.frosted`) when frosted or tinted, so text takes the frosted colors
     /// there and a surface nested in a frosted one tints in turn.
     ///
     /// The shadow is cast by a background shape alone, never by the
@@ -108,7 +108,7 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
         case .frosted:
             content
                 // Secondary text on it takes the frosted secondary color.
-                .imContentBackground(.glass)
+                .imContentBackground(.frosted)
                 .background {
                     ZStack {
                         FrostedShadow(shape: shape, elevation: elevation)
@@ -125,7 +125,7 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
             content
                 // Still on frost: the frosted text colors hold on the tint,
                 // and a surface nested in it tints in turn.
-                .imContentBackground(.glass)
+                .imContentBackground(.frosted)
                 .background {
                     // No blur of its own: the frost it sits on shows through.
                     ZStack {
