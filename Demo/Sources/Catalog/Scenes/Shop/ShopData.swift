@@ -453,6 +453,29 @@ struct ShopSamples {
     }
 }
 
+/// Each coffee's bag photo: product id → Wikimedia Commons file name (the
+/// file's page there credits its author and license). Gear has none and
+/// keeps its typographic label.
+private let shopBagPhotos: [String: String] = [
+    "hambela": "Coffeebag(kraft)-250g.jpg",
+    "gatomboya": "Kaffepåse - 2023.jpg",
+    "night-ferry": "Coffeebag(black)-250g.jpg",
+    "huila": "Volcanica-Coffee-Bags.jpg",
+    "harbor-light": "Union Hand-Roasted Coffee - Coffee Bag.jpg",
+    "kanzu": "Roasted coffee packages from Bolivia.jpg",
+    "cerrado": "Kaffepåse - 2024.jpg",
+    "atitlan": "Try-Me Coffee New Orleans - 1 pound of Guatemala Antigua freshly roasted.jpg",
+    "decaf-colombia": "Coffeebag(white)-250g.jpg",
+    "decaf-mexico": "Rondo Kaffeepackung.jpg",
+]
+
+extension ShopProduct {
+    /// The bag photo at least `width` px wide, or `nil` for gear.
+    func photoURL(width: Int) -> URL? {
+        shopBagPhotos[id].flatMap { commonsPhoto($0, width: width) }
+    }
+}
+
 /// The catalog, in grid order: ten coffees, then three pieces of gear.
 private let shopProducts: [ShopProduct] = [
     coffee("hambela", "Ethiopia Hambela", label: "Ethiopia", .filter,
