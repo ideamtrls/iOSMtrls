@@ -80,13 +80,19 @@ private enum IMColorSwatch {
 /// it ever finishes on its own, `onClose` puts the spotlight away.
 /// The fourth UIKit bridge (`Conventions.md`): SwiftUI's `ColorPicker` only
 /// opens the picker in its own sheet.
-private struct IMSystemColorPicker: UIViewControllerRepresentable {
+///
+/// **Its height is the one it reports.** The picker draws in another process,
+/// so its view has no intrinsic size and no constraints to fit; it says how
+/// tall it is through `preferredContentSize`, the content-container size a
+/// child view controller hands its parent, once it has laid out at the width
+/// it's given. Its parent passes the change on, SwiftUI asks for the size
+/// again, and the card fits the picker, whatever the release lays out.
+/// Until then it takes `IMColorPickerHeights`' memory of what pickers
+/// reported.
+struct IMSystemColorPicker: UIViewControllerRepresentable {
     @Binding var selection: Color
     let supportsOpacity: Bool
     let onClose: () -> Void
-
-    /// The picker's natural height on a phone, which its view doesn't report.
-    private static let height: CGFloat = 600
 
     func makeUIViewController(context: Context) -> UIColorPickerViewController {
         let picker = UIColorPickerViewController()
@@ -101,8 +107,14 @@ private struct IMSystemColorPicker: UIViewControllerRepresentable {
         picker.supportsAlpha = supportsOpacity
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiViewController: UIColorPickerViewController, context: Context) -> CGSize? {
-        CGSize(width: proposal.width ?? 375, height: Self.height)
+    func sizeThatFits(_ proposal: ProposedViewSize, uiViewController picker: UIColorPickerViewController, context: Context) -> CGSize? {
+        let width = proposal.width ?? IMColorPickerHeights.idealWidth
+        let height = IMColorPickerHeights.shared.height(
+            atWidth: width,
+            supportsOpacity: supportsOpacity,
+            reported: picker.preferredContentSize
+        )
+        return CGSize(width: width, height: height)
     }
 
     func makeCoordinator() -> Coordinator {
@@ -128,6 +140,51 @@ private struct IMSystemColorPicker: UIViewControllerRepresentable {
         func colorPickerViewControllerDidFinish(_ viewController: UIColorPickerViewController) {
             parent.onClose()
         }
+    }
+}
+
+/// The heights the system color picker reports, by the width it laid out at
+/// and whether it shows opacity, for the pickers that haven't reported yet:
+/// the copies SwiftUI makes only to measure (the spotlight's card measures its
+/// scrolling form with one), which are never on screen, so never report, and
+/// a picker opening again, which reports a beat after it draws. Until a
+/// picker at that width has reported, the height is the `estimate`.
+@MainActor
+final class IMColorPickerHeights {
+    /// The one memory every picker shares.
+    static let shared = IMColorPickerHeights()
+
+    /// The width a picker takes when SwiftUI proposes none.
+    static let idealWidth: CGFloat = 375
+
+    /// The height before any picker at the width has reported: the picker's
+    /// height on a phone, 370 pt wide at the default text size, on the newest
+    /// release measured (iOS 27) — 646 pt with the opacity slider, 567
+    /// without. Only a picker's first opening shows it, until the picker
+    /// reports.
+    static func estimate(supportsOpacity: Bool) -> CGFloat {
+        supportsOpacity ? 646 : 567
+    }
+
+    private struct Key: Hashable {
+        let width: CGFloat
+        let supportsOpacity: Bool
+    }
+
+    private var heights: [Key: CGFloat] = [:]
+
+    /// How tall a picker at `width` is: what a picker at that width last
+    /// reported, else what this one reports (for the width it laid out at),
+    /// else `estimate`. A report (`preferredContentSize`, zero until the
+    /// picker has laid out) is remembered for the width it came with.
+    func height(atWidth width: CGFloat, supportsOpacity: Bool, reported: CGSize) -> CGFloat {
+        if reported.height > 0 {
+            heights[Key(width: reported.width, supportsOpacity: supportsOpacity)] = reported.height
+        }
+        if let height = heights[Key(width: width, supportsOpacity: supportsOpacity)] {
+            return height
+        }
+        return reported.height > 0 ? reported.height : Self.estimate(supportsOpacity: supportsOpacity)
     }
 }
 
