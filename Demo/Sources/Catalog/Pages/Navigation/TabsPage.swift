@@ -89,8 +89,8 @@ private struct LibraryTabs: View {
     }
 }
 
-/// The library tabs over a photo: the strip and content on one frosted
-/// surface, the chosen tab underlined.
+/// The library tabs standing on a photo: the strip and its rows draw their
+/// frost over the art, the chosen tab underlined.
 private struct FrostedLibraryTabs: View {
     @State private var selection = "albums"
 
@@ -117,7 +117,6 @@ private struct FrostedLibraryTabs: View {
                 }
             }
             .frame(height: 200)
-            .imCard()
         }
     }
 }
