@@ -32,7 +32,8 @@ struct ShopLabelArt: View {
     enum Style: Hashable {
         /// A `shopThumbSize` square with the label's first letter.
         case thumb
-        /// A square grid tile.
+        /// A square grid tile, square-cornered: it fills its card's top
+        /// edge to edge, and the card's corners round it.
         case tile
         /// The product page's 3:2 label.
         case hero
@@ -74,7 +75,7 @@ struct ShopLabelArt: View {
         case .thumb:
             IMRemoteImage(url: small, size: shopThumbSize, cornerRadius: IMTheme.Radius.sm) { product.color }
         case .tile:
-            IMRemoteImage(url: small, cornerRadius: IMTheme.Radius.sm) { product.color }
+            IMRemoteImage(url: small, cornerRadius: 0) { product.color }
                 .aspectRatio(1, contentMode: .fit)
         case .hero:
             IMRemoteImage(url: large, cornerRadius: IMTheme.Radius.lg) { product.color }
@@ -131,7 +132,7 @@ struct ShopLabelArt: View {
                 .frame(width: shopThumbSize, height: shopThumbSize)
                 .background(fill, in: RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
         case .tile:
-            RoundedRectangle(cornerRadius: IMTheme.Radius.sm)
+            Rectangle()
                 .fill(fill)
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
