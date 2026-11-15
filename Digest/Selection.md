@@ -1,8 +1,8 @@
 ---
-scope: Option-choosing primitives — segmented control, menu picker, chip group and its public flow layout, calendar, and selection marks
+scope: Option-choosing primitives — segmented control, menu picker, chip group and its public flow layout, calendar, and selection marks, with how the segmented control and chips follow the surface setting
 globs: [Sources/Selection/Calendar.swift, Sources/Selection/ChipGroup.swift, Sources/Selection/FlowLayout.swift, Sources/Selection/MenuPicker.swift, Sources/Selection/SegmentedControl.swift, Sources/Selection/SelectionMark.swift]
 keywords: [IMSegmentedControl, IMSegmentedControl.Option, track, thumb, segments, neutralFill, segmentThumbFill, snapSpring, matchedGeometryEffect, IMMenuPicker, IMPickerOptions, imPickerSpotlight, option rows, accessibility sizes, IMPickerRowStack, underLabel, IMChipGroup, Identifiable overload, single choice, IMCalendar, calendar environment, month grid, markers, onLongPress, long press, highPriorityGesture, Preview action, sensoryFeedback, DayCell, WeekdayHeader, equatable, xxLarge, IMSelectionMark, imSelectionCheck, selectionRing, selectionRingWidth, imPickerRow, imPickerRowLabel, flow layout, IMFlowLayout, lineSpacing, Layout cache, wrapping tags, chips, imMinimumHitArea, selection binding, isSelected, isButton, selectionFade, resolved]
-updated: 2026-11-14
+updated: 2026-11-15
 ---
 
 # Selection
