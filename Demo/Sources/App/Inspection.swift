@@ -1,7 +1,8 @@
 import SwiftUI
 import iOSMtrls
 
-// App-wide inspection settings: appearance, text size, layout direction.
+// App-wide inspection settings: appearance, text size, layout direction,
+// surfaces.
 // Persisted with @AppStorage, edited from `InspectionMenu` (in every page's
 // toolbar) and, for appearance, `SceneAppearanceButton` (in every scene),
 // and applied once at the root by `.catalogInspection()`. Only those two
@@ -13,6 +14,7 @@ enum InspectionKey {
     static let appearance = "inspection.appearance"
     static let textSize = "inspection.textSize"
     static let layoutDirection = "inspection.layoutDirection"
+    static let surfaces = "inspection.surfaces"
 }
 
 enum InspectionAppearance: String, CaseIterable, Identifiable {
@@ -117,17 +119,39 @@ enum InspectionLayoutDirection: String, CaseIterable, Identifiable {
     }
 }
 
+enum InspectionSurfaces: String, CaseIterable, Identifiable {
+    case solid, frosted
+
+    var id: Self { self }
+
+    var title: String {
+        switch self {
+        case .solid: "Solid"
+        case .frosted: "Frosted"
+        }
+    }
+
+    var fill: IMSurfaceFill {
+        switch self {
+        case .solid: .solid
+        case .frosted: .frosted
+        }
+    }
+}
+
 /// Applies the stored inspection settings to everything below it.
 private struct InspectionModifier: ViewModifier {
     @AppStorage(InspectionKey.appearance) private var appearance = InspectionAppearance.system
     @AppStorage(InspectionKey.textSize) private var textSize = InspectionTextSize.system
     @AppStorage(InspectionKey.layoutDirection) private var direction = InspectionLayoutDirection.leftToRight
+    @AppStorage(InspectionKey.surfaces) private var surfaces = InspectionSurfaces.solid
 
     func body(content: Content) -> some View {
         content
             .preferredColorScheme(appearance.colorScheme)
             .dynamicTypeSize(textSize.range)
             .environment(\.layoutDirection, direction.layoutDirection)
+            .imTokens { $0.surfaceFill = surfaces.fill }
     }
 }
 
@@ -145,6 +169,7 @@ struct InspectionMenu: View {
     @AppStorage(InspectionKey.appearance) private var appearance = InspectionAppearance.system
     @AppStorage(InspectionKey.textSize) private var textSize = InspectionTextSize.system
     @AppStorage(InspectionKey.layoutDirection) private var direction = InspectionLayoutDirection.leftToRight
+    @AppStorage(InspectionKey.surfaces) private var surfaces = InspectionSurfaces.solid
 
     var body: some View {
         Menu {
@@ -177,12 +202,23 @@ struct InspectionMenu: View {
             }
             .pickerStyle(.menu)
 
+            Picker(selection: $surfaces) {
+                ForEach(InspectionSurfaces.allCases) { option in
+                    Text(option.title).tag(option)
+                }
+            } label: {
+                Label("Surfaces", systemImage: "square.on.square")
+                Text(surfaces.title)
+            }
+            .pickerStyle(.menu)
+
             if !isDefault {
                 Divider()
                 Button("Reset", systemImage: "arrow.counterclockwise") {
                     appearance = .system
                     textSize = .system
                     direction = .leftToRight
+                    surfaces = .solid
                 }
             }
         } label: {
@@ -193,6 +229,7 @@ struct InspectionMenu: View {
 
     private var isDefault: Bool {
         appearance == .system && textSize == .system && direction == .leftToRight
+            && surfaces == .solid
     }
 }
 
