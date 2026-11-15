@@ -62,8 +62,8 @@ struct ShopOrdersView: View {
 /// An order's panel, titled with its number: when it was placed and where it
 /// stands, the tracking timeline, the items, the delivery, and the totals.
 /// Draws nothing for an unknown id. The chrome is transparent, so the panel
-/// brings its own page fill, and the bar softens what scrolls under it (no
-/// status-bar edge).
+/// runs on the scene's beans backdrop, and the bar softens what scrolls under
+/// it (no status-bar edge).
 struct ShopOrderPanel: View {
     let orderID: UUID
     let model: ShopModel

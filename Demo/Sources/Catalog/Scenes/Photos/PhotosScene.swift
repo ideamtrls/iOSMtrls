@@ -10,6 +10,10 @@ import iOSMtrls
 /// The toast, the sheet, the alert, and the `.imFloatingActions` hub attach on
 /// the stack, so they cover the pushed panels and the FAB floats above them,
 /// fading out of the way while any overlay, or its own menu, is up.
+///
+/// A frosted app: the root sets `surfaceFill = .frosted` outermost, so the
+/// cards, chips and buttons, and the sheets, toast, spotlight and the + above
+/// them, all read it.
 public struct PhotosScene: View {
     @State private var model = PhotosModel()
     @State private var fabOffset: CGSize = .zero
@@ -48,6 +52,7 @@ public struct PhotosScene: View {
             PhotosMenu(model: model, onExit: { dismiss() })
         }
         .task { await model.finishLoading() }
+        .imTokens { $0.surfaceFill = .frosted }
     }
 
     // MARK: - Stack root

@@ -16,6 +16,10 @@ import iOSMtrls
 /// `.imFloatingActions` hub attach on the root `ZStack`, so they cover the
 /// pushed pages and the FAB floats above them, fading out of the way while
 /// any overlay, or its own menu, is up.
+///
+/// A frosted app: the root sets `surfaceFill = .frosted` outermost, so the
+/// cards, chips and buttons, and the sheets, toast, spotlight and the + above
+/// them, all read it.
 public struct MusicScene: View {
     @State private var model = MusicModel()
     @State private var fabOffset: CGSize = .zero
@@ -81,6 +85,7 @@ public struct MusicScene: View {
         }
         .task { await model.load() }
         .onDisappear { model.stop() }
+        .imTokens { $0.surfaceFill = .frosted }
     }
 
     // MARK: - Overlays

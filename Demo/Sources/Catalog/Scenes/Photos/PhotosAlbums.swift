@@ -125,8 +125,8 @@ struct AlbumCover: View {
 /// An album's panel: the photo count over the album's grid, or "No photos"
 /// once it's empty. It applies its own panel chrome: the album's name, or in
 /// select mode the selection's title with the Done chip that ends it. The
-/// chrome is transparent, so the panel brings its own page fill, and the
-/// bar softens what scrolls under it (so no status-bar edge here).
+/// chrome is transparent, so the panel runs on its first photo's backdrop,
+/// and the bar softens what scrolls under it (so no status-bar edge here).
 ///
 /// The panel holds on to its album as it last resolved. Deleting the album
 /// pops the panel, and through the pop it keeps drawing the album it showed

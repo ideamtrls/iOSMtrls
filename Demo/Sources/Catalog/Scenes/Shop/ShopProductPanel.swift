@@ -4,8 +4,9 @@ import iOSMtrls
 /// A product's panel, titled with its name: the label large, the price, the
 /// details and notes, the grind and size for coffee, the quantity and Add to
 /// Bag, then the guide. Adding leaves the panel as it is. Draws nothing for an
-/// unknown id. The chrome is transparent, so the panel brings its own page
-/// fill, and the bar softens what scrolls under it (no status-bar edge).
+/// unknown id. The chrome is transparent, so the panel runs on the scene's
+/// beans backdrop, and the bar softens what scrolls under it (no status-bar
+/// edge).
 ///
 /// A search result replaces the pushed panel in place, which keeps the view's
 /// identity, so the page is keyed by the product id: every product opens on

@@ -11,6 +11,10 @@ import iOSMtrls
 /// hub attach on the stack, so they cover the pushed panels and the FAB
 /// floats above them, fading out of the way while any overlay, or its own
 /// menu, is up.
+///
+/// A frosted app: the root sets `surfaceFill = .frosted` outermost, so the
+/// cards, chips and buttons, and the sheets, toast, spotlight and the + above
+/// them, all read it.
 public struct SocialScene: View {
     @State private var model = SocialModel()
     @State private var fabOffset: CGSize = .zero
@@ -62,6 +66,7 @@ public struct SocialScene: View {
             SocialMenu(model: model, onExit: { dismiss() })
         }
         .task { await model.load() }
+        .imTokens { $0.surfaceFill = .frosted }
     }
 
     /// The Feed or Alerts over the backdrop. The root views carry their own
