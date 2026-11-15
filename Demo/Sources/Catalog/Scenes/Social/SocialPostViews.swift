@@ -151,31 +151,6 @@ struct SocialPostRow: View {
     }
 }
 
-// MARK: - Surfaces
-
-/// Social's page surfaces — cards and tabs — are solid in light mode and
-/// glass in dark mode, over the slate backdrop. Sheets follow (frosted in
-/// dark), and what a sheet holds stays solid.
-func socialFill(_ colorScheme: ColorScheme) -> IMSurfaceFill {
-    colorScheme == .dark ? .frosted : .solid
-}
-
-extension View {
-    /// `.imCard(padding:)` in the scene's fill for the current appearance.
-    func socialCard(padding: EdgeInsets? = nil) -> some View {
-        modifier(SocialCard(padding: padding))
-    }
-}
-
-private struct SocialCard: ViewModifier {
-    let padding: EdgeInsets?
-    @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        content.imCard(padding: padding, fill: socialFill(colorScheme))
-    }
-}
-
 // MARK: - Backdrop
 
 /// The one background behind the whole scene, so it always looks branded: a

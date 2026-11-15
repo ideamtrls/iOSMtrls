@@ -33,7 +33,7 @@ struct MusicQueueSheet: View {
                 .scrollDisabled(true)
             }
             .lineLimit(1)
-            .imCard(padding: EdgeInsets(), fill: .frosted)
+            .imCard(padding: EdgeInsets())
             .padding(.horizontal, IMTheme.Spacing.lg)
             .padding(.bottom, IMTheme.Spacing.lg)
             .imArtRows()

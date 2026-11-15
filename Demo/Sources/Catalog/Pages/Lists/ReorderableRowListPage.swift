@@ -81,7 +81,8 @@ private struct EditableQueue: View {
             .imArtRow(url: art)
         }
         .scrollDisabled(true)
-        .imCard(padding: EdgeInsets(), fill: .frosted)
+        .imCard(padding: EdgeInsets())
+        .imTokens { $0.surfaceFill = .frosted }
         .padding(.horizontal, IMTheme.Spacing.lg)
         .padding(.vertical, IMTheme.Spacing.xl)
         // The art stays in the demo's band of the page.

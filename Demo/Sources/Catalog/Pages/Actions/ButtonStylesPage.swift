@@ -56,10 +56,11 @@ private struct PlaylistActions: View {
                 IMRemoteImage(url: CatalogArt.mountain.url(for: colorScheme), cornerRadius: IMTheme.Radius.lg)
                 IMButtonPair {
                     Button("Play", action: play)
-                        .buttonStyle(.imPrimary(fill: .frosted))
+                        .buttonStyle(.imPrimary)
                     Button("Shuffle", action: shuffle)
-                        .buttonStyle(.imSecondary(fill: .frosted))
+                        .buttonStyle(.imSecondary)
                 }
+                .imTokens { $0.surfaceFill = .frosted }
                 .padding(IMTheme.Spacing.lg)
             }
             .frame(height: 220)

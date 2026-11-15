@@ -75,10 +75,22 @@ final class PanelChromeTests: XCTestCase {
         XCTAssertLessThan(chipFillWhite(around: .light, pinned: .dark), 0.1)
     }
 
-    private func chipFillWhite(around: ColorScheme, pinned: ColorScheme) -> CGFloat {
+    /// A chip on frost in a frosted app draws the tint, in the page's scheme
+    /// too.
+    func testFrostedChipDrawsInThePagesSchemeInsideABar() {
+        XCTAssertGreaterThan(chipFillWhite(around: .dark, pinned: .light, onFrost: true), 0.4)
+        XCTAssertLessThan(chipFillWhite(around: .light, pinned: .dark, onFrost: true), 0.1)
+    }
+
+    /// The red of the chip's fill, premultiplied, rendered in `around` with
+    /// the chip pinned to `pinned`. `onFrost` stands it on frost in a frosted
+    /// app, where it draws the tint: with no blur, its fill is exact.
+    private func chipFillWhite(around: ColorScheme, pinned: ColorScheme, onFrost: Bool = false) -> CGFloat {
         let renderer = ImageRenderer(
             content: IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back") {}
                 .environment(\.imChipColorScheme, pinned)
+                .imContentBackground(onFrost ? .glass : .surface)
+                .imTokens { $0.surfaceFill = onFrost ? .frosted : .solid }
                 .environment(\.colorScheme, around)
         )
         renderer.scale = 1

@@ -159,7 +159,7 @@ struct MusicAlbumPage: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
-        .imCard(padding: EdgeInsets(), fill: .frosted)
+        .imCard(padding: EdgeInsets())
     }
 }
 
@@ -238,14 +238,14 @@ private struct MusicPlayShuffleButtons: View {
             } label: {
                 Label("Play", systemImage: "play.fill")
             }
-            .buttonStyle(.imPrimary(fill: .frosted))
+            .buttonStyle(.imPrimary)
 
             Button {
                 model.play(target, shuffled: true)
             } label: {
                 Label("Shuffle", systemImage: "shuffle")
             }
-            .buttonStyle(.imSecondary(fill: .frosted))
+            .buttonStyle(.imSecondary)
         }
     }
 }

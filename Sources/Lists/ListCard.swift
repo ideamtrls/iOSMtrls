@@ -4,7 +4,9 @@ import SwiftUI
 /// (which is the flat row primitive). Wraps caller content in the standard
 /// `.imCard()` chrome, padded with the row recipe (`.imRowPadding()`) and a
 /// greedy width so each card spans its container's content area and its text
-/// lines up with every other row.
+/// lines up with every other row. The card follows the app's surface setting
+/// (`IMTokens.surfaceFill`), as every `.imCard()` does: solid in a solid app;
+/// in a frosted app frosted on the page or over art, and tinted on frost.
 ///
 /// Pure visual: tap handling stays at the caller layer so the same card works
 /// inside `IMReorderableCardList`, a SwiftUI `List`, or a plain `VStack`.

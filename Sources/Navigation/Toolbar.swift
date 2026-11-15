@@ -71,10 +71,12 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
     }
 }
 
-/// Round surface-chip button for `IMToolbar` (and panel chrome) action slots.
-/// A circle filled with `IMTheme.Surface.primary` and lifted by
-/// `.imElevation(.low)`, with a dark-mode `selectionRing` hairline so the chip
-/// reads against the near-black page: a 36×36 chip with an 18 pt glyph.
+/// Round surface-chip button for `IMToolbar` (and panel chrome) action slots:
+/// a 36×36 chip with an 18 pt glyph, lifted by `.imElevation(.low)`. The chip
+/// follows the app's surface setting (`IMTokens.surfaceFill`), as a card
+/// does: in a solid app a circle filled with `IMTheme.Surface.primary`, with a
+/// dark-mode `selectionRing` hairline so it reads against the near-black page;
+/// in a frosted app frosted on the page or over art, and tinted on frost.
 /// One implementation, used by both the toolbar and the panel's back button so
 /// circle-chip affordances stay identical across the system.
 ///
@@ -120,10 +122,12 @@ public struct IMToolbarButton: View {
                 .font(.system(size: IMToolbarChipMetrics.iconSize, weight: .semibold))
                 .foregroundStyle(glyphColor)
                 .frame(width: IMToolbarChipMetrics.size, height: IMToolbarChipMetrics.size)
-                // Surface fill casting the two-layer `.imElevation(.low)`
-                // shadow, plus a dark-mode-only hairline so the chip registers
-                // against the near-black page: the card's ring there, the
-                // brighter `controlOutline` inside a black card or sheet.
+                // The elevated surface in the look resolved here. Solid: the
+                // surface fill casting the two-layer `.imElevation(.low)`
+                // shadow, plus a dark-mode-only hairline so the chip
+                // registers against the near-black page — the card's ring
+                // there, the brighter `controlOutline` inside a black card or
+                // sheet. Frosted or tinted: the frosted edge in both modes.
                 .imElevatedSurface(Circle())
                 .environment(\.imControlSurface, true)
                 // Takes taps across at least 44 × 44 pt, so the 36 pt chip

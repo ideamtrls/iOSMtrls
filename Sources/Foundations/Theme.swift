@@ -33,10 +33,9 @@ public enum IMTheme {
 
     // MARK: - Frosted surface
 
-    /// The frosted surface recipe — `IMSurfaceFill.frosted`, as the app's
-    /// setting (`IMTokens.surfaceFill`) or on `.imCard(fill:)` and the
-    /// filled button styles — the tint pieces sitting on frost draw, and the
-    /// colors content on them uses. A frosted surface blurs what's behind it
+    /// The frosted surface recipe — `IMSurfaceFill.frosted`, the app's
+    /// surface setting (`IMTokens.surfaceFill`) — the tint pieces sitting on
+    /// frost draw, and the colors content on them uses. A frosted surface blurs what's behind it
     /// at `blurRadius`, lays `fill` over the blur, and outlines itself with
     /// `edge`; its shadow falls outside the shape only. A tinted piece lays
     /// `embeddedFill` over the frost with no blur, outlined with `edge`.

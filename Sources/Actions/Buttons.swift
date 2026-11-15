@@ -4,14 +4,14 @@ import SwiftUI
 
 /// Shared body for the filled surface-card button styles. Same layout and
 /// surface treatment for primary and secondary; only the label weight differs.
-/// A solid surface adds a `selectionRing` hairline in dark mode so it reads
-/// against the near-black page; a frosted one draws its light edge in both
+/// The surface follows the app's surface setting (`imElevatedSurface`): a
+/// solid one adds a `selectionRing` hairline in dark mode so it reads against
+/// the near-black page; a frosted or tinted one draws its light edge in both
 /// modes.
 private struct IMFilledButtonBody: View {
     let configuration: ButtonStyleConfiguration
     let weight: Font.Weight
     let elevation: IMElevation
-    let fill: IMSurfaceFill
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.imTokens) private var tokens
 
@@ -24,9 +24,9 @@ private struct IMFilledButtonBody: View {
             // The library row rhythm, so a filled button stands as tall as the
             // rows beside it (the centered label already spans the width).
             .imRowPadding()
-            // The press wash sits above the surface fill — solid or frosted —
-            // and stays in the tree, fading by opacity, so a press never
-            // inserts or removes a view.
+            // The press wash sits above the surface fill — solid, frosted or
+            // tinted — and stays in the tree, fading by opacity, so a press
+            // never inserts or removes a view.
             .background(
                 RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous)
                     .fill(IMTheme.press)
@@ -34,8 +34,7 @@ private struct IMFilledButtonBody: View {
             )
             .imElevatedSurface(
                 RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous),
-                elevation: elevation,
-                fill: fill
+                elevation: elevation
             )
             // A control's stronger dark-mode outline inside a black card or
             // sheet, so the button reads there; on the page it keeps the
@@ -51,49 +50,42 @@ private struct IMFilledButtonBody: View {
 
 // MARK: - Primary
 
-/// Surface-card button: filled `IMTheme.Surface.primary`, `.low` elevation, bold label.
+/// Surface-card button: a filled surface card, `.low` elevation, bold label.
 /// Honors `role:` (foreground switches to the overridable `semantic.destructive`
 /// token when `role == .destructive`) and `.disabled()` (drops to `IMTheme.Icon.disabled`).
-/// Pass `fill: .frosted` for a glass surface over artwork or photos
-/// (`IMSurfaceFill`).
+/// The surface follows the app's surface setting (`IMTokens.surfaceFill`), as
+/// a card does: the opaque `IMTheme.Surface.primary` card in a solid app; in
+/// a frosted app frosted on the page or over art, and tinted on frost.
 public struct IMPrimaryButtonStyle: ButtonStyle {
     private let elevation: IMElevation
-    private let fill: IMSurfaceFill
 
     /// Creates the primary button style. `elevation` sets the surface card's
-    /// shadow (`.none` draws a flat card). `fill` picks the surface: `.solid`
-    /// (the opaque `Surface.primary` card) or `.frosted` (backdrop blur under
-    /// a translucent fill, with a light edge).
-    nonisolated public init(elevation: IMElevation = .low, fill: IMSurfaceFill = .solid) {
+    /// shadow (`.none` draws a flat card).
+    nonisolated public init(elevation: IMElevation = .low) {
         self.elevation = elevation
-        self.fill = fill
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        IMFilledButtonBody(configuration: configuration, weight: .semibold, elevation: elevation, fill: fill)
+        IMFilledButtonBody(configuration: configuration, weight: .semibold, elevation: elevation)
     }
 }
 
 // MARK: - Secondary
 
 /// Same surface treatment as primary, regular-weight label. Use when the action
-/// is non-critical but you still want the card affordance. Takes the same
-/// `fill: .frosted` glass surface as primary.
+/// is non-critical but you still want the card affordance. Its surface follows
+/// the app's surface setting, as primary's does.
 public struct IMSecondaryButtonStyle: ButtonStyle {
     private let elevation: IMElevation
-    private let fill: IMSurfaceFill
 
     /// Creates the secondary button style. `elevation` sets the surface
-    /// card's shadow (`.none` draws a flat card). `fill` picks the surface:
-    /// `.solid` (the opaque `Surface.primary` card) or `.frosted` (backdrop
-    /// blur under a translucent fill, with a light edge).
-    nonisolated public init(elevation: IMElevation = .low, fill: IMSurfaceFill = .solid) {
+    /// card's shadow (`.none` draws a flat card).
+    nonisolated public init(elevation: IMElevation = .low) {
         self.elevation = elevation
-        self.fill = fill
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        IMFilledButtonBody(configuration: configuration, weight: .regular, elevation: elevation, fill: fill)
+        IMFilledButtonBody(configuration: configuration, weight: .regular, elevation: elevation)
     }
 }
 
@@ -127,13 +119,9 @@ extension ButtonStyle where Self == IMPrimaryButtonStyle {
     public static var imPrimary: IMPrimaryButtonStyle { .init() }
 
     /// The primary button with the surface card's shadow set to `elevation`
-    /// (`.none` for a flat card) and its surface set to `fill` (`.frosted`
-    /// for glass over artwork or photos).
-    public static func imPrimary(
-        elevation: IMElevation = .low,
-        fill: IMSurfaceFill = .solid
-    ) -> IMPrimaryButtonStyle {
-        .init(elevation: elevation, fill: fill)
+    /// (`.none` for a flat card).
+    public static func imPrimary(elevation: IMElevation = .low) -> IMPrimaryButtonStyle {
+        .init(elevation: elevation)
     }
 }
 
@@ -142,13 +130,9 @@ extension ButtonStyle where Self == IMSecondaryButtonStyle {
     public static var imSecondary: IMSecondaryButtonStyle { .init() }
 
     /// The secondary button with the surface card's shadow set to `elevation`
-    /// (`.none` for a flat card) and its surface set to `fill` (`.frosted`
-    /// for glass over artwork or photos).
-    public static func imSecondary(
-        elevation: IMElevation = .low,
-        fill: IMSurfaceFill = .solid
-    ) -> IMSecondaryButtonStyle {
-        .init(elevation: elevation, fill: fill)
+    /// (`.none` for a flat card).
+    public static func imSecondary(elevation: IMElevation = .low) -> IMSecondaryButtonStyle {
+        .init(elevation: elevation)
     }
 }
 
@@ -212,8 +196,8 @@ struct ButtonsPreviewContent: View {
         .preferredColorScheme(.dark)
 }
 
-/// Frosted primary and secondary buttons side by side over a colorful
-/// substrate, the way they sit over artwork.
+/// Primary and secondary buttons in a frosted app, side by side over a
+/// colorful substrate, the way they sit over artwork.
 struct FrostedButtonsPreviewContent: View {
     private var substrate: some View {
         LinearGradient(
@@ -234,10 +218,11 @@ struct FrostedButtonsPreviewContent: View {
 
             HStack(spacing: IMTheme.Spacing.md) {
                 Button("Play") {}
-                    .buttonStyle(.imPrimary(fill: .frosted))
+                    .buttonStyle(.imPrimary)
                 Button("Shuffle") {}
-                    .buttonStyle(.imSecondary(fill: .frosted))
+                    .buttonStyle(.imSecondary)
             }
+            .imTokens { $0.surfaceFill = .frosted }
             .padding(IMTheme.Spacing.lg)
         }
     }

@@ -68,9 +68,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 ### Actions
 
 - ``SwiftUI/ButtonStyle/imPrimary``
-- ``SwiftUI/ButtonStyle/imPrimary(elevation:fill:)``
+- ``SwiftUI/ButtonStyle/imPrimary(elevation:)``
 - ``SwiftUI/ButtonStyle/imSecondary``
-- ``SwiftUI/ButtonStyle/imSecondary(elevation:fill:)``
+- ``SwiftUI/ButtonStyle/imSecondary(elevation:)``
 - ``SwiftUI/ButtonStyle/imGhost``
 - ``IMPrimaryButtonStyle``
 - ``IMSecondaryButtonStyle``
@@ -139,7 +139,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 ### Layout
 
-- ``SwiftUICore/View/imCard(padding:radius:elevation:fill:)``
+- ``SwiftUICore/View/imCard(padding:radius:elevation:)``
 - ``SwiftUICore/View/imRowPadding()``
 - ``IMSection``
 - ``SwiftUI/DisclosureGroupStyle/imCard``

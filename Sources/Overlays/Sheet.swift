@@ -45,9 +45,9 @@ public enum IMSheetSurface: Sendable, Hashable {
     /// Glass, for apps whose pages use frosted cards: the card blurs the
     /// screen behind it under the `IMSurfaceFill.frosted` recipe
     /// (`IMTheme.Frosted`), and the title bar's backing is the same glass.
-    /// What the sheet holds stays solid — rows in a solid `.imCard()`,
-    /// solid buttons and fields — so the controls are the clearest thing on
-    /// it.
+    /// What the sheet holds follows the app's surface setting: solid in a
+    /// solid app (rows in a solid `.imCard()`, solid buttons and fields),
+    /// tinted in a frosted one.
     case frosted
 
     /// The opaque surface color, or `nil` for glass.
@@ -79,9 +79,10 @@ extension View {
     /// sheet untitled. `surface` picks the card's fill: `.primary` (default),
     /// `.page` for a sheet that holds cards, painting the title bar's
     /// backing and fade in the same page gray, or `.frosted` glass for an app
-    /// whose pages are frosted, with its content kept solid. Keep a presented sheet's title
-    /// either nil or non-nil for its whole presentation; switching rebuilds
-    /// the content and resets its state.
+    /// whose pages are frosted, its content following the app's surface
+    /// setting. Keep a presented sheet's title either nil or non-nil for its
+    /// whole presentation; switching rebuilds the content and resets its
+    /// state.
     ///
     /// To ask before a drag, a tap outside or the escape gesture throws
     /// away unsaved changes, apply ``SwiftUICore/View/imDiscardGuard(_:)``
@@ -471,7 +472,7 @@ private struct IMSheetCardSurface<S: InsettableShape>: ViewModifier {
                 .imHairline(shape)
         } else {
             content
-                .imElevatedSurface(shape, elevation: .medium, fill: .frosted)
+                .imElevatedSurface(shape, elevation: .medium, look: .frosted)
         }
     }
 

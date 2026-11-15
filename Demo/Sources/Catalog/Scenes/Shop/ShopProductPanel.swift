@@ -83,7 +83,7 @@ private struct ShopProductPage: View {
     /// The facts as a two-column grid, then the notes as tags, read as one
     /// element: "Tasting notes" for coffee, "Features" for gear.
     private var details: some View {
-        IMSection("Details", fill: .frosted, inset: false) {
+        IMSection("Details", inset: false) {
             VStack(alignment: .leading, spacing: IMTheme.Spacing.lg) {
                 Grid(
                     alignment: .leading,
@@ -143,7 +143,7 @@ private struct ShopProductPage: View {
                     .monospacedDigit()
                     .accessibilityHidden(true)
             }
-            .imCard(fill: .frosted)
+            .imCard()
             Button("Add to Bag") {
                 model.add(
                     product.id,
@@ -171,6 +171,6 @@ private struct ShopProductPage: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .disclosureGroupStyle(.imCard(fill: .frosted))
+        .disclosureGroupStyle(.imCard)
     }
 }

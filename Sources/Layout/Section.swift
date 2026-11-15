@@ -70,7 +70,6 @@ public struct IMSection<Header: View, Content: View>: View {
     public let inset: Bool
     public let style: Style
     public let elevation: IMElevation
-    public let fill: IMSurfaceFill
     /// The section's content block, built once at init.
     public let content: Content
     @Environment(\.imTokens) private var tokens
@@ -80,15 +79,14 @@ public struct IMSection<Header: View, Content: View>: View {
     /// caption below the content; `style` picks the block card, the
     /// full-bleed flat block, or the card of rows; `elevation` sets the
     /// card's shadow for `.card` and `.rows` (`.none` draws a flat card; the
-    /// `.flat` style ignores it); `fill` makes those cards solid or frosted
-    /// (`.flat` ignores it too); `inset: false` drops the horizontal
-    /// screen-edge padding. Both builders run here, so the section stores the
-    /// built views.
+    /// `.flat` style ignores it); `inset: false` drops the horizontal
+    /// screen-edge padding. Those cards follow the app's surface setting, as
+    /// every `.imCard()` does. Both builders run here, so the section stores
+    /// the built views.
     public init(
         footer: String? = nil,
         style: Style = .card,
         elevation: IMElevation = .low,
-        fill: IMSurfaceFill = .solid,
         inset: Bool = true,
         @ViewBuilder content: () -> Content,
         @ViewBuilder header: () -> Header
@@ -98,7 +96,6 @@ public struct IMSection<Header: View, Content: View>: View {
         self.inset = inset
         self.style = style
         self.elevation = elevation
-        self.fill = fill
         self.content = content()
     }
 
@@ -126,7 +123,7 @@ public struct IMSection<Header: View, Content: View>: View {
         case .card:
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .imCard(padding: tokens.blockInsets, elevation: elevation, fill: fill)
+                .imCard(padding: tokens.blockInsets, elevation: elevation)
                 .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         case .flat:
             // Full-bleed surface fill, no rounded corners, no elevation —
@@ -143,7 +140,7 @@ public struct IMSection<Header: View, Content: View>: View {
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .imCard(elevation: elevation, fill: fill)
+            .imCard(elevation: elevation)
             .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         }
     }
@@ -153,18 +150,16 @@ public struct IMSection<Header: View, Content: View>: View {
 
 extension IMSection where Header == IMSectionHeaderStringLabel {
     /// Creates a titled section: `title` as its section header, as written.
-    /// See `init(footer:style:elevation:fill:inset:content:header:)` for the
-    /// rest.
+    /// See `init(footer:style:elevation:inset:content:header:)` for the rest.
     public init(
         _ title: String,
         footer: String? = nil,
         style: Style = .card,
         elevation: IMElevation = .low,
-        fill: IMSurfaceFill = .solid,
         inset: Bool = true,
         @ViewBuilder content: () -> Content
     ) {
-        self.init(footer: footer, style: style, elevation: elevation, fill: fill, inset: inset, content: content) {
+        self.init(footer: footer, style: style, elevation: elevation, inset: inset, content: content) {
             IMSectionHeaderStringLabel(title)
         }
     }

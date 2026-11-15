@@ -87,7 +87,7 @@ private struct AlbumCard: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .imRowPadding()
-            .imCard(fill: .frosted)
+            .imCard()
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(album.name), \(count)")

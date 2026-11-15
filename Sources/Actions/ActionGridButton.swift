@@ -28,7 +28,10 @@ private let actionGridLabelInset: CGFloat = 6
 
 // MARK: - IMActionGridButton
 
-/// A single button in an action grid. Big tap target, surface-card background.
+/// A single button in an action grid. Big tap target, surface-card background:
+/// an `.imCard()`, so it follows the app's surface setting
+/// (`IMTokens.surfaceFill`) as every card does — solid in a solid app; in a
+/// frosted app frosted on the page or over art, and tinted on frost.
 /// Honors `.disabled(_:)` like any `Button`: a disabled environment greys the
 /// label to `IMTheme.Icon.disabled` and ignores taps.
 ///
@@ -118,7 +121,8 @@ public struct IMActionGridButton<Label: View>: View {
     }
 
     /// Label tint precedence: an active (and enabled) tile takes the accent
-    /// (`IMTheme.Frosted.tint` when the tile is flat on glass);
+    /// (`IMTheme.Frosted.tint` on frost: a frosted or tinted tile, or one
+    /// flat on frost);
     /// everything else follows the shared control cascade — disabled greys to
     /// `Icon.disabled`, a `.destructive` role reddens, otherwise primary text.
     private var labelForeground: AnyShapeStyle {

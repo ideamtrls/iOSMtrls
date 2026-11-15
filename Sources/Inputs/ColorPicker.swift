@@ -3,8 +3,8 @@ import UIKit
 
 /// Row widget for picking a color: tapping the row brings the field into the
 /// spotlight — its name over Apple's full color picker (grid, spectrum,
-/// sliders, and opacity unless `supportsOpacity` is `false`) on the solid
-/// card — and the color applies as it changes. A tap outside or the
+/// sliders, and opacity unless `supportsOpacity` is `false`) on the
+/// spotlight's card — and the color applies as it changes. A tap outside or the
 /// picker's own close button puts it away. SwiftUI exposes no publicly
 /// conformable `ColorPickerStyle`, so — like `IMSegmentedControl` and
 /// `IMMenuPicker` — this is a wrapper view rather than a style extension. A

@@ -90,7 +90,8 @@ Their exact expectations live in each component's digest file:
   `IMContentBackground` in both modes (rendered pixels: system labels on `.surface`,
   the frosted secondary on `.glass`, the fixed tone colors on `.art`, primary for
   secondary where the art's washes don't hold it, the destructive token off art
-  and the art's reds on it), what elevated cards, a frosted button, nested cards
+  and the art's reds on it), what elevated cards (solid, frosted, tinted, and
+  solid on frost or art in a solid app), a button in a frosted app, nested cards
   and flat rows tell their content, the tone the art reports up the tree (and
   `.imStatusBarTone`, and none from a hidden kept-place root), the status bar
   style each choice resolves to, and an empty state on dark art drawing light
@@ -117,7 +118,9 @@ Their exact expectations live in each component's digest file:
   content coordinates, each keeping its id while laid out, and again after scrolling
   away and back.
 - `PanelChromeTests` — `.imPanelChrome` content starts one bar height below the safe
-  area, with and without a trailing accessory.
+  area, with and without a trailing accessory; a toolbar chip in a bar whose scheme
+  the system flipped draws in the page's scheme, solid and as the tint on frost in a
+  frosted app.
 - `ReorderableCardListTests` — `IMReorderableCardList.Coordinator`'s diffable id
   rebuild, and the list's size in a `ScrollView`, re-rendered in place, including
   under a token override and an inherited surface style. The drop
@@ -139,11 +142,16 @@ Their exact expectations live in each component's digest file:
 - `SnapshotHarnessTests` — the shared pins themselves: the process time zone, fixture
   dates in past months, an offline `URLSession.shared`.
 - `SurfaceFillTests` — `IMTheme.Frosted.blurRadius` 24, `IMTheme.ActionGrid.tileHeight`
-  76, an `IMActionGridButton` laid out exactly that tall, a frosted card and button
-  the size of their solid forms, and a frosted card nested in a solid card drawing
-  nothing (the outer card's `ImageRenderer` pixels match its bare content's, light
-  and dark), and the card disclosure drawing the fill it's given (frosted, its
-  content isn't on a solid surface and its header isn't opaque white).
+  76, an `IMActionGridButton` laid out exactly that tall, a card and a button in a
+  frosted app the size of their solid forms, a card in a frosted app nested in a
+  solid card drawing nothing (the outer card's `ImageRenderer` pixels match its bare
+  content's, light and dark), the card disclosure following the setting (frosted,
+  its content isn't on a solid surface and its header isn't opaque white), a card on
+  frost drawing exactly the tint over black (light) and white (dark) in a frosted
+  app and opaque `Surface.primary` in a solid one (`renderedPixel` against
+  `referencePixel` of `Frosted.embeddedFill`), and what sits on a card resolving the
+  next look (`look { LookProbeView(probe: $0)… }`, a probe-taking helper): solid in a
+  solid app, tinted on a frosted or a tinted card.
 - `SurfaceLookTests` — `IMSurfaceFill.look(on:)`: a solid app solid on every
   content background, a frosted app frosted on `.surface` and art and tinted on
   `.glass`; and `\.imSurfaceLook` read through a probe, following the innermost
@@ -152,7 +160,7 @@ Their exact expectations live in each component's digest file:
 - `TabsBuilderTests` — `IMTabsBuilder` statement forms (`if`, `if`/`else`, `switch`,
   `for`, `if #available`).
 - `TabsSurfaceTests` — what an `IMTabs` tab holds reads `.flat` from
-  `\.imSurfaceStyle`, solid or frosted.
+  `\.imSurfaceStyle`, in a solid or a frosted app.
 - `TokensTests` — `IMTokens` defaults (`surfaceFill` `.solid`), `.imTokens` override
   and composition (a `surfaceFill` override reaching descendants), derived
   insets, the Reduce Motion resolvers, `IMSemantic`, `controlForeground` precedence

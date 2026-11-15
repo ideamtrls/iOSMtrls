@@ -64,7 +64,7 @@ struct CalendarLandingView: View {
             onLongPress: onPeekDay
         )
         .frame(maxWidth: .infinity)
-        .imCard(padding: EdgeInsets(), fill: .frosted)
+        .imCard(padding: EdgeInsets())
     }
 }
 
@@ -97,7 +97,7 @@ struct DayAgenda: View {
                     .padding(.imBlock)
                 } else {
                     AgendaTimeline(entries: entries, onSelectEvent: onSelectEvent)
-                        .imCard(padding: .imBlock, elevation: .none, fill: .frosted)
+                        .imCard(padding: .imBlock, elevation: .none)
                 }
             }
         }
@@ -317,7 +317,7 @@ struct CalendarMonthsPicker: View {
                     }
                 }
             }
-            .imCard(padding: EdgeInsets(), fill: .frosted)
+            .imCard(padding: EdgeInsets())
             .padding(.horizontal, IMTheme.Spacing.lg)
         }
     }

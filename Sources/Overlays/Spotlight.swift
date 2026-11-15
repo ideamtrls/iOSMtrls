@@ -4,8 +4,9 @@ import SwiftUI
 // held item over the things to do with it, or a date field's name over its
 // picker. The trigger varies (a long press through `.imHoldable`, a tap on a
 // date pill); the presentation is one layout, `IMSpotlightLayout`, so every
-// element in focus looks and behaves the same: solid, low on the screen, and
-// gone again on a tap outside, a drag down, or the escape gesture.
+// element in focus looks and behaves the same: on one card, low on the
+// screen, and gone again on a tap outside, a drag down, or the escape
+// gesture.
 //
 // Presentation surfaces are modifier-only: `.imSpotlight` and
 // `.imPickerSpotlight` are the public entries, and the layout stays internal.
@@ -13,7 +14,7 @@ import SwiftUI
 extension View {
     /// Brings one item into the spotlight over the receiver: the screen
     /// blurs (the modal backdrop every iOSMtrls overlay shares), and the item
-    /// sits up close on a solid card, low on the screen where the remote's
+    /// sits up close on a card, low on the screen where the remote's
     /// tiles sit, with an optional section-header title above it and an
     /// optional row of tiles below it.
     ///
@@ -26,10 +27,8 @@ extension View {
     ///
     /// The screen behind is blurred and washed toward the mode — white in
     /// light mode, black in dark — so the title reads over anything,
-    /// including sharp art. The card is always solid, whatever the scene's
-    /// surfaces are: a
-    /// frosted card or a translucent row comes up opaque, so the thing in
-    /// focus is the clearest thing on the screen. Give `content` its own
+    /// including sharp art. The card follows the app's surface setting
+    /// (`IMTokens.surfaceFill`), as every card does. Give `content` its own
     /// padding; a card it brings is nested in the spotlight's and draws
     /// nothing. The card hugs the content's width and centers. When large
     /// text makes it taller than the room above the tiles, it scrolls.
@@ -247,7 +246,7 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
 }
 
 /// The spotlight's layout, over the shared `IMModalBackdrop` blur: an
-/// optional section-header title, the element on a solid card, and an
+/// optional section-header title, the element on a card, and an
 /// optional row of tiles, low on the screen where the remote's tiles sit.
 ///
 /// **Internal.** `.imSpotlight` and `imFieldSpotlight` (behind
@@ -255,11 +254,11 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
 /// from inside sheets through a full-screen cover) both lay out through it,
 /// so every element in focus looks the same.
 ///
-/// - The card and the tiles are always solid: the card draws `fill: .solid`,
-///   and the whole layout sits under an explicit `.elevated` surface style,
-///   whatever the scene set around it (a date pill inside a card hands its
-///   cover the card's `.flat`). A card the content
-///   brings is nested in it and draws nothing (`Layout.md`).
+/// - The card and the tiles are always elevated: the whole layout sits under
+///   an explicit `.elevated` surface style, whatever the scene set around it
+///   (a date pill inside a card hands its cover the card's `.flat`), and
+///   both follow the app's surface setting. A card the content brings is
+///   nested in it and draws nothing (`Layout.md`).
 /// - The content brings its own padding; the card adds none. The card hugs
 ///   the content's width and centers.
 /// - The tiles sit at the `IMActionGrid` insets, `spacing.xxl` above the
@@ -316,15 +315,15 @@ struct IMSpotlightLayout<Focus: View, Actions: View>: View {
             // the tiles before the spacer takes what's left.
             .layoutPriority(1)
         }
-        // Card and tiles solid whatever surface style reached here: a date
-        // pill inside a card hands its cover the card's `.flat`, which would
-        // leave the tiles with no fill.
+        // Card and tiles elevated whatever surface style reached here: a
+        // date pill inside a card hands its cover the card's `.flat`, which
+        // would leave the tiles with no fill.
         .imSurfaceStyle(.elevated)
     }
 
     private var card: some View {
         focus
-            .imCard(padding: EdgeInsets(), fill: .solid)
+            .imCard(padding: EdgeInsets())
             // Its own height, not the room offered.
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
@@ -343,8 +342,8 @@ extension IMSpotlightLayout where Actions == EmptyView {
 extension View {
     /// Brings a set of options into the spotlight from the receiver — any
     /// control, a text button showing the playback speed or a sleep-timer
-    /// glyph: the screen blurs, and `title` sits over the options on the
-    /// solid card, low on the screen, with no tiles under it.
+    /// glyph: the screen blurs, and `title` sits over the options on a card,
+    /// low on the screen, with no tiles under it.
     ///
     /// Setting `isPresented` to `true` opens it; a tap outside, a drag down,
     /// or the VoiceOver escape gesture closes it, and so does a pick in
@@ -359,9 +358,9 @@ extension View {
     /// it is open.
     ///
     /// The screen behind is blurred and washed toward the mode, so the title
-    /// reads over anything, and the card is always solid. Give `content` its
-    /// own padding; the card hugs its width and centers, and scrolls when
-    /// large text makes it taller than the screen.
+    /// reads over anything, and the card follows the app's surface setting.
+    /// Give `content` its own padding; the card hugs its width and centers,
+    /// and scrolls when large text makes it taller than the screen.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
@@ -480,8 +479,8 @@ private struct IMFieldSpotlight<Content: View>: View {
 
 // MARK: - Previews
 
-/// A held row in the spotlight over a frosted list: the row comes up solid
-/// over two tiles.
+/// A held row in the spotlight over a list on a frosted card: the row comes
+/// up on the spotlight's own card, over two tiles.
 struct SpotlightPreviewContent: View {
     var title: String? = nil
     @State private var held: String? = "Reasoning about reasoning"
@@ -494,7 +493,8 @@ struct SpotlightPreviewContent: View {
                         .imHoldable(name)
                 }
             }
-            .imCard(fill: .frosted)
+            .imCard()
+            .imTokens { $0.surfaceFill = .frosted }
             .padding(IMTheme.Spacing.lg)
         }
         .background(IMTheme.Surface.page)

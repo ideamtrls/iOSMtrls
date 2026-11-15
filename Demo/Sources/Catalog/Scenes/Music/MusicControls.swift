@@ -51,7 +51,7 @@ struct MusicControlsCard: View {
         }
         .padding(.top, IMTheme.Spacing.lg)
         .padding(.bottom, IMTheme.Spacing.sm)
-        .imCard(fill: .frosted)
+        .imCard()
     }
 
     // MARK: - Heading

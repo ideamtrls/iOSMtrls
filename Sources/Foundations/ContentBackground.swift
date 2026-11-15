@@ -4,10 +4,11 @@ import SwiftUI
 /// read on it.
 ///
 /// Surfaces set it for their content: a solid card, button or tab surface is
-/// `.surface`, a frosted one `.glass`, and the art backdrop and art rows
-/// `.art(_:)` in their tone. `IMTheme.Text.primary` and `.secondary` resolve
-/// through it, so everything that sits on a surface — headers, footers, empty
-/// states, buttons, row values — takes the right colors with no caller code.
+/// `.surface`, a frosted or tinted one `.glass`, and the art backdrop and art
+/// rows `.art(_:)` in their tone. `IMTheme.Text.primary` and `.secondary`
+/// resolve through it, so everything that sits on a surface — headers,
+/// footers, empty states, buttons, row values — takes the right colors with
+/// no caller code.
 /// Outside any surface it is `.surface`: the page.
 ///
 /// Set it yourself for a surface of your own with `.imContentBackground(_:)`.

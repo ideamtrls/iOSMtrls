@@ -127,23 +127,25 @@ final class ContentBackgroundTests: XCTestCase {
 
     func testCardsTellTheirContentWhatTheyAre() {
         XCTAssertEqual(background { BackgroundProbeView(probe: $0).imCard() }, .surface)
-        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imCard(fill: .frosted) }, .glass)
-        // A solid card on art puts its content back on the mode's surface.
+        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imCard().imTokens { $0.surfaceFill = .frosted } }, .glass)
+        // A tinted card, on frost in a frosted app, puts its content on frost too.
+        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imCard().imContentBackground(.glass).imTokens { $0.surfaceFill = .frosted } }, .glass)
+        // A solid card, on frost or on art, puts its content back on the mode's surface.
+        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imCard().imContentBackground(.glass) }, .surface)
         XCTAssertEqual(background { BackgroundProbeView(probe: $0).imCard().imContentBackground(.art(.dark)) }, .surface)
         // A nested card draws nothing, so its content stays on the outer one.
-        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imCard().imCard(fill: .frosted) }, .glass)
+        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imCard().imCard().imTokens { $0.surfaceFill = .frosted } }, .glass)
         // A filled button's label sits on its surface.
         XCTAssertEqual(background { probe in
             Button {} label: { BackgroundProbeView(probe: probe) }
-                .buttonStyle(.imPrimary(fill: .frosted))
-                .imContentBackground(.art(.light))
+                .buttonStyle(.imPrimary).imContentBackground(.art(.light)).imTokens { $0.surfaceFill = .frosted }
         }, .glass)
     }
 
     /// A flat row paints its own fill on the page and none inside a card.
     func testFlatRowsTellTheirContentOnlyWhenTheyPaint() {
         XCTAssertEqual(background { BackgroundProbeView(probe: $0).imFlatRowSurface().imContentBackground(.art(.dark)) }, .surface)
-        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imFlatRowSurface().imCard(fill: .frosted) }, .glass)
+        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imFlatRowSurface().imCard().imTokens { $0.surfaceFill = .frosted } }, .glass)
     }
 
     func testThePageIsASurface() {

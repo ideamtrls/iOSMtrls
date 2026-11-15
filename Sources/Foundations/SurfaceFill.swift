@@ -34,9 +34,11 @@ import SwiftUI
 ///
 /// The fill changes only what a surface paints: its size, radius, padding
 /// and press feedback are the same in every look. A card nested inside
-/// another card still draws nothing, whatever the setting. A card or filled
-/// button also takes a fill of its own (`.imCard(fill:)`,
-/// `.imPrimary(elevation:fill:)`).
+/// another card still draws nothing, whatever the setting. Every elevated
+/// surface follows it — cards and everything built on them (sections, the
+/// card disclosure, list cards, action-grid tiles), tabs, filled buttons and
+/// toolbar chips — so a surface takes no fill of its own: set the setting on
+/// the subtree instead.
 public enum IMSurfaceFill: Sendable, Hashable {
     /// Every surface is solid: the opaque `IMTheme.Surface.primary` fill.
     case solid

@@ -53,7 +53,8 @@ private struct ProjectDetail: View {
                         .foregroundStyle(IMTheme.Text.secondary)
                 }
                 .imRowPadding()
-                .imCard(fill: .frosted)
+                .imCard()
+                .imTokens { $0.surfaceFill = .frosted }
                 .padding(IMTheme.Spacing.lg)
             }
             .frame(height: 200)

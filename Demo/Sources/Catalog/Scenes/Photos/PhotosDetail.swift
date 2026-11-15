@@ -112,7 +112,7 @@ struct PhotoDetailView: View {
         }
         .padding(.horizontal, IMTheme.Spacing.lg)
         .padding(.vertical, IMTheme.Spacing.md)
-        .imCard(padding: EdgeInsets(), fill: .frosted)
+        .imCard(padding: EdgeInsets())
         .padding(.horizontal, IMTheme.Spacing.lg)
         .padding(.top, IMTheme.Spacing.md)
     }

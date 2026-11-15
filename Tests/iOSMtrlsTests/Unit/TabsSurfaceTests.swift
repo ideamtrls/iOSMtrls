@@ -15,13 +15,16 @@ final class TabsSurfaceTests: XCTestCase {
 
     // MARK: Helpers
 
+    /// The surface style a tab's content reads in an app whose setting is
+    /// `fill`.
     private func surfaceStyle(_ fill: IMSurfaceFill) -> IMSurfaceStyle? {
         let probe = SurfaceStyleProbe()
         performLayout(of:
-            IMTabs(selection: .constant("posts"), fill: fill) {
+            IMTabs(selection: .constant("posts")) {
                 IMTab(id: "posts", label: "Posts") { SurfaceStyleProbeView(probe: probe) }
             }
-            .frame(height: 200),
+            .frame(height: 200)
+            .imTokens { $0.surfaceFill = fill },
             width: 300
         )
         return probe.style

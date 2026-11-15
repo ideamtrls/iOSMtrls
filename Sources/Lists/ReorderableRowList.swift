@@ -55,7 +55,8 @@ import UniformTypeIdentifiers
 /// }
 /// ```
 ///
-/// In a page, on art rows:
+/// In a page of a frosted app (`.imTokens { $0.surfaceFill = .frosted }` at
+/// its root), on art rows, which show through the frosted card:
 ///
 /// ```
 /// ScrollView {
@@ -64,7 +65,7 @@ import UniformTypeIdentifiers
 ///             .imArtRow(url: track.coverURL)
 ///     }
 ///     .scrollDisabled(true)
-///     .imCard(padding: EdgeInsets(), fill: .frosted)
+///     .imCard(padding: EdgeInsets())
 ///     .padding(.horizontal, IMTheme.Spacing.lg)
 ///     .imArtRows()
 /// }

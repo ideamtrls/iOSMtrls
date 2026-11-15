@@ -22,8 +22,10 @@ import SwiftUI
 /// }
 /// ```
 ///
-/// `fill` matches the surface to the app's cards: `.solid` (the default) or
-/// `.frosted`, glass like `.imCard(fill: .frosted)`.
+/// The tabs' surface follows the app's surface setting
+/// (`IMTokens.surfaceFill`), like the cards around them: solid in a solid
+/// app; in a frosted app frosted on the page or over art, and tinted on
+/// frost — the card's recipe with no shadow.
 public struct IMTabs<Selection: Hashable>: View {
     /// Content cross-fade spring. Quicker than `snapSpring` — the swap is a
     /// stationary fade keyed off the strip's selection, so it should settle
@@ -37,21 +39,16 @@ public struct IMTabs<Selection: Hashable>: View {
     @Binding public var selection: Selection
     /// Tabs in declaration order, as produced by the result builder.
     public let tabs: [IMTab<Selection>]
-    private let fill: IMSurfaceFill
 
     @Environment(\.imTokens) private var tokens
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// Builds the tab set via `IMTabsBuilder` — see the type-level example.
-    /// `fill` paints the strip and content area solid (the default) or as
-    /// glass, to match the app's cards.
     public init(
         selection: Binding<Selection>,
-        fill: IMSurfaceFill = .solid,
         @IMTabsBuilder<Selection> _ tabs: () -> [IMTab<Selection>]
     ) {
         self._selection = selection
-        self.fill = fill
         self.tabs = tabs()
     }
 
@@ -82,28 +79,29 @@ public struct IMTabs<Selection: Hashable>: View {
         // vocabulary; no elevation, so the surface reads as flat rather
         // than as a lifted card. The clip ensures the strip's bottom
         // hairline doesn't run past the rounded edges.
-        .modifier(TabsSurface(shape: RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous), fill: fill))
+        .modifier(TabsSurface(shape: RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous)))
     }
 }
 
-/// The tabs' one surface: the solid page-card fill, or the frosted-card
-/// recipe (blur, glass fill and light edge, no shadow), clipped to `shape`.
+/// The tabs' one surface, in the look the app's setting gives it here: the
+/// solid page-card fill, clipped to `shape`; or the card's frosted or tinted
+/// recipe with no shadow (`imElevatedSurface`), the content clipped to
+/// `shape`.
 private struct TabsSurface<S: InsettableShape>: ViewModifier {
     let shape: S
-    let fill: IMSurfaceFill
+    @Environment(\.imSurfaceLook) private var look
 
     @ViewBuilder
     func body(content: Content) -> some View {
-        switch fill {
-        case .solid:
+        if look == .solid {
             content
                 .imContentBackground(.surface)
                 .background(shape.fill(IMTheme.Surface.primary))
                 .clipShape(shape)
-        case .frosted:
+        } else {
             content
                 .clipShape(shape)
-                .imElevatedSurface(shape, elevation: .none, fill: .frosted)
+                .imElevatedSurface(shape, elevation: .none)
         }
     }
 }
