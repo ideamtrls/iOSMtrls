@@ -118,7 +118,7 @@ extension View {
     /// frosted app it is frosted where it stands on the page or over art —
     /// it blurs what's behind it under a translucent fill with a light edge,
     /// and its shadow falls outside the card only — and tinted where it sits
-    /// on frost (in a frosted card or on a frosted sheet). The card tells its
+    /// on frost (in a frosted card or on a sheet). The card tells its
     /// content what it sits on (`IMContentBackground`), so
     /// `IMTheme.Text.secondary` on frost takes the frosted secondary color by
     /// itself. A nested card draws nothing, whatever the setting.

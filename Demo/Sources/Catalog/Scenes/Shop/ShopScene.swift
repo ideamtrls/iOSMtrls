@@ -32,10 +32,10 @@ public struct ShopScene: View {
                 // hide the bar again through `imPanelChrome`.
                 .toolbar(.hidden, for: .navigationBar)
         }
-        .imSheet(isPresented: $model.searching, title: "Search", surface: .frosted) {
+        .imSheet(isPresented: $model.searching, title: "Search") {
             ShopSearchSheet(model: model)
         }
-        .imSheet(isPresented: $model.checkingOut, title: "Checkout", surface: .frosted) {
+        .imSheet(isPresented: $model.checkingOut, title: "Checkout") {
             ShopCheckoutSheet(model: model)
         }
         // Over the sheets, so a toast is never hidden behind them.

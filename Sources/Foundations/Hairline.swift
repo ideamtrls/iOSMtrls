@@ -97,9 +97,9 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
                 }
                 .overlay {
                     if colorScheme == .dark {
-                        // A control inside a black card or sheet takes the
-                        // brighter outline, so it still reads as raised; on
-                        // the page it keeps the card's ring, like everything
+                        // A control inside a black card takes the brighter
+                        // outline, so it still reads as raised; on the page or
+                        // on frost it keeps the card's ring, like everything
                         // else there.
                         shape.strokeBorder(isControl && onPrimarySurface ? IMTheme.controlOutline : IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
                     }
@@ -227,9 +227,9 @@ extension EnvironmentValues {
     @Entry var imControlSurface: Bool = false
 
     /// Set on the content of a surface painted in `Surface.primary` — a solid
-    /// elevated `.imCard()` and a `.primary` `.imSheet` — so a control inside
-    /// it, black on black in dark mode, takes the brighter
-    /// `IMTheme.controlOutline`. On the page, or on frost, a control's
-    /// outline is the same `selectionRing` as a card's.
+    /// elevated `.imCard()` — so a control inside it, black on black in dark
+    /// mode, takes the brighter `IMTheme.controlOutline`. On the page, or on
+    /// frost (a sheet), a control's outline is the same `selectionRing` as a
+    /// card's.
     @Entry var imOnPrimarySurface: Bool = false
 }

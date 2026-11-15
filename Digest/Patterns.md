@@ -20,7 +20,7 @@ Any view with cards sits on heavily blurred pictures relevant to the app. The pi
 - **Everything else on a page is one or the other.** An app picks solid or frosted for its cards, tabs and page buttons, and doesn't mix them.
 - **Empty states sit on the page's own background**, never on a card: the icon, title, description and actions lie on the raw app background (the page color or the app's backdrop), and only their buttons float.
 - **Controls under a carousel or card stack get no card.** Its buttons are flat (`elevation: .none`), set a little apart from the deck, so nothing pulls focus from the swipe, and its page indicator lies on the page (catalog Carousel, Shop's featured carousel). The catalog Card Stack carries no controls at all: the deck alone, swiped.
-- **Sheets follow the app.** An app with frosted cards presents frosted sheets (`.imSheet(surface: .frosted)`); a solid app's sheets are solid. What a sheet holds is always solid, frosted sheet or not: its rows sit in a solid card, and its buttons and fields are solid.
+- **Every sheet is frosted.** A sheet's background is frosted in either setting, so `.imSheet` takes no surface. What it holds follows the app's surface setting: solid in a solid app (its rows sit in a solid card, and its buttons and fields are solid), tinted in a frosted one.
 - **It needs rows.** A screen built as a grid has no rows to carry color and doesn't use this pattern.
 - **An app can use one branded backdrop instead.** Social puts the same gradient behind every screen, so it always looks like itself. The solid-control rule still applies.
 - **A picture as a whole app's background** goes through `.imArtBackdrop`, like any art: light in light mode, dark in dark mode, with adjustable blur and washes. Text on it reads against it like any text on art (below). Calendar and Photos use the default heavy blur, so a picture reads as its colors; Shop lowers it so its beans read as beans.
@@ -73,7 +73,7 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 ## Where the scenes stand
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
-- **Social** follows the remote and uses one branded backdrop, `SocialBackdrop`. Its cards and the Profile's `IMTabs` are solid in light mode and frosted in dark mode, and its sheets follow (frosted in dark); the Follow button, the + and Back stay solid.
+- **Social** follows the remote and uses one branded backdrop, `SocialBackdrop`. Its cards and the Profile's `IMTabs` are solid in light mode and frosted in dark mode, and its sheets are frosted, as every sheet is; the Follow button, the + and Back stay solid.
 - **Shop** uses one branded backdrop, roasted coffee beans, with frosted cards. It is lighter in light mode and darker in dark mode.
 - **Photos** uses one backdrop at a time with frosted cards: the most recent photo behind the Library and Albums, and an album's first photo behind that album. Its backdrop is lighter in light mode and darker in dark mode.
 - **Calendar** uses one backdrop at a time with frosted cards: the displayed month's weather picture behind the month view, and the current month's behind the Years view. Its backdrop is lighter in light mode and darker in dark mode.

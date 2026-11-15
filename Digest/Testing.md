@@ -130,8 +130,11 @@ Their exact expectations live in each component's digest file:
   `LabeledContent`, the menu picker, `IMStepper`, the `.imRow` toggle, and
   `IMTextField`.
 - `ScrollEdgeTests` — `.imStatusBarEdge()` adds no inset.
-- `SheetTests` — `.imSheet` `title:` call shapes in both forms, and `.imDiscardGuard(_:)`
-  resolving inside either form's content and outside a sheet.
+- `SheetTests` — `.imSheet` `title:` call shapes in both forms; a presented sheet's
+  content sitting on frost (`.glass`) in a solid and a frosted app and resolving the
+  next look (solid, tinted), and a bottom `safeAreaBar` in its content tinted in a
+  frosted app (`BackgroundProbeView`, `LookProbeView`, in a kept window); and
+  `.imDiscardGuard(_:)` resolving inside either form's content and outside a sheet.
 - `SpotlightTests` — `.imPickerSpotlight` reports `IMOverlayActivePreferenceKey` from its control while presented, and not while closed, read as the hub reads it; one `.imSpotlight` whose `actions` builds a tile row only for held items lays a picker item's card out where the tile-less overload does, and a held item's card above its tiles (layout probes on a 402 × 874 screen).
 - `OverlayExitTests` — `.imSpotlight`, `.imActionsOverlay`, `.imSheet(isPresented:)`
   and `.imSheet(item:)` each leaving over picker rows whose checked row moves with the
@@ -225,7 +228,7 @@ swift-snapshot-testing's own off-screen window,
 and reads what that leaves behind (`AccessibilityTests`, `PanelChromeTests`,
 `ReorderableCardListTests`, `RowPaddingTests`, `ScrollEdgeTests`). swift-snapshot-testing takes the
 view out of the window after rendering. A test that needs it to stay (`FocusTests`,
-`CardStackMotionTests`, `OverlayExitTests`, `LazyArtRowsTests`) uses a private `WindowKeepingHost`, a `UIHostingController`
+`CardStackMotionTests`, `OverlayExitTests`, `SheetTests`, `LazyArtRowsTests`) uses a private `WindowKeepingHost`, a `UIHostingController`
 subclass that remembers the window from `viewDidAppear` and goes back in as its root.
 
 ## Reading accessibility while hostless

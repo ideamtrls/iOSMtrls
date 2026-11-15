@@ -17,7 +17,6 @@ public struct SocialScene: View {
     /// Read once at the scene root, so the Exit tile dismisses the whole
     /// scene. A dismiss read inside a pushed panel would pop the panel.
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.colorScheme) private var colorScheme
 
     public init() {}
 
@@ -42,10 +41,10 @@ public struct SocialScene: View {
         }
         .imToast(item: $model.toast)
         .imBanner(item: $model.banner, onTap: { _ in model.undoMute() })
-        .imSheet(isPresented: $model.composing, title: model.composeTitle, surface: colorScheme == .dark ? .frosted : .primary) {
+        .imSheet(isPresented: $model.composing, title: model.composeTitle) {
             SocialComposeSheet(model: model)
         }
-        .imSheet(isPresented: $model.searching, title: "Search", surface: colorScheme == .dark ? .frosted : .primary) {
+        .imSheet(isPresented: $model.searching, title: "Search") {
             SocialSearchSheet(model: model)
         }
         // After the sheets, so the delete alert covers them.

@@ -7,7 +7,7 @@ import SwiftUI
 /// destructive button leading and the primary trailing. Their surfaces follow
 /// the app's surface setting (`IMTokens.surfaceFill`), as every filled
 /// button's does: solid in a solid app; in a frosted app frosted on the page,
-/// and tinted on frost (a frosted sheet).
+/// and tinted on frost (on a sheet).
 ///
 /// You supply ordinary `Button`s and the row owns their arrangement and
 /// styling. Each button keeps its own state, so disable one exactly as you

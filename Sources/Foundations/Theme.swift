@@ -50,13 +50,13 @@ public enum IMTheme {
         })
 
         /// The tint: what a piece sitting on frost draws in a frosted app — a
-        /// field, row, button or chip in a frosted card or on a frosted
-        /// sheet. `Surface.primary`, translucent — white at 0.6 in light
-        /// mode, black at 0.5 in dark mode — drawn with no blur of its own
-        /// over the frost, with the `edge` hairline, so it reads as the solid
-        /// surface made frosty. Laid over `fill` over art at the default
-        /// washes, it holds `secondaryText` and `tint` at 4.5:1 or better in
-        /// both modes. Its own color, so retuning it never moves `fill`.
+        /// field, row, button or chip in a frosted card or on a sheet.
+        /// `Surface.primary`, translucent — white at 0.6 in light mode, black
+        /// at 0.5 in dark mode — drawn with no blur of its own over the
+        /// frost, with the `edge` hairline, so it reads as the solid surface
+        /// made frosty. Laid over `fill` over art at the default washes, it
+        /// holds `secondaryText` and `tint` at 4.5:1 or better in both modes.
+        /// Its own color, so retuning it never moves `fill`.
         public static let embeddedFill = Color(uiColor: UIColor { trait in
             UIColor.systemBackground.resolvedColor(with: trait)
                 .withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.5 : 0.6)
@@ -232,12 +232,12 @@ public enum IMTheme {
     })
 
     /// The dark-mode outline of a solid control — filled buttons and toolbar
-    /// chips — inside a black card or sheet, in place of `selectionRing`:
+    /// chips — inside a black card, in place of `selectionRing`:
     /// `systemGray2` (~`rgba(99,99,102)`), a step brighter, so a black control
-    /// still reads as raised on black. On the page a control keeps
-    /// `selectionRing`, like the cards around it. Light mode draws no outline
-    /// (the shadow separates the surface); the light value is
-    /// `selectionRing`'s.
+    /// still reads as raised on black. On the page or on a sheet's frost a
+    /// control keeps `selectionRing`, like the cards around it. Light mode
+    /// draws no outline (the shadow separates the surface); the light value
+    /// is `selectionRing`'s.
     public static let controlOutline = Color(uiColor: UIColor { trait in
         trait.userInterfaceStyle == .dark
             ? UIColor.systemGray2

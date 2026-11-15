@@ -26,7 +26,7 @@ import SwiftUI
 ///   `IMTheme.Text.secondary` on it takes `IMTheme.Frosted.secondaryText`; a
 ///   lifted row (a playing track) sits on `IMTheme.Frosted.highlight`.
 /// - **Tinted** (a frosted app, a piece sitting on frost — a field, row,
-///   button or chip in a frosted card or on a frosted sheet): the tint,
+///   button or chip in a frosted card or on a sheet): the tint,
 ///   `IMTheme.Frosted.embeddedFill`, drawn with no blur of its own over the
 ///   frost, with the `IMTheme.Frosted.edge` hairline. It reads as the solid
 ///   surface made frosty, standing out from the frost without breaking it,

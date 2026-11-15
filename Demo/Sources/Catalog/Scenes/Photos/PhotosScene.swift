@@ -32,10 +32,10 @@ public struct PhotosScene: View {
                 .toolbar(.hidden, for: .navigationBar)
         }
         .imToast(item: $model.toast)
-        .imSheet(isPresented: $model.showingAlbumSheet, height: .content, title: "Add to Album", surface: .frosted) {
+        .imSheet(isPresented: $model.showingAlbumSheet, height: .content, title: "Add to Album") {
             PhotosAlbumSheet(model: model)
         }
-        .imSheet(item: $model.infoPhoto, title: "Info", surface: .frosted) { photo in
+        .imSheet(item: $model.infoPhoto, title: "Info") { photo in
             PhotoInfoSheet(photo: photo)
         }
         // After the sheets, so the alert covers them.

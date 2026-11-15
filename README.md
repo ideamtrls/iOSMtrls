@@ -6,8 +6,8 @@ lists, feedback, overlays, and data display. It contains no app logic and no dat
 layer. Components compose like stock SwiftUI views, and they extend SwiftUI's own style
 protocols wherever those protocols can be conformed to.
 
-**The look.** Floating surfaces such as cards, buttons, chips, and sheets are pure white in
-light mode and pure black in dark mode. They sit on a page tuned to be a step away from them:
+**The look.** Floating surfaces such as cards, buttons, and chips are pure white in light
+mode and pure black in dark mode. They sit on a page tuned to be a step away from them:
 `secondarySystemBackground` in light mode and a custom near-black in dark mode. Surfaces lift
 with a two-layer drop shadow (a tight near cast plus a soft far one) instead of a lighter fill,
 and a 0.5 pt hairline defines their edges where a shadow alone can't. Each scene's actions live

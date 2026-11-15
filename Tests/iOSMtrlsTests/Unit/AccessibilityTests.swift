@@ -390,15 +390,13 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertTrue(buttons.contains("Discard Changes"))
     }
 
-    /// A titled sheet on the page surface asks too: the guard reports
-    /// through the title bar.
-    func testTitledPageSheetAsksBeforeClosing() throws {
+    /// A titled sheet asks too: the guard reports through the title bar.
+    func testTitledSheetAsksBeforeClosing() throws {
         let box = ChoiceBox(true)
         let host = hosted(
             Color.clear.imSheet(
                 isPresented: Binding(get: { box.value }, set: { box.value = $0 }),
-                title: "Checkout",
-                surface: .page
+                title: "Checkout"
             ) {
                 Text("Draft")
                     .imDiscardGuard(true)

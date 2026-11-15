@@ -4,8 +4,8 @@ A SwiftUI design system for iOS 26: floating-surface components and the tokens b
 
 ## Overview
 
-iOSMtrls inverts the usual Apple layering. Floating surfaces such as cards, buttons, chips,
-and sheets are pure white in light mode and pure black in dark mode. They sit on a page tuned to
+iOSMtrls inverts the usual Apple layering. Floating surfaces such as cards, buttons, and
+chips are pure white in light mode and pure black in dark mode. They sit on a page tuned to
 be a step away from them: `secondarySystemBackground` in light mode and a custom near-black in
 dark mode. A surface lifts with a two-layer drop shadow (a tight near cast plus a soft far one)
 instead of a lighter fill, and a 0.5 pt hairline in the selection-ring gray outlines it wherever
@@ -178,10 +178,9 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 
 ### Overlays
 
-- ``SwiftUICore/View/imSheet(isPresented:height:title:surface:content:)``
-- ``SwiftUICore/View/imSheet(item:height:title:surface:content:)``
+- ``SwiftUICore/View/imSheet(isPresented:height:title:content:)``
+- ``SwiftUICore/View/imSheet(item:height:title:content:)``
 - ``IMSheetHeight``
-- ``IMSheetSurface``
 - ``SwiftUICore/View/imDiscardGuard(_:)``
 - ``SwiftUICore/View/imAlert(item:)``
 - ``IMAlert``

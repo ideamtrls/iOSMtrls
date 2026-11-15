@@ -145,7 +145,7 @@ the panel title bar, ``IMAlert``) are not rows, so they keep `.headline`.
 ### Surfaces
 
 ``IMTokens/surfaceFill`` is the app's surface setting. The default, ``IMSurfaceFill/solid``,
-draws cards, sheets, buttons and chips on the opaque white or black surface.
+draws cards, buttons and chips on the opaque white or black surface.
 ``IMSurfaceFill/frosted`` frosts them, so the page or the artwork behind shows through. Set it
 once at the root, or on any subtree; the innermost setting wins.
 
@@ -157,10 +157,11 @@ RootView()
 The setting never changes the backdrop, the page or art a screen stands on; it decides how the
 surfaces above it fill. In a frosted app a surface standing on the backdrop is frosted: it blurs
 what lies behind it under ``IMTheme/Frosted/fill``. A piece sitting on frost, such as a field in
-a frosted card or a row on a frosted sheet, takes the tint, ``IMTheme/Frosted/embeddedFill``:
+a frosted card or a row on a sheet, takes the tint, ``IMTheme/Frosted/embeddedFill``:
 the solid surface color made translucent and drawn with no blur of its own, so it stands out
 from the frost around it. ``IMTheme/Frosted/secondaryText`` and ``IMTheme/Frosted/tint`` hold
-4.5:1 on both, over art.
+4.5:1 on both, over art. A sheet is frosted in either setting, so what it holds sits on frost:
+solid in a solid app and tinted in a frosted one.
 
 ### Motion tokens
 

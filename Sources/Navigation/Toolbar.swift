@@ -126,8 +126,8 @@ public struct IMToolbarButton: View {
                 // surface fill casting the two-layer `.imElevation(.low)`
                 // shadow, plus a dark-mode-only hairline so the chip
                 // registers against the near-black page — the card's ring
-                // there, the brighter `controlOutline` inside a black card or
-                // sheet. Frosted or tinted: the frosted edge in both modes.
+                // there, the brighter `controlOutline` inside a black card.
+                // Frosted or tinted: the frosted edge in both modes.
                 .imElevatedSurface(Circle())
                 .environment(\.imControlSurface, true)
                 // Takes taps across at least 44 × 44 pt, so the 36 pt chip

@@ -49,7 +49,7 @@ public struct CalendarScene: View {
     public var body: some View {
         rootContent
             .imToast(item: $toast)
-            .imSheet(isPresented: eventSheetPresented, title: eventSheetTitle, surface: .frosted) {
+            .imSheet(isPresented: eventSheetPresented, title: eventSheetTitle) {
                 if let context = eventSheet {
                     EventSheetView(
                         event: context.event,
