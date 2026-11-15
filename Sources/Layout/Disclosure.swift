@@ -14,7 +14,7 @@ import SwiftUI
 /// `.imCard()` provides the chrome and propagates `.flat` to nested descendants.
 /// The card follows the app's surface setting (`IMTokens.surfaceFill`), as
 /// every `.imCard()` does: solid in a solid app, frosted or tinted in a
-/// frosted one.
+/// frosted one, solid under Reduce Transparency.
 ///
 /// ```
 /// DisclosureGroup("Advanced", isExpanded: $expanded) {

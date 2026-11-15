@@ -15,7 +15,7 @@ import SwiftUI
 /// none, so the card's rounded corners show. The fill follows the app's
 /// surface setting (`IMTokens.surfaceFill`): `IMTheme.Surface.primary` in a
 /// solid app; in a frosted app frosted on the page or over art, and the tint
-/// on frost.
+/// on frost; solid under Reduce Transparency.
 public struct IMRowLabeledContentStyle: LabeledContentStyle {
     @Environment(\.imTokens) private var tokens
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize

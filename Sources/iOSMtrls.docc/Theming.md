@@ -163,6 +163,10 @@ from the frost around it. ``IMTheme/Frosted/secondaryText`` and ``IMTheme/Froste
 4.5:1 on both, over art. A sheet is frosted in either setting, so what it holds sits on frost:
 solid in a solid app and tinted in a frosted one.
 
+Under Reduce Transparency every surface is solid whatever the setting, sheets included: cards,
+buttons, chips and the rest draw the opaque surface, and a sheet's card and the backing behind
+its title are the opaque ``IMTheme/Surface/primary``, so nothing behind a surface shows through.
+
 ### Motion tokens
 
 ``IMTokens/Motion`` holds every spring, fade, and drag-dismiss threshold the components use.

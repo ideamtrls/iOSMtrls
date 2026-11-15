@@ -1,7 +1,7 @@
 ---
 scope: The XCTest unit suite and the Demo UI tests — running tests, what each test file covers, the shared pins and fixtures, layout probes, and the hostless window and accessibility techniques.
-globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/ButtonPairTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/ChipTests.swift, Tests/iOSMtrlsTests/Unit/ColorPickerTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableRowListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SegmentedControlTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceLookTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TabsSurfaceTests.swift, Tests/iOSMtrlsTests/Unit/TagTests.swift, Tests/iOSMtrlsTests/Unit/ToastTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
-keywords: [tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, PanelSwipeBackTests, ReorderPageDragTests, real touches, hostless, swift-snapshot-testing, off-screen window, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, WindowKeepingHost, GeometryRecorder, LayoutProbe, LookProbe, renderedPixel, referencePixel, assertPixel, SampleItem, xcodebuild test]
+globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/ButtonPairTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/ChipTests.swift, Tests/iOSMtrlsTests/Unit/ColorPickerTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableRowListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SegmentedControlTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceLookTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceStateTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TabsSurfaceTests.swift, Tests/iOSMtrlsTests/Unit/TagTests.swift, Tests/iOSMtrlsTests/Unit/ToastTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
+keywords: [_accessibilityReduceTransparency, Reduce Transparency, layer.render, tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, PanelSwipeBackTests, ReorderPageDragTests, real touches, hostless, swift-snapshot-testing, off-screen window, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, WindowKeepingHost, GeometryRecorder, LayoutProbe, LookProbe, renderedPixel, referencePixel, assertPixel, SampleItem, xcodebuild test]
 updated: 2026-11-14
 ---
 
@@ -64,7 +64,10 @@ Their exact expectations live in each component's digest file:
   `relativeLuminance(of:)`).
 - `BannerTests` — `.imBanner(item:onTap:)` call shapes: the one-argument form
   through the defaulted `onTap`, a trailing closure as the tap action, the labeled
-  `onTap:`.
+  `onTap:`; and the scrim under Reduce Transparency: in a frosted app over a black
+  screen in light mode, the pixel 4 pt in from the top leading corner (the scrim's
+  opaque top, beside the card) is `referencePixel` of `Surface.primary`, and isn't
+  without Reduce Transparency.
 - `ButtonPairTests` — `IMButtonPair` laid out at a phone's page width (370 pt): short
   labels share the row at equal widths, a label too long for half the row stacks the
   pair at full width, and short labels stack at an accessibility text size.
@@ -159,13 +162,20 @@ Their exact expectations live in each component's digest file:
   tint on frost (`Frosted.embeddedFill`) and something other than the solid track on
   the backdrop layer (`ImageRenderer` draws the blur as a placeholder), the accent for
   the choice on the backdrop and on frost in both modes, and the first option at the
-  trailing end right to left; the same laid-out size in every look; taller at an
-  accessibility text size, and taller again when a label wraps.
+  trailing end right to left; under Reduce Transparency in a frosted app, on the
+  backdrop and on frost in both modes, the solid control: the `neutralFill` track and
+  the `segmentThumbFill` thumb (gray in dark); the same laid-out size in every look;
+  taller at an accessibility text size, and taller again when a label wraps.
 - `SheetTests` — `.imSheet` `title:` call shapes in both forms; a presented sheet's
   content sitting on frost (`.frosted`) in a solid and a frosted app and resolving the
   next look (solid, tinted), and a bottom `safeAreaBar` in its content tinted in a
-  frosted app (`BackgroundProbeView`, `LookProbeView`, in a kept window); and
-  `.imDiscardGuard(_:)` resolving inside either form's content and outside a sheet.
+  frosted app (`BackgroundProbeView`, `LookProbeView`, in a kept window); under
+  Reduce Transparency, in either setting, the content on `.surface` with the solid
+  look and the title's backing and the card white over a black screen in light mode,
+  and without it the card not white (the private `HostedScreen.pixel(at:)` reads the
+  kept window's view through `layer.render(in:)`, which draws the frost's fill over
+  black); and `.imDiscardGuard(_:)` resolving inside either form's content and
+  outside a sheet.
 - `SpotlightTests` — `.imPickerSpotlight` reports `IMOverlayActivePreferenceKey` from its control while presented, and not while closed, read as the hub reads it; one `.imSpotlight` whose `actions` builds a tile row only for held items lays a picker item's card out where the tile-less overload does, and a held item's card above its tiles (layout probes on a 402 × 874 screen); and `IMSpotlightLayout` standing on the backdrop layer: laid out on frost in a frosted app, what sits in its tile row resolves `.frosted`, not `.tinted` (`LookProbeView`).
 - `OverlayExitTests` — `.imSpotlight`, `.imActionsOverlay`, `.imSheet(isPresented:)`
   and `.imSheet(item:)` each leaving over picker rows whose checked row moves with the
@@ -190,12 +200,21 @@ Their exact expectations live in each component's digest file:
   next look (`look { LookProbeView(probe: $0)… }`, a probe-taking helper): solid in a
   solid app, tinted on a frosted or a tinted card; and `.imSolidOutline` drawing its
   ring only while solid (the edge pixel of a ringed white square is `referencePixel`
-  of `selectionRing` over white in a solid app, white in a frosted one).
-- `SurfaceLookTests` — `IMSurfaceFill.look(on:)`: a solid app solid on every
-  content background, a frosted app frosted on `.surface` and art and tinted on
-  `.frosted`; and `\.imSurfaceLook` read through a probe, following the innermost
-  `.imTokens { $0.surfaceFill = … }` either way round and the content background
-  around it.
+  of `selectionRing` over white in a solid app, white in a frosted one); and under
+  Reduce Transparency in a frosted app, the ring back and a card on frost opaque
+  `Surface.primary` (white light, black dark).
+- `SurfaceLookTests` — `IMSurfaceFill.look(on:reduceTransparency:)`: a solid app
+  solid on every content background, a frosted app frosted on `.surface` and art and
+  tinted on `.frosted`, and every look solid under Reduce Transparency; and
+  `\.imSurfaceLook` read through a probe, following the innermost
+  `.imTokens { $0.surfaceFill = … }` either way round, the content background
+  around it and Reduce Transparency (solid in a frosted app under it).
+- `SurfaceStateTests` — a surface keeps what it holds when its look changes: a
+  `@State` token in a frosted card (Reduce Transparency turned on; the setting
+  changed to solid), in a sheet (Reduce Transparency turned on) and in a frosted
+  `IMTabs` tab (Reduce Transparency turned on) is the token it first drew with, in a
+  kept window whose root reads an `@Observable` switch the test turns on (and
+  records that the view drew with it on).
 - `TabsBuilderTests` — `IMTabsBuilder` statement forms (`if`, `if`/`else`, `switch`,
   `for`, `if #available`).
 - `TabsSurfaceTests` — what an `IMTabs` tab holds reads `.flat` from
@@ -208,7 +227,9 @@ Their exact expectations live in each component's digest file:
   as one attached on the page, not the tint: the pixel 5 pt above the pill's bottom
   edge, over black in light mode, matches the page case and isn't
   `referencePixel` of `Frosted.embeddedFill` over black (`ImageRenderer` draws a
-  placeholder for the blur, so the page case is the pin, not the frost's color).
+  placeholder for the blur, so the page case is the pin, not the frost's color); and
+  under Reduce Transparency, attached on the page or on frost, the pill is
+  `referencePixel` of `Surface.primary`, and isn't without it.
 - `TokensTests` — `IMTokens` defaults (`surfaceFill` `.solid`), `.imTokens` override
   and composition (a `surfaceFill` override reaching descendants), derived
   insets, the Reduce Motion resolvers, `IMSemantic`, `controlForeground` precedence
@@ -273,8 +294,18 @@ swift-snapshot-testing's own off-screen window,
 and reads what that leaves behind (`AccessibilityTests`, `PanelChromeTests`,
 `ReorderableCardListTests`, `ReorderableRowListTests`, `RowPaddingTests`, `ScrollEdgeTests`). swift-snapshot-testing takes the
 view out of the window after rendering. A test that needs it to stay (`FocusTests`,
-`CardStackMotionTests`, `OverlayExitTests`, `SheetTests`, `LazyArtRowsTests`) uses a private `WindowKeepingHost`, a `UIHostingController`
+`CardStackMotionTests`, `OverlayExitTests`, `SheetTests`, `SurfaceStateTests`, `LazyArtRowsTests`) uses a private `WindowKeepingHost`, a `UIHostingController`
 subclass that remembers the window from `viewDidAppear` and goes back in as its root.
+`SheetTests` also reads the kept window's pixels: `layer.render(in:)` draws it,
+the frost's fill included (over black where the blur would sample), while
+`drawHierarchy(in:afterScreenUpdates:)` draws nothing in that off-screen window.
+
+**Reduce Transparency in a test.** `EnvironmentValues.accessibilityReduceTransparency`
+is read-only; a test sets the underscored, writable
+`.environment(\._accessibilityReduceTransparency, true)` around the view, and
+`\.imSurfaceLook` and the sheet read it as they read the system setting
+(`SurfaceLookTests`, `SurfaceFillTests`, `BannerTests`, `ToastTests`,
+`SegmentedControlTests`, `SheetTests`).
 
 ## Reading accessibility while hostless
 

@@ -76,7 +76,8 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
 /// follows the app's surface setting (`IMTokens.surfaceFill`), as a card
 /// does: in a solid app a circle filled with `IMTheme.Surface.primary`, with a
 /// dark-mode `selectionRing` hairline so it reads against the near-black page;
-/// in a frosted app frosted on the page or over art, and tinted on frost.
+/// in a frosted app frosted on the page or over art, and tinted on frost;
+/// solid under Reduce Transparency.
 /// One implementation, used by both the toolbar and the panel's back button so
 /// circle-chip affordances stay identical across the system.
 ///

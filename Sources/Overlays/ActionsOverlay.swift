@@ -22,7 +22,7 @@ extension View {
     /// The content stands on the blurred screen: `IMActionGridButton` tiles
     /// there follow the app's surface setting (`IMTokens.surfaceFill`) as on
     /// the page — frosted in a frosted app, wherever the overlay is
-    /// attached.
+    /// attached, and solid under Reduce Transparency.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`

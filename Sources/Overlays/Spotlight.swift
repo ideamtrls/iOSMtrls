@@ -30,10 +30,10 @@ extension View {
     /// including sharp art. The card and tiles stand on that blurred screen
     /// and follow the app's surface setting (`IMTokens.surfaceFill`) as on
     /// the page: frosted in a frosted app, wherever the spotlight is
-    /// attached. Give `content` its own padding; a card it brings is nested
-    /// in the spotlight's and draws nothing. The card hugs the content's
-    /// width and centers. When large text makes it taller than the room
-    /// above the tiles, it scrolls.
+    /// attached, and solid under Reduce Transparency. Give `content` its own
+    /// padding; a card it brings is nested in the spotlight's and draws
+    /// nothing. The card hugs the content's width and centers. When large
+    /// text makes it taller than the room above the tiles, it scrolls.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
@@ -264,7 +264,8 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
 /// - Everything stands on the washed blur, the backdrop layer: the whole
 ///   layout sits on art in the mode's tone, whatever it was attached on, so
 ///   the title reads as on art and, in a frosted app, the card and tiles
-///   are frosted — never tinted, even for a field opened from a sheet.
+///   are frosted — never tinted, even for a field opened from a sheet (solid
+///   under Reduce Transparency).
 /// - The content brings its own padding; the card adds none. The card hugs
 ///   the content's width and centers.
 /// - The tiles sit at the `IMActionGrid` insets, `spacing.xxl` above the
@@ -369,7 +370,7 @@ extension View {
     /// The screen behind is blurred and washed toward the mode, so the title
     /// reads over anything, and the card, on that blurred screen, follows
     /// the app's surface setting as on the page: frosted in a frosted app,
-    /// even opened from a sheet.
+    /// even opened from a sheet, and solid under Reduce Transparency.
     /// Give `content` its own padding; the card hugs its width and centers,
     /// and scrolls when large text makes it taller than the screen.
     ///

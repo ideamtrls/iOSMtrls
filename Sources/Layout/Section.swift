@@ -14,12 +14,12 @@ import SwiftUI
 /// - `.flat` — for full-bleed reading blocks. The content sits on a
 ///   full-bleed fill without rounded corners, elevation or an edge, matching
 ///   the row treatment `IMListRow` uses, in the look the app's surface
-///   setting gives it (`Surface.primary` in a solid app; frosted, or the
-///   tint on frost, in a frosted one). Use for prose / reading-style blocks
-///   where the card chrome would be visual noise. Like `IMListRow`, the
-///   block paints that fill only when standing on its own
-///   (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` it paints none
-///   and rides on the card's surface.
+///   setting gives it (`Surface.primary` in a solid app or under Reduce
+///   Transparency; frosted, or the tint on frost, in a frosted one). Use for
+///   prose / reading-style blocks where the card chrome would be visual
+///   noise. Like `IMListRow`, the block paints that fill only when standing
+///   on its own (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` it
+///   paints none and rides on the card's surface.
 /// - `.rows` — for a group of rows. The rows stack bare
 ///   (`VStack(spacing: 0)`) in a bare `.imCard()` that adds no padding: every
 ///   row primitive brings the row recipe (`.imRowPadding()`), so row text sits

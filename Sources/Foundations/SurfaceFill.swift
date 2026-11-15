@@ -12,7 +12,8 @@ import SwiftUI
 /// fills. Each surface takes one of three looks, from the setting and from
 /// what it sits on:
 ///
-/// - **Solid** (a solid app, on anything): the opaque
+/// - **Solid** (a solid app, on anything, or any app under Reduce
+///   Transparency): the opaque
 ///   `IMTheme.Surface.primary` fill, with a `selectionRing` hairline in dark
 ///   mode — the standard floating surface on `IMTheme.Surface.page`.
 /// - **Frosted** (a frosted app, a surface on the backdrop layer): frost over
@@ -43,18 +44,24 @@ import SwiftUI
 /// flat `IMSection`, the reorderable row list's rows) take the same looks
 /// with no edge and no shadow, since a full-bleed rectangle has no shape to
 /// outline.
+///
+/// Under Reduce Transparency (`accessibilityReduceTransparency`) every
+/// surface is solid whatever the setting, sheets included: nothing behind a
+/// surface shows through it.
 public enum IMSurfaceFill: Sendable, Hashable {
     /// Every surface is solid: the opaque `IMTheme.Surface.primary` fill.
     case solid
     /// Surfaces on the backdrop layer are frosted — backdrop blur under a
     /// translucent `Surface.primary` fill, with a light edge — and pieces
-    /// sitting on frost take the tint.
+    /// sitting on frost take the tint. Under Reduce Transparency every
+    /// surface is solid instead.
     case frosted
 }
 
 /// The look a surface takes where it sits, resolved from the app's setting
-/// (`IMTokens.surfaceFill`) and what the surface sits on
-/// (`IMContentBackground`). See `IMSurfaceFill` for each look's recipe.
+/// (`IMTokens.surfaceFill`), what the surface sits on
+/// (`IMContentBackground`) and Reduce Transparency. See `IMSurfaceFill` for
+/// each look's recipe.
 enum IMSurfaceLook: Sendable, Hashable {
     /// The opaque `IMTheme.Surface.primary` fill.
     case solid
@@ -68,9 +75,11 @@ enum IMSurfaceLook: Sendable, Hashable {
 extension IMSurfaceFill {
     /// The look a surface takes on `background`. A solid app is solid on
     /// anything. A frosted app frosts a surface on the backdrop layer (the
-    /// page, an opaque surface, art) and tints one that sits on frost.
-    func look(on background: IMContentBackground) -> IMSurfaceLook {
-        switch self {
+    /// page, an opaque surface, art) and tints one that sits on frost. Under
+    /// `reduceTransparency` every surface is solid, whatever the setting.
+    func look(on background: IMContentBackground, reduceTransparency: Bool) -> IMSurfaceLook {
+        if reduceTransparency { return .solid }
+        return switch self {
         case .solid:
             .solid
         case .frosted:
@@ -84,9 +93,13 @@ extension IMSurfaceFill {
 
 extension EnvironmentValues {
     /// The look a surface placed here takes: the innermost
-    /// `imTokens.surfaceFill` resolved on the `imContentBackground` here, so
-    /// it follows both the setting and the surface around the reader.
+    /// `imTokens.surfaceFill` resolved on the `imContentBackground` here,
+    /// solid under `accessibilityReduceTransparency`, so it follows the
+    /// setting, the surface around the reader and Reduce Transparency. Every
+    /// piece that reads it, the ones that branch on it directly included
+    /// (the banner's scrim, `imSolidOutline`, the toast's pill), turns solid
+    /// under Reduce Transparency with it.
     var imSurfaceLook: IMSurfaceLook {
-        imTokens.surfaceFill.look(on: imContentBackground)
+        imTokens.surfaceFill.look(on: imContentBackground, reduceTransparency: accessibilityReduceTransparency)
     }
 }

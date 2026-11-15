@@ -155,7 +155,8 @@ extension View {
     /// presents at screen level.
     ///
     /// The pill follows the app's surface setting (`IMTokens.surfaceFill`):
-    /// solid, or, in a frosted app, frosted wherever the toast is attached.
+    /// solid, or, in a frosted app, frosted wherever the toast is attached;
+    /// solid under Reduce Transparency.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`

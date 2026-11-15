@@ -60,10 +60,11 @@ extension View {
     /// `.flat` block). When the inherited `\.imSurfaceStyle` is `.elevated` the
     /// row stands on its own and is its own full-bleed surface, in the look
     /// the app's surface setting gives it where it sits (`\.imSurfaceLook`):
-    /// the opaque `IMTheme.Surface.primary` when solid; in a frosted app
-    /// frosted on the backdrop layer (`IMBackdropBlur` at
-    /// `IMTheme.Frosted.blurRadius` under `IMTheme.Frosted.fill`) and the
-    /// tint (`IMTheme.Frosted.embeddedFill`) on frost, such as a sheet. It
+    /// the opaque `IMTheme.Surface.primary` when solid (a solid app, or
+    /// under Reduce Transparency); in a frosted app frosted on the backdrop
+    /// layer (`IMBackdropBlur` at `IMTheme.Frosted.blurRadius` under
+    /// `IMTheme.Frosted.fill`) and the tint (`IMTheme.Frosted.embeddedFill`)
+    /// on frost, such as a sheet. It
     /// draws no edge and casts no shadow in any look: a full-bleed rectangle
     /// has no shape to outline, and it sits flush against its neighbors.
     /// When the style is `.flat` it draws nothing, so inside a `.imCard()` the

@@ -2,11 +2,12 @@ import SwiftUI
 
 // `.imSheet(isPresented:height:title:content:)` /
 // `.imSheet(item:height:title:content:)` — modal companion to `.imPanel`. A
-// frosted card with a drag handle that slides up from the bottom, optionally
-// titled under the handle; downward drag-to-dismiss shares
-// `.imActionsOverlay`'s dismiss-threshold token. Tap outside the card also
-// dismisses. `.imDiscardGuard(_:)` inside the content makes those three
-// gestures ask "Discard Changes?" while the content has unsaved changes.
+// frosted card (opaque under Reduce Transparency) with a drag handle that
+// slides up from the bottom, optionally titled under the handle; downward
+// drag-to-dismiss shares `.imActionsOverlay`'s dismiss-threshold token. Tap
+// outside the card also dismisses. `.imDiscardGuard(_:)` inside the content
+// makes those three gestures ask "Discard Changes?" while the content has
+// unsaved changes.
 //
 // Attach `.imSheet(...)` to your scene-root view so the card rides the bottom
 // edge of the screen and the tap-catcher covers the full surface — attaching
@@ -60,7 +61,10 @@ extension View {
     /// the title's backing is the same frost. What the sheet holds sits on
     /// that frost and follows the setting where the sheet is attached: solid
     /// in a solid app (rows in a solid `.imCard()`, solid buttons and
-    /// fields), tinted in a frosted one.
+    /// fields), tinted in a frosted one. Under Reduce Transparency the card
+    /// and the title's backing are the opaque ``IMTheme/Surface/primary``,
+    /// outlined with the ``IMTheme/selectionRing`` hairline, and what the
+    /// sheet holds is solid.
     ///
     /// To ask before a drag, a tap outside or the escape gesture throws
     /// away unsaved changes, apply ``SwiftUICore/View/imDiscardGuard(_:)``
@@ -427,19 +431,39 @@ private struct IMSheetCardPosition: ViewModifier {
     }
 }
 
-/// The sheet card's frost, shadow and edge: the frosted recipe in either
-/// setting (`imElevatedSurface`), the backdrop blur under the frosted fill,
-/// the light edge, and the `.medium` shadow outside the shape only. The
-/// shadow is cast by a background shape, not the clipped content above it,
-/// so scrolling or pressing inside the sheet never re-renders its blur
-/// passes. The content is told it sits on frost, so it takes the next look
-/// from the app's setting: solid in a solid app, tinted in a frosted one.
+/// The sheet card's fill, shadow and edge. Frosted in either setting: the
+/// frosted recipe (`ElevatedSurfaceBackground` and `ElevatedSurfaceEdge` in
+/// the frosted look), the backdrop blur under the frosted fill, the light
+/// edge, and the `.medium` shadow outside the shape only; the content is
+/// told it sits on frost, so it takes the next look from the app's setting:
+/// solid in a solid app, tinted in a frosted one. Under Reduce Transparency
+/// the card is opaque instead: `Surface.primary` casting the `.medium`
+/// shadow, the selection-ring hairline around it in both modes, and its
+/// content on that opaque surface. Either way the shadow is cast by a
+/// background shape, not the clipped content above it, so scrolling or
+/// pressing inside the sheet never re-renders its blur passes. Reduce
+/// Transparency changes only what the one background and the one overlay
+/// draw, so the content keeps its identity, and its state (a form's draft,
+/// its scroll position), when it is turned on or off.
 private struct IMSheetCardSurface<S: InsettableShape>: ViewModifier {
     let shape: S
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
         content
-            .imElevatedSurface(shape, elevation: .medium, look: .frosted)
+            .imContentBackground(reduceTransparency ? .surface : .frosted)
+            .background {
+                // Solid: `Surface.primary` casting the `.medium` shadow.
+                ElevatedSurfaceBackground(shape: shape, elevation: .medium, look: reduceTransparency ? .solid : .frosted)
+            }
+            .overlay {
+                if reduceTransparency {
+                    // The `.imHairline` ring, in both modes.
+                    Color.clear.imHairline(shape)
+                } else {
+                    ElevatedSurfaceEdge(shape: shape, look: .frosted)
+                }
+            }
     }
 }
 
@@ -453,14 +477,17 @@ private struct IMSheetCardSurface<S: InsettableShape>: ViewModifier {
 /// away as it reaches the title, never reads through it, and isn't cut at a
 /// hard line. The backing reaches up under the grabber to the card's top
 /// edge, so it has no edge of its own inside the card: at rest it re-blurs
-/// the card's frost, already smooth, and matches the card with no seam. It
-/// ends at the bar's bottom, so content laid out below the bar (a sheet that
-/// doesn't scroll) is never covered.
+/// the card's frost, already smooth, and matches the card with no seam.
+/// Under Reduce Transparency, where the card is opaque, the backing is the
+/// card's opaque `Surface.primary`, fading the same way, so content fades
+/// out as it reaches the title. It ends at the bar's bottom, so content laid
+/// out below the bar (a sheet that doesn't scroll) is never covered.
 private struct IMSheetTitleBar: ViewModifier {
     let title: String
     /// How far the card's top edge lies above the bar: the grabber strip.
     let reach: CGFloat
     @Environment(\.imTokens) private var tokens
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     func body(content: Content) -> some View {
         content
@@ -479,26 +506,38 @@ private struct IMSheetTitleBar: ViewModifier {
             }
     }
 
-    /// The card's frost behind the title, from the card's top edge: the
-    /// frosted blur alone, masked opaque down to the title's bottom and fading
-    /// out over the bar's bottom padding. It samples the card's frost, fill
-    /// included, so it takes no fill of its own. It blurs the scrolled
-    /// content away, and over the card at rest it blurs frost that's already
-    /// blurred, so it matches the card.
+    /// The card's surface behind the title, from the card's top edge,
+    /// opaque down to the title's bottom and fading out over the bar's
+    /// bottom padding. On frost it is the frosted blur alone: it samples the
+    /// card's frost, fill included, so it takes no fill of its own. It blurs
+    /// the scrolled content away, and over the card at rest it blurs frost
+    /// that's already blurred, so it matches the card. Under Reduce
+    /// Transparency it is the card's opaque `Surface.primary`. It takes no
+    /// touches in either look, so the bar handles them the same either way.
+    @ViewBuilder
     private var backing: some View {
-        IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
-            .allowsHitTesting(false)
-            .mask {
-                VStack(spacing: 0) {
-                    Color.black
-                    LinearGradient(
-                        colors: [.black, .black.opacity(0)],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .frame(height: tokens.spacing.md)
-                }
-            }
+        if reduceTransparency {
+            fading(IMTheme.Surface.primary)
+                .allowsHitTesting(false)
+        } else {
+            IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                .allowsHitTesting(false)
+                .mask { fading(Color.black) }
+        }
+    }
+
+    /// `color` down to the title's bottom, then fading to clear over the
+    /// bar's bottom padding.
+    private func fading(_ color: Color) -> some View {
+        VStack(spacing: 0) {
+            color
+            LinearGradient(
+                colors: [color, color.opacity(0)],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .frame(height: tokens.spacing.md)
+        }
     }
 }
 

@@ -8,9 +8,10 @@ import SwiftUI
 /// setting (`IMTokens.surfaceFill`) like a chip, in the look it resolves
 /// where it sits:
 ///
-/// - Solid (a solid app): a quiet `IMTheme.neutralFill` track, and the
-///   chosen segment an opaque pill on it with no shadow — white in light
-///   mode, gray in dark mode — its label in the mode's text color.
+/// - Solid (a solid app, or under Reduce Transparency): a quiet
+///   `IMTheme.neutralFill` track, and the chosen segment an opaque pill on
+///   it with no shadow — white in light mode, gray in dark mode — its label
+///   in the mode's text color.
 /// - Frosted (a frosted app, on the backdrop layer) and tinted (on frost):
 ///   the track is frost or the tint with the frosted edge and no shadow,
 ///   and the chosen segment is the accent with a white label, as a selected

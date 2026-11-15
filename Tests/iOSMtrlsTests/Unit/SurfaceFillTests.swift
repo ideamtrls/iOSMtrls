@@ -161,6 +161,28 @@ final class SurfaceFillTests: XCTestCase {
         )
     }
 
+    /// Under Reduce Transparency a frosted app's surfaces are solid, so the
+    /// ring comes back with them.
+    func testReduceTransparencyBringsTheSolidOutlineBack() throws {
+        let ringed = Color.white.frame(width: 40, height: 40).imSolidOutline(Rectangle())
+        XCTAssertEqual(
+            try renderedPixel(
+                of: ringed.imTokens { $0.surfaceFill = .frosted }.environment(\._accessibilityReduceTransparency, true),
+                at: CGPoint(x: 0.25, y: 20),
+                scheme: .light
+            ),
+            try referencePixel(of: IMTheme.selectionRing, scheme: .light, over: .white),
+            "the ring is missing under Reduce Transparency"
+        )
+    }
+
+    /// Under Reduce Transparency a card on frost in a frosted app is the
+    /// opaque `Surface.primary`, not the tint.
+    func testReduceTransparencyMakesAFrostedAppsCardSolid() throws {
+        assertPixel(try cardPixel(.light, over: .black, fill: .frosted, reduceTransparency: true), [255, 255, 255])
+        assertPixel(try cardPixel(.dark, over: .white, fill: .frosted, reduceTransparency: true), [0, 0, 0])
+    }
+
     private static let inset = EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
 
     /// An expanded card disclosure in an app whose setting is `fill`, its
@@ -175,8 +197,13 @@ final class SurfaceFillTests: XCTestCase {
 
     /// The pixel 4 pt inside the leading edge of a one-line row card, 32 pt
     /// down (the middle of its 64 pt row), standing on frost over `over` in
-    /// an app whose setting is `fill`.
-    private func cardPixel(_ scheme: ColorScheme, over: Color, fill: IMSurfaceFill) throws -> [Int] {
+    /// an app whose setting is `fill`, with or without Reduce Transparency.
+    private func cardPixel(
+        _ scheme: ColorScheme,
+        over: Color,
+        fill: IMSurfaceFill,
+        reduceTransparency: Bool = false
+    ) throws -> [Int] {
         try renderedPixel(
             of: Text("Atlas")
                 .imRowPadding()
@@ -184,7 +211,8 @@ final class SurfaceFillTests: XCTestCase {
                 .imContentBackground(.frosted)
                 .padding(24)
                 .background(over)
-                .imTokens { $0.surfaceFill = fill },
+                .imTokens { $0.surfaceFill = fill }
+                .environment(\._accessibilityReduceTransparency, reduceTransparency),
             at: CGPoint(x: 28, y: 56),
             scheme: scheme
         )

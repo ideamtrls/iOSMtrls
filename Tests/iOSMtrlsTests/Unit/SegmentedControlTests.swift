@@ -4,8 +4,8 @@ import XCTest
 
 /// What `IMSegmentedControl` draws 6 pt in from one end of a 300 pt
 /// control, halfway down — the track when another segment is chosen, the
-/// thumb when the segment at that end is — in each look, and its size in
-/// every look and at a large text size.
+/// thumb when the segment at that end is — in each look and under Reduce
+/// Transparency, and its size in every look and at a large text size.
 @MainActor
 final class SegmentedControlTests: XCTestCase {
     private static let width: CGFloat = 300
@@ -17,12 +17,13 @@ final class SegmentedControlTests: XCTestCase {
     /// The pixel 6 pt in from the leading end (the trailing end with
     /// `atTrailingEnd`), halfway down, of a Day / Week / Month control with
     /// `chosen` selected, sitting on `on` over `over`, in an app whose
-    /// setting is `fill`.
+    /// setting is `fill`, with or without Reduce Transparency.
     private func pixel(
         _ scheme: ColorScheme,
         over: Color,
         fill: IMSurfaceFill,
         on background: IMContentBackground = .surface,
+        reduceTransparency: Bool = false,
         chosen: String,
         atTrailingEnd: Bool = false,
         direction: LayoutDirection = .leftToRight
@@ -32,6 +33,7 @@ final class SegmentedControlTests: XCTestCase {
             .background(over)
             .imTokens { $0.surfaceFill = fill }
             .environment(\.layoutDirection, direction)
+            .environment(\._accessibilityReduceTransparency, reduceTransparency)
         let renderer = ImageRenderer(content: view.environment(\.colorScheme, scheme))
         renderer.proposedSize = ProposedViewSize(width: Self.width, height: nil)
         renderer.scale = 2
@@ -137,6 +139,23 @@ final class SegmentedControlTests: XCTestCase {
                 assertPixel(try pixel(scheme, over: under, fill: .frosted, on: background, chosen: "Day"),
                             try referencePixel(of: Color.accentColor, scheme: scheme, over: under),
                             "\(background) \(scheme)")
+            }
+        }
+    }
+
+    /// Under Reduce Transparency a frosted app draws the solid control, on
+    /// the backdrop layer and on frost alike: the quiet track, and the
+    /// opaque `segmentThumbFill` thumb (white light, gray dark), not the
+    /// accent.
+    func testReduceTransparencyDrawsTheSolidControl() throws {
+        for background in [IMContentBackground.surface, .frosted] {
+            for (scheme, under, other) in [(ColorScheme.light, Color.black, Color.white), (.dark, .white, .black)] {
+                assertPixel(try pixel(scheme, over: under, fill: .frosted, on: background, reduceTransparency: true, chosen: "Month"),
+                            try referencePixel(of: IMTheme.neutralFill, scheme: scheme, over: under),
+                            "track \(background) \(scheme)")
+                assertPixel(try pixel(scheme, over: under, fill: .frosted, on: background, reduceTransparency: true, chosen: "Day"),
+                            try referencePixel(of: IMTheme.segmentThumbFill, scheme: scheme, over: other),
+                            "thumb \(background) \(scheme)")
             }
         }
     }

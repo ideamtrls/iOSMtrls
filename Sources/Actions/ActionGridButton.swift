@@ -32,9 +32,10 @@ private let actionGridLabelInset: CGFloat = 6
 /// an `.imCard()`, so it follows the app's surface setting
 /// (`IMTokens.surfaceFill`) as every card does — solid in a solid app, ringed
 /// with the selection-ring hairline; in a frosted app frosted on the page or
-/// over art, and tinted on frost, with only the frosted edge. Honors
-/// `.disabled(_:)` like any `Button`: a disabled environment greys the label
-/// to `IMTheme.Icon.disabled` and ignores taps.
+/// over art, and tinted on frost, with only the frosted edge; solid and
+/// ringed under Reduce Transparency. Honors `.disabled(_:)` like any
+/// `Button`: a disabled environment greys the label to
+/// `IMTheme.Icon.disabled` and ignores taps.
 ///
 /// The generic `Label` slot lets callers supply a custom interior while
 /// keeping every other visual treatment — tile height, icon sizing

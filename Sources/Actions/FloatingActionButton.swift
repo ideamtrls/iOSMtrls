@@ -8,10 +8,11 @@ import UIKit
 /// (`IMTokens.surfaceFill`) gives it: in a solid app the opaque
 /// `Surface.primary` (white in light, black in dark) plus the selection-ring
 /// hairline border; in a frosted app frost — backdrop blur under
-/// `IMTheme.Frosted.fill` — with the `IMTheme.Frosted.edge` hairline. Either
-/// way it casts its own lift shadow. Rests horizontally centered by
-/// default (alignment is configurable) and flush against its container's
-/// bottom edge — no built-in bottom inset; caller supplies the action.
+/// `IMTheme.Frosted.fill` — with the `IMTheme.Frosted.edge` hairline; solid
+/// under Reduce Transparency. Either way it casts its own lift shadow. Rests
+/// horizontally centered by default (alignment is configurable) and flush
+/// against its container's bottom edge — no built-in bottom inset; caller
+/// supplies the action.
 ///
 /// **Glyph is always `plus`.** The FAB opens the remote, the app's main
 /// navigation, so it looks the same on every screen. For other glyphs use
@@ -229,25 +230,27 @@ public struct IMFloatingActionButton: View {
     /// shadow, with the selection-ring hairline. Otherwise frosted, since the
     /// button only ever stands on the backdrop layer: the frosted recipe,
     /// drawn here rather than by `imElevatedSurface` (whose shadow is a fixed
-    /// elevation) so the lift shadow keeps animating.
+    /// elevation) so the lift shadow keeps animating. The look changes only
+    /// what the one background and the hairline draw, so the glyph keeps its
+    /// identity when the look changes (Reduce Transparency turned on, a new
+    /// setting).
     private struct LiftSurface: ViewModifier {
         let isLifted: Bool
         @Environment(\.imSurfaceLook) private var look
 
-        @ViewBuilder
         func body(content: Content) -> some View {
-            if look == .solid {
-                content
-                    // The opaque circle casts the lift shadow, not the glyph on
-                    // top, so the shadow's blur covers one static shape while
-                    // it animates.
-                    .background { liftShadow(Circle().fill(IMTheme.Surface.primary)) }
-                    .imHairline(Circle())
-            } else {
-                content
-                    // The glyph sits on frost.
-                    .imContentBackground(.frosted)
-                    .background {
+            let isSolid = look == .solid
+            content
+                // On frost the glyph sits on frost; on the solid circle it
+                // keeps what it sits on.
+                .transformEnvironment(\.imContentBackground) { if !isSolid { $0 = .frosted } }
+                .background {
+                    if isSolid {
+                        // The opaque circle casts the lift shadow, not the
+                        // glyph on top, so the shadow's blur covers one static
+                        // shape while it animates.
+                        liftShadow(Circle().fill(IMTheme.Surface.primary))
+                    } else {
                         ZStack {
                             // A translucent fill can't cast the shadow (a
                             // shadow follows its caster's alpha), so an opaque
@@ -267,8 +270,8 @@ public struct IMFloatingActionButton: View {
                             Circle().fill(IMTheme.Frosted.fill)
                         }
                     }
-                    .imHairline(Circle(), color: IMTheme.Frosted.edge)
-            }
+                }
+                .imHairline(Circle(), color: isSolid ? IMTheme.selectionRing : IMTheme.Frosted.edge)
         }
 
         /// The lift's single-layer shadow on `caster`: resting, or deeper and

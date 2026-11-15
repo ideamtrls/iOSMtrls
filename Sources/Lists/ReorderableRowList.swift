@@ -25,9 +25,9 @@ import UniformTypeIdentifiers
 /// setting (`IMTokens.surfaceFill`) gives it where the list sits: the opaque
 /// `IMTheme.Surface.primary` in a solid app; in a frosted app frosted on the
 /// page or over art, and the tint (`IMTheme.Frosted.embeddedFill`) in a
-/// frosted card or on a sheet. A row's content rides on that fill: an
-/// `IMListRow` draws none of its own there, and text takes the colors of
-/// what it sits on.
+/// frosted card or on a sheet; solid under Reduce Transparency. A row's
+/// content rides on that fill: an `IMListRow` draws none of its own there,
+/// and text takes the colors of what it sits on.
 ///
 /// Pass `actions:` to give each row trailing swipe actions. They are always
 /// `IMSwipeableRow`'s tray — full-height, square-edged tiles that fill the
@@ -187,10 +187,11 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
     }
 
     /// The list form's row fill, in the look the list's place gives it:
-    /// `Surface.primary` when solid; in a frosted app the frost's blur under
-    /// `Frosted.fill` on the backdrop layer, and the tint,
-    /// `Frosted.embeddedFill`, on frost (the list in a frosted card or on a
-    /// sheet). Full-bleed and square, so no edge in any look.
+    /// `Surface.primary` when solid (a solid app, or under Reduce
+    /// Transparency); in a frosted app the frost's blur under `Frosted.fill`
+    /// on the backdrop layer, and the tint, `Frosted.embeddedFill`, on frost
+    /// (the list in a frosted card or on a sheet). Full-bleed and square, so
+    /// no edge in any look.
     @ViewBuilder private var rowBackground: some View {
         switch look {
         case .solid:

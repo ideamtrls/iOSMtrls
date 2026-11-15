@@ -55,7 +55,8 @@ private struct IMFilledButtonBody: View {
 /// token when `role == .destructive`) and `.disabled()` (drops to `IMTheme.Icon.disabled`).
 /// The surface follows the app's surface setting (`IMTokens.surfaceFill`), as
 /// a card does: the opaque `IMTheme.Surface.primary` card in a solid app; in
-/// a frosted app frosted on the page or over art, and tinted on frost.
+/// a frosted app frosted on the page or over art, and tinted on frost; solid
+/// under Reduce Transparency.
 public struct IMPrimaryButtonStyle: ButtonStyle {
     private let elevation: IMElevation
 

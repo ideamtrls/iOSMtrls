@@ -31,10 +31,10 @@ extension View {
     }
 
     /// Paint the elevated-surface chrome shared by `CardModifier`,
-    /// `IMFilledButtonBody`, `IMToolbarButton` and `IMTabs` around the
-    /// receiver, in the look the app's surface setting gives a surface where
-    /// it sits (`\.imSurfaceLook`: `IMTokens.surfaceFill` resolved on the
-    /// `imContentBackground` here):
+    /// `IMFilledButtonBody` and `IMToolbarButton` around the receiver, in the
+    /// look the app's surface setting gives a surface where it sits
+    /// (`\.imSurfaceLook`: `IMTokens.surfaceFill` resolved on the
+    /// `imContentBackground` here, solid under Reduce Transparency):
     ///
     /// - `.solid`: a `IMTheme.Surface.primary` fill of `shape` carrying the
     ///   two-layer `.imElevation` shadow as the background, and a
@@ -62,6 +62,12 @@ extension View {
     /// animation inside the surface doesn't re-render the shadow. Anything
     /// the receiver puts in its own background (a filled button's press
     /// wash) sits above the fill in every look.
+    ///
+    /// The look changes only what one background and one overlay draw, so
+    /// the receiver keeps its identity, and its state, when the look changes.
+    /// A surface with a recipe of its own (the sheet card, `IMTabs`) draws
+    /// the same parts, `ElevatedSurfaceBackground` and
+    /// `ElevatedSurfaceEdge`, in a background and an overlay of its own.
     func imElevatedSurface<S: InsettableShape>(
         _ shape: S,
         elevation: IMElevation = .low
@@ -71,7 +77,10 @@ extension View {
 
     /// The elevated-surface chrome in `look` whatever the app's setting, for
     /// a surface whose look is fixed rather than resolved where it sits: the
-    /// sheet card, and the toast pill in a frosted app.
+    /// toast pill in a frosted app, and the segmented control's track. It
+    /// draws `look` even under Reduce Transparency, so a caller passes a
+    /// frosted or tinted look only once it knows the surface isn't solid, as
+    /// both do after reading `\.imSurfaceLook`.
     func imElevatedSurface<S: InsettableShape>(
         _ shape: S,
         elevation: IMElevation = .low,
@@ -84,7 +93,9 @@ extension View {
 /// Fuses the things every elevated surface does together — the fill, the
 /// `.imElevation` shadow cast from the surface's shape, and the hairline
 /// overlay — so the recipe lives in one place instead of being re-derived per
-/// primitive.
+/// primitive. The look changes only what the one background and the one
+/// overlay draw, so the receiver keeps its identity, and its state, when the
+/// look changes (Reduce Transparency turned on, a new setting).
 private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
     let shape: S
     let elevation: IMElevation
@@ -92,62 +103,77 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
     /// here.
     let look: IMSurfaceLook?
     @Environment(\.imSurfaceLook) private var resolvedLook
+
+    func body(content: Content) -> some View {
+        let look = look ?? resolvedLook
+        content
+            // Solid: text on it takes the mode's colors, even over art.
+            // Frosted or tinted: secondary text takes the frosted secondary
+            // color, and a surface nested in it tints in turn.
+            .imContentBackground(look == .solid ? .surface : .frosted)
+            .background { ElevatedSurfaceBackground(shape: shape, elevation: elevation, look: look) }
+            .overlay { ElevatedSurfaceEdge(shape: shape, look: look) }
+    }
+}
+
+/// What an elevated surface draws behind its content in `look`: the opaque
+/// `Surface.primary` fill casting the elevation shadow when solid; when
+/// frosted, the shadow outside the shape only, the backdrop blur clipped to
+/// the shape and `Frosted.fill`; when tinted, the shadow outside the shape
+/// only and the tint, with no blur of its own. A surface with its own recipe
+/// (the sheet card, the tabs) draws it in a background of its own, so its
+/// content keeps its identity across looks too.
+struct ElevatedSurfaceBackground<S: InsettableShape>: View {
+    let shape: S
+    let elevation: IMElevation
+    let look: IMSurfaceLook
+
+    var body: some View {
+        switch look {
+        case .solid:
+            shape
+                .fill(IMTheme.Surface.primary)
+                .imElevation(elevation)
+        case .frosted:
+            ZStack {
+                FrostedShadow(shape: shape, elevation: elevation)
+                IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                    .clipShape(shape)
+                    .allowsHitTesting(false)
+                shape.fill(IMTheme.Frosted.fill)
+            }
+        case .tinted:
+            // No blur of its own: the frost it sits on shows through.
+            ZStack {
+                FrostedShadow(shape: shape, elevation: elevation)
+                shape.fill(IMTheme.Frosted.embeddedFill)
+            }
+        }
+    }
+}
+
+/// The hairline an elevated surface draws over its content in `look`: when
+/// solid, a ring in dark mode only (the brighter `controlOutline` for a
+/// control inside a solid card, else `selectionRing`); when frosted or
+/// tinted, the `Frosted.edge` in both modes.
+struct ElevatedSurfaceEdge<S: InsettableShape>: View {
+    let shape: S
+    let look: IMSurfaceLook
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.imControlSurface) private var isControl
     @Environment(\.imOnPrimarySurface) private var onPrimarySurface
 
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        switch look ?? resolvedLook {
+    var body: some View {
+        switch look {
         case .solid:
-            content
-                // Text on it takes the mode's colors, even over art.
-                .imContentBackground(.surface)
-                .background {
-                    shape
-                        .fill(IMTheme.Surface.primary)
-                        .imElevation(elevation)
-                }
-                .overlay {
-                    if colorScheme == .dark {
-                        // A control inside a black card takes the brighter
-                        // outline, so it still reads as raised; on the page or
-                        // on frost it keeps the card's ring, like everything
-                        // else there.
-                        shape.strokeBorder(isControl && onPrimarySurface ? IMTheme.controlOutline : IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
-                    }
-                }
-        case .frosted:
-            content
-                // Secondary text on it takes the frosted secondary color.
-                .imContentBackground(.frosted)
-                .background {
-                    ZStack {
-                        FrostedShadow(shape: shape, elevation: elevation)
-                        IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
-                            .clipShape(shape)
-                            .allowsHitTesting(false)
-                        shape.fill(IMTheme.Frosted.fill)
-                    }
-                }
-                .overlay {
-                    shape.strokeBorder(IMTheme.Frosted.edge, lineWidth: IMTheme.hairlineWidth)
-                }
-        case .tinted:
-            content
-                // Still on frost: the frosted text colors hold on the tint,
-                // and a surface nested in it tints in turn.
-                .imContentBackground(.frosted)
-                .background {
-                    // No blur of its own: the frost it sits on shows through.
-                    ZStack {
-                        FrostedShadow(shape: shape, elevation: elevation)
-                        shape.fill(IMTheme.Frosted.embeddedFill)
-                    }
-                }
-                .overlay {
-                    shape.strokeBorder(IMTheme.Frosted.edge, lineWidth: IMTheme.hairlineWidth)
-                }
+            if colorScheme == .dark {
+                // A control inside a black card takes the brighter outline,
+                // so it still reads as raised; on the page or on frost it
+                // keeps the card's ring, like everything else there.
+                shape.strokeBorder(isControl && onPrimarySurface ? IMTheme.controlOutline : IMTheme.selectionRing, lineWidth: IMTheme.hairlineWidth)
+            }
+        case .frosted, .tinted:
+            shape.strokeBorder(IMTheme.Frosted.edge, lineWidth: IMTheme.hairlineWidth)
         }
     }
 }

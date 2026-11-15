@@ -5,8 +5,9 @@ import SwiftUI
 /// `.imElevation(_:)`, in the look the app's surface setting
 /// (`IMTokens.surfaceFill`, `IMSurfaceFill`) gives it where it sits — the
 /// opaque `IMTheme.Surface.primary` card in a solid app; in a frosted app,
-/// frosted on the page or over art, and tinted on frost. The content itself
-/// is never clipped — full-bleed children extend past the rounded corners.
+/// frosted on the page or over art, and tinted on frost; solid under Reduce
+/// Transparency. The content itself is never clipped — full-bleed children
+/// extend past the rounded corners.
 ///
 /// `IMSection`, `IMListCard`, and `IMActionGridButton` build on this modifier.
 /// Use it when you want the same floating-surface treatment around a
@@ -118,7 +119,8 @@ extension View {
     /// frosted app it is frosted where it stands on the page or over art —
     /// it blurs what's behind it under a translucent fill with a light edge,
     /// and its shadow falls outside the card only — and tinted where it sits
-    /// on frost (in a frosted card or on a sheet). The card tells its
+    /// on frost (in a frosted card or on a sheet). Under Reduce Transparency
+    /// it is solid in any app. The card tells its
     /// content what it sits on (`IMContentBackground`), so
     /// `IMTheme.Text.secondary` on frost takes the frosted secondary color by
     /// itself. A nested card draws nothing, whatever the setting.

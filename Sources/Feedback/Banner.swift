@@ -233,7 +233,8 @@ extension View {
     ///
     /// The banner, and the band it rides at the top of the screen, follow
     /// the app's surface setting (`IMTokens.surfaceFill`) where the banner is
-    /// attached: solid, or frosted in a frosted app.
+    /// attached: solid, or frosted in a frosted app; solid under Reduce
+    /// Transparency.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`

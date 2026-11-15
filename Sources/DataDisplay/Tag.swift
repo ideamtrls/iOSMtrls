@@ -50,11 +50,11 @@ public enum IMTagTint: Sendable, Hashable {
 /// shape, tint fill, and foreground color remain on-system.
 ///
 /// The tag's wash — its tint color, or the neutral fill — follows the app's
-/// surface setting (`IMTokens.surfaceFill`): in a solid app the wash alone is
-/// the pill; in a frosted app it lies over a frosted pill, with the frosted
-/// edge, on the backdrop layer, and over the tint
-/// (`IMTheme.Frosted.embeddedFill`) when the tag sits on frost — a card or a
-/// sheet.
+/// surface setting (`IMTokens.surfaceFill`): in a solid app, or under Reduce
+/// Transparency, the wash alone is the pill; in a frosted app it lies over a
+/// frosted pill, with the frosted edge, on the backdrop layer, and over the
+/// tint (`IMTheme.Frosted.embeddedFill`) when the tag sits on frost — a card
+/// or a sheet.
 ///
 /// The pill is always one line at its ideal width — it never wraps or
 /// compresses, at any text size. A row holding several tags should wrap

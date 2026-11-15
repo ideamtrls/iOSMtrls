@@ -25,7 +25,8 @@ import SwiftUI
 /// The tabs' surface follows the app's surface setting
 /// (`IMTokens.surfaceFill`), like the cards around them: solid in a solid
 /// app; in a frosted app frosted on the page or over art, and tinted on
-/// frost — the card's recipe with no shadow.
+/// frost — the card's recipe with no shadow; solid under Reduce
+/// Transparency.
 public struct IMTabs<Selection: Hashable>: View {
     /// Content cross-fade spring. Quicker than `snapSpring` — the swap is a
     /// stationary fade keyed off the strip's selection, so it should settle
@@ -84,25 +85,30 @@ public struct IMTabs<Selection: Hashable>: View {
 }
 
 /// The tabs' one surface, in the look the app's setting gives it here: the
-/// solid page-card fill, clipped to `shape`; or the card's frosted or tinted
-/// recipe with no shadow (`imElevatedSurface`), the content clipped to
-/// `shape`.
+/// solid page-card fill, clipped to `shape` with the content; or the card's
+/// frosted or tinted recipe with no shadow (`ElevatedSurfaceBackground` and
+/// `ElevatedSurfaceEdge`) around the content clipped to `shape`. The look
+/// changes only what the backgrounds and the overlay draw, so the active
+/// tab's content keeps its identity, and its state, when the look changes
+/// (Reduce Transparency turned on, a new setting).
 private struct TabsSurface<S: InsettableShape>: ViewModifier {
     let shape: S
     @Environment(\.imSurfaceLook) private var look
 
-    @ViewBuilder
     func body(content: Content) -> some View {
-        if look == .solid {
-            content
-                .imContentBackground(.surface)
-                .background(shape.fill(IMTheme.Surface.primary))
-                .clipShape(shape)
-        } else {
-            content
-                .clipShape(shape)
-                .imElevatedSurface(shape, elevation: .none)
-        }
+        let isSolid = look == .solid
+        content
+            .imContentBackground(isSolid ? .surface : .frosted)
+            .background {
+                if isSolid { shape.fill(IMTheme.Surface.primary) }
+            }
+            .clipShape(shape)
+            .background {
+                if !isSolid { ElevatedSurfaceBackground(shape: shape, elevation: .none, look: look) }
+            }
+            .overlay {
+                if !isSolid { ElevatedSurfaceEdge(shape: shape, look: look) }
+            }
     }
 }
 

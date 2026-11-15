@@ -26,8 +26,9 @@ let listRowTitleSubtitleSpacing: CGFloat = 2
 /// The fill it paints follows the app's surface setting
 /// (`IMTokens.surfaceFill`): the opaque `IMTheme.Surface.primary` in a solid
 /// app; in a frosted app frosted on the page or over art, and the tint
-/// (`IMTheme.Frosted.embeddedFill`) on frost, such as a sheet. On frost or
-/// the tint its text takes the frosted colors.
+/// (`IMTheme.Frosted.embeddedFill`) on frost, such as a sheet; solid under
+/// Reduce Transparency. On frost or the tint its text takes the frosted
+/// colors.
 ///
 /// Pure visual: tap handling stays at the list level so callers can keep using
 /// `List`'s `.swipeActions` / `.contextMenu` / `.onTapGesture` plumbing.

@@ -52,7 +52,7 @@ public struct IMSpinnerProgressViewStyle: ProgressViewStyle {
 /// paints none, so the card's rounded corners show. The fill follows the
 /// app's surface setting (`IMTokens.surfaceFill`): `IMTheme.Surface.primary`
 /// in a solid app; in a frosted app frosted on the page or over art, and the
-/// tint on frost.
+/// tint on frost; solid under Reduce Transparency.
 public struct IMBarProgressViewStyle: ProgressViewStyle {
     @Environment(\.imTokens) private var tokens
     /// Creates the bar style. Prefer the `.imBar` static accessor at call sites.
