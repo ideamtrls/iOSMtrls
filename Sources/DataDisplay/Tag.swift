@@ -49,6 +49,13 @@ public enum IMTagTint: Sendable, Hashable {
 /// `Label` view so callers can supply fully custom content while the capsule
 /// shape, tint fill, and foreground color remain on-system.
 ///
+/// The tag's wash — its tint color, or the neutral fill — follows the app's
+/// surface setting (`IMTokens.surfaceFill`): in a solid app the wash alone is
+/// the pill; in a frosted app it lies over a frosted pill, with the frosted
+/// edge, on the backdrop layer, and over the tint
+/// (`IMTheme.Frosted.embeddedFill`) when the tag sits on frost — a card or a
+/// sheet.
+///
 /// The pill is always one line at its ideal width — it never wraps or
 /// compresses, at any text size. A row holding several tags should wrap
 /// itself at large sizes (an ``IMFlowLayout``, or a `ViewThatFits` falling
@@ -111,7 +118,25 @@ public struct IMTag<Label: View>: View {
             .background(
                 Capsule(style: .continuous).fill(fill)
             )
+            .modifier(TagSurface())
             .fixedSize(horizontal: true, vertical: false)
+    }
+}
+
+/// What the tag's wash sits on, in the look the app's surface setting gives
+/// it: nothing when solid, the wash alone being the pill; otherwise the
+/// frosted recipe with no shadow, so the wash lies over a frosted pill on the
+/// backdrop layer and over the tint on frost.
+private struct TagSurface: ViewModifier {
+    @Environment(\.imSurfaceLook) private var look
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if look == .solid {
+            content
+        } else {
+            content.imElevatedSurface(Capsule(style: .continuous), elevation: .none)
+        }
     }
 }
 

@@ -6,9 +6,36 @@ import XCTest
 /// `.animation` can't be read back, so these pin the animation the button hands
 /// to it: a settle spring normally, and none (an instant change) under Reduce
 /// Motion. They don't prove the body uses it; that is checked by reading.
-/// Also the clearance a scrolling screen leaves for the button at rest.
+/// Also the clearance a scrolling screen leaves for the button at rest, and
+/// the button following the app's surface setting.
 @MainActor
 final class FloatingActionButtonTests: XCTestCase {
+    /// A frosted app draws the + frosted: 8 pt in from the button's leading
+    /// edge, halfway down, a solid app shows the opaque white circle and a
+    /// frosted one something else. (`ImageRenderer` draws the UIKit blur
+    /// under the frost as a placeholder, so only the difference from solid
+    /// is pinned, not the frost's colour.)
+    func testAFrostedAppDrawsAFrostedButton() throws {
+        XCTAssertEqual(try buttonPixel(.solid), [255, 255, 255], "the solid button isn't opaque white")
+        XCTAssertNotEqual(try buttonPixel(.frosted), [255, 255, 255], "the frosted app drew the solid button")
+    }
+
+    /// The pixel 8 pt in from the leading edge of a resting, centred button,
+    /// halfway down, on white in light mode, in an app whose setting is
+    /// `fill`.
+    private func buttonPixel(_ fill: IMSurfaceFill) throws -> [Int] {
+        let width: CGFloat = 402
+        let diameter = IMFloatingActionButton.diameter
+        return try renderedPixel(
+            of: IMFloatingActionButton(offset: .constant(.zero), accessibilityLabel: "Actions") {}
+                .background(Color.white)
+                .imTokens { $0.surfaceFill = fill },
+            at: CGPoint(x: (width - diameter) / 2 + 8, y: diameter / 2),
+            scheme: .light,
+            width: width
+        )
+    }
+
     func testLiftAnimatesByDefault() {
         XCTAssertNotNil(IMFloatingActionButton.liftAnimation(IMTokens.standard.motion, reduceMotion: false))
     }

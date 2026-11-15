@@ -3,9 +3,13 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Circular button floating above content, using the same `Surface.primary`
-/// fill as every other surface in the system (white in light, black in dark)
-/// plus the selection-ring hairline border. Rests horizontally centered by
+/// Circular button floating above content, filled like every other surface
+/// in the system in the look the app's surface setting
+/// (`IMTokens.surfaceFill`) gives it: in a solid app the opaque
+/// `Surface.primary` (white in light, black in dark) plus the selection-ring
+/// hairline border; in a frosted app frost — backdrop blur under
+/// `IMTheme.Frosted.fill` — with the `IMTheme.Frosted.edge` hairline. Either
+/// way it casts its own lift shadow. Rests horizontally centered by
 /// default (alignment is configurable) and flush against its container's
 /// bottom edge — no built-in bottom inset; caller supplies the action.
 ///
@@ -155,18 +159,7 @@ public struct IMFloatingActionButton: View {
             .font(.system(size: Self.iconSize, weight: .semibold))
             .foregroundStyle(IMTheme.Text.primary)
             .frame(width: Self.diameter, height: Self.diameter)
-            // The opaque circle casts the lift shadow, not the glyph on top,
-            // so the shadow's blur covers one static shape while it animates.
-            .background {
-                Circle()
-                    .fill(IMTheme.Surface.primary)
-                    .shadow(
-                        color: .black.opacity(isLifted ? Self.liftedShadowOpacity : Self.restingShadowOpacity),
-                        radius: isLifted ? Self.liftedShadowRadius : Self.restingShadowRadius,
-                        y: isLifted ? Self.liftedShadowY : Self.restingShadowY
-                    )
-            }
-            .imHairline(Circle())
+            .modifier(LiftSurface(isLifted: isLifted))
             .scaleEffect(isLifted ? Self.liftScale : 1.0)
             .animation(Self.liftAnimation(tokens.motion, reduceMotion: reduceMotion), value: isLifted)
             .contentShape(Circle())
@@ -229,6 +222,64 @@ public struct IMFloatingActionButton: View {
         liftTask = nil
         liveDrag = .zero
         isLifted = false
+    }
+
+    /// The circle under the glyph, in the look the app's surface setting
+    /// gives it. Solid: the opaque `Surface.primary` circle casting the lift
+    /// shadow, with the selection-ring hairline. Otherwise frosted, since the
+    /// button only ever stands on the backdrop layer: the frosted recipe,
+    /// drawn here rather than by `imElevatedSurface` (whose shadow is a fixed
+    /// elevation) so the lift shadow keeps animating.
+    private struct LiftSurface: ViewModifier {
+        let isLifted: Bool
+        @Environment(\.imSurfaceLook) private var look
+
+        @ViewBuilder
+        func body(content: Content) -> some View {
+            if look == .solid {
+                content
+                    // The opaque circle casts the lift shadow, not the glyph on
+                    // top, so the shadow's blur covers one static shape while
+                    // it animates.
+                    .background { liftShadow(Circle().fill(IMTheme.Surface.primary)) }
+                    .imHairline(Circle())
+            } else {
+                content
+                    // The glyph sits on frost.
+                    .imContentBackground(.glass)
+                    .background {
+                        ZStack {
+                            // A translucent fill can't cast the shadow (a
+                            // shadow follows its caster's alpha), so an opaque
+                            // circle casts it and everything inside the button
+                            // is masked away, leaving the frost unshadowed. The
+                            // caster is inset half a point so its anti-aliased
+                            // edge falls inside the cut-out.
+                            liftShadow(Circle().inset(by: 0.5).fill(Color.black))
+                                .mask {
+                                    OutsideOf(shape: Circle())
+                                        .fill(style: FillStyle(eoFill: true))
+                                }
+                                .allowsHitTesting(false)
+                            IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                                .clipShape(Circle())
+                                .allowsHitTesting(false)
+                            Circle().fill(IMTheme.Frosted.fill)
+                        }
+                    }
+                    .imHairline(Circle(), color: IMTheme.Frosted.edge)
+            }
+        }
+
+        /// The lift's single-layer shadow on `caster`: resting, or deeper and
+        /// wider while lifted.
+        private func liftShadow(_ caster: some View) -> some View {
+            caster.shadow(
+                color: .black.opacity(isLifted ? IMFloatingActionButton.liftedShadowOpacity : IMFloatingActionButton.restingShadowOpacity),
+                radius: isLifted ? IMFloatingActionButton.liftedShadowRadius : IMFloatingActionButton.restingShadowRadius,
+                y: isLifted ? IMFloatingActionButton.liftedShadowY : IMFloatingActionButton.restingShadowY
+            )
+        }
     }
 }
 
