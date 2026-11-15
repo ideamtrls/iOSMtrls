@@ -499,6 +499,33 @@ final class AccessibilityTests: XCTestCase {
         XCTAssertEqual(box.value, ["Kyoto"])
     }
 
+    // MARK: - Segmented control
+
+    private static let ranges: [IMSegmentedControl<String>.Option] = [
+        .init(label: "Day", value: "day"), .init(label: "Week", value: "week"), .init(label: "Month", value: "month"),
+    ]
+
+    /// Each segment is a button; only the chosen one is selected.
+    func testSegmentedControlMarksOnlyTheChosenSegmentSelected() {
+        let elements = accessibilityElements(of: IMSegmentedControl(selection: .constant("week"), options: Self.ranges))
+        XCTAssertEqual(elements.map(\.label), ["Day", "Week", "Month"])
+        XCTAssertTrue(elements.allSatisfy { $0.traits.contains(.button) })
+        XCTAssertEqual(elements.filter { $0.traits.contains(.selected) }.map(\.label), ["Week"])
+    }
+
+    /// A tap chooses that segment's value; tapping the chosen one keeps it.
+    func testSegmentedControlTapChoosesOneValue() throws {
+        let box = ChoiceBox("week")
+        let elements = accessibilityElements(of:
+            IMSegmentedControl(selection: Binding(get: { box.value }, set: { box.value = $0 }), options: Self.ranges)
+        )
+        let month = try XCTUnwrap(elements.first { $0.label == "Month" })
+        XCTAssertEqual(month.object.accessibilityActivate(), true)
+        XCTAssertEqual(box.value, "month")
+        XCTAssertEqual(month.object.accessibilityActivate(), true)
+        XCTAssertEqual(box.value, "month")
+    }
+
     // MARK: - Card stack
 
     /// Only the top card is an element; the peeks behind it are hidden.

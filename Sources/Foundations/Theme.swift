@@ -265,10 +265,11 @@ public enum IMTheme {
     public static let press = Color.primary.opacity(0.08)
 
     /// Subtle neutral fill for resting affordances — `IMTag`'s `.neutral`
-    /// tint, a remote image's placeholder and the calendar's selected day.
-    /// Same recipe as `press` but a distinct role: `press` is a transient
-    /// hit-state overlay, this is a resting fill. An unselected chip takes
-    /// the stronger `quietChipFill`.
+    /// tint, a remote image's placeholder, the calendar's selected day and
+    /// the segmented control's track in a solid app. Same recipe as `press`
+    /// but a distinct role: `press` is a transient hit-state overlay, this
+    /// is a resting fill. An unselected chip takes the stronger
+    /// `quietChipFill`.
     public static let neutralFill = Color.primary.opacity(0.08)
 
     /// The quiet chip: the resting fill of an unselected chip in a solid
@@ -276,6 +277,17 @@ public enum IMTheme {
     /// as a filled pill on a white card and on the page alike while staying
     /// clearly quieter than a selected chip's accent.
     static let quietChipFill = Color.primary.opacity(0.16)
+
+    /// The chosen segment of a segmented control in a solid app, a flat
+    /// pill on its `neutralFill` track: `Surface.primary` (white) in light
+    /// mode and `systemGray2` (~`rgb(99,99,102)`) in dark mode, close to the
+    /// gray iOS gives the chosen segment there, where a black pill would
+    /// sink into the dark track. Opaque in both modes.
+    static let segmentThumbFill = Color(uiColor: UIColor { trait in
+        trait.userInterfaceStyle == .dark
+            ? UIColor.systemGray2
+            : UIColor.systemBackground
+    })
 
     /// Label dim levels applied while a press is active, by affordance
     /// weight: filled surface buttons dim least (the `press` overlay is
