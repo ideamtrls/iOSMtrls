@@ -16,6 +16,12 @@ it opens a blurred, bottom-anchored ``IMActionGrid`` of tiles holding the scene'
 place of a tab bar or a crowded toolbar, and it fades out whenever another overlay takes the
 screen.
 
+A screen has two layers. The backdrop (the page, an art backdrop, a photo) is what it stands on,
+and the surfaces above it (cards, buttons, chips, sheets) float on it. One setting,
+``IMTokens/surfaceFill`` (``IMSurfaceFill``), decides how every surface fills: opaque and solid
+by default, or frosted, blurring what lies behind it. Reduce Transparency turns every surface
+solid.
+
 Every public symbol carries the `IM` / `im` prefix. Stock-control stand-ins reuse the SwiftUI
 concept name behind the prefix, such as ``IMTextField`` and ``IMSlider``. Where SwiftUI has a
 publicly conformable style protocol, iOSMtrls ships a style instead of a wrapper view, so you

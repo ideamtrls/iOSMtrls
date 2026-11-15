@@ -14,6 +14,11 @@ and a 0.5 pt hairline defines their edges where a shadow alone can't. Each scene
 behind a single floating action button that opens a blurred grid of action tiles, in place of
 a tab bar.
 
+**One surface setting.** A screen has a backdrop (the page, or artwork) and surfaces floating on
+it. `IMTokens.surfaceFill` decides how every surface fills: `.solid` (the default) or `.frosted`,
+which blurs the backdrop behind it. Set it once with `.imTokens { $0.surfaceFill = .frosted }`.
+Sheets are frosted in either setting, and Reduce Transparency turns every surface solid.
+
 ## Requirements
 
 - iOS 26+

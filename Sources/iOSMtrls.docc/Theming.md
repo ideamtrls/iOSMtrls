@@ -164,8 +164,9 @@ from the frost around it. ``IMTheme/Frosted/secondaryText`` and ``IMTheme/Froste
 solid in a solid app and tinted in a frosted one.
 
 Under Reduce Transparency every surface is solid whatever the setting, sheets included: cards,
-buttons, chips and the rest draw the opaque surface, and a sheet's card and the backing behind
-its title are the opaque ``IMTheme/Surface/primary``, so nothing behind a surface shows through.
+buttons, tabs, rows and the floating action button draw the opaque surface, and a sheet's card
+and the backing behind its title are the opaque ``IMTheme/Surface/primary``. The quiet washes
+of a chip, a tag and the segmented control's track stay light washes with no blur.
 
 ### Motion tokens
 

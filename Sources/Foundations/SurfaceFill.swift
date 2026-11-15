@@ -37,17 +37,21 @@ import SwiftUI
 /// and press feedback are the same in every look. A card nested inside
 /// another card still draws nothing, whatever the setting. Every elevated
 /// surface follows it — cards and everything built on them (sections, the
-/// card disclosure, list cards, action-grid tiles), tabs, filled buttons and
-/// toolbar chips — so a surface takes no fill of its own: set the setting on
-/// the subtree instead. The full-bleed flat rows that paint their own fill
+/// card disclosure, list cards, action-grid tiles), tabs, filled buttons,
+/// toolbar chips, filter chips, tags, the floating action button and the
+/// segmented control — so a surface takes no fill of its own: set the setting
+/// on the subtree instead. The full-bleed flat rows that paint their own fill
 /// (`IMListRow`, the `.imRow` labeled content, the `.imBar` progress row, a
 /// flat `IMSection`, the reorderable row list's rows) take the same looks
 /// with no edge and no shadow, since a full-bleed rectangle has no shape to
 /// outline.
 ///
 /// Under Reduce Transparency (`accessibilityReduceTransparency`) every
-/// surface is solid whatever the setting, sheets included: nothing behind a
-/// surface shows through it.
+/// surface is solid whatever the setting, sheets included: cards, buttons,
+/// tabs, rows, the floating action button and a sheet's card draw the opaque
+/// `IMTheme.Surface.primary`. The quiet washes of a chip, a tag and the
+/// segmented control's track are solid in the same sense, a light wash of the
+/// text color with no blur, so they stay translucent.
 public enum IMSurfaceFill: Sendable, Hashable {
     /// Every surface is solid: the opaque `IMTheme.Surface.primary` fill.
     case solid
