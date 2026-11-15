@@ -68,6 +68,9 @@ public struct IMTabs<Selection: Hashable>: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // The content rides on the tabs' surface, as inside a card: a card
+            // in it draws nothing and a flat row paints no fill of its own.
+            .imSurfaceStyle(.flat)
             // Content crossfades on ANY selection change — tap or programmatic —
             // keyed to `selection`, so external selection changes animate exactly
             // like taps. Softened to `overlayFade` under Reduce Motion (the swap

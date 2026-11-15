@@ -95,40 +95,42 @@ struct SocialProfileView: View {
 
     // MARK: Tabs
 
+    // The rows ride on the tabs' own surface, a divider between each.
+
     @ViewBuilder
     private var postsTab: some View {
         let posts = model.posts(by: userID)
-        Group {
-            if posts.isEmpty {
-                IMEmptyState(
-                    "No posts yet",
-                    systemImage: "text.bubble",
-                    description: user.isSelf
-                        ? "Posts you share show up here."
-                        : "When \(user.firstName) posts, it shows up here."
-                )
-            } else {
-                VStack(spacing: 0) {
-                    ForEach(posts) { post in
-                        SocialPostRow(post: post, showsAuthor: false, model: model) {
-                            model.openPost(post.id)
-                        }
+        if posts.isEmpty {
+            IMEmptyState(
+                "No posts yet",
+                systemImage: "text.bubble",
+                description: user.isSelf
+                    ? "Posts you share show up here."
+                    : "When \(user.firstName) posts, it shows up here."
+            )
+            .padding(.top, IMTheme.Spacing.md)
+        } else {
+            VStack(spacing: 0) {
+                ForEach(Array(posts.enumerated()), id: \.element.id) { index, post in
+                    if index > 0 {
+                        IMDivider(inset: IMTheme.Spacing.lg)
+                    }
+                    SocialPostRow(post: post, showsAuthor: false, model: model) {
+                        model.openPost(post.id)
                     }
                 }
-                .socialCard()
             }
         }
-        .padding(.top, IMTheme.Spacing.md)
     }
 
     private var aboutTab: some View {
         VStack(spacing: 0) {
             LabeledContent("Joined", value: user.joined)
+            IMDivider(inset: IMTheme.Spacing.lg)
             LabeledContent("Location", value: user.location)
+            IMDivider(inset: IMTheme.Spacing.lg)
             LabeledContent("Website", value: user.website)
         }
         .labeledContentStyle(.imRow)
-        .socialCard()
-        .padding(.top, IMTheme.Spacing.md)
     }
 }
