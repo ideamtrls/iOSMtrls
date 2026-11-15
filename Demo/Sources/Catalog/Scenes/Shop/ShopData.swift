@@ -462,16 +462,16 @@ struct ShopSamples {
 /// file's page there credits its author and license). Gear has none and
 /// keeps its typographic label.
 private let shopBagPhotos: [String: String] = [
-    "hambela": "Coffeebag(kraft)-250g.jpg",
-    "gatomboya": "Kaffepåse - 2023.jpg",
+    "hambela": "Union Hand-Roasted Coffee - Coffee Bag.jpg",
+    "gatomboya": "Vava Coffee Bags.jpg",
     "night-ferry": "Coffeebag(black)-250g.jpg",
-    "huila": "Volcanica-Coffee-Bags.jpg",
-    "harbor-light": "Union Hand-Roasted Coffee - Coffee Bag.jpg",
-    "kanzu": "Roasted coffee packages from Bolivia.jpg",
-    "cerrado": "Kaffepåse - 2024.jpg",
+    "huila": "CXLT Coffee.jpg",
+    "harbor-light": "Intelligentsia (2626669655).jpg",
+    "kanzu": "Beautiful coffee packaging at Redemption Roasters (34922221994).jpg",
+    "cerrado": "Rondo Kaffeepackung.jpg",
     "atitlan": "Try-Me Coffee New Orleans - 1 pound of Guatemala Antigua freshly roasted.jpg",
-    "decaf-colombia": "Coffeebag(white)-250g.jpg",
-    "decaf-mexico": "Rondo Kaffeepackung.jpg",
+    "decaf-colombia": "Counter Culture Coffee Bag.jpg",
+    "decaf-mexico": "Kaffee Hag Dose.jpg",
 ]
 
 extension ShopProduct {
