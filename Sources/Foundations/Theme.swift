@@ -33,17 +33,32 @@ public enum IMTheme {
 
     // MARK: - Frosted surface
 
-    /// The frosted surface recipe — `IMSurfaceFill.frosted` on `.imCard(fill:)`
-    /// and the filled button styles — and the colors content on it uses. A
-    /// frosted surface blurs what's behind it at `blurRadius`, lays `fill`
-    /// over the blur, and outlines itself with `edge`; its shadow falls
-    /// outside the shape only.
+    /// The frosted surface recipe — `IMSurfaceFill.frosted`, as the app's
+    /// setting (`IMTokens.surfaceFill`) or on `.imCard(fill:)` and the
+    /// filled button styles — the tint pieces sitting on frost draw, and the
+    /// colors content on them uses. A frosted surface blurs what's behind it
+    /// at `blurRadius`, lays `fill` over the blur, and outlines itself with
+    /// `edge`; its shadow falls outside the shape only. A tinted piece lays
+    /// `embeddedFill` over the frost with no blur, outlined with `edge`.
     public enum Frosted {
-        /// The glass tint over the blur: `Surface.primary`, translucent —
+        /// The frosted fill over the blur: `Surface.primary`, translucent —
         /// white at 0.6 in light mode, black at 0.5 in dark mode. The light
         /// fill keeps `Text.primary`, `secondaryText` and `tint` at 4.5:1 or
         /// better even over near-black art.
         public static let fill = Color(uiColor: UIColor { trait in
+            UIColor.systemBackground.resolvedColor(with: trait)
+                .withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.5 : 0.6)
+        })
+
+        /// The tint: what a piece sitting on frost draws in a frosted app — a
+        /// field, row, button or chip in a frosted card or on a frosted
+        /// sheet. `Surface.primary`, translucent — white at 0.6 in light
+        /// mode, black at 0.5 in dark mode — drawn with no blur of its own
+        /// over the frost, with the `edge` hairline, so it reads as the solid
+        /// surface made frosty. Laid over `fill` over art at the default
+        /// washes, it holds `secondaryText` and `tint` at 4.5:1 or better in
+        /// both modes. Its own color, so retuning it never moves `fill`.
+        public static let embeddedFill = Color(uiColor: UIColor { trait in
             UIColor.systemBackground.resolvedColor(with: trait)
                 .withAlphaComponent(trait.userInterfaceStyle == .dark ? 0.5 : 0.6)
         })
@@ -255,6 +270,12 @@ public enum IMTheme {
     /// same everywhere. Same recipe as `press` but a distinct role: `press`
     /// is a transient hit-state overlay, this is a resting fill.
     public static let neutralFill = Color.primary.opacity(0.08)
+
+    /// The quiet chip: the resting fill of an unselected chip in a solid
+    /// app. `Color.primary` at 0.16, twice `neutralFill`, so the chip reads
+    /// as a filled pill on a white card and on the page alike while staying
+    /// clearly quieter than a selected chip's accent.
+    static let quietChipFill = Color.primary.opacity(0.16)
 
     /// Label dim levels applied while a press is active, by affordance
     /// weight: filled surface buttons dim least (the `press` overlay is

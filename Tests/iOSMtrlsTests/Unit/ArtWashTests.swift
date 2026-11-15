@@ -5,8 +5,9 @@ import XCTest
 /// The art recipe's guarantee, measured on rendered pixels: with the default
 /// washes, text on art in the mode's tone — primary, secondary and
 /// destructive — holds its contrast over any picture, a white or a black
-/// one, and wherever two rows' colors blend; the frosted tint holds on glass
-/// over it; and where there's no art the page color shows exactly.
+/// one, and wherever two rows' colors blend; `Frosted.tint` holds on frost
+/// over it, and the frosted text colors on the tint laid over that frost;
+/// and where there's no art the page color shows exactly.
 @MainActor
 final class ArtWashTests: XCTestCase {
     /// The art's text colors per tone (`IMArtInk`), as sRGB bytes.
@@ -181,6 +182,30 @@ final class ArtWashTests: XCTestCase {
                     XCTAssertGreaterThanOrEqual(worst, 4.5, "\(scheme) \(cover) \(layer)")
                     print("FROSTED-TINT \(scheme) \(cover) \(layer): \(worst)")
                 }
+            }
+        }
+    }
+
+    /// Text on the tint — what a piece sitting on frost draws in a frosted
+    /// app — over art at the default washes: `Frosted.secondaryText` and
+    /// `Frosted.tint` hold 4.5:1 on `Frosted.embeddedFill` laid over the
+    /// frosted fill, over a white or a black cover, in both modes.
+    func testTextHoldsOnTheTintOverArt() throws {
+        for scheme in [ColorScheme.light, .dark] {
+            let secondary = luminance(Array(renderedColor(of: IMTheme.Frosted.secondaryText, scheme: scheme).prefix(3)))
+            let tint = luminance(Array(renderedColor(of: IMTheme.Frosted.tint, scheme: scheme).prefix(3)))
+            for cover in [Color.white, .black] {
+                let tinted = Color.clear
+                    .frame(width: 200, height: 400)
+                    .imArtBackdrop { cover }
+                    .overlay { IMTheme.Frosted.fill }
+                    .overlay { IMTheme.Frosted.embeddedFill }
+                let under = try column(of: tinted, scheme).map(luminance)
+                let worstSecondary = under.map { contrast(secondary, $0) }.min() ?? 0
+                let worstTint = under.map { contrast(tint, $0) }.min() ?? 0
+                XCTAssertGreaterThanOrEqual(worstSecondary, 4.5, "\(scheme) \(cover) secondary")
+                XCTAssertGreaterThanOrEqual(worstTint, 4.5, "\(scheme) \(cover) tint")
+                print("TINT-TEXT \(scheme) \(cover): secondary \(worstSecondary) tint \(worstTint)")
             }
         }
     }

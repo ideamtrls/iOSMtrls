@@ -21,6 +21,12 @@ final class TokensTests: XCTestCase {
         assertMatchesTheme(EnvironmentValues().imTokens)
     }
 
+    func testSurfaceFillDefaultsToSolid() {
+        XCTAssertEqual(IMTokens.standard.surfaceFill, .solid)
+        XCTAssertEqual(IMTokens().surfaceFill, .solid)
+        XCTAssertEqual(EnvironmentValues().imTokens.surfaceFill, .solid)
+    }
+
     // MARK: Environment overrides
 
     func testTransformOverrideReachesDescendants() {
@@ -41,6 +47,12 @@ final class TokensTests: XCTestCase {
         })
         XCTAssertEqual(seen.typography.sectionHeader, .largeTitle)
         XCTAssertEqual(seen.typography.rowTitle, IMTheme.Typography.rowTitle)
+    }
+
+    func testSurfaceFillOverrideReachesDescendants() {
+        let seen = tokens(seenBy: { reader in reader.imTokens { $0.surfaceFill = .frosted } })
+        XCTAssertEqual(seen.surfaceFill, .frosted)
+        XCTAssertEqual(seen.spacing.lg, IMTheme.Spacing.lg)
     }
 
     func testNestedTransformsCompose() {
