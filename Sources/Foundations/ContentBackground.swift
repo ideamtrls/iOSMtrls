@@ -76,7 +76,9 @@ extension View {
 /// On art the colors follow the art's tone, not the mode. Secondary text on
 /// art an app washed too lightly to hold it at 4.5:1 takes the primary color.
 /// A destructive label (a destructive ghost button) takes the overridable
-/// `semantic.destructive` token on surfaces and frost, and on art a red that
+/// `semantic.destructive` token on surfaces. On frost the stock red gives way
+/// to a red that holds 4.5:1 there, `#A62528` in light mode and `#FF696B` in
+/// dark, and an app's own token is used as given. On art it takes a red that
 /// holds 4.5:1 in that tone: `#7A1C17` on light art, `#FFB5B0` on dark.
 /// A tinted label or glyph (an icon button's on state) takes the accent,
 /// and on frost `IMTheme.Frosted.tint`, which holds 4.5:1 there.
@@ -104,7 +106,10 @@ public struct IMTextStyle: ShapeStyle {
             switch role {
             case .primary: Color.primary
             case .secondary: IMTheme.Frosted.secondaryText
-            case .destructive: environment.imTokens.semantic.destructive
+            case .destructive:
+                environment.imTokens.semantic.destructive == IMTheme.Semantic.destructive
+                    ? IMTheme.TagInk.destructive
+                    : environment.imTokens.semantic.destructive
             case .tint: IMTheme.Frosted.tint
             }
         case .art(let tone):
@@ -120,7 +125,8 @@ public struct IMTextStyle: ShapeStyle {
 }
 
 extension IMTextStyle {
-    /// A destructive label: the `semantic.destructive` token.
+    /// A destructive label: the `semantic.destructive` token, with the reds
+    /// that hold on frost and on art.
     static let destructive = IMTextStyle(.destructive)
 
     /// A tinted label or glyph: the accent, and `IMTheme.Frosted.tint` on

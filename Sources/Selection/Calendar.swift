@@ -14,9 +14,10 @@ import SwiftUI
 /// and the whole grid stops there.
 ///
 /// Like the other flat widgets, `IMCalendar` paints no card chrome and
-/// self-pads (horizontal `lg`, vertical `md`), so it can drop straight onto a
-/// full-bleed `IMTheme.Surface.primary` band or sit inside a bare `.imCard()`
-/// for the elevated treatment. The surrounding container supplies the surface.
+/// self-pads (horizontal `lg`, vertical `md`), so it can sit inside a bare
+/// `.imCard()`, which fills in the look the app's surface setting gives it,
+/// or drop straight onto a full-bleed `IMTheme.Surface.primary` band, which
+/// is solid in any app. The surrounding container supplies the surface.
 ///
 /// `month` may be any date within the month to display — the grid derives the
 /// displayed month from it. `markers` returns the event-dot count for a given

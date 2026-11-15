@@ -1,7 +1,7 @@
 ---
 scope: The XCTest unit suite and the Demo UI tests — running tests, what each test file covers, the shared pins and fixtures, layout probes, and the hostless window and accessibility techniques.
 globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/ButtonPairTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/ChipTests.swift, Tests/iOSMtrlsTests/Unit/ColorPickerTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableRowListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SegmentedControlTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceLookTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceStateTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TabsSurfaceTests.swift, Tests/iOSMtrlsTests/Unit/TagTests.swift, Tests/iOSMtrlsTests/Unit/ToastTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
-keywords: [_accessibilityReduceTransparency, Reduce Transparency, layer.render, tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, PanelSwipeBackTests, ReorderPageDragTests, real touches, hostless, swift-snapshot-testing, off-screen window, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, WindowKeepingHost, GeometryRecorder, LayoutProbe, LookProbe, renderedPixel, referencePixel, assertPixel, SampleItem, xcodebuild test]
+keywords: [contrast, luminance, column(of:_:), _accessibilityReduceTransparency, Reduce Transparency, layer.render, tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, PanelSwipeBackTests, ReorderPageDragTests, real touches, hostless, swift-snapshot-testing, off-screen window, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, WindowKeepingHost, GeometryRecorder, LayoutProbe, LookProbe, renderedPixel, referencePixel, assertPixel, SampleItem, xcodebuild test]
 updated: 2026-11-14
 ---
 
@@ -11,7 +11,7 @@ How the XCTest unit suite and the Demo UI tests work and what each test file cov
 
 ## Where things live
 - Shared pins: `Tests/iOSMtrlsTests/Support/SnapshotSupport.swift` (below) — `SnapshotDevice`, `SnapshotClock`, `SnapshotProcess`, `OfflineURLProtocol`.
-- Style probes: `Tests/iOSMtrlsTests/Support/StyleProbe.swift` — `renderedColor(of:scheme:background:tokens:)` (the premultiplied sRGB bytes a shape style paints, so styles can be compared), `BackgroundProbe`/`BackgroundProbeView` (records the `imContentBackground` a view sits on), `LookProbe`/`LookProbeView` (records the `imSurfaceLook` a view resolves), and the pixel pins: `renderedPixel(of:at:scheme:width:)` (the sRGB red, green and blue of the 2x pixel at a point, in points, of a view laid out `width` wide, 402 by default; premultiplied, so give the view an opaque background; a point outside the render throws), `referencePixel(of:scheme:over:)` (what a shape style composites to over a color, for comparing a surface against the constant it should draw rather than a literal) and `assertPixel(_:_:within:_:)` (each channel within a tolerance, 2 by default).
+- Style probes: `Tests/iOSMtrlsTests/Support/StyleProbe.swift` — `renderedColor(of:scheme:background:tokens:)` (the premultiplied sRGB bytes a shape style paints, so styles can be compared), `BackgroundProbe`/`BackgroundProbeView` (records the `imContentBackground` a view sits on), `LookProbe`/`LookProbeView` (records the `imSurfaceLook` a view resolves), and the pixel pins: `renderedPixel(of:at:scheme:width:)` (the sRGB red, green and blue of the 2x pixel at a point, in points, of a view laid out `width` wide, 402 by default; premultiplied, so give the view an opaque background; a point outside the render throws), `referencePixel(of:scheme:over:)` (what a shape style composites to over a color, for comparing a surface against the constant it should draw rather than a literal) and `assertPixel(_:_:within:_:)` (each channel within a tolerance, 2 by default); and the contrast measures: `column(of:_:)` (the sRGB bytes down a view's middle column at 1x, everything text there would sit on), `luminance(_:)` (relative luminance of sRGB bytes) and `contrast(_:_:)` (the ratio between two luminances), which `ArtWashTests` and `TagTests` share.
 - Layout probes: `Tests/iOSMtrlsTests/Support/LayoutProbe.swift` — `GeometryRecorder` (the latest size, every size in order as `sizes`, frames by id), `.recordSize(into:)`, `.recordFrame(into:id:in:)`, and `performLayout(of:width:)` (a 1x `ImageRenderer` pass, which rounds a line of text up to a whole point), for asserting on geometry from layout code.
 - Shared fixtures: `Tests/iOSMtrlsTests/Support/Fixtures.swift` — `SampleItem` (`stories`), which the sheet and reorderable-list tests build from.
 - Unit tests: `Tests/iOSMtrlsTests/Unit/`.
@@ -55,7 +55,9 @@ Their exact expectations live in each component's digest file:
   white cover; `Frosted.tint` ≥ 4.5:1 on the frosted fill and highlight over the
   backdrop on a black and a white cover; `Frosted.secondaryText` and `Frosted.tint`
   ≥ 4.5:1 on the tint (`Frosted.embeddedFill` over the frosted fill) over the
-  backdrop on a black and a white cover; `IMArtWash.holdsSecondary(in:)` thresholds;
+  backdrop on a black and a white cover; the destructive role in the stock red on
+  `.frosted` ≥ 4.5:1 on the frosted fill and on the tint over it, over a black and a
+  white cover (`testDestructiveHoldsOnFrostOverArt`); `IMArtWash.holdsSecondary(in:)` thresholds;
   art rows of which only some report (what a lazy stack hands the layer) draw those
   rows' bands as the whole stack does, and run on past them with no step over 3.
 - `AvatarTests` — `IMAvatar.extractInitials`, the djb2 `hue(for:)` against values
@@ -137,7 +139,7 @@ Their exact expectations live in each component's digest file:
 - `PanelChromeTests` — `.imPanelChrome` content starts one bar height below the safe
   area, with and without a trailing accessory; a toolbar chip in a bar whose scheme
   the system flipped draws in the page's scheme, solid and as the tint on frost in a
-  frosted app.
+  frosted app (its fill held between 0.4 and 0.9, so a solid white chip fails).
 - `ReorderableCardListTests` — `IMReorderableCardList.Coordinator`'s diffable id
   rebuild, and the list's size in a `ScrollView`, re-rendered in place, including
   under a token override and an inherited surface style; and that a realized card
@@ -222,7 +224,13 @@ Their exact expectations live in each component's digest file:
 - `TagTests` — what `IMTag` draws behind its label, 4 pt into a "Floral" tag halfway
   down (light): its wash alone in a solid app, even on frost (`neutralFill` over
   white), and on frost in a frosted app its wash over the tint (`neutralFill` over
-  `Frosted.embeddedFill` over black), against the constants.
+  `Frosted.embeddedFill` over black), against the constants; each charged tone's
+  label ink (`IMTagTint.labelInk` in the stock semantic set) ≥ 4.5:1 over its own
+  wash on the solid card, the page, frost on the backdrop over a black and a white
+  cover and the tint over that frost, in both modes
+  (`testEveryChargedTonesLabelHoldsItsContrast`); a charged tag's label draws in its
+  ink (a solid block for the label); an overridden `semantic.info` labels the tag in
+  that color.
 - `ToastTests` — a toast attached on frost in a frosted app draws the same frosted pill
   as one attached on the page, not the tint: the pixel 5 pt above the pill's bottom
   edge, over black in light mode, matches the page case and isn't

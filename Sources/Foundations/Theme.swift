@@ -173,8 +173,9 @@ public enum IMTheme {
     /// Foreground color for a control's label or glyph, by the precedence every
     /// filled/ghost button and toolbar button shares: a disabled control greys
     /// to `Icon.disabled`, a `.destructive` role reddens to the overridable
-    /// `semantic.destructive` token, otherwise the standard `Text.primary` —
-    /// the last two resolving from what the control sits on.
+    /// `semantic.destructive` token (with the reds that hold on frost and on
+    /// art), otherwise the standard `Text.primary` — the last two resolving
+    /// from what the control sits on.
     /// Centralizes the cascade so those sites can't drift.
     static func controlForeground(enabled: Bool, role: ButtonRole?) -> AnyShapeStyle {
         if !enabled { return AnyShapeStyle(IMTheme.Icon.disabled) }
@@ -288,6 +289,62 @@ public enum IMTheme {
             ? UIColor.systemGray2
             : UIColor.systemBackground
     })
+
+    /// The label inks of `IMTag`'s charged tones: text-grade shades of the
+    /// stock semantic colors, each holding 4.5:1 over its tone's own wash on
+    /// every surface a tag stands on — the solid card, the page, frost on the
+    /// backdrop and the tint — in both modes. In light mode each is a darker
+    /// shade of the system hue; in dark mode the system color where it holds,
+    /// lifted toward white where it doesn't. The hardest base is frost over
+    /// art at the default washes: over a black cover in light mode, over a
+    /// white one in dark. A tag labels in its ink while its role keeps the
+    /// stock color; an app's own semantic color labels it as given.
+    /// `destructive` is also the stock red of a destructive label on frost
+    /// (`IMTextStyle`'s destructive role on `.frosted`).
+    enum TagInk {
+        /// `#0059A5` light, `#28A2FF` dark. At worst 4.76:1 (light, frost
+        /// over a black cover) and 4.78:1 (dark, frost over a white cover).
+        static let info = ink(light: sRGB(0x0059A5), dark: sRGB(0x28A2FF))
+
+        /// `#1C682F` light, the system green dark. At worst 4.77:1 (light,
+        /// frost over a black cover) and 5.58:1 (dark, frost over a white
+        /// cover).
+        static let success = ink(light: sRGB(0x1C682F), dark: .systemGreen)
+
+        /// `#725B00` light, the system yellow dark. At worst 4.79:1 (light,
+        /// frost over a black cover) and 6.72:1 (dark, frost over a white
+        /// cover).
+        static let warning = ink(light: sRGB(0x725B00), dark: .systemYellow)
+
+        /// `#A62528` light, `#FF696B` dark. At worst 4.78:1 (light, frost
+        /// over a black cover) and 4.77:1 (dark, frost over a white cover)
+        /// under the tag's wash; as a destructive label straight on frost,
+        /// 5.51:1 and 5.39:1.
+        static let destructive = ink(light: sRGB(0xA62528), dark: sRGB(0xFF696B))
+
+        /// The ink of `role`.
+        static func color(_ role: IMSemantic) -> Color {
+            switch role {
+            case .info:        return info
+            case .success:     return success
+            case .warning:     return warning
+            case .destructive: return destructive
+            }
+        }
+
+        /// `light` in light mode, `dark` in dark mode.
+        private static func ink(light: UIColor, dark: UIColor) -> Color {
+            Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+        }
+
+        /// An opaque sRGB color from its `0xRRGGBB` value.
+        private static func sRGB(_ hex: Int) -> UIColor {
+            UIColor(red: CGFloat((hex >> 16) & 0xFF) / 255,
+                    green: CGFloat((hex >> 8) & 0xFF) / 255,
+                    blue: CGFloat(hex & 0xFF) / 255,
+                    alpha: 1)
+        }
+    }
 
     /// Label dim levels applied while a press is active, by affordance
     /// weight: filled surface buttons dim least (the `press` overlay is

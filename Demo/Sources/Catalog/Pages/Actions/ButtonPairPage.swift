@@ -69,7 +69,7 @@ private struct EpisodeActions: View {
     }
 }
 
-/// The episode's Play and Queue over a photo: the pair frosted, Play in the accent.
+/// The episode's Play and Queue over a photo: the pair frosted, Play in the primary style.
 private struct FrostedEpisodeActions: View {
     var body: some View {
         FrostedOverArt {

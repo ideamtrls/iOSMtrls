@@ -112,6 +112,40 @@ func referencePixel(of style: some ShapeStyle, scheme: ColorScheme, over backgro
     )
 }
 
+/// The sRGB `[red, green, blue]` bytes down the middle column of `view`,
+/// rendered at 1x in `scheme`: everything text drawn down that column would
+/// sit on.
+@MainActor
+func column<V: View>(of view: V, _ scheme: ColorScheme) throws -> [[Int]] {
+    let renderer = ImageRenderer(content: view.environment(\.colorScheme, scheme))
+    renderer.scale = 1
+    let image = try XCTUnwrap(renderer.cgImage, "nothing rendered")
+    let height = image.height
+    var bytes = [UInt8](repeating: 0, count: height * 4)
+    let context = try XCTUnwrap(CGContext(
+        data: &bytes, width: 1, height: height, bitsPerComponent: 8, bytesPerRow: 4,
+        space: try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB)),
+        bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+    ))
+    context.draw(image, in: CGRect(x: -CGFloat(image.width / 2), y: 0, width: CGFloat(image.width), height: CGFloat(height)))
+    return stride(from: 0, to: bytes.count, by: 4).map { [Int(bytes[$0]), Int(bytes[$0 + 1]), Int(bytes[$0 + 2])] }
+}
+
+/// The relative luminance of sRGB bytes `[red, green, blue]`, the measure
+/// contrast ratios are taken between.
+func luminance(_ rgb: [Int]) -> Double {
+    func linear(_ value: Int) -> Double {
+        let c = Double(value) / 255
+        return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2])
+}
+
+/// The contrast ratio between two relative luminances, from 1 to 21.
+func contrast(_ a: Double, _ b: Double) -> Double {
+    (max(a, b) + 0.05) / (min(a, b) + 0.05)
+}
+
 /// Asserts each channel of `actual` lies within `tolerance` of `expected`'s.
 func assertPixel(
     _ actual: [Int],

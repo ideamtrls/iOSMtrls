@@ -146,24 +146,6 @@ final class ArtWashTests: XCTestCase {
         XCTAssertFalse(IMArtWash(blur: 2, light: 0.7, dark: 0.4).holdsSecondary(in: .dark))
     }
 
-    // MARK: Helpers
-
-    /// The sRGB bytes down the middle column of `view`, rendered at 1x.
-    private func column<V: View>(of view: V, _ scheme: ColorScheme) throws -> [[Int]] {
-        let renderer = ImageRenderer(content: view.environment(\.colorScheme, scheme))
-        renderer.scale = 1
-        let image = try XCTUnwrap(renderer.cgImage, "nothing rendered")
-        let height = image.height
-        var bytes = [UInt8](repeating: 0, count: height * 4)
-        let context = try XCTUnwrap(CGContext(
-            data: &bytes, width: 1, height: height, bitsPerComponent: 8, bytesPerRow: 4,
-            space: CGColorSpace(name: CGColorSpace.sRGB)!,
-            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-        ))
-        context.draw(image, in: CGRect(x: -CGFloat(image.width / 2), y: 0, width: CGFloat(image.width), height: CGFloat(height)))
-        return stride(from: 0, to: bytes.count, by: 4).map { [Int(bytes[$0]), Int(bytes[$0 + 1]), Int(bytes[$0 + 2])] }
-    }
-
     /// Links and tinted glyphs on frost over art at the default
     /// washes: `Frosted.tint` holds 4.5:1 on the frost's fill and on its
     /// highlight, over a white or a black cover, in both modes.
@@ -210,6 +192,29 @@ final class ArtWashTests: XCTestCase {
         }
     }
 
+    /// A destructive label on frost over art at the default washes — a
+    /// destructive button on a frosted card or a sheet, a destructive tile —
+    /// in the app's stock red: it holds 4.5:1 on the frosted fill and on the
+    /// tint laid over it, over a white or a black cover, in both modes.
+    func testDestructiveHoldsOnFrostOverArt() throws {
+        for scheme in [ColorScheme.light, .dark] {
+            let red = luminance(Array(renderedColor(of: IMTextStyle.destructive, scheme: scheme, background: .frosted).prefix(3)))
+            for cover in [Color.white, .black] {
+                for tinted in [false, true] {
+                    let frost = Color.clear
+                        .frame(width: 200, height: 400)
+                        .imArtBackdrop { cover }
+                        .overlay { IMTheme.Frosted.fill }
+                        .overlay { if tinted { IMTheme.Frosted.embeddedFill } }
+                    let worst = try column(of: frost, scheme).map { contrast(red, luminance($0)) }.min() ?? 0
+                    let layer = tinted ? "tint" : "fill"
+                    XCTAssertGreaterThanOrEqual(worst, 4.5, "\(scheme) \(cover) \(layer)")
+                    print("FROSTED-DESTRUCTIVE \(scheme) \(cover) \(layer): \(worst)")
+                }
+            }
+        }
+    }
+
     private func worstContrast(_ column: [[Int]], _ scheme: ColorScheme) -> (primary: Double, secondary: Double, destructive: Double) {
         let primary = luminance(Self.primary[scheme]!), secondary = luminance(Self.secondary[scheme]!)
         let destructive = luminance(Self.destructive[scheme]!)
@@ -221,17 +226,5 @@ final class ArtWashTests: XCTestCase {
             worst.destructive = min(worst.destructive, contrast(destructive, background))
         }
         return worst
-    }
-
-    private func luminance(_ rgb: [Int]) -> Double {
-        func linear(_ value: Int) -> Double {
-            let c = Double(value) / 255
-            return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
-        }
-        return 0.2126 * linear(rgb[0]) + 0.7152 * linear(rgb[1]) + 0.0722 * linear(rgb[2])
-    }
-
-    private func contrast(_ a: Double, _ b: Double) -> Double {
-        (max(a, b) + 0.05) / (min(a, b) + 0.05)
     }
 }

@@ -79,6 +79,7 @@ final class PanelChromeTests: XCTestCase {
     /// too.
     func testFrostedChipDrawsInThePagesSchemeInsideABar() {
         XCTAssertGreaterThan(chipFillWhite(around: .dark, pinned: .light, onFrost: true), 0.4)
+        XCTAssertLessThan(chipFillWhite(around: .dark, pinned: .light, onFrost: true), 0.9, "drew the solid chip, not the tint")
         XCTAssertLessThan(chipFillWhite(around: .light, pinned: .dark, onFrost: true), 0.1)
     }
 

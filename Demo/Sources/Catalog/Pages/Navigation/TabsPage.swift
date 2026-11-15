@@ -89,8 +89,8 @@ private struct LibraryTabs: View {
     }
 }
 
-/// The library tabs over a photo: the track and card frosted, the chosen tab
-/// in the accent.
+/// The library tabs over a photo: the strip and content on one frosted
+/// surface, the chosen tab underlined.
 private struct FrostedLibraryTabs: View {
     @State private var selection = "albums"
 

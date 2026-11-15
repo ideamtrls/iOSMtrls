@@ -52,7 +52,8 @@ private struct IMFilledButtonBody: View {
 
 /// Surface-card button: a filled surface card, `.low` elevation, bold label.
 /// Honors `role:` (foreground switches to the overridable `semantic.destructive`
-/// token when `role == .destructive`) and `.disabled()` (drops to `IMTheme.Icon.disabled`).
+/// token when `role == .destructive`, with the reds that hold on frost and on
+/// art) and `.disabled()` (drops to `IMTheme.Icon.disabled`).
 /// The surface follows the app's surface setting (`IMTokens.surfaceFill`), as
 /// a card does: the opaque `IMTheme.Surface.primary` card in a solid app; in
 /// a frosted app frosted on the page or over art, and tinted on frost; solid

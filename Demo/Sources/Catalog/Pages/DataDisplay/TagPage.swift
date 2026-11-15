@@ -43,7 +43,7 @@ private struct PreviewTags: View {
     }
 }
 
-private let topics = ["Payments", "Search", "Onboarding", "iOS", "Android", "Web"]
+private let topics = ["Payments", "Search", "Onboarding", "iOS", "Settings", "Web"]
 
 private struct ReleaseStatus: View {
     var body: some View {

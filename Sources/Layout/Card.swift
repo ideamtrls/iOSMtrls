@@ -155,8 +155,11 @@ extension View {
     /// plus that padding: one line of `typography.rowTitle` text makes a
     /// 64 pt row; a `typography.caption` subtitle under it, a switch, or a
     /// segmented control makes it taller by its own height. Draws no surface:
-    /// pair it with a bare `.imCard()` (no `padding:`), or a `Surface.primary`
-    /// strip for a flat row.
+    /// pair it with a bare `.imCard()` (no `padding:`), which fills in the
+    /// look the app's surface setting gives it. A `Surface.primary` strip
+    /// under a flat row is solid in any app; for flat rows that follow the
+    /// setting, use the library's self-filled rows (`IMListRow`, the `.imRow`
+    /// `LabeledContent` style).
     ///
     /// ```swift
     /// Text("Project Atlas")

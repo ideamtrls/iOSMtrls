@@ -145,7 +145,8 @@ the panel title bar, ``IMAlert``) are not rows, so they keep `.headline`.
 ### Surfaces
 
 ``IMTokens/surfaceFill`` is the app's surface setting. The default, ``IMSurfaceFill/solid``,
-draws cards, buttons and chips on the opaque white or black surface.
+draws cards and buttons on the opaque white or black surface, and chips and tags in quiet
+washes.
 ``IMSurfaceFill/frosted`` frosts them, so the page or the artwork behind shows through. Set it
 once at the root, or on any subtree; the innermost setting wins.
 

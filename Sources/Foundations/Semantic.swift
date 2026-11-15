@@ -19,9 +19,10 @@ public enum IMSemantic: Sendable, Hashable {
     case destructive
 
     /// The tint color for this role, resolved against the inherited token set
-    /// so per-subtree semantic re-tints flow through. This is the main tint a
-    /// tag foreground or a banner accent reads; a faint fill wash is that same
-    /// color at a per-hue opacity, applied by the caller.
+    /// so per-subtree semantic re-tints flow through. A banner's accent reads
+    /// it, and a tag's wash is it at a per-hue opacity, applied by the
+    /// caller. A tag labels in it when an app sets its own color for the
+    /// role, and in a text-grade shade of the stock color otherwise.
     public func color(_ semantic: IMTokens.Semantic) -> Color {
         switch self {
         case .info:        return semantic.info

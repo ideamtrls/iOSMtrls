@@ -4,23 +4,29 @@ import SwiftUI
 /// because the tag is generic and Swift can't reference a nested type of a
 /// generic without spelling the type arguments — `IMTagTint` keeps
 /// annotations like `let tint: IMTagTint` clean.
+///
+/// A charged tint's wash is its role's color (`IMSemantic`) at a faint
+/// opacity. Its label is a text-grade shade of that color, which holds 4.5:1
+/// over the wash on the solid card, the page, frost and the tint, in both
+/// modes. An app that sets its own color for a role labels the tag in that
+/// color, as given.
 public enum IMTagTint: Sendable, Hashable {
     /// Primary text on the neutral fill — categories with no semantic charge.
     case neutral
-    /// Informational blue wash — neutral status worth noticing.
+    /// Informational: a blue wash and label — neutral status worth noticing.
     case info
-    /// Success green wash — completed, active, healthy.
+    /// Success: a green wash and label — completed, active, healthy.
     case success
-    /// Warning yellow wash — needs attention, degraded.
+    /// Warning: a yellow wash and label — needs attention, degraded.
     case warning
-    /// Destructive red wash — errors, blocked, removal.
+    /// Destructive: a red wash and label — errors, blocked, removal.
     case destructive
 
     /// The shared semantic role backing the four charged cases; `nil` for
-    /// `.neutral`, which carries no semantic charge and resolves locally. The
-    /// foreground/fill resolvers delegate here so info/success/warning/
-    /// destructive read the exact same color as every other `IMSemantic` site.
-    fileprivate var semantic: IMSemantic? {
+    /// `.neutral`, which carries no semantic charge and resolves locally.
+    /// `wash(_:)` and `labelInk(_:)` resolve the charged cases through it, so
+    /// a tag's wash is the same color as every other `IMSemantic` site's.
+    var semantic: IMSemantic? {
         switch self {
         case .neutral:     return nil
         case .info:        return .info
@@ -34,7 +40,7 @@ public enum IMTagTint: Sendable, Hashable {
     // color, with the opacity tuned per hue so every pill reads at the same
     // perceived strength (yellow needs more wash to register, blue and red
     // less). `.neutral` uses the flat neutral fill, so its value is unused.
-    fileprivate var fillOpacity: Double {
+    var fillOpacity: Double {
         switch self {
         case .neutral:     return 1
         case .info:        return 0.12
@@ -43,11 +49,36 @@ public enum IMTagTint: Sendable, Hashable {
         case .destructive: return 0.12
         }
     }
+
+    /// The pill's wash: `IMTheme.neutralFill` for `.neutral`, else the role's
+    /// color in `semantic` at the tone's `fillOpacity`.
+    func wash(_ semantic: IMTokens.Semantic) -> Color {
+        guard let role = self.semantic else { return IMTheme.neutralFill }
+        return role.color(semantic).opacity(fillOpacity)
+    }
+
+    /// The label's ink; `nil` for `.neutral`, whose label is `Text.primary`.
+    /// A charged tone whose role keeps its stock color labels in that tone's
+    /// text-grade ink (`IMTheme.TagInk`), which holds 4.5:1 over the wash on
+    /// every surface a tag stands on; an app's own color for the role labels
+    /// it as given.
+    func labelInk(_ semantic: IMTokens.Semantic) -> Color? {
+        guard let role = self.semantic else { return nil }
+        let color = role.color(semantic)
+        return color == role.color(IMTokens.Semantic()) ? IMTheme.TagInk.color(role) : color
+    }
 }
 
 /// Compact rounded pill for status, filters, or categories. Generic over any
 /// `Label` view so callers can supply fully custom content while the capsule
 /// shape, tint fill, and foreground color remain on-system.
+///
+/// A charged tint's wash is its role's color at a faint opacity, the color
+/// an `IMBanner` of that role carries, and its label a text-grade shade of
+/// that color that holds 4.5:1 over the wash on the solid card, the page,
+/// frost and the tint, in both modes. An app's own color for a role
+/// (`.imTokens { $0.semantic.info = .teal }`) labels the tag in that color,
+/// as given; its contrast is the app's to check.
 ///
 /// The tag's wash — its tint color, or the neutral fill — follows the app's
 /// surface setting (`IMTokens.surfaceFill`): in a solid app, or under Reduce
@@ -92,18 +123,15 @@ public struct IMTag<Label: View>: View {
         self.label = label()
     }
 
-    // Color resolution lives on the view (not `Tint`) so the semantic roles
-    // come from the inherited `\.imTokens` set. The four charged cases delegate
-    // to `IMSemantic.color(_:)` — the one place that maps a role to a color —
-    // while `.neutral` (no semantic charge) resolves to the flat neutral values.
+    // The tint resolves both colors against the inherited `\.imTokens`
+    // semantic set, so overrides flow through.
     private var foreground: AnyShapeStyle {
-        guard let semantic = tint.semantic else { return AnyShapeStyle(IMTheme.Text.primary) }
-        return AnyShapeStyle(semantic.color(tokens.semantic))
+        guard let ink = tint.labelInk(tokens.semantic) else { return AnyShapeStyle(IMTheme.Text.primary) }
+        return AnyShapeStyle(ink)
     }
 
     private var fill: Color {
-        guard let semantic = tint.semantic else { return IMTheme.neutralFill }
-        return semantic.color(tokens.semantic).opacity(tint.fillOpacity)
+        tint.wash(tokens.semantic)
     }
 
     public var body: some View {
