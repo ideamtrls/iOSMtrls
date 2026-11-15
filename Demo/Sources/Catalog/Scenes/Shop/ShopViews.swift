@@ -15,11 +15,14 @@ let shopPreviewCardWidth: CGFloat = 220
 
 // MARK: - Label art
 
-/// A product's typographic label: its `color` fill and `ink` type, set in
-/// fixed sizes because it is packaging art, not UI text. Always hidden from
-/// VoiceOver, since the card or row around it names the product. Redacted
-/// (loading), it fills with the skeleton gray instead, so the coffee colors
-/// never show before the shop lands.
+/// A product's picture: a coffee's bag photo, or for gear its typographic
+/// label, its `color` fill and `ink` type, set in fixed sizes because it is
+/// packaging art, not UI text. A photo carries no label type (the name sits
+/// beside it everywhere); the banner keeps its copy over a dark scrim. Always
+/// hidden from VoiceOver, since the card or row around it names the product.
+/// Redacted (loading), it is the label in the skeleton gray, so no photo or
+/// coffee color shows before the shop lands; a photo still loading shows the
+/// product's `color`.
 struct ShopLabelArt: View {
     enum Style: Hashable {
         /// A `shopThumbSize` square with the label's first letter.
@@ -49,8 +52,49 @@ struct ShopLabelArt: View {
         redactionReasons.contains(.placeholder) ? IMTheme.separator : product.color
     }
 
+    private var isRedacted: Bool { redactionReasons.contains(.placeholder) }
+
     @ViewBuilder
     private var art: some View {
+        if !isRedacted, let small = product.photoURL(width: 600), let large = product.photoURL(width: 1200) {
+            photo(small: small, large: large)
+        } else {
+            label
+        }
+    }
+
+    @ViewBuilder
+    private func photo(small: URL, large: URL) -> some View {
+        switch style {
+        case .thumb:
+            IMRemoteImage(url: small, size: shopThumbSize, cornerRadius: IMTheme.Radius.sm) { product.color }
+        case .tile:
+            IMRemoteImage(url: small, cornerRadius: IMTheme.Radius.sm) { product.color }
+                .aspectRatio(1, contentMode: .fit)
+        case .hero:
+            IMRemoteImage(url: large, cornerRadius: IMTheme.Radius.lg) { product.color }
+                .aspectRatio(3 / 2, contentMode: .fit)
+        case .banner(let kicker, let blurb):
+            IMRemoteImage(url: large, cornerRadius: IMTheme.Radius.lg) { product.color }
+                .frame(maxWidth: .infinity)
+                .frame(height: shopFeatureHeight)
+                .overlay {
+                    LinearGradient(
+                        colors: [.black.opacity(0.45), .black.opacity(0.35), .black.opacity(0.8)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
+                }
+                .overlay {
+                    banner(kicker: kicker, blurb: blurb, ink: .white)
+                        .padding(IMTheme.Spacing.lg)
+                }
+        }
+    }
+
+    @ViewBuilder
+    private var label: some View {
         switch style {
         case .thumb:
             Text(String(product.labelTitle.prefix(1)))
@@ -63,7 +107,7 @@ struct ShopLabelArt: View {
                 .fill(fill)
                 .aspectRatio(1, contentMode: .fit)
                 .overlay {
-                    label(brand: 9, title: 26, footer: 10)
+                    labelType(brand: 9, title: 26, footer: 10)
                         .padding(IMTheme.Spacing.md)
                 }
         case .hero:
@@ -71,7 +115,7 @@ struct ShopLabelArt: View {
                 .fill(fill)
                 .aspectRatio(3 / 2, contentMode: .fit)
                 .overlay {
-                    label(brand: 11, title: 48, footer: 13)
+                    labelType(brand: 11, title: 48, footer: 13)
                         .padding(IMTheme.Spacing.xl)
                 }
         case .banner(let kicker, let blurb):
@@ -80,7 +124,7 @@ struct ShopLabelArt: View {
                 .frame(maxWidth: .infinity)
                 .frame(height: shopFeatureHeight)
                 .overlay {
-                    banner(kicker: kicker, blurb: blurb)
+                    banner(kicker: kicker, blurb: blurb, ink: product.ink)
                         .padding(IMTheme.Spacing.lg)
                 }
         }
@@ -88,7 +132,7 @@ struct ShopLabelArt: View {
 
     /// The tile and hero label: the brand over the label title and footer,
     /// at the given sizes.
-    private func label(brand: CGFloat, title: CGFloat, footer: CGFloat) -> some View {
+    private func labelType(brand: CGFloat, title: CGFloat, footer: CGFloat) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("FERRY LINE")
                 .font(.system(size: brand, weight: .bold))
@@ -109,26 +153,26 @@ struct ShopLabelArt: View {
     }
 
     /// The carousel page: the kicker over the label title, the blurb and
-    /// the price label.
-    private func banner(kicker: String, blurb: String) -> some View {
+    /// the price label, in `ink`.
+    private func banner(kicker: String, blurb: String, ink: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(kicker.uppercased())
                 .font(.system(size: 11, weight: .bold))
                 .tracking(1.5)
-                .foregroundStyle(product.ink.opacity(0.8))
+                .foregroundStyle(ink.opacity(0.8))
             Spacer(minLength: 0)
             Text(product.labelTitle)
                 .font(.system(size: 36, weight: .black))
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-                .foregroundStyle(product.ink)
+                .foregroundStyle(ink)
             Text(blurb)
                 .font(.system(size: 14, weight: .medium))
                 .lineLimit(2)
-                .foregroundStyle(product.ink.opacity(0.85))
+                .foregroundStyle(ink.opacity(0.85))
             Text(product.priceLabel)
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundStyle(product.ink)
+                .foregroundStyle(ink)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
     }
@@ -161,23 +205,19 @@ struct ShopTotalsRows: View {
 }
 
 extension View {
-    /// The scene's one background, so the whole app feels like a coffee
-    /// shop: roasted beans as an art backdrop behind this view, blurred so
-    /// they still read as beans. Light mode's white wash already softens
-    /// them; dark mode's black wash leaves the beans' highlights hard against
-    /// the dark, so dark blurs more. Public domain, from Wikimedia Commons.
+    /// The scene's one background: a frame packed with small roasted beans
+    /// as an art backdrop behind this view, lightly frosted (blur 14, washes
+    /// 0.25) so the beans still read clearly. The tone follows the mode: the
+    /// washed beans are light enough for dark text in light mode and dark
+    /// enough for light text in dark mode. Loaded at the file's full 5472 px
+    /// width, so filling a phone's height from this 3:2 photo never upscales
+    /// it. CC0, by Mark Daynes, from Wikimedia Commons.
     func shopBackdrop() -> some View {
-        modifier(ShopBackdrop())
-    }
-}
-
-private struct ShopBackdrop: ViewModifier {
-    @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        content.imArtBackdrop(
-            url: URL(string: "https://commons.wikimedia.org/wiki/Special:FilePath/Roasted_coffee_beans.jpg?width=1000"),
-            blur: colorScheme == .dark ? 10 : 2
+        imArtBackdrop(
+            url: commonsPhoto("Coffee beans (Unsplash).jpg", width: 5472),
+            blur: 14,
+            lightWash: 0.25,
+            darkWash: 0.25
         )
     }
 }
