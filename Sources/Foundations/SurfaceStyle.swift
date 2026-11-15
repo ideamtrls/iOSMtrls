@@ -14,9 +14,10 @@ import SwiftUI
 ///
 /// The self-filled flat rows — `IMListRow`, the `.imRow` `LabeledContent`
 /// style, the `.imBar` `ProgressView` style, and `IMSection`'s `.flat` block —
-/// read it to decide whether to paint their own full-bleed
-/// `IMTheme.Surface.primary` fill: `.elevated` (standing on the page) paints
-/// it, `.flat` (inside a card) skips it, so the card's rounded surface shows
+/// read it to decide whether to paint their own full-bleed surface, in the
+/// look the app's surface setting (`IMTokens.surfaceFill`) gives it:
+/// `.elevated` (standing on the page, over art, or on a sheet) paints it,
+/// `.flat` (inside a card) skips it, so the card's rounded surface shows
 /// instead of a square row fill covering its corners. Their hit area stays
 /// the full row either way.
 ///
@@ -45,18 +46,34 @@ extension EnvironmentValues {
     /// (via `imFlatRowSurface()`), and any custom container that participates
     /// in the same nesting contract.
     @Entry public var imSurfaceStyle: IMSurfaceStyle = .elevated
+
+    /// Set on its rows' content by a container that fills each row itself —
+    /// the scrolling form of `IMReorderableRowList`, whose row background is
+    /// the row's surface. A self-filled flat row there draws no fill of its
+    /// own, as inside a card, instead of a second one over the container's.
+    @Entry var imContainerFillsRows = false
 }
 
 extension View {
     /// The surface of a self-filled flat row (`IMListRow`, the `.imRow`
     /// `LabeledContent` style, the `.imBar` `ProgressView` style, `IMSection`'s
-    /// `.flat` block): a full-bleed `IMTheme.Surface.primary` fill when the
-    /// inherited `\.imSurfaceStyle` is `.elevated` — the row stands on the page
-    /// and is its own surface — and no fill when it is `.flat`, so inside a
-    /// `.imCard()` the card's rounded fill shows and the row never squares its
-    /// corners. The row keeps a full-rect `contentShape` in both modes, so a
-    /// caller's tap gesture (or a `.plain` button label) hit-tests the whole
-    /// row, not just its drawn glyphs, exactly as it does over the fill.
+    /// `.flat` block). When the inherited `\.imSurfaceStyle` is `.elevated` the
+    /// row stands on its own and is its own full-bleed surface, in the look
+    /// the app's surface setting gives it where it sits (`\.imSurfaceLook`):
+    /// the opaque `IMTheme.Surface.primary` when solid; in a frosted app
+    /// frosted on the backdrop layer (`IMBackdropBlur` at
+    /// `IMTheme.Frosted.blurRadius` under `IMTheme.Frosted.fill`) and the
+    /// tint (`IMTheme.Frosted.embeddedFill`) on frost, such as a sheet. It
+    /// draws no edge and casts no shadow in any look: a full-bleed rectangle
+    /// has no shape to outline, and it sits flush against its neighbors.
+    /// When the style is `.flat` it draws nothing, so inside a `.imCard()` the
+    /// card's rounded surface shows and the row never squares its corners;
+    /// nor does it in a container that fills its rows itself
+    /// (`\.imContainerFillsRows`), where it would lay a second fill over the
+    /// container's.
+    /// The row keeps a full-rect `contentShape` in both modes, so a caller's
+    /// tap gesture (or a `.plain` button label) hit-tests the whole row, not
+    /// just its drawn glyphs, exactly as it does over the fill.
     func imFlatRowSurface() -> some View {
         modifier(FlatRowSurfaceModifier())
     }
@@ -64,16 +81,37 @@ extension View {
 
 private struct FlatRowSurfaceModifier: ViewModifier {
     @Environment(\.imSurfaceStyle) private var surfaceStyle
+    @Environment(\.imContainerFillsRows) private var containerFillsRows
+    @Environment(\.imSurfaceLook) private var look
     @Environment(\.imContentBackground) private var inheritedBackground
 
     func body(content: Content) -> some View {
+        // Standing on its own, unless its container fills the row already.
+        let paints = surfaceStyle == .elevated && !containerFillsRows
         content
-            // On its own fill, text takes the mode's colors; inside a card it
-            // keeps whatever the card set.
-            .imContentBackground(surfaceStyle == .elevated ? .surface : inheritedBackground)
-            // `Color.clear` rather than a conditional view keeps the row's
-            // identity stable when the surface style changes.
-            .background(surfaceStyle == .elevated ? IMTheme.Surface.primary : Color.clear)
+            // On its own fill, text takes the colors of what it paints: the
+            // mode's on the solid fill, the frosted ones on frost and the
+            // tint. Inside a card it keeps whatever the card set.
+            .imContentBackground(paints ? (look == .solid ? .surface : .frosted) : inheritedBackground)
+            // One background whose content switches, so the row keeps its
+            // identity when the style or the look changes.
+            .background {
+                if paints {
+                    switch look {
+                    case .solid:
+                        IMTheme.Surface.primary
+                    case .frosted:
+                        ZStack {
+                            IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                                .allowsHitTesting(false)
+                            IMTheme.Frosted.fill
+                        }
+                    case .tinted:
+                        // No blur of its own: the frost it sits on shows through.
+                        IMTheme.Frosted.embeddedFill
+                    }
+                }
+            }
             .contentShape(Rectangle())
     }
 }

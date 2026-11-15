@@ -12,10 +12,12 @@ import SwiftUI
 ///   from screen edges). Use for prose in a card, composite blocks, and
 ///   specimens.
 /// - `.flat` — for full-bleed reading blocks. The content sits on a
-///   full-bleed `IMTheme.Surface.primary` fill without rounded corners or
-///   elevation, matching the row treatment `IMListRow` uses. Use for prose /
-///   reading-style blocks where the card chrome would be visual noise. Like
-///   `IMListRow`, the block paints that fill only when standing on the page
+///   full-bleed fill without rounded corners, elevation or an edge, matching
+///   the row treatment `IMListRow` uses, in the look the app's surface
+///   setting gives it (`Surface.primary` in a solid app; frosted, or the
+///   tint on frost, in a frosted one). Use for prose / reading-style blocks
+///   where the card chrome would be visual noise. Like `IMListRow`, the
+///   block paints that fill only when standing on its own
 ///   (`\.imSurfaceStyle == .elevated`); inside a `.imCard()` it paints none
 ///   and rides on the card's surface.
 /// - `.rows` — for a group of rows. The rows stack bare
@@ -57,7 +59,8 @@ public struct IMSection<Header: View, Content: View>: View {
     public enum Style: Sendable {
         /// Block content in a card padded by the block inset.
         case card
-        /// A reading block on a full-bleed `Surface.primary` fill.
+        /// A reading block on a full-bleed fill, in the look the app's
+        /// surface setting gives it.
         case flat
         /// A group of rows, stacked bare in a card that adds no padding.
         case rows
@@ -126,9 +129,10 @@ public struct IMSection<Header: View, Content: View>: View {
                 .imCard(padding: tokens.blockInsets, elevation: elevation)
                 .padding(.horizontal, inset ? tokens.spacing.lg : 0)
         case .flat:
-            // Full-bleed surface fill, no rounded corners, no elevation —
-            // same treatment IMListRow uses for in-flow reading blocks, and
-            // the same nesting contract: no fill inside a card.
+            // Full-bleed surface fill, no rounded corners, no elevation, in
+            // the setting's look — same treatment IMListRow uses for in-flow
+            // reading blocks, and the same nesting contract: no fill inside
+            // a card.
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(tokens.spacing.lg)

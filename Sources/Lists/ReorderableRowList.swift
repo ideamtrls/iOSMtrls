@@ -21,6 +21,14 @@ import UniformTypeIdentifiers
 /// to be driven from outside; in edit mode the system's own handles replace
 /// the grip, and rows don't swipe.
 ///
+/// Scrolling, the list fills each row itself, in the look the app's surface
+/// setting (`IMTokens.surfaceFill`) gives it where the list sits: the opaque
+/// `IMTheme.Surface.primary` in a solid app; in a frosted app frosted on the
+/// page or over art, and the tint (`IMTheme.Frosted.embeddedFill`) in a
+/// frosted card or on a sheet. A row's content rides on that fill: an
+/// `IMListRow` draws none of its own there, and text takes the colors of
+/// what it sits on.
+///
 /// Pass `actions:` to give each row trailing swipe actions. They are always
 /// `IMSwipeableRow`'s tray — full-height, square-edged tiles that fill the
 /// space the row slides away from, the last against the trailing edge — never
@@ -82,6 +90,8 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
     @Environment(\.imCardCornerRadius) private var cardCornerRadius
     @Environment(\.isScrollEnabled) private var isScrollEnabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The look the list's rows take where the list sits.
+    @Environment(\.imSurfaceLook) private var look
     @State private var internalEditMode: EditMode = .inactive
     /// The page form's drag in progress.
     @State private var drag = IMRowListDrag<ID>()
@@ -146,11 +156,20 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
                                 .padding(.trailing, tokens.spacing.lg)
                         }
                     }
+                    // The row background below is the row's surface: the
+                    // content rides on it, so a flat row draws no second
+                    // fill over it, and text takes the colors of what it is.
+                    .environment(\.imContainerFillsRows, true)
+                    .imContentBackground(look == .solid ? .surface : .frosted)
                 }
-                // Solid, so a lifted row hides what it leaves behind (its
-                // own text, a neighbour, the swipe actions) instead of
-                // showing it through.
-                .listRowBackground(IMTheme.Surface.primary)
+                // A lifted row is the cell itself, and a clear cell shows
+                // what it leaves behind straight through it (its own text,
+                // a neighbour, the swipe actions). So each row draws its
+                // look's fill, as any surface there does: opaque when solid,
+                // which hides it; frost on the backdrop layer, which blurs
+                // it; the tint on frost, which veils it as it veils
+                // everything under a piece on frost.
+                .listRowBackground(rowBackground)
                 // A lifted row is shaped like the card it came from.
                 .contentShape(.dragPreview, RoundedRectangle(cornerRadius: cardCornerRadius ?? tokens.radius.lg, style: .continuous))
                 .listRowSeparator(.hidden)
@@ -165,6 +184,26 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
         // In a card, the solid rows keep to its rounded corners.
         .clipShape(RoundedRectangle(cornerRadius: cardCornerRadius ?? 0, style: .continuous))
         .environment(\.editMode, externalEditMode ?? $internalEditMode)
+    }
+
+    /// The list form's row fill, in the look the list's place gives it:
+    /// `Surface.primary` when solid; in a frosted app the frost's blur under
+    /// `Frosted.fill` on the backdrop layer, and the tint,
+    /// `Frosted.embeddedFill`, on frost (the list in a frosted card or on a
+    /// sheet). Full-bleed and square, so no edge in any look.
+    @ViewBuilder private var rowBackground: some View {
+        switch look {
+        case .solid:
+            IMTheme.Surface.primary
+        case .frosted:
+            ZStack {
+                IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                    .allowsHitTesting(false)
+                IMTheme.Frosted.fill
+            }
+        case .tinted:
+            IMTheme.Frosted.embeddedFill
+        }
     }
 
     /// The page form: a stack of rows in the caller's `ScrollView`, clear,
@@ -202,9 +241,13 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
     /// on a 44 pt strip the row's height that starts the system's drag. The
     /// finger carries a small plate of the grip: the system shrinks a preview
     /// much wider than that and centers it on the grip, so the row itself
-    /// would come out small and half off the screen.
+    /// would come out small and half off the screen. The plate is
+    /// `Surface.primary` when solid and the tint, `Frosted.embeddedFill`,
+    /// otherwise, with no blur: the system floats it in its own drag layer,
+    /// apart from the screen it would blur.
     private func dragGrip(for id: ID) -> some View {
-        IMReorderGrip()
+        let plate = look == .solid ? IMTheme.Surface.primary : IMTheme.Frosted.embeddedFill
+        return IMReorderGrip()
             .frame(width: Self.gripHitWidth)
             .frame(maxHeight: .infinity)
             .contentShape(Rectangle())
@@ -219,7 +262,7 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
             } preview: {
                 IMReorderGrip()
                     .frame(width: Self.gripHitWidth, height: Self.gripHitWidth)
-                    .background(IMTheme.Surface.primary, in: RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
+                    .background(plate, in: RoundedRectangle(cornerRadius: tokens.radius.md, style: .continuous))
             }
             .padding(.trailing, max(0, tokens.spacing.lg - (Self.gripHitWidth - IMReorderGrip.width) / 2))
     }

@@ -38,7 +38,11 @@ import SwiftUI
 /// surface follows it — cards and everything built on them (sections, the
 /// card disclosure, list cards, action-grid tiles), tabs, filled buttons and
 /// toolbar chips — so a surface takes no fill of its own: set the setting on
-/// the subtree instead.
+/// the subtree instead. The full-bleed flat rows that paint their own fill
+/// (`IMListRow`, the `.imRow` labeled content, the `.imBar` progress row, a
+/// flat `IMSection`, the reorderable row list's rows) take the same looks
+/// with no edge and no shadow, since a full-bleed rectangle has no shape to
+/// outline.
 public enum IMSurfaceFill: Sendable, Hashable {
     /// Every surface is solid: the opaque `IMTheme.Surface.primary` fill.
     case solid

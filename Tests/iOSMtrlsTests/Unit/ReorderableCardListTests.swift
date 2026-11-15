@@ -124,6 +124,27 @@ final class ReorderableCardListTests: XCTestCase {
         XCTAssertEqual(flat.reported, flat.realized, accuracy: 0.5)
     }
 
+    /// A realized card reads what the list sits on and the app's setting
+    /// from around the list, so a surface in it takes the look the list's
+    /// place gives it: frosted over art in a frosted app.
+    func testRealizedCardsReadTheListsSurfaceAndSetting() {
+        let background = BackgroundProbe()
+        let look = LookProbe()
+        let host = UIHostingController(rootView:
+            IMReorderableCardList(.constant(Array(SampleItem.stories.prefix(2)))) { _ in
+                VStack {
+                    BackgroundProbeView(probe: background)
+                    LookProbeView(probe: look)
+                }
+            }
+            .imContentBackground(.art(.dark))
+            .imTokens { $0.surfaceFill = .frosted }
+        )
+        renderInOffScreenWindow(host)
+        XCTAssertEqual(background.background, .art(.dark))
+        XCTAssertEqual(look.look, .frosted)
+    }
+
     /// The height the list reports for `StackedCards` under whatever `wrap`
     /// puts around it, and the height its cards really take.
     private func hostedCardHeights<Page: View>(

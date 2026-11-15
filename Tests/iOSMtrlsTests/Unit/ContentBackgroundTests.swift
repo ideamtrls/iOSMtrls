@@ -148,6 +148,47 @@ final class ContentBackgroundTests: XCTestCase {
         XCTAssertEqual(background { BackgroundProbeView(probe: $0).imFlatRowSurface().imCard().imTokens { $0.surfaceFill = .frosted } }, .frosted)
     }
 
+    /// In a frosted app a flat row puts its content on frost wherever it
+    /// stands: frosted on the backdrop layer, the tint on frost. A solid
+    /// app's row stays solid on frost. On frost it draws exactly the tint,
+    /// out to its edge: a full-bleed row has no shape to outline.
+    func testFlatRowsOnFrostTint() throws {
+        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imFlatRowSurface().imContentBackground(.frosted).imTokens { $0.surfaceFill = .frosted } }, .frosted)
+        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imFlatRowSurface().imContentBackground(.art(.dark)).imTokens { $0.surfaceFill = .frosted } }, .frosted)
+        XCTAssertEqual(background { BackgroundProbeView(probe: $0).imFlatRowSurface().imContentBackground(.frosted) }, .surface)
+
+        // A 64 pt row, so the middle and the edge both lie clear of the text.
+        let row = Text("Row")
+            .imRowPadding()
+            .imFlatRowSurface()
+            .imContentBackground(.frosted)
+            .background(Color.black)
+            .imTokens { $0.surfaceFill = .frosted }
+        let tint = try referencePixel(of: IMTheme.Frosted.embeddedFill, scheme: .light, over: .black)
+        XCTAssertEqual(try renderedPixel(of: row, at: CGPoint(x: 201, y: 32), scheme: .light), tint, "the middle of the row")
+        XCTAssertEqual(try renderedPixel(of: row, at: CGPoint(x: 0.25, y: 32), scheme: .light), tint, "an edge on the row")
+    }
+
+    /// In a container that fills its rows itself, a flat row draws no fill
+    /// over the container's, and its content keeps what the container told it.
+    func testAFlatRowInAContainerThatFillsItDrawsNoFill() throws {
+        let row = Text("Row")
+            .imRowPadding()
+            .imFlatRowSurface()
+            .environment(\.imContainerFillsRows, true)
+            .imContentBackground(.frosted)
+            .background(Color.black)
+            .imTokens { $0.surfaceFill = .frosted }
+        XCTAssertEqual(try renderedPixel(of: row, at: CGPoint(x: 201, y: 32), scheme: .light), [0, 0, 0])
+        XCTAssertEqual(background {
+            BackgroundProbeView(probe: $0)
+                .imFlatRowSurface()
+                .environment(\.imContainerFillsRows, true)
+                .imContentBackground(.art(.dark))
+                .imTokens { $0.surfaceFill = .frosted }
+        }, .art(.dark))
+    }
+
     func testThePageIsASurface() {
         XCTAssertEqual(background { BackgroundProbeView(probe: $0) }, .surface)
     }

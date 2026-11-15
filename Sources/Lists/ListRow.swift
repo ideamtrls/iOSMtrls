@@ -6,9 +6,9 @@ import SwiftUI
 /// value it stacks under the label at accessibility text sizes.
 let listRowTitleSubtitleSpacing: CGFloat = 2
 
-/// Full-bleed row for vertical lists. Fills the available width with
-/// `IMTheme.Surface.primary`, no rounded corners, no shadow — meant to sit
-/// flush against neighboring rows or a container's surface. Horizontal
+/// Full-bleed row for vertical lists. Fills the available width with its own
+/// surface, no rounded corners, no shadow, no edge — meant to sit flush
+/// against neighboring rows or a container's surface. Horizontal
 /// leading/title/trailing layout, padded with the row recipe
 /// (`.imRowPadding()`: 16 sides, 22 above and below the content), so a
 /// one-line row is shorter than a two-line row and both keep the same space
@@ -19,10 +19,15 @@ let listRowTitleSubtitleSpacing: CGFloat = 2
 /// `.lineLimit(1)` to the row (or to a whole list of rows) — the label honors
 /// the environment's line limit, like any SwiftUI text.
 ///
-/// The fill follows the `\.imSurfaceStyle` nesting contract: standing on the
-/// page (`.elevated`) the row paints its own fill; inside a `.imCard()`
+/// The fill follows the `\.imSurfaceStyle` nesting contract: standing on its
+/// own (`.elevated`) the row paints its own fill; inside a `.imCard()`
 /// (`.flat`) it paints none, so `IMListRow(title: "Account").imCard()` keeps
 /// the card's rounded corners. The whole row stays hit-testable either way.
+/// The fill it paints follows the app's surface setting
+/// (`IMTokens.surfaceFill`): the opaque `IMTheme.Surface.primary` in a solid
+/// app; in a frosted app frosted on the page or over art, and the tint
+/// (`IMTheme.Frosted.embeddedFill`) on frost, such as a sheet. On frost or
+/// the tint its text takes the frosted colors.
 ///
 /// Pure visual: tap handling stays at the list level so callers can keep using
 /// `List`'s `.swipeActions` / `.contextMenu` / `.onTapGesture` plumbing.
