@@ -262,14 +262,15 @@ private struct ChipLabelView<Label: View>: View {
                 .foregroundStyle(isSelected ? AnyShapeStyle(Self.selectedLabel) : AnyShapeStyle(IMTheme.Text.primary))
                 .padding(.horizontal, tokens.spacing.md)
                 .padding(.vertical, tokens.spacing.xs + Self.verticalPadBoost)
+                // The accent capsule fades in over the unselected surface
+                // (the crossfade), so a selected chip keeps the accent in
+                // either setting.
                 .background(
                     Capsule(style: .continuous)
-                        .fill(isSelected ? Color.accentColor : IMTheme.neutralFill)
+                        .fill(Color.accentColor)
+                        .opacity(isSelected ? 1 : 0)
                 )
-                .imHairline(
-                    Capsule(style: .continuous),
-                    width: isSelected ? 0 : IMTheme.hairlineWidth
-                )
+                .modifier(ChipSurface(isSelected: isSelected))
                 // A chip draws about 28 pt tall; it takes taps 44 pt tall,
                 // reaching into the gap between rows.
                 .imMinimumHitArea()
@@ -281,6 +282,28 @@ private struct ChipLabelView<Label: View>: View {
         // Fill crossfade, routed through the Reduce-Motion resolver: under RM
         // it softens to the package's `overlayFade` ease.
         .animation(tokens.motion.resolved(tokens.motion.selectionFade, reduceMotion: reduceMotion), value: isSelected)
+    }
+}
+
+/// The unselected chip's surface, always drawn beneath the accent capsule:
+/// the quiet fill with the selection ring when the look is solid, else frost
+/// or the tint with the frosted edge.
+private struct ChipSurface: ViewModifier {
+    let isSelected: Bool
+    @Environment(\.imSurfaceLook) private var look
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if look == .solid {
+            content
+                .background(Capsule(style: .continuous).fill(IMTheme.quietChipFill))
+                .imHairline(
+                    Capsule(style: .continuous),
+                    width: isSelected ? 0 : IMTheme.hairlineWidth
+                )
+        } else {
+            content.imElevatedSurface(Capsule(style: .continuous), elevation: .none)
+        }
     }
 }
 

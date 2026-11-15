@@ -264,10 +264,11 @@ public enum IMTheme {
     /// rows). Applied on top of `Surface.primary` while a press is active.
     public static let press = Color.primary.opacity(0.08)
 
-    /// Subtle neutral fill for resting, unselected affordances — `IMChipGroup`
-    /// chips and `IMTag`'s `.neutral` tint share it so quiet pills look the
-    /// same everywhere. Same recipe as `press` but a distinct role: `press`
-    /// is a transient hit-state overlay, this is a resting fill.
+    /// Subtle neutral fill for resting affordances — `IMTag`'s `.neutral`
+    /// tint, a remote image's placeholder and the calendar's selected day.
+    /// Same recipe as `press` but a distinct role: `press` is a transient
+    /// hit-state overlay, this is a resting fill. An unselected chip takes
+    /// the stronger `quietChipFill`.
     public static let neutralFill = Color.primary.opacity(0.08)
 
     /// The quiet chip: the resting fill of an unselected chip in a solid

@@ -3,7 +3,8 @@ import SwiftUI
 extension View {
     /// Overlay a `IMTheme.hairlineWidth`-thick stroke in the given shape and
     /// color. Standardizes the "0.5pt outline" idiom used by Sheet, IMBanner,
-    /// FAB, IMAvatar, and IMChipGroup — same width across every primitive so the
+    /// FAB, IMAvatar, and IMChipGroup (only while solid; frosted chips take the
+    /// frosted edge) — same width across every primitive so the
     /// hairlines stay in lockstep.
     ///
     /// ```
