@@ -4,8 +4,9 @@ import XCTest
 
 /// The frosted surface's fixed metrics, its layout and nesting matching the
 /// solid surface's, the look a surface takes from the app's setting and what
-/// it sits on, and the action-grid tile height that `IMActionGridButton`
-/// draws at and callers place around.
+/// it sits on, the ring drawn around a card only while solid, and the
+/// action-grid tile height that `IMActionGridButton` draws at and callers
+/// place around.
 @MainActor
 final class SurfaceFillTests: XCTestCase {
     func testActionGridTileHeightIsSeventySix() {
@@ -140,6 +141,24 @@ final class SurfaceFillTests: XCTestCase {
         XCTAssertEqual(look { LookProbeView(probe: $0).imCard() }, .solid)
         XCTAssertEqual(look { LookProbeView(probe: $0).imCard().imTokens { $0.surfaceFill = .frosted } }, .tinted)
         XCTAssertEqual(look { LookProbeView(probe: $0).imCard().imContentBackground(.frosted).imTokens { $0.surfaceFill = .frosted } }, .tinted)
+    }
+
+    /// The `selectionRing` ring the tiles, the banner and the alert draw
+    /// around their card shows only while solid: a frosted or tinted card
+    /// already has the frosted edge, and a ring over it would double it.
+    func testTheSolidOutlineDrawsOnlyOnSolid() throws {
+        let ringed = Color.white.frame(width: 40, height: 40).imSolidOutline(Rectangle())
+        let edge = CGPoint(x: 0.25, y: 20)
+        XCTAssertEqual(
+            try renderedPixel(of: ringed, at: edge, scheme: .light),
+            try referencePixel(of: IMTheme.selectionRing, scheme: .light, over: .white),
+            "a solid app lost the ring"
+        )
+        XCTAssertEqual(
+            try renderedPixel(of: ringed.imTokens { $0.surfaceFill = .frosted }, at: edge, scheme: .light),
+            [255, 255, 255],
+            "a frosted app drew the ring over the frosted edge"
+        )
     }
 
     private static let inset = EdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)

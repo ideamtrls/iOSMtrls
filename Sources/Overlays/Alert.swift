@@ -233,7 +233,9 @@ private struct IMAlertCard: View {
         .padding(tokens.spacing.lg)
         .frame(maxWidth: maxCardWidth)
         .imCard()
-        .imHairline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
+        // The selection-ring outline while solid; frost and the tint have
+        // their own edge.
+        .imSolidOutline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
     }
 }
 

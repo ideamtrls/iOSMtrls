@@ -19,6 +19,11 @@ extension View {
     /// dismisses. The fade in and out is baked in. Attach to
     /// your scene-root view so the blur covers the full screen.
     ///
+    /// The content stands on the blurred screen: `IMActionGridButton` tiles
+    /// there follow the app's surface setting (`IMTokens.surfaceFill`) as on
+    /// the page — frosted in a frosted app, wherever the overlay is
+    /// attached.
+    ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
     /// hub fades its button out of the way — like every iOSMtrls overlay, the
@@ -61,7 +66,11 @@ private struct IMActionsOverlayModifier<C: View>: ViewModifier {
                     // fades as one — the content rides the group opacity, no
                     // separate content fade.
                     IMModalBackdrop(dismiss: .dismiss(onDismiss: { isPresented = false })) {
+                        // On the blurred screen, the backdrop layer, wherever
+                        // the overlay is attached: its tiles are frosted in a
+                        // frosted app, never tinted.
                         overlayContent()
+                            .imContentBackground(.surface)
                     }
                     .opacity(presence.isShown ? 1 : 0)
                     .imLeaving(!isPresented)

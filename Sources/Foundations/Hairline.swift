@@ -2,10 +2,11 @@ import SwiftUI
 
 extension View {
     /// Overlay a `IMTheme.hairlineWidth`-thick stroke in the given shape and
-    /// color. Standardizes the "0.5pt outline" idiom used by Sheet, IMBanner,
-    /// FAB, IMAvatar, and IMChipGroup (only while solid; frosted chips take the
-    /// frosted edge) — same width across every primitive so the
-    /// hairlines stay in lockstep.
+    /// color. Standardizes the "0.5pt outline" idiom used by IMAvatar, the
+    /// floating action button, and — only while solid, since a frosted
+    /// surface takes the frosted edge instead — IMChipGroup, action-grid
+    /// tiles, IMToast, IMBanner and IMAlert: same width across every
+    /// primitive so the hairlines stay in lockstep.
     ///
     /// ```
     /// .imHairline(Circle())
@@ -17,6 +18,16 @@ extension View {
         width: CGFloat = IMTheme.hairlineWidth
     ) -> some View {
         overlay(shape.strokeBorder(color, lineWidth: width))
+    }
+
+    /// The `.imHairline` ring a transient or tiled surface draws around its
+    /// card — action-grid tiles, the banner, the alert — only while that card
+    /// is solid. A frosted or tinted card already outlines itself with the
+    /// `IMTheme.Frosted.edge` hairline, so a `selectionRing` ring over it
+    /// would double the edge. The look is read where the ring is attached,
+    /// outside the card, so it is the card's own look (`\.imSurfaceLook`).
+    func imSolidOutline<S: InsettableShape>(_ shape: S) -> some View {
+        modifier(SolidOutlineModifier(shape: shape))
     }
 
     /// Paint the elevated-surface chrome shared by `CardModifier`,
@@ -59,7 +70,8 @@ extension View {
     }
 
     /// The elevated-surface chrome in `look` whatever the app's setting, for
-    /// a surface whose look is fixed rather than resolved where it sits.
+    /// a surface whose look is fixed rather than resolved where it sits: the
+    /// sheet card, and the toast pill in a frosted app.
     func imElevatedSurface<S: InsettableShape>(
         _ shape: S,
         elevation: IMElevation = .low,
@@ -136,6 +148,22 @@ private struct ElevatedSurfaceModifier<S: InsettableShape>: ViewModifier {
                 .overlay {
                     shape.strokeBorder(IMTheme.Frosted.edge, lineWidth: IMTheme.hairlineWidth)
                 }
+        }
+    }
+}
+
+/// `.imSolidOutline`: the `.imHairline` ring while solid, nothing otherwise.
+/// The ring comes and goes inside an overlay, so the receiver keeps its
+/// identity (and its state) whatever the look.
+private struct SolidOutlineModifier<S: InsettableShape>: ViewModifier {
+    let shape: S
+    @Environment(\.imSurfaceLook) private var look
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if look == .solid {
+                Color.clear.imHairline(shape)
+            }
         }
     }
 }

@@ -102,12 +102,34 @@ private struct ToastModifier: ViewModifier {
 private struct ToastView: View {
     let item: IMToast.Item
     @Environment(\.imTokens) private var tokens
+    @Environment(\.imSurfaceLook) private var look
 
     /// Extra vertical padding over `sm` so the pill clears the capsule curve
     /// and doesn't pinch the single line of text.
     private let verticalPadBump: CGFloat = 2
 
     var body: some View {
+        let pill = Capsule(style: .continuous)
+        if look == .solid {
+            label
+                // The opaque capsule fill casts the shadow, not the label
+                // above it.
+                .background {
+                    pill
+                        .fill(IMTheme.Surface.primary)
+                        .imElevation(.low)
+                }
+                .imHairline(pill)
+        } else {
+            // Frosted wherever the toast is attached: the pill floats over
+            // the screen, never on a surface, so even attached on frost (a
+            // sheet's content) it blurs what's under it. The tint has no
+            // blur of its own and would let that content show through.
+            label.imElevatedSurface(pill, elevation: .low, look: .frosted)
+        }
+    }
+
+    private var label: some View {
         HStack(spacing: tokens.spacing.sm) {
             if let symbol = item.systemImage {
                 Image(systemName: symbol)
@@ -121,13 +143,6 @@ private struct ToastView: View {
         }
         .padding(.horizontal, tokens.spacing.md)
         .padding(.vertical, tokens.spacing.sm + verticalPadBump)
-        // The opaque capsule fill casts the shadow, not the label above it.
-        .background {
-            Capsule(style: .continuous)
-                .fill(IMTheme.Surface.primary)
-                .imElevation(.low)
-        }
-        .imHairline(Capsule(style: .continuous))
     }
 }
 
@@ -138,6 +153,9 @@ extension View {
     /// `.sheet(item:)`. Pass `anchor:` to pin the pill to a bottom corner
     /// instead of the center. Attach to your scene-root view so the toast
     /// presents at screen level.
+    ///
+    /// The pill follows the app's surface setting (`IMTokens.surfaceFill`):
+    /// solid, or, in a frosted app, frosted wherever the toast is attached.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`

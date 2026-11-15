@@ -27,11 +27,13 @@ extension View {
     ///
     /// The screen behind is blurred and washed toward the mode — white in
     /// light mode, black in dark — so the title reads over anything,
-    /// including sharp art. The card follows the app's surface setting
-    /// (`IMTokens.surfaceFill`), as every card does. Give `content` its own
-    /// padding; a card it brings is nested in the spotlight's and draws
-    /// nothing. The card hugs the content's width and centers. When large
-    /// text makes it taller than the room above the tiles, it scrolls.
+    /// including sharp art. The card and tiles stand on that blurred screen
+    /// and follow the app's surface setting (`IMTokens.surfaceFill`) as on
+    /// the page: frosted in a frosted app, wherever the spotlight is
+    /// attached. Give `content` its own padding; a card it brings is nested
+    /// in the spotlight's and draws nothing. The card hugs the content's
+    /// width and centers. When large text makes it taller than the room
+    /// above the tiles, it scrolls.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
@@ -259,6 +261,10 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
 ///   (a date pill inside a card hands its cover the card's `.flat`), and
 ///   both follow the app's surface setting. A card the content brings is
 ///   nested in it and draws nothing (`Layout.md`).
+/// - Everything stands on the washed blur, the backdrop layer: the whole
+///   layout sits on art in the mode's tone, whatever it was attached on, so
+///   the title reads as on art and, in a frosted app, the card and tiles
+///   are frosted — never tinted, even for a field opened from a sheet.
 /// - The content brings its own padding; the card adds none. The card hugs
 ///   the content's width and centers.
 /// - The tiles sit at the `IMActionGrid` insets, `spacing.xxl` above the
@@ -292,9 +298,6 @@ struct IMSpotlightLayout<Focus: View, Actions: View>: View {
                     if let title {
                         IMSectionHeader(title)
                             .accessibilityAddTraits(.isHeader)
-                            // On the washed blur, as on art in the mode's tone.
-                            .imContentBackground(.art(IMArtTone(colorScheme)))
-                            .environment(\.imArtSecondaryHolds, true)
                     }
                     ViewThatFits(in: .vertical) {
                         card
@@ -319,6 +322,12 @@ struct IMSpotlightLayout<Focus: View, Actions: View>: View {
         // date pill inside a card hands its cover the card's `.flat`, which
         // would leave the tiles with no fill.
         .imSurfaceStyle(.elevated)
+        // Everything here stands on the washed blur, as on art in the mode's
+        // tone: the title reads there, and the card and tiles are on the
+        // backdrop layer, frosted in a frosted app wherever the spotlight is
+        // attached (a date pill on a sheet hands its cover the sheet's frost).
+        .imContentBackground(.art(IMArtTone(colorScheme)))
+        .environment(\.imArtSecondaryHolds, true)
     }
 
     private var card: some View {
@@ -358,7 +367,9 @@ extension View {
     /// it is open.
     ///
     /// The screen behind is blurred and washed toward the mode, so the title
-    /// reads over anything, and the card follows the app's surface setting.
+    /// reads over anything, and the card, on that blurred screen, follows
+    /// the app's surface setting as on the page: frosted in a frosted app,
+    /// even opened from a sheet.
     /// Give `content` its own padding; the card hugs its width and centers,
     /// and scrolls when large text makes it taller than the screen.
     ///
