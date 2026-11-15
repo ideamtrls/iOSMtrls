@@ -26,29 +26,28 @@ This project's working context lives in `Digest/`, with one file per category of
 
 | Digest file | Read this when… |
 | ----------- | --------------- |
-| `Digest/Conventions.md` | adding or changing ANY public API — naming, the `IM`/`im` prefix, init parameter order, string-convenience slots, style protocol vs wrapper view, `Sendable`/`nonisolated`, flat-widget rules, 44 pt hit areas, UIKit bridges, or the motion policy |
-| `Digest/Patterns.md` | composing screens or building an app or scene — the framework's opinions: color under cards, the remote as main navigation, folding, press and hold |
-| `Digest/Foundations.md` | touching tokens, colors, spacing, radii, typography, elevation, hairlines, the surface setting (`surfaceFill`, solid or frosted), the frosted fill and the tint, `IMTheme`/`IMTokens`, `IMSemantic`, the Reduce Motion resolvers, `.imStatusBarEdge`, or the page and section headers — anything under `Sources/Foundations/` |
-| `Digest/Actions.md` | working on buttons & button styles, the FAB (`.imFloatingActions`), icon/card/action-grid buttons, or `IMActionGrid`/`IMFormActions`/`IMCardActionRow` — anything under `Sources/Actions/` |
-| `Digest/Inputs.md` | working on text inputs, the UIKit text bridge, `.imFocused`, or the flat-row date/color pickers, toggles, sliders, and steppers and their `imPickerRow` recipe — `Sources/Inputs/` |
-| `Digest/Selection.md` | working on choosing among options — segmented control, menu picker, chip groups and `IMFlowLayout`, how the segmented control and chips follow the surface setting, the month calendar, or selection marks — anything under `Sources/Selection/` |
-| `Digest/Navigation.md` | working on panels (`.imPanel`, `.imPanelChrome`, `.imArtPanelChrome`), toolbars, page indicators, or tabs — anything under `Sources/Navigation/` |
-| `Digest/Layout.md` | working on `.imCard()`, the `.imRowPadding()` row recipe, `IMSection`, the card disclosure, `IMDivider`, nested surfaces (`imSurfaceStyle`), or row stacking at accessibility text sizes — anything under `Sources/Layout/` |
-| `Digest/Lists.md` | working on list rows/cards, the card-vs-row reorderable lists, swipeable rows, or the `LabeledContent` row style — anything under `Sources/Lists/` |
-| `Digest/Feedback.md` | working on banners, toasts, the loading overlay, empty states, skeletons/shimmer, or the ProgressView styles — anything under `Sources/Feedback/` |
-| `Digest/Overlays.md` | working on sheets, alerts, the actions overlay, backdrop blur/paused backdrop, or any shared overlay rule — scene-root attachment, `IMOverlayActivePreferenceKey`, drag-dismiss, `IMModalBackdrop`, Reduce Motion for presentations |
-| `Digest/DataDisplay.md` | working on avatars, tags, badges, timelines, remote images and the image pipeline, or the art backdrop and art text |
-| `Digest/Collections.md` | working on card stacks or carousels, their gesture/paging math, `imClampIndex`, `IMHorizontalPanGesture`, or the shared collection contract |
-| `Digest/Demo.md` | adding a component page to the catalog (the exact recipe), or working on the split-view browser, the registry, the `ComponentPage` scaffold, stage layouts, `OverlayDemoLauncher`, inspection controls, debug launch arguments, or the app icon |
-| `Digest/DemoScenes.md` | working on any of the demo's six scenes — the rules they share; read it alongside that scene's file |
-| `Digest/SceneSocial.md` | working on the Social scene — feed, Catch up deck, alerts, profiles, compose, search |
-| `Digest/SceneMusic.md` | working on the Music scene — streamed catalog, playback, covers, queue, Player, art backdrops |
-| `Digest/ScenePhotos.md` | working on the Photos scene — library, filters, select mode, albums, detail, Info sheet |
-| `Digest/SceneCalendar.md` | working on the Calendar scene — events and repeats, agenda, day peek, event form, months view |
-| `Digest/SceneShop.md` | working on the Shop scene — catalog, quick add, bag, checkout, order tracking |
-| `Digest/SceneAccount.md` | working on the Account scene — onboarding, sign-in, two-factor, profile, settings |
-| `Digest/Build.md` | building or running the package or Demo, XcodeGen and `project.yml`, simulators, the motion-policy grep, or the DocC catalog and README |
-| `Digest/Testing.md` | writing or running tests, the hostless window, the shared test pins, layout probes, or the Demo UI tests |
-| `Digest/Notes.md` | writing a plan, spec, or scratch notes (these go in `.notes/`, which is gitignored) |
+| `Digest/Conventions.md` | adding or changing ANY public API — naming, the `IM`/`im` prefix, init parameter order, string-convenience slots, `nonisolated` inits and `Sendable` action payloads, style protocol vs wrapper view, visual-only primitives, the enforcement ladder, 44 pt hit areas, the Large Content Viewer, UIKit bridges, or the motion policy |
+| `Digest/Patterns.md` | composing a screen or building an app or scene — the framework's opinions: the two layers and the one surface setting, color under cards, readable text over art, the remote as main navigation, folding, press and hold and the picker spotlight, and where the Demo scenes stand |
+| `Digest/Foundations.md` | touching tokens (`IMTheme`/`IMTokens`, colors, spacing, radii, typography roles), the surface look (elevation, hairlines, the surface setting — solid, frosted or tinted — and `IMSurfaceStyle` nesting), what text sits on (`IMContentBackground`, `IMTextStyle`), `IMSemantic`, the motion primitives and Reduce Motion resolvers, the status bar and `.imStatusBarEdge`, or the page and section headers — anything under `Sources/Foundations/` |
+| `Digest/Actions.md` | working on button styles, the FAB and its scene hub (`.imFloatingActions`), icon/card/action-grid buttons, or the containers that lay buttons out (`IMActionGrid`, `IMFormActions`, `IMButtonPair`, `IMCardActionRow`) — anything under `Sources/Actions/` |
+| `Digest/Inputs.md` | working on text inputs (the UIKit text bridge, `.imFocused`, `IMFieldLabel`), or the flat-row date/color pickers, toggles, sliders, and steppers and their shared `imPickerRow` recipe — `Sources/Inputs/` |
+| `Digest/Selection.md` | working on choosing among options — the segmented control, the menu picker and its option rows, chip groups and `IMFlowLayout`, the month calendar, the selection mark, or how the segmented control and chips follow the surface setting — anything under `Sources/Selection/` |
+| `Digest/Navigation.md` | working on panel pushes and their swipe back (`.imPanel`, `.imPanelChrome`, `.imArtPanelChrome`), toolbars and the round chip, page indicators, in-page tabs, or root views that keep their place (`.imKeepsPlace`) — anything under `Sources/Navigation/` |
+| `Digest/Layout.md` | working on `.imCard()`, the `.imRowPadding()` row recipe, `IMSection`, the card disclosure, `IMDivider`, how they follow the surface setting, nested surfaces (`imSurfaceStyle`), or row stacking at accessibility text sizes — anything under `Sources/Layout/` |
+| `Digest/Lists.md` | working on list rows and cards, the card-vs-row reorderable lists (and the row list's scrolling page form), swipeable rows, a row's VoiceOver custom actions, or the `LabeledContent` row style — anything under `Sources/Lists/` |
+| `Digest/Feedback.md` | working on banners, toasts, the blocking loading overlay, empty states, skeletons/shimmer, or the spinner and bar ProgressView styles — anything under `Sources/Feedback/` |
+| `Digest/Overlays.md` | working on sheets, alerts, the actions overlay, the spotlight and press and hold (`.imSpotlight`, `.imHoldable`, the picker spotlight), backdrop blur or the paused backdrop, or any shared overlay rule — scene-root attachment, `IMOverlayActivePreferenceKey`, drag-dismiss, `IMModalBackdrop`, leaving in the tree, Reduce Motion for presentations |
+| `Digest/DataDisplay.md` | working on avatars, tags, badges, timelines, remote images and the image pipeline, art thumbnails and art cards, or the art backdrop, art rows and art text |
+| `Digest/Collections.md` | working on card stacks or carousels, their gesture/paging math, `imClampIndex`, `IMHorizontalPanGesture`, or the collection contract they share with chips, tabs and page dots |
+| `Digest/Demo.md` | adding a component page to the catalog (the exact recipe), or working on the split-view browser, the registry, the `ComponentPage` scaffold, stage layouts, frosted-over-art variants, the overlay demo host (`CatalogOverlay`), sample photos, inspection controls, debug launch arguments, or the app icon |
+| `Digest/DemoScenes.md` | working on any of the demo's six scenes — the rules they share (cover and stacks, panels on the scene's backdrop, the frosted setting, scene-root overlays, the FAB hub and Exit tile, titles and casing, the discard guard, row stacks); read it alongside that scene's file |
+| `Digest/SceneSocial.md` | working on the Social scene — feed and post menu, post detail, alerts, profiles, compose, search |
+| `Digest/SceneMusic.md` | working on the Music scene — streamed catalog, embedded covers, Artist and Album pages, Player and controls card, queue and its sheet and menu |
+| `Digest/ScenePhotos.md` | working on the Photos scene — library and filters, select mode, albums and album panels, detail carousel, Info and Add to Album sheets |
+| `Digest/SceneCalendar.md` | working on the Calendar scene — events and repeats, agenda and now marker, day peek, event form, months view and month pictures |
+| `Digest/SceneShop.md` | working on the Shop scene — catalog and search, quick add, bag, checkout, order tracking |
+| `Digest/SceneAccount.md` | working on the Account scene — onboarding, sign-in, two-factor, profile setup, profile and settings, and its Help, Reset Password and Edit Profile sheets |
+| `Digest/Build.md` | building or running the package or Demo, XcodeGen and `project.yml`, schemes and simulator destinations, the motion-policy grep, or the DocC catalog, its symbol links and the README |
+| `Digest/Testing.md` | writing or running tests — the unit suite and the Demo UI tests, the shared test pins and fixtures, the hostless window, layout, pixel and contrast probes, and setting Reduce Transparency or reading accessibility in a test |
 
 <!-- digestmtrls:end -->

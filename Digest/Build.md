@@ -1,8 +1,8 @@
 ---
-scope: Building and running the iOSMtrls package and Demo app (SwiftPM, XcodeGen, simulators), the motion-policy grep, the DocC catalog, and the README.
+scope: Building and running the iOSMtrls package and the Demo app (Package.swift, XcodeGen and project.yml, schemes, simulator destinations), the motion-policy grep, the DocC catalog and its symbol links, and the README.
 globs: [Package.swift, Demo/project.yml, README.md, Sources/iOSMtrls.docc/FloatingActions.md, Sources/iOSMtrls.docc/GettingStarted.md, Sources/iOSMtrls.docc/Motion.md, Sources/iOSMtrls.docc/Theming.md, Sources/iOSMtrls.docc/iOSMtrls.md]
-keywords: [build, swift build, no such module UIKit, xcodebuild, xcode, xcodegen, project.yml, simulator, ios 26, swift 6.2, strict concurrency, demo, motion-policy, scripts, docc, docbuild, Topics, symbol links, documentation, readme]
-updated: 2026-11-14
+keywords: [build, swift build, no such module UIKit, SwiftShims, xcodebuild, scheme, destination, Package.resolved, swift-snapshot-testing, xcodegen, project.yml, Info.plist, DemoUITests, simulator, iOS 26.5, swift 6.2, strict concurrency, AVFoundation, motion-policy grep, scripts, docc, docbuild, doccarchive, Topics, symbol links, SwiftUICore, disambiguation hash, README]
+updated: 2026-11-15
 ---
 
 # Build
@@ -12,8 +12,7 @@ How to build, run, and document the SPM package and its Demo catalog app.
 ## Where things live
 - Package manifest: `Package.swift`. Demo project spec: `Demo/project.yml`, which generates the gitignored `Demo/Demo.xcodeproj/`.
 - Human docs: `README.md`; the DocC catalog `Sources/iOSMtrls.docc/` — `iOSMtrls.md` (landing page and `## Topics` index) and the articles `GettingStarted.md`, `Theming.md`, `FloatingActions.md`, `Motion.md`.
-- The motion primitives the demo may use: `Sources/Foundations/Motion.swift`.
-- Scratch files: screenshots and logs from a build or a check go in `.notes/shots/`, other throwaway files in `.notes/scratch/` (both under the gitignored `.notes/`, cleared when done; see `Notes.md`).
+- The motion primitives the demo may use: `Sources/Foundations/Motion.swift` (`imInstantSwitch(_:)`, `.imCrossfade(value:)`).
 
 ## The package (Package.swift)
 
@@ -26,22 +25,26 @@ How to build, run, and document the SPM package and its Demo catalog app.
   Swift 6 strict-concurrency: new code must be `Sendable`-clean / actor-correct.
 - The library target has no dependencies. The test target `iOSMtrlsTests`
   (`Tests/iOSMtrlsTests`, same Swift 6 / strict-concurrency settings) depends
-  on `iOSMtrls` and Point-Free `swift-snapshot-testing` (`from: "1.19.0"`), whose
-  off-screen window the unit tests host views in (`Testing.md`);
-  SwiftPM's target-based resolution means library consumers never fetch it.
+  on `iOSMtrls` and `swift-snapshot-testing` (`from: "1.19.0"`, product
+  `SnapshotTesting`), whose off-screen window the unit tests host views in
+  (`Testing.md`); SwiftPM's target-based resolution means library consumers
+  never fetch it. `Package.resolved` is gitignored, so each checkout resolves
+  the newest 1.x (it pulls in `swift-custom-dump`, `swift-syntax` and
+  `swift-issue-reporting` transitively).
 
 ## Building / running — `swift build` does NOT work on a macOS host
 
 `swift build` from the repo root **fails on a macOS host**: a clean build
-errors with `no such module 'UIKit'`.
-The sources `import UIKit` for the UIViewRepresentable text bridges
-(`TextFieldBridge.swift`) and `UIVisualEffectView` blur, and the package targets
-iOS exclusively, so SPM compiling for the macOS host cannot find UIKit. This is
-expected, not a misconfiguration — do not try to "fix" it.
+errors with `no such module 'UIKit'`. The sources import UIKit throughout —
+the text-field bridges (`Sources/Internal/TextFieldBridge.swift`), the
+`UIVisualEffectView` blur (`Sources/Overlays/BackdropBlur.swift`), the image
+pipeline, gesture recognizers, the theme's dynamic colors — and the package
+targets iOS exclusively, so SPM compiling for the macOS host cannot find UIKit.
+This is expected, not a misconfiguration — do not try to "fix" it.
 
-(Note: a *stale* `.build` ModuleCache can also error with `missing required
-module 'SwiftShims'` / a wrong module-cache path if the repo was moved on disk.
-`rm -rf .build` clears that; the underlying UIKit failure remains.)
+A *stale* `.build` ModuleCache (the repo moved on disk) errors differently,
+with `missing required module 'SwiftShims'` or a wrong module-cache path;
+`rm -rf .build` clears that, and the UIKit failure remains.
 
 Canonical way to build/run:
 
@@ -51,7 +54,9 @@ Canonical way to build/run:
 - To compile the library from the command line, target the simulator SDK rather
   than the host, e.g.
   `xcodebuild -scheme iOSMtrls -destination 'generic/platform=iOS Simulator' build`
-  (or a concrete `-destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5'`).
+  (or a concrete `-destination 'platform=iOS Simulator,name=iPhone 17 Pro,OS=26.5'`,
+  the destination README uses: the floor's runtime; `Testing.md` targets the same
+  simulator by `id=<udid>` because its accessibility step needs the UDID).
   `iOSMtrls` is the repo root's only scheme; `Demo` exists only in the generated
   project.
 - Per-component `#Preview` blocks (light + dark) make the Xcode canvas the
@@ -73,40 +78,47 @@ open Demo.xcodeproj
 
 Then run the **Demo** scheme on an iOS 26 simulator, or build it from `Demo/`
 with `xcodebuild -project Demo.xcodeproj -scheme Demo -destination 'platform=iOS Simulator,id=<sim>' build`.
-Key facts from
-`project.yml`: deployment target iOS 26.0; the `Demo` app target sources the
-`Demo/Sources` tree and depends on the local `iOSMtrls` package (`path: ..`);
-the app bundles no media beyond its
-app icon — the Music scene streams its songs and loads its art from jmsdnns.com;
-universal (`TARGETED_DEVICE_FAMILY "1,2"`); automatic code signing
-(`CODE_SIGN_STYLE: Automatic`) — simulator builds need no signing team; bundle id
-`com.ideamtrls.iosmtrls.demo`; `Demo/Sources/Info.plist` is written by XcodeGen
-from `info.properties`, so change its keys in `project.yml`;
-`SWIFT_VERSION: "6.0"` (language mode 6 for the app target);
-`LM_SKIP_METADATA_EXTRACTION: YES` — the app has no App Intents, so metadata
-extraction is skipped to keep the build log free of the
-`appintentsmetadataprocessor` warning. A second target, the `DemoUITests`
-UI-test bundle (sources `Demo/UITests/`, the same signing, Swift version and
-metadata setting), is what the `Demo` scheme's test action runs
-(`Testing.md`). After adding/removing files under
-`Demo/Sources` or `Demo/UITests`, re-run `xcodegen generate`.
+After adding or removing files under `Demo/Sources` or `Demo/UITests`, re-run
+`xcodegen generate`.
+
+Key facts from `project.yml`:
+- Deployment target iOS 26.0; `bundleIdPrefix: com.ideamtrls.iosmtrls`.
+- `Demo` app target: sources the `Demo/Sources` tree and depends on the local
+  `iOSMtrls` package (`path: ..`); bundle id `com.ideamtrls.iosmtrls.demo`;
+  universal (`TARGETED_DEVICE_FAMILY "1,2"`); automatic code signing
+  (`CODE_SIGN_STYLE: Automatic`), so simulator builds need no signing team;
+  `SWIFT_VERSION: "6.0"` (language mode 6 for the app target);
+  `LM_SKIP_METADATA_EXTRACTION: YES` — the app has no App Intents, so metadata
+  extraction is skipped to keep the build log free of the
+  `appintentsmetadataprocessor` warning.
+- `Demo/Sources/Info.plist` is written by XcodeGen from the target's
+  `info.properties` (display name `iOSMtrls`, an empty `UILaunchScreen`, a
+  single scene), so change its keys in `project.yml`.
+- The app bundles no media beyond its app icon — the Music scene streams its
+  songs and loads its art from jmsdnns.com.
+- `DemoUITests` UI-test bundle: sources `Demo/UITests/`, bundle id
+  `com.ideamtrls.iosmtrls.demo.uitests`, `TEST_TARGET_NAME: Demo`, a generated
+  Info.plist, and the app's signing, Swift version and metadata setting.
+- The `Demo` scheme builds `DemoUITests` for testing only, and its test action
+  runs that bundle (`Testing.md`); run, test and analyze use Debug, profile
+  and archive Release.
 
 The Demo app's Music scene imports **AVFoundation**
 (`Demo/Sources/Catalog/Scenes/Music/MusicModel.swift` streams the site's MP3s
 with `AVPlayer`; `MusicData.swift` reads their embedded covers with `AVURLAsset`).
-The package itself is
-platform-pure — `grep -rn AVFoundation Sources/` is empty — since AVFoundation
-is a demo-only concern, not a design-system dependency.
+The package itself is platform-pure — `grep -rn AVFoundation Sources/` is
+empty — since AVFoundation is a demo-only concern, not a design-system
+dependency.
 
 ## Motion-policy check — a one-line grep, no script
 
-**A script earns its place by being really worthwhile or easy to collect, such as screenshot capture or shipping the Demo to TestFlight; a one-line check stays a one-liner.** The repo has no `Scripts/` directory today. To verify the motion policy (apps never hand-roll animation — see `Conventions.md`), run the check directly from the repo root:
+**A script earns its place only for real multi-step work, such as screenshot capture or shipping the Demo to TestFlight; a one-line check stays a one-liner.** The repo has no `Scripts/` directory. To verify the motion policy (apps never hand-roll animation — see `Conventions.md`), run the check directly from the repo root:
 
 ```bash
 grep -rnE 'withAnimation|\.animation\(|\.transition\(|withTransaction\(' Demo/Sources | grep -v 'TimelineView(\.animation'
 ```
 
-No output = the demo is clean. The second grep exempts the one sanctioned pattern, the `TimelineView(.animation…)` schedule (a clock source, not the animation modifier). `Demo/Sources` has none, so the exemption filters nothing. The only motion an app is allowed is native containers and the two `Sources/Foundations/Motion.swift` primitives (`imInstantSwitch`, `.imCrossfade`), none of which match the banned patterns.
+No output = the demo is clean. The second grep exempts the one sanctioned pattern, the `TimelineView(.animation…)` schedule (a clock source, not the animation modifier); `Demo/Sources` has none, so the exemption filters nothing. The two `Motion.swift` primitives are what an app uses instead, and neither call matches the banned patterns.
 
 ## Documentation — DocC catalog, README, `///` comments
 
@@ -114,30 +126,36 @@ The package ships human-facing docs alongside `Digest/` (the agent-facing source
 of system-level context):
 
 - **DocC catalog** (inside the target's `path`, so SwiftPM picks it up with no
-  manifest change). `iOSMtrls.md` is the landing page: the signature-look
-  overview plus a `## Topics` index that curates every public symbol into
-  Essentials (the articles) and the ten source categories (Foundations … Data
-  Display). A new public symbol gets a line in its category's Topics group.
-- **`README.md`** — the human-facing front page, in plain language: overview,
-  requirements, installation, quick start, a component table by category,
-  theming, testing, documentation. It never describes the Demo app or its
-  pages — the demos are private.
+  manifest change). `iOSMtrls.md` is the landing page: the signature-look and
+  surface-setting overview plus a `## Topics` index that curates the public
+  symbols into Essentials (the four articles) and the ten source categories,
+  one group per `Sources/` folder (Foundations … Data Display; `Internal/` has
+  none). A new public symbol gets a line in its category's Topics group. DocC
+  files an uncurated symbol under its default groups **without a warning**, so
+  a missed line only shows by diffing the public declarations against the
+  index.
+- **`README.md`** — the human-facing front page, in plain language: overview
+  (the look, the one surface setting), requirements, installation, quick start,
+  a component table by category, theming, testing, documentation. It never
+  describes the Demo app or its pages — the demos are private.
 - **`///` doc comments are the per-symbol docs** — keep them current; DocC
   renders them as each symbol's page.
 
-Build: `xcodebuild docbuild -scheme iOSMtrls -destination 'generic/platform=iOS Simulator' -derivedDataPath <dd>`
-(output `iOSMtrls.doccarchive` under `<dd>/Build/Products/Debug-iphonesimulator/`).
-The build is warning-free; keep it that way. Link-syntax facts for the iOS 26
-SDK: `View`, `EdgeInsets`, and `EnvironmentValues` extensions live under
-**`SwiftUICore`** (`SwiftUICore/View/imCard(padding:radius:elevation:)`),
-while style-protocol statics stay under `SwiftUI`
-(`SwiftUI/ButtonStyle/imPrimary`). The two `imTokens(_:)` overloads
-need disambiguation: `-(IMTokens)` for the token-set form and the hash
-`-3f3pw` for the transform-closure form. Code samples in the README and
-articles compile against the current API — check them by compiling a
-throwaway copy inside the target before changing them.
+Build: `xcodebuild docbuild -scheme iOSMtrls -destination 'generic/platform=iOS Simulator'`
+(output `iOSMtrls.doccarchive` under the derived data's `Build/Products/Debug-iphonesimulator/`;
+its diagnostics land in `iOSMtrls-diagnostics.json` under
+`Build/Intermediates.noindex/iOSMtrls.build/Debug-iphonesimulator/iOSMtrls-t.build/`).
+The build is warning-free; keep it that way. Link syntax: `View`, `EdgeInsets`,
+and `EnvironmentValues` extensions live under **`SwiftUICore`**
+(`SwiftUICore/View/imCard(padding:radius:elevation:)`), while style-protocol
+statics stay under `SwiftUI` (`SwiftUI/ButtonStyle/imPrimary`). Overloads are
+told apart by their full argument labels; the two `imTokens(_:)` overloads share
+one, so they take `-(IMTokens)` for the token-set form and the hash `-3f3pw` for
+the transform-closure form. Code samples in the README and articles compile
+against the current API — check them by compiling a throwaway copy inside the
+target before changing them.
 
 ## See also
-- `Testing.md` — the unit test suite, the shared test pins, and the hostless window.
+- `Testing.md` — running the unit and UI tests, the shared test pins, and the hostless window.
 - `Conventions.md` — the motion policy the grep enforces, and the strict-concurrency rules.
 - `Demo.md` — catalog app structure (Pages/registry) and adding components to it.
