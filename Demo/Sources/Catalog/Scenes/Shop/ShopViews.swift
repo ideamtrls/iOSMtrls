@@ -86,11 +86,7 @@ struct ShopLabelArt: View {
                 .frame(height: shopFeatureHeight)
                 .overlay {
                     ZStack {
-                        LinearGradient(
-                            colors: [.black.opacity(0.45), .black.opacity(0.35), .black.opacity(0.8)],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
+                        LinearGradient(stops: Self.verticalScrim, startPoint: .top, endPoint: .bottom)
                         LinearGradient(stops: Self.leadingScrim, startPoint: .leading, endPoint: .trailing)
                     }
                     .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
@@ -109,6 +105,15 @@ struct ShopLabelArt: View {
                 }
         }
     }
+
+    /// Darkens a banner's photo under its type: lightly behind the kicker,
+    /// most behind the title. Black at 45 % at the top, 15 % a third of the
+    /// way down, where the photo shows through most, and 75 % at the bottom.
+    private static let verticalScrim: [Gradient.Stop] = [
+        Gradient.Stop(color: .black.opacity(0.45), location: 0),
+        Gradient.Stop(color: .black.opacity(0.15), location: 0.35),
+        Gradient.Stop(color: .black.opacity(0.75), location: 1),
+    ]
 
     /// Darkens a banner's photo under its type, over the top-to-bottom
     /// scrim: black at 70 % at the leading edge, easing off (70 % × (1 − t²)
