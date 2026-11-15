@@ -2,15 +2,16 @@ import SwiftUI
 import iOSMtrls
 
 /// The quick-add overlay's two halves, which the scene brings into the
-/// spotlight (`.imSpotlight`, solid and low on the screen): the held
+/// spotlight (`.imSpotlight`, on its card, low on the screen): the held
 /// product's grid card, lifted and centered at a fixed width, and its tiles.
 /// A coffee gets its three sizes, each adding one Whole bean bag; gear gets
 /// `[Add to Bag, Details]`.
 struct ShopQuickAddPreview: View {
     let product: ShopProduct
 
-    /// The grid card the hold lifted. Its own frosted card nests in the
-    /// spotlight's solid one and draws nothing, so it comes up solid.
+    /// The grid card the hold lifted. Its own card nests in the spotlight's
+    /// card, frosted in this app, and draws nothing, so it comes up on the
+    /// spotlight's frost.
     var body: some View {
         ShopProductCard(product: product)
             .frame(width: shopPreviewCardWidth)

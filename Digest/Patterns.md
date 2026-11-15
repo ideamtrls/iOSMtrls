@@ -74,7 +74,7 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 
 - **Music** follows color (Artists and Artist pages at the row level) and the remote.
 - **Social** follows the remote and uses one branded backdrop, `SocialBackdrop`. Its cards and the Profile's `IMTabs` are solid in light mode and frosted in dark mode, and its sheets are frosted, as every sheet is; the Follow button, the + and Back stay solid.
-- **Shop** uses one branded backdrop, roasted coffee beans, with frosted cards. It is lighter in light mode and darker in dark mode.
+- **Shop** is a frosted app on one branded backdrop, roasted coffee beans: everything on the beans is frosted — cards, Back, the +, buttons, chips and the held card — and everything on its sheets draws the tint. Its backdrop is lighter in light mode and darker in dark mode.
 - **Photos** uses one backdrop at a time with frosted cards: the most recent photo behind the Library and Albums, and an album's first photo behind that album. Its backdrop is lighter in light mode and darker in dark mode.
 - **Calendar** uses one backdrop at a time with frosted cards: the displayed month's weather picture behind the month view, and the current month's behind the Years view. Its backdrop is lighter in light mode and darker in dark mode.
 - **Every scene** marks the current view and keeps each view's place.
