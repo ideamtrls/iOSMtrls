@@ -6,7 +6,7 @@ struct SpotlightPage: View {
         id: "spotlight",
         category: .overlays,
         title: "Spotlight",
-        summary: "One element up close, solid, over the blur",
+        summary: "One element up close, as a card, over the blur",
         systemImage: "rectangle.center.inset.filled",
         keywords: ["imSpotlight", "imHoldable", "press and hold", "long press", "hold", "peek", "preview", "focus", "context menu", "haptic"]
     ) { SpotlightPage() }

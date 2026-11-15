@@ -113,7 +113,7 @@ private struct DayView: View {
         }
     }
 
-    /// The held day's heading over its events, on a solid card.
+    /// The held day's heading over its events, on a card.
     private func peek(_ day: Date) -> some View {
         VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
             Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day()))

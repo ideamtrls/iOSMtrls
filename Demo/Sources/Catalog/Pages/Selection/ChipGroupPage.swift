@@ -8,14 +8,18 @@ struct ChipGroupPage: View {
         title: "Chip Group",
         summary: "Wrapping chips for one or many choices",
         systemImage: "tag.circle",
-        keywords: ["IMChipGroup", "chip", "filter", "tags", "multi-select", "flow layout", "Set"]
+        keywords: ["IMChipGroup", "chip", "filter", "tags", "multi-select", "flow layout", "Set", "frosted", "frost", "IMSurfaceFill"]
     ) { ChipGroupPage() }
 
     var body: some View {
         ComponentPage(Self.entry) {
             GenreChips()
         } loaded: {
-            PlaceFilters()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedPlaceFilters()
+
+                PlaceFilters()
+            }
         }
     }
 
@@ -74,5 +78,23 @@ private struct PlaceFilters: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .imCard(padding: .imBlock)
+    }
+}
+
+/// The filters over a photo: frosted chips, the chosen ones in the accent.
+private struct FrostedPlaceFilters: View {
+    @State private var city = "Kyoto"
+    @State private var picked: Set<String> = ["Quiet", "Good coffee"]
+
+    var body: some View {
+        FrostedOverArt {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+                IMChipGroup(cities, id: \.self, label: \.self, selection: $city)
+                IMChipGroup(moods, selection: $picked) { mood in
+                    Label(mood.id, systemImage: mood.symbol)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }

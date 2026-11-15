@@ -48,22 +48,17 @@ private struct PreviewButtons: View {
 }
 
 private struct PlaylistActions: View {
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
-            ZStack(alignment: .bottom) {
-                IMRemoteImage(url: CatalogArt.mountain.url(for: colorScheme), cornerRadius: IMTheme.Radius.lg)
+            FrostedOverArt(art: .mountain) {
                 IMButtonPair {
                     Button("Play", action: play)
                         .buttonStyle(.imPrimary)
                     Button("Shuffle", action: shuffle)
                         .buttonStyle(.imSecondary)
                 }
-                .imTokens { $0.surfaceFill = .frosted }
-                .padding(IMTheme.Spacing.lg)
+                .padding(.top, 120)
             }
-            .frame(height: 220)
 
             IMButtonPair {
                 Button("Download", action: download)

@@ -38,12 +38,9 @@ private struct ProjectSummary: View {
 
 private struct ProjectDetail: View {
     @State private var sendsReport = true
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
         VStack(spacing: IMTheme.Spacing.lg) {
-            ZStack {
-                IMRemoteImage(url: CatalogArt.valley.url(for: colorScheme), cornerRadius: IMTheme.Radius.lg)
+            FrostedOverArt {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Project Atlas")
                         .font(.headline)
@@ -52,12 +49,11 @@ private struct ProjectDetail: View {
                         .font(.caption)
                         .foregroundStyle(IMTheme.Text.secondary)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .imRowPadding()
                 .imCard()
-                .imTokens { $0.surfaceFill = .frosted }
-                .padding(IMTheme.Spacing.lg)
+                .padding(.vertical, IMTheme.Spacing.xl)
             }
-            .frame(height: 200)
 
             Text("Atlas keeps every survey, task, and deadline in one place so nothing slips between site visits.")
                 .font(.body)
