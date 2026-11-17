@@ -18,8 +18,8 @@ struct FloatingActionButtonPage: View {
     var body: some View {
         // The hub fills the scene it's attached to, so each demo gives it a
         // small scene of its own: the Preview's on an edge-to-edge `.fill`
-        // band, the Loaded mail scene on a band it paints itself, under the
-        // + over a photo.
+        // band; in the Loaded demo, a photo, then the mail scene on a band
+        // it paints itself.
         ComponentPage(
             Self.entry,
             previewLayout: .fill, loadedLayout: .fullBleed
@@ -103,16 +103,35 @@ private struct HubStage: View {
 // MARK: - Loaded
 
 /// The + over a photo in a frosted app: solid there too, so it never shows
-/// the art through it.
+/// the art through it. The whole photo is the hub's scene, so the menu the +
+/// opens covers it to its rounded corners.
 private struct ComposeOverArt: View {
+    @State private var showsMenu = false
     @State private var fabOffset: CGSize = .zero
 
     var body: some View {
         FrostedOverArt {
-            IMFloatingActionButton(offset: $fabOffset, accessibilityLabel: "Compose", action: compose)
-                .frame(maxHeight: .infinity, alignment: .bottom)
+            Color.clear
         }
         .frame(height: 220)
+        // The + rests the photo's padding above its bottom edge.
+        .imFloatingActions(isPresented: $showsMenu, offset: $fabOffset, bottomInset: IMTheme.Spacing.lg) {
+            IMActionGrid {
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "square.and.pencil", title: "Compose") {
+                        showsMenu = false
+                        compose()
+                    },
+                    IMActionGridButton(systemImage: "magnifyingglass", title: "Search") {
+                        showsMenu = false
+                        search()
+                    }
+                )
+            }
+        }
+        // Frosted like the photo, with the menu kept inside its corners.
+        .imTokens { $0.surfaceFill = .frosted }
+        .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous))
     }
 }
 
