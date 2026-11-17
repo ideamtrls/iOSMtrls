@@ -2,7 +2,7 @@
 scope: The XCTest unit suite and the Demo UI tests — running them, what each test file covers, the shared pins and fixtures, the layout, pixel and contrast probes, and the hostless window, Reduce Transparency and accessibility techniques.
 globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/ButtonPairTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/ChipTests.swift, Tests/iOSMtrlsTests/Unit/ColorPickerTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableRowListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SegmentedControlTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceLookTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceStateTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TabsSurfaceTests.swift, Tests/iOSMtrlsTests/Unit/TagTests.swift, Tests/iOSMtrlsTests/Unit/ToastTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
 keywords: [tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, xcodebuild test, -only-testing, axe describe-ui, real touches, hostless, swift-snapshot-testing, off-screen window, WindowKeepingHost, layer.render, ImageRenderer, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, ImageStubURLProtocol, SampleItem, GeometryRecorder, performLayout, LayoutProbe, BackgroundProbe, LookProbe, renderedColor, renderedPixel, referencePixel, assertPixel, column(of:_:), luminance, contrast, _accessibilityReduceTransparency, Reduce Transparency, PanelSwipeBackTests, ReorderPageDragTests]
-updated: 2026-11-16
+updated: 2026-11-17
 ---
 
 # Testing
@@ -319,10 +319,11 @@ stop at the first failure (`continueAfterFailure = false`).
   level at a time, and at the stack's root it does nothing and the feed still
   pushes afterwards.
 - `ReorderPageDragTests` — `IMReorderableRowList`'s page form (`Lists.md`)
-  on the catalog's Reorderable Row List page: after a drag scrolls the
-  Loaded card on screen, a 1 s press on the first row's grip (43 pt in from
-  the trailing edge), dragged to the third row and held, moves it below the
-  second.
+  on the catalog's Reorderable Row List page, in the Loaded demo's card of
+  every episode, by titles only that card shows: once drags that come to rest
+  before lifting bring the card's last row on screen, a 1 s press on the
+  fifth row's grip (43 pt in from the trailing edge), dragged to the seventh
+  row and held, moves it below the sixth.
 
 ## Shared pins
 
