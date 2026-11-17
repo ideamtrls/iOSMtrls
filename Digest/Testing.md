@@ -1,6 +1,6 @@
 ---
 scope: The XCTest unit suite and the Demo UI tests — running them, what each test file covers, the shared pins and fixtures, the layout, pixel and contrast probes, and the hostless window, Reduce Transparency and accessibility techniques.
-globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/ButtonPairTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/ChipTests.swift, Tests/iOSMtrlsTests/Unit/ColorPickerTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableRowListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SegmentedControlTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceLookTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceStateTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TabsSurfaceTests.swift, Tests/iOSMtrlsTests/Unit/TagTests.swift, Tests/iOSMtrlsTests/Unit/ToastTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
+globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BackdropBlurTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/ButtonPairTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/ChipTests.swift, Tests/iOSMtrlsTests/Unit/ColorPickerTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableRowListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SegmentedControlTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceLookTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceStateTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TabsSurfaceTests.swift, Tests/iOSMtrlsTests/Unit/TagTests.swift, Tests/iOSMtrlsTests/Unit/ToastTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
 keywords: [tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, xcodebuild test, -only-testing, axe describe-ui, real touches, hostless, swift-snapshot-testing, off-screen window, WindowKeepingHost, layer.render, ImageRenderer, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, ImageStubURLProtocol, SampleItem, GeometryRecorder, performLayout, LayoutProbe, BackgroundProbe, LookProbe, renderedColor, renderedPixel, referencePixel, assertPixel, column(of:_:), luminance, contrast, _accessibilityReduceTransparency, Reduce Transparency, PanelSwipeBackTests, ReorderPageDragTests]
 updated: 2026-11-17
 ---
@@ -82,6 +82,14 @@ Their exact expectations live in each component's digest file:
   whitespace, whole graphemes, none for a blank name), the djb2 `hue(for:)`
   against precomputed values (Unicode scalars, wrapping on overflow, in `0..<1`),
   the size presets' diameters.
+- `BackdropBlurTests` — `IMBackdropBlur` is a bare blur in either appearance
+  and after any switch between them, read in a kept window over black, where
+  the render draws nothing for the blur and a tint would read gray (about 20 in
+  dark, 77 in light): drawn in light, then turned dark, then light again; drawn
+  in dark, then turned light; the window turns by its host's
+  `overrideUserInterfaceStyle`, as `preferredColorScheme` turns an app's. The
+  `.page` paused backdrop turned dark shows the same pixel as one drawn in dark
+  (`Overlays.md`).
 - `BadgeTests` — the count number's luminance rule (`IMBadge.numberColor(on:)`,
   `relativeLuminance(of:)`).
 - `BannerTests` — `.imBanner(item:onTap:)` call shapes: the one-argument form
@@ -358,8 +366,8 @@ and reads what that leaves behind (`AccessibilityTests`, `ColorPickerTests`,
 `PanelChromeTests`, `ReorderableCardListTests`, `ReorderableRowListTests`,
 `RowPaddingTests`, `ScrollEdgeTests`). swift-snapshot-testing takes the view out
 of the window after rendering. A test that needs it to stay
-(`CardStackMotionTests`, `FocusTests`, `LazyArtRowsTests`, `OverlayExitTests`,
-`SheetTests`, `SurfaceStateTests`) declares a private `WindowKeepingHost`, a
+(`BackdropBlurTests`, `CardStackMotionTests`, `FocusTests`, `LazyArtRowsTests`,
+`OverlayExitTests`, `SheetTests`, `SurfaceStateTests`) declares a private `WindowKeepingHost`, a
 `UIHostingController` subclass that remembers the window from `viewDidAppear`,
 and sets it back as that window's `rootViewController`; the file's host then
 pumps the run loop for real time (`run(_:)`) so animations, completions and
@@ -382,8 +390,9 @@ is read-only; a test sets the underscored, writable
   (`SegmentedControlTests`, `SurfaceFillTests`, `ToastTests`). The tint
   (`Frosted.embeddedFill`) has no blur, so it pins exactly.
 - A kept window's pixels come from `host.view.layer.render(in:)`
-  (`SheetTests`' `HostedScreen.pixel(at:)`, `CardStackMotionTests`' `topColor()`),
-  which draws the frost's fill, over black where the blur would sample;
+  (`SheetTests`' `HostedScreen.pixel(at:)`, `CardStackMotionTests`' `topColor()`,
+  `BackdropBlurTests`' `BlurScreen.pixel(at:)`), which draws the frost's fill, over
+  black where the blur would sample, and any tint the blur's effect shows;
   `drawHierarchy(in:afterScreenUpdates:)` draws nothing in that off-screen window.
 - A contrast test scans `column(of:_:)` and takes the worst `contrast` between the
   text's `luminance` and every pixel under it (`ArtWashTests`, `TagTests`); each

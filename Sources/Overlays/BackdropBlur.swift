@@ -16,13 +16,14 @@ import UIKit
 /// crossfade) reach for `.imPausedBackdrop(_:)` rather than composing the stack
 /// by hand; for a blocking, dismissable layer use `.imActionsOverlay`.
 ///
-/// Mechanism: instantiate `UIVisualEffectView` with any blur style so iOS
-/// constructs the internal `_UIVisualEffectBackdropView` (the layer that
-/// actually samples and filters what's behind), then swap that backdrop's
-/// filter stack to a single `gaussianBlur` CAFilter and hide the sibling tint
-/// subview. `CAFilter` is private — reached via `NSClassFromString` — and
-/// has been stable since iOS 9; the same path is used by every shipping app
-/// that wants frost without the system tint.
+/// Mechanism: a `UIVisualEffectView` with a blur style, so iOS builds the
+/// internal `_UIVisualEffectBackdropView` (the layer that samples and filters
+/// what's behind), whose filter stack becomes a single `gaussianBlur`
+/// `CAFilter` while the sibling tint subview is hidden. UIKit resolves the
+/// effect again whenever the traits change and restores its filters and tint
+/// in the next layout pass, so the view strips them again after every layout
+/// pass: the blur is bare in light and dark mode, and after any switch
+/// between them.
 public struct IMBackdropBlur: View {
     /// How much it blurs: ``IMBlur/mist`` or ``IMBlur/frost``.
     public var blur: IMBlur
@@ -52,68 +53,86 @@ private struct PureBlurRepresentable: UIViewRepresentable {
     }
 }
 
-/// `UIVisualEffectView` subclass that replaces the system blur's filter stack
-/// with a single `gaussianBlur` and hides the tint overlay.
+/// `UIVisualEffectView` subclass that renders its backdrop through a single
+/// `gaussianBlur` and hides the tint, in every appearance.
+///
+/// The `.regular` effect adapts to the appearance: when the view's traits
+/// change (the app or the system turning dark or light), UIKit resolves the
+/// effect again and, in the view's next layout pass, gives the backdrop its
+/// own filters back (a blur and a `colorSaturate`) and shows the tint subview
+/// again (in dark mode a 0.11 gray at 0.73 opacity, which lays a flat gray
+/// over the blur). So the view strips the effect after every layout pass,
+/// after UIKit's own, and a trait change asks for a layout pass; it strips
+/// on creation and on entering a window too, where UIKit builds the backdrop.
 private final class PureBlurView: UIVisualEffectView {
-    private var currentRadius: CGFloat
-    // Cached on first successful discovery so subsequent re-applications
-    // skip the subview iteration + string introspection. Weak so UIKit can
-    // tear down and recreate the backdrop on window attach; the
-    // `superview == self` check below detects a stale reference and falls
-    // through to a fresh search.
-    private weak var cachedBackdrop: UIView?
+    private var radius: CGFloat
+    /// The filter the backdrop was last given; `nil` after a new radius.
+    private var gaussian: NSObject?
 
-    /// Create a `PureBlurView` with the given initial Gaussian blur radius.
+    /// Create a `PureBlurView` with the given Gaussian blur radius.
     init(radius: CGFloat) {
-        self.currentRadius = radius
-        // We still need a UIBlurEffect at init so UIKit instantiates the
-        // backdrop subview. The effect's own blur radius and tint get
-        // overridden once we swap in our own filter below.
+        self.radius = radius
+        // Any blur effect makes UIKit build the backdrop subview; its own blur
+        // and tint are replaced below.
         super.init(effect: UIBlurEffect(style: .regular))
-        applyPureBlur()
+        registerForTraitChanges(UITraitCollection.systemTraitsAffectingColorAppearance) { (view: PureBlurView, _: UITraitCollection) in
+            view.setNeedsLayout()
+        }
+        stripEffect()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// Update the blur radius. No-ops when the radius is unchanged to avoid
-    /// unnecessary CAFilter rebuilds.
+    /// Update the blur radius. No-ops when the radius is unchanged.
     func update(radius: CGFloat) {
-        guard radius != currentRadius else { return }
-        currentRadius = radius
-        applyPureBlur()
+        guard radius != self.radius else { return }
+        self.radius = radius
+        gaussian = nil
+        stripEffect()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        stripEffect()
     }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        // Re-apply after the view enters a window — UIKit can re-create the
-        // backdrop subview on attach, which resets our filter swap. Removal
-        // (`window == nil`) has nothing to re-apply.
         guard window != nil else { return }
-        applyPureBlur()
+        stripEffect()
     }
 
-    private func applyPureBlur() {
-        if let backdrop = cachedBackdrop, backdrop.superview == self {
-            installGaussianFilter(on: backdrop.layer)
-            return
-        }
-        // The backdrop subview is the only one whose class name contains
-        // "BackdropView" — it owns the layer that samples the content behind.
-        // Sibling subviews are tint/vibrancy overlays we want hidden.
+    /// The backdrop subview (the only one whose class name contains
+    /// "BackdropView", the one that samples what's behind) renders through
+    /// the Gaussian filter alone; every other subview, the tint, is hidden.
+    private func stripEffect() {
         for subview in subviews {
-            let className = String(describing: type(of: subview))
-            if className.contains("BackdropView") {
-                cachedBackdrop = subview
-                installGaussianFilter(on: subview.layer)
-            } else {
+            if String(describing: type(of: subview)).contains("BackdropView") {
+                installGaussian(on: subview.layer)
+            } else if subview.alpha != 0 {
                 subview.alpha = 0
             }
         }
     }
 
-    private func installGaussianFilter(on layer: CALayer) {
+    /// Gives the layer a new Gaussian filter as its only filter, unless the
+    /// one it was last given is still all it holds, so a layout pass with
+    /// nothing to undo commits nothing.
+    private func installGaussian(on layer: CALayer) {
+        if let gaussian, let filters = layer.filters, filters.count == 1,
+           (filters[0] as AnyObject) === gaussian {
+            return
+        }
+        guard let filter = makeGaussian() else { return }
+        gaussian = filter
+        layer.filters = [filter]
+    }
+
+    /// A private `CAFilter` (reached through `NSClassFromString`) of type
+    /// `gaussianBlur` at `radius`.
+    private func makeGaussian() -> NSObject? {
         guard
             let filterClass = NSClassFromString("CAFilter") as? NSObject.Type,
             let blur = filterClass.perform(
@@ -121,13 +140,13 @@ private final class PureBlurView: UIVisualEffectView {
                 with: "gaussianBlur"
             )?.takeUnretainedValue() as? NSObject
         else {
-            return
+            return nil
         }
-        blur.setValue(currentRadius, forKey: "inputRadius")
-        // Without this the blur visibly samples transparent pixels outside
-        // the view bounds and produces a vignette at the edges.
+        blur.setValue(radius, forKey: "inputRadius")
+        // Without this the blur samples transparent pixels outside the view's
+        // bounds and vignettes its edges.
         blur.setValue(true, forKey: "inputNormalizeEdges")
-        layer.filters = [blur]
+        return blur
     }
 }
 
