@@ -7,17 +7,15 @@ import XCTest
 /// to it: a settle spring normally, and none (an instant change) under Reduce
 /// Motion. They don't prove the body uses it; that is checked by reading.
 /// Also the clearance a scrolling screen leaves for the button at rest, and
-/// the button following the app's surface setting.
+/// the button staying solid whatever the app's surface setting.
 @MainActor
 final class FloatingActionButtonTests: XCTestCase {
-    /// A frosted app draws the + frosted: 8 pt in from the button's leading
-    /// edge, halfway down, a solid app shows the opaque white circle and a
-    /// frosted one something else. (`ImageRenderer` draws the UIKit blur
-    /// under the frost as a placeholder, so only the difference from solid
-    /// is pinned, not the frost's colour.)
-    func testAFrostedAppDrawsAFrostedButton() throws {
-        XCTAssertEqual(try buttonPixel(.solid), [255, 255, 255], "the solid button isn't opaque white")
-        XCTAssertNotEqual(try buttonPixel(.frosted), [255, 255, 255], "the frosted app drew the solid button")
+    /// A frosted app draws the same solid + as a solid app: 8 pt in from the
+    /// button's leading edge, halfway down, both show the opaque white circle.
+    func testAFrostedAppDrawsTheSolidButton() throws {
+        let solid = try buttonPixel(.solid)
+        XCTAssertEqual(solid, [255, 255, 255], "the solid button isn't opaque white")
+        XCTAssertEqual(try buttonPixel(.frosted), solid, "the frosted app didn't draw the solid button")
     }
 
     /// The pixel 8 pt in from the leading edge of a resting, centred button,

@@ -24,16 +24,17 @@ import UIKit
 /// has been stable since iOS 9; the same path is used by every shipping app
 /// that wants frost without the system tint.
 public struct IMBackdropBlur: View {
-    /// Gaussian blur radius. Larger values blur more aggressively. The
-    /// system `.systemThinMaterial` was roughly equivalent to a 20pt blur.
-    public var radius: CGFloat
+    /// How much it blurs: ``IMBlur/mist`` or ``IMBlur/frost``.
+    public var blur: IMBlur
 
-    nonisolated public init(radius: CGFloat = IMTheme.Overlay.blurRadius) {
-        self.radius = radius
+    /// Creates a blur of what sits behind this view, ``IMBlur/mist`` by
+    /// default.
+    nonisolated public init(_ blur: IMBlur = .mist) {
+        self.blur = blur
     }
 
     public var body: some View {
-        PureBlurRepresentable(radius: radius)
+        PureBlurRepresentable(radius: blur.radius)
     }
 }
 
@@ -195,13 +196,13 @@ struct BackdropBlurPreviewContent: View {
                     .fill(.clear)
                     .frame(height: 120)
                     .overlay(
-                        IMBackdropBlur(radius: IMTheme.Overlay.blurRadius)
+                        IMBackdropBlur(.mist)
                             .clipShape(
                                 RoundedRectangle(cornerRadius: IMTheme.Radius.lg, style: .continuous)
                             )
                     )
                     .overlay(
-                        Text("IMBackdropBlur (radius \(Int(IMTheme.Overlay.blurRadius)))")
+                        Text("IMBackdropBlur (mist)")
                             .font(.headline)
                             .foregroundStyle(.white)
                             .imElevation(.text)

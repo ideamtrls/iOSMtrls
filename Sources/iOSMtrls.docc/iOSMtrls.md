@@ -21,7 +21,8 @@ A screen has two layers. The backdrop (the page, an art backdrop, a photo, a she
 background) is what it stands on, and the surfaces above it (cards, buttons, chips, tags) float
 on it. One setting, ``IMTokens/surfaceFill`` (``IMSurfaceFill``), decides how every surface
 fills: opaque and solid by default, or frosted, blurring what lies behind it. A sheet is frosted
-in either setting, and what it holds follows the setting. Reduce Transparency turns every
+in either setting, and what it holds follows the setting. The remote's tiles, and the floating
+action button that opens it, are solid in either setting. Reduce Transparency turns every
 surface solid, sheets included.
 
 Every public symbol carries the `IM` / `im` prefix. Stock-control stand-ins reuse the SwiftUI
@@ -53,6 +54,7 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imSurfaceStyle(_:)``
 - ``SwiftUICore/EnvironmentValues/imSurfaceStyle``
 - ``IMSurfaceFill``
+- ``IMBlur``
 - ``IMContentBackground``
 - ``IMArtTone``
 - ``IMTextStyle``
@@ -199,8 +201,8 @@ write `.buttonStyle(.imPrimary)` or `.toggleStyle(.imRow)`.
 - ``SwiftUICore/View/imHoldable(_:isEnabled:)``
 - ``SwiftUICore/View/imHoldable(isEnabled:onHold:)``
 - ``IMBackdropBlur``
-- ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:)``
-- ``SwiftUICore/View/imPausedBackdrop(_:blurRadius:crossfading:)``
+- ``SwiftUICore/View/imPausedBackdrop(_:blur:)``
+- ``SwiftUICore/View/imPausedBackdrop(_:blur:crossfading:)``
 - ``IMPausedScrim``
 - ``IMOverlayActivePreferenceKey``
 

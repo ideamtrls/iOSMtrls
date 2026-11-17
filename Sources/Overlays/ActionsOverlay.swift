@@ -19,10 +19,11 @@ extension View {
     /// dismisses. The fade in and out is baked in. Attach to
     /// your scene-root view so the blur covers the full screen.
     ///
-    /// The content stands on the blurred screen: `IMActionGridButton` tiles
-    /// there follow the app's surface setting (`IMTokens.surfaceFill`) as on
-    /// the page — frosted in a frosted app, wherever the overlay is
-    /// attached, and solid under Reduce Transparency.
+    /// The content is always solid: `IMActionGridButton` tiles, and any card
+    /// or button the content brings, draw the opaque `IMTheme.Surface.primary`
+    /// whatever the app's surface setting (`IMTokens.surfaceFill`) and
+    /// wherever the overlay is attached, so the remote's buttons never show
+    /// the blurred screen through them.
     ///
     /// While presented it reports `true` through
     /// `IMOverlayActivePreferenceKey`, so an enclosing `.imFloatingActions`
@@ -67,10 +68,12 @@ private struct IMActionsOverlayModifier<C: View>: ViewModifier {
                     // separate content fade.
                     IMModalBackdrop(dismiss: .dismiss(onDismiss: { isPresented = false })) {
                         // On the blurred screen, the backdrop layer, wherever
-                        // the overlay is attached: its tiles are frosted in a
-                        // frosted app, never tinted.
+                        // the overlay is attached, and always solid: the
+                        // remote's buttons are never transparent, whatever
+                        // the app's surface setting.
                         overlayContent()
                             .imContentBackground(.surface)
+                            .imTokens { $0.surfaceFill = .solid }
                     }
                     .opacity(presence.isShown ? 1 : 0)
                     .imLeaving(!isPresented)

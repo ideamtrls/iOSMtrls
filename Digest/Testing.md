@@ -2,7 +2,7 @@
 scope: The XCTest unit suite and the Demo UI tests — running them, what each test file covers, the shared pins and fixtures, the layout, pixel and contrast probes, and the hostless window, Reduce Transparency and accessibility techniques.
 globs: [Tests/iOSMtrlsTests/Support/Fixtures.swift, Tests/iOSMtrlsTests/Support/LayoutProbe.swift, Tests/iOSMtrlsTests/Support/SnapshotSupport.swift, Tests/iOSMtrlsTests/Support/StyleProbe.swift, Tests/iOSMtrlsTests/Unit/ContentBackgroundTests.swift, Tests/iOSMtrlsTests/Unit/AccessibilityTests.swift, Tests/iOSMtrlsTests/Unit/ArtWashTests.swift, Tests/iOSMtrlsTests/Unit/AvatarTests.swift, Tests/iOSMtrlsTests/Unit/BadgeTests.swift, Tests/iOSMtrlsTests/Unit/BannerTests.swift, Tests/iOSMtrlsTests/Unit/ButtonPairTests.swift, Tests/iOSMtrlsTests/Unit/CalendarMonthTests.swift, Tests/iOSMtrlsTests/Unit/CalendarTests.swift, Tests/iOSMtrlsTests/Unit/CardStackCommitTests.swift, Tests/iOSMtrlsTests/Unit/CardStackMotionTests.swift, Tests/iOSMtrlsTests/Unit/CardStackWindowTests.swift, Tests/iOSMtrlsTests/Unit/ChipTests.swift, Tests/iOSMtrlsTests/Unit/ColorPickerTests.swift, Tests/iOSMtrlsTests/Unit/FloatingActionButtonTests.swift, Tests/iOSMtrlsTests/Unit/FlowLayoutTests.swift, Tests/iOSMtrlsTests/Unit/FocusTests.swift, Tests/iOSMtrlsTests/Unit/HorizontalPanGestureTests.swift, Tests/iOSMtrlsTests/Unit/IconButtonTests.swift, Tests/iOSMtrlsTests/Unit/ImagePipelineTests.swift, Tests/iOSMtrlsTests/Unit/IndexClampTests.swift, Tests/iOSMtrlsTests/Unit/LazyArtRowsTests.swift, Tests/iOSMtrlsTests/Unit/PanelChromeTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableCardListTests.swift, Tests/iOSMtrlsTests/Unit/ReorderableRowListTests.swift, Tests/iOSMtrlsTests/Unit/RowPaddingTests.swift, Tests/iOSMtrlsTests/Unit/ScrollEdgeTests.swift, Tests/iOSMtrlsTests/Unit/SegmentedControlTests.swift, Tests/iOSMtrlsTests/Unit/SheetTests.swift, Tests/iOSMtrlsTests/Unit/SnapshotHarnessTests.swift, Tests/iOSMtrlsTests/Unit/OverlayExitTests.swift, Tests/iOSMtrlsTests/Unit/SpotlightTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceFillTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceLookTests.swift, Tests/iOSMtrlsTests/Unit/SurfaceStateTests.swift, Tests/iOSMtrlsTests/Unit/TabsBuilderTests.swift, Tests/iOSMtrlsTests/Unit/TabsSurfaceTests.swift, Tests/iOSMtrlsTests/Unit/TagTests.swift, Tests/iOSMtrlsTests/Unit/ToastTests.swift, Tests/iOSMtrlsTests/Unit/TokensTests.swift, Tests/iOSMtrlsTests/Unit/TrailingClosureSlotTests.swift, Tests/iOSMtrlsTests/Unit/TypographyTests.swift, Demo/UITests/PanelSwipeBackTests.swift, Demo/UITests/ReorderPageDragTests.swift]
 keywords: [tests, XCTest, unit tests, UI tests, XCUITest, DemoUITests, xcodebuild test, -only-testing, axe describe-ui, real touches, hostless, swift-snapshot-testing, off-screen window, WindowKeepingHost, layer.render, ImageRenderer, SnapshotDevice, SnapshotClock, SnapshotProcess, OfflineURLProtocol, ImageStubURLProtocol, SampleItem, GeometryRecorder, performLayout, LayoutProbe, BackgroundProbe, LookProbe, renderedColor, renderedPixel, referencePixel, assertPixel, column(of:_:), luminance, contrast, _accessibilityReduceTransparency, Reduce Transparency, PanelSwipeBackTests, ReorderPageDragTests]
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Testing
@@ -136,8 +136,8 @@ Their exact expectations live in each component's digest file:
 - `FloatingActionButtonTests` — the lift's animation with and without Reduce Motion
   (`liftAnimation`); the clearance `.imFloatingActionsClearance()` leaves, alone, in
   a hub with a raised `bottomInset`, and under a `spacing.xl` override; and a
-  frosted app drawing the + frosted: 8 pt in from its leading edge, halfway down, on
-  white, the solid button is opaque white and the frosted one isn't.
+  frosted app drawing the same solid +: 8 pt in from its leading edge, halfway down,
+  on white, the button is opaque white in a solid app and in a frosted one.
 - `FlowLayoutTests` — `IMFlowLayout` laid out directly over fixed-size boxes
   (default `spacing.sm`, `spacing`, `lineSpacing`, line height, the oversize clamp,
   the measured lines holding around a rigid oversized item)
@@ -174,8 +174,8 @@ Their exact expectations live in each component's digest file:
   leaves VoiceOver while its rows stay drawn, once the exit ends they leave the tree,
   and a reopened overlay shows the new pick. The thread the exit lays the surface out
   on isn't covered: SwiftUI's async render thread runs only in an app (`Overlays.md`).
-  And `.imActionsOverlay`'s content standing on the backdrop layer: presented on frost
-  in a frosted app, a `LookProbeView` in it resolves `.frosted`. The file's private
+  And `.imActionsOverlay`'s content always solid: presented on frost in a frosted app,
+  a `LookProbeView` in it resolves `.solid`. The file's private
   `HostedScreen` is generic over its root view, so it hosts either screen.
 - `PanelChromeTests` — `.imPanelChrome` content starts one bar height below the safe
   area, with and without a trailing accessory; a toolbar chip in a bar whose scheme
@@ -230,11 +230,12 @@ Their exact expectations live in each component's digest file:
   its control while presented, and not while closed, read as the hub reads it; one
   `.imSpotlight` whose `actions` builds a tile row only for held items lays a picker
   item's card out where the tile-less overload does, and a held item's card above its
-  tiles (layout probes on a 402 × 874 screen); and `IMSpotlightLayout` standing on the
-  backdrop layer: laid out on frost in a frosted app, what sits in its tile row
-  resolves `.frosted`, not `.tinted` (`LookProbeView`).
-- `SurfaceFillTests` — `IMTheme.Frosted.blurRadius` 24, `IMTheme.ActionGrid.tileHeight`
-  76, an `IMActionGridButton` laid out exactly that tall, and `IMActionGrid`'s rows
+  tiles (layout probes on a 402 × 874 screen); and `IMSpotlightLayout`'s tiles always
+  solid: laid out on frost in a frosted app, what sits in its tile row resolves
+  `.solid`, neither `.frosted` nor `.tinted` (`LookProbeView`).
+- `SurfaceFillTests` — `IMBlur.frost.radius` 24 and `IMBlur.mist.radius` 20, `IMTheme.ActionGrid.tileHeight`
+  76, an `IMActionGridButton` laid out exactly that tall, a disabled tile keeping its
+  opaque card (white over black in light mode, black over white in dark), and `IMActionGrid`'s rows
   landing where `IMTokens.actionGrid` (`rowBottom`, `rowTop`, `sideInset`) puts them
   under a spacing override; a card and a button in a frosted app the size of their
   solid forms; a card in a frosted app nested in a solid card drawing nothing (the
@@ -376,8 +377,8 @@ is read-only; a test sets the underscored, writable
   the UIKit blur under frost (`IMBackdropBlur`) as a placeholder, so a frosted
   surface is pinned only against another case — it isn't the solid pixel, or it
   matches the same surface attached elsewhere — never against the frost's color
-  (`FloatingActionButtonTests`, `SegmentedControlTests`, `SurfaceFillTests`,
-  `ToastTests`). The tint (`Frosted.embeddedFill`) has no blur, so it pins exactly.
+  (`SegmentedControlTests`, `SurfaceFillTests`, `ToastTests`). The tint
+  (`Frosted.embeddedFill`) has no blur, so it pins exactly.
 - A kept window's pixels come from `host.view.layer.render(in:)`
   (`SheetTests`' `HostedScreen.pixel(at:)`, `CardStackMotionTests`' `topColor()`),
   which draws the frost's fill, over black where the blur would sample;

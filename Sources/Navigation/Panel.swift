@@ -193,9 +193,6 @@ extension View {
 /// card), the bar's primary text holds 8.5:1 and its secondary 5.5:1.
 private let artStripWashOpacity: Double = 0.7
 
-/// Blur radius of the art bar strip — the frosted surfaces' blur.
-private let artStripBlurRadius: CGFloat = 24
-
 /// Opacity of the hairline along the art bar strip's bottom edge, in the
 /// tone opposite the strip: white on a dark strip, black on a light one.
 private let artStripDarkHairlineOpacity: Double = 0.25
@@ -261,7 +258,7 @@ private struct IMArtBarStrip: View {
 
     var body: some View {
         ZStack {
-            IMBackdropBlur(radius: artStripBlurRadius)
+            IMBackdropBlur(.frost)
             (tone == .dark ? Color.black : Color.white).opacity(artStripWashOpacity)
         }
         .overlay(alignment: .bottom) {

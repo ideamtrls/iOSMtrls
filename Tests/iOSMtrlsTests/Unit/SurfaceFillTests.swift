@@ -13,8 +13,9 @@ final class SurfaceFillTests: XCTestCase {
         XCTAssertEqual(IMTheme.ActionGrid.tileHeight, 76)
     }
 
-    func testFrostedBlurRadiusIsTwentyFour() {
-        XCTAssertEqual(IMTheme.Frosted.blurRadius, 24)
+    func testFrostIsTwentyFourAndMistTwenty() {
+        XCTAssertEqual(IMBlur.frost.radius, 24)
+        XCTAssertEqual(IMBlur.mist.radius, 20)
     }
 
     /// A tile is exactly the public tile height tall, so a caller placing a
@@ -30,6 +31,23 @@ final class SurfaceFillTests: XCTestCase {
             return XCTFail("tile was never laid out")
         }
         XCTAssertEqual(size.height, IMTheme.ActionGrid.tileHeight, accuracy: 0.5)
+    }
+
+    /// A disabled tile greys its label and keeps its card: a solid tile stays
+    /// the opaque `Surface.primary`, never see-through, so the remote's
+    /// buttons hide the blurred screen even when one is off.
+    func testADisabledTileKeepsItsCardOpaque() throws {
+        for (scheme, under, card) in [(ColorScheme.light, Color.black, [255, 255, 255]), (.dark, .white, [0, 0, 0])] {
+            assertPixel(try renderedPixel(
+                of: IMActionGridButton(systemImage: "circle", title: "Today") {}
+                    .disabled(true)
+                    .frame(width: 120)
+                    .padding(24)
+                    .background(under),
+                at: CGPoint(x: 24 + 6, y: 24 + 10),
+                scheme: scheme
+            ), card, "\(scheme)")
+        }
     }
 
     /// The grid's public metrics are where its rows land, counted up from

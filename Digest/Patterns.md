@@ -2,7 +2,7 @@
 scope: The framework's opinions on composing a screen or an app from its parts — the two layers and the one surface setting, color under cards, readable text over art, the remote as main navigation, folding, press and hold and the picker spotlight, and where the Demo scenes stand. Recipes over existing components, not new widgets.
 globs: [Sources/DataDisplay/ArtBackdrop.swift, Sources/Actions/FloatingActionButton.swift, Sources/Overlays/ActionsOverlay.swift, Sources/Inputs/DatePicker.swift]
 keywords: [pattern, patterns, opinion, taste, composition, compose a screen, build an app, two layers, backdrop layer, surface layer, surface setting, surfaceFill, solid app, frosted app, the tint, Reduce Transparency, sheets, color under cards, row-level color, imArtRows, imArtBackdrop, branded backdrop, blurred background, empty state, readable text over art, art tone, art follows the mode, light mode, dark mode, status bar, remote, TV remote, main navigation, tab bar, imFloatingActions, IMActionGrid, imKeepsPlace, shortcut, folding, disclosure, docked media, press and hold, imHoldable, imSpotlight, peek, preview card, picker spotlight, date and time overlay, where the scenes stand]
-updated: 2026-11-15
+updated: 2026-11-16
 ---
 
 # Patterns
@@ -23,16 +23,17 @@ How iOSMtrls wants a screen put together. A pattern is an opinion over existing 
 A screen has two layers.
 
 - **The backdrop layer** is what the screen stands on: the page color, a branded gradient, an art backdrop, and the blurred screen under the remote and the spotlight. The setting never changes it, and Reduce Transparency leaves its blur.
-- **The surface layer** is everything on it: cards, sections, sheets, buttons, tabs, chips, tags, the segmented control, the + and the held item. The app's one surface setting, `IMTokens.surfaceFill`, decides how they fill. Set it once, at the scene root, as the root's outermost modifier (`.imTokens { $0.surfaceFill = .frosted }`), so its sheets, overlays and the + read it too.
+- **The surface layer** is everything on it: cards, sections, sheets, buttons, tabs, chips, tags, the segmented control, the + and the held item. The app's one surface setting, `IMTokens.surfaceFill`, decides how they fill, sheets and the + aside (below). Set it once, at the scene root, as the root's outermost modifier (`.imTokens { $0.surfaceFill = .frosted }`), so its sheets and overlays read it too.
 
 | Setting | A surface on the backdrop | A piece sitting on frost (a field, row, button or chip in a frosted card or on a sheet) |
 |---|---|---|
 | `.solid` (the library default) | opaque `Surface.primary` | solid |
 | `.frosted` | frosted: blur under a translucent fill, a light edge | the tint (`IMTheme.Frosted.embeddedFill`): the solid color made translucent, no blur, the same edge |
 
-- **One look per app.** Cards, tabs, buttons, the + and Back, the remote's tiles and a held item's preview are all solid or all frosted, never mixed.
-- **Every sheet is frosted, in either setting.** It is the one surface the setting doesn't change, so `.imSheet` takes no surface. What it holds sits on its frost and follows the setting: solid in a solid app, tinted in a frosted one.
-- **The remote's tiles and the spotlight's card stand on the blurred screen**, the backdrop layer, so in a frosted app they are frosted, never tinted, even opened from a sheet.
+- **One look per app.** Cards, tabs, buttons, Back and a held item's preview are all solid or all frosted, never mixed. The + is the exception: it is always solid, in either setting, like the remote's tiles it opens, so the button to the app's main navigation is always easy to see.
+- **Every sheet is frosted, in either setting.** The setting doesn't change it, so `.imSheet` takes no surface. What it holds sits on its frost and follows the setting: solid in a solid app, tinted in a frosted one.
+- **Buttons on an overlay are always solid**, in either setting: the remote's tiles and the spotlight's tiles under a held item are never transparent, so nothing of the blurred screen shows through them.
+- **The spotlight's card stands on the blurred screen**, the backdrop layer, so in a frosted app it is frosted, never tinted, even opened from a sheet.
 - **Secondary text on frost and the tint needs no caller code**: `IMTheme.Text.secondary` resolves to `IMTheme.Frosted.secondaryText` there. An app's own accent-colored text and glyphs on frost use `IMTheme.Frosted.tint`, because the stock accent fails contrast there; the library's own controls take it by themselves. (`Frosted.tint` is a text color; "the tint" is the fill, `embeddedFill`.)
 - **Chips with a background follow the setting** like any surface: a quiet wash in a solid app, frosted on the backdrop and tinted on frost in a frosted one, with a selected chip's accent drawn over that.
 - **Reduce Transparency turns every surface solid**, sheets included; the chip, tag and segmented-track washes stay light washes with no blur (`Foundations.md`).
@@ -84,7 +85,7 @@ Secondary content folds into single rows that open in place, so you never leave 
 
 The remote for one specific thing. Holding an item blurs the screen and shows a preview card of it with a row of tiles of things to do with it (2 to 4; the scenes use 2 or 3), low on the screen where the remote's tiles sit.
 
-- **The library owns it:** `.imHoldable(_:)` on the item is the hold and its haptic, `.imSpotlight(item:content:actions:)` at the scene root the presentation and the one definition of each item's tiles (`Overlays.md`). The held item is a surface on the blurred screen: frosted in a frosted app, solid in a solid one and under Reduce Transparency, whatever it was on the screen.
+- **The library owns it:** `.imHoldable(_:)` on the item is the hold and its haptic, `.imSpotlight(item:content:actions:)` at the scene root the presentation and the one definition of each item's tiles (`Overlays.md`). The held item is a surface on the blurred screen: frosted in a frosted app, solid in a solid one and under Reduce Transparency, whatever it was on the screen. Its tiles below are always solid.
 - A tap still does the item's main thing, and a vertical drag that starts on it still scrolls.
 - The hold gives a light haptic. VoiceOver users get the same tiles directly on the item, as its custom actions in tile order, with no app code.
 - Nothing underneath changes unless you pick a tile.
@@ -96,11 +97,11 @@ The remote for one specific thing. Holding an item blurs the screen and shows a 
 
 - **Every scene is a frosted app** that follows the remote: it sets the surface setting at its root, marks the current view and keeps each view's place (`DemoScenes.md`). Music keeps its Artists stack mounted under the Player by hand rather than through `.imKeepsPlace`.
 - **Music** follows color at the row level (Artists, the Artist page and the Queue sheet's rows); the Album page and the Player stand on the cover as one art backdrop. Its remote holds the live transport.
-- **Social** uses one branded backdrop, `SocialBackdrop`, a gradient. Its cards, the Profile's `IMTabs`, the + and Back are frosted; the Follow button, inside the profile card, and everything on its sheets draw the tint.
-- **Shop** stands on one branded backdrop, roasted coffee beans through `.imArtBackdrop` at a low blur and light washes, so the beans read as beans while the tone stays the mode's. Everything on the beans is frosted — cards, Back, the +, buttons, chips and the held card — and everything on its sheets draws the tint.
+- **Social** uses one branded backdrop, `SocialBackdrop`, a gradient. Its cards, the Profile's `IMTabs` and Back are frosted; the Follow button, inside the profile card, and everything on its sheets draw the tint.
+- **Shop** stands on one branded backdrop, roasted coffee beans through `.imArtBackdrop` at a low blur and light washes, so the beans read as beans while the tone stays the mode's. Everything on the beans but the + is frosted — cards, Back, buttons, chips and the held card — and everything on its sheets draws the tint.
 - **Photos** is a grid app, so it uses one backdrop at a time with frosted cards: the most recent photo behind the Library and Albums, an album's first photo behind that album, and the detail over a blurred copy of the photo it shows (`.imPausedBackdrop`).
 - **Calendar** uses one backdrop at a time with frosted cards: the displayed month's weather picture behind the month view, and the current month's behind the Years view.
-- **Account** stands on one branded backdrop, a photo of books at the backdrop's default blur and washes, so its many headers, footers and ghost links keep the text-on-art guarantees. Everything on the books is frosted, and everything on its sheets draws the tint.
+- **Account** stands on one branded backdrop, a photo of books at the backdrop's default blur and washes, so its many headers, footers and ghost links keep the text-on-art guarantees. Everything on the books but the + is frosted, and everything on its sheets draws the tint.
 - **Press and hold** opens Music's queue menu (an artist, album or track), Shop's quick add, Social's post menu and Calendar's day peek. Photos and Account have none. Social's post menu also opens from the card's "More" button, since a hold on a text post is hard to discover.
 - **Folding** folds Shop's brewing guide on the product panel and each answer in Account's Help sheet. No scene docks media over folded rows.
 

@@ -113,7 +113,7 @@ private struct BannerModifier: ViewModifier {
 
     /// The scrim's fill. Solid: opaque `IMTheme.Surface.primary`, like the
     /// solid card. Otherwise the frost a frosted card draws —
-    /// `IMBackdropBlur` at `IMTheme.Frosted.blurRadius` under
+    /// `IMBackdropBlur` at ``IMBlur/frost`` under
     /// `IMTheme.Frosted.fill` — so a frosted banner sits on frost, not on a
     /// white band. Either way opaque through `scrimFadeStart`, then fading
     /// to clear at the bottom.
@@ -122,7 +122,7 @@ private struct BannerModifier: ViewModifier {
             scrimFade(IMTheme.Surface.primary)
         } else {
             ZStack {
-                IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                IMBackdropBlur(.frost)
                 IMTheme.Frosted.fill
             }
             .mask { scrimFade(.black) }

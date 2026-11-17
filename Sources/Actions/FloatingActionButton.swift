@@ -3,13 +3,11 @@ import SwiftUI
 import UIKit
 #endif
 
-/// Circular button floating above content, filled like every other surface
-/// in the system in the look the app's surface setting
-/// (`IMTokens.surfaceFill`) gives it: in a solid app the opaque
-/// `Surface.primary` (white in light, black in dark) plus the selection-ring
-/// hairline border; in a frosted app frost — backdrop blur under
-/// `IMTheme.Frosted.fill` — with the `IMTheme.Frosted.edge` hairline; solid
-/// under Reduce Transparency. Either way it casts its own lift shadow. Rests
+/// Circular button floating above content: the opaque `Surface.primary`
+/// circle (white in light, black in dark) with the selection-ring hairline
+/// border, casting its own lift shadow. It is solid whatever the app's
+/// surface setting (`IMTokens.surfaceFill`), as the remote's tiles are: the
+/// button that opens the app's main navigation is always easy to see. Rests
 /// horizontally centered by default (alignment is configurable) and flush
 /// against its container's bottom edge — no built-in bottom inset; caller
 /// supplies the action.
@@ -225,53 +223,23 @@ public struct IMFloatingActionButton: View {
         isLifted = false
     }
 
-    /// The circle under the glyph, in the look the app's surface setting
-    /// gives it. Solid: the opaque `Surface.primary` circle casting the lift
-    /// shadow, with the selection-ring hairline. Otherwise frosted, since the
-    /// button only ever stands on the backdrop layer: the frosted recipe,
-    /// drawn here rather than by `imElevatedSurface` (whose shadow is a fixed
-    /// elevation) so the lift shadow keeps animating. The look changes only
-    /// what the one background and the hairline draw, so the glyph keeps its
-    /// identity when the look changes (Reduce Transparency turned on, a new
-    /// setting).
+    /// The circle under the glyph: the opaque `Surface.primary` circle
+    /// casting the lift shadow, with the selection-ring hairline. It is solid
+    /// whatever the app's surface setting, as the remote's tiles are, so the
+    /// button that opens the app's main navigation never shows the screen
+    /// through it.
     private struct LiftSurface: ViewModifier {
         let isLifted: Bool
-        @Environment(\.imSurfaceLook) private var look
 
         func body(content: Content) -> some View {
-            let isSolid = look == .solid
             content
-                // On frost the glyph sits on frost; on the solid circle it
-                // keeps what it sits on.
-                .transformEnvironment(\.imContentBackground) { if !isSolid { $0 = .frosted } }
                 .background {
-                    if isSolid {
-                        // The opaque circle casts the lift shadow, not the
-                        // glyph on top, so the shadow's blur covers one static
-                        // shape while it animates.
-                        liftShadow(Circle().fill(IMTheme.Surface.primary))
-                    } else {
-                        ZStack {
-                            // A translucent fill can't cast the shadow (a
-                            // shadow follows its caster's alpha), so an opaque
-                            // circle casts it and everything inside the button
-                            // is masked away, leaving the frost unshadowed. The
-                            // caster is inset half a point so its anti-aliased
-                            // edge falls inside the cut-out.
-                            liftShadow(Circle().inset(by: 0.5).fill(Color.black))
-                                .mask {
-                                    OutsideOf(shape: Circle())
-                                        .fill(style: FillStyle(eoFill: true))
-                                }
-                                .allowsHitTesting(false)
-                            IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
-                                .clipShape(Circle())
-                                .allowsHitTesting(false)
-                            Circle().fill(IMTheme.Frosted.fill)
-                        }
-                    }
+                    // The opaque circle casts the lift shadow, not the glyph
+                    // on top, so the shadow's blur covers one static shape
+                    // while it animates.
+                    liftShadow(Circle().fill(IMTheme.Surface.primary))
                 }
-                .imHairline(Circle(), color: isSolid ? IMTheme.selectionRing : IMTheme.Frosted.edge)
+                .imHairline(Circle(), color: IMTheme.selectionRing)
         }
 
         /// The lift's single-layer shadow on `caster`: resting, or deeper and

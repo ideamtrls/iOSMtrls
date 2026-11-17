@@ -207,13 +207,19 @@ struct AccountStepHeader: View {
 }
 
 extension View {
-    /// The scene's one background: a shelf of books as an
-    /// art backdrop behind this view, at the backdrop's default blur and
-    /// washes, so the many headers, footers and ghost links on it hold the
-    /// library's text-on-art guarantees. Loaded at 1200 px, enough at that
-    /// blur. "Books HD (8314929977).jpg", CC BY 2.0,
-    /// by Abhi Sharma, from Wikimedia Commons.
+    /// The scene's one background: a design studio — a desk with two
+    /// screens under a window, shelves and a lamp — as an art backdrop
+    /// behind this view, lightly frosted (blur 12, washes 0.45 and 0.5) so
+    /// the room still reads. Loaded at the file's full 5472 px width, so
+    /// filling a phone's height from this 3:2 photo never upscales it.
+    /// "My working space (Unsplash).jpg", CC0, by Vadim Sherbakov, from
+    /// Wikimedia Commons.
     fileprivate func accountBackdrop() -> some View {
-        imArtBackdrop(url: commonsPhoto("Books HD (8314929977).jpg", width: 1200))
+        imArtBackdrop(
+            url: commonsPhoto("My working space (Unsplash).jpg", width: 5472),
+            blur: 12,
+            lightWash: 0.45,
+            darkWash: 0.5
+        )
     }
 }
