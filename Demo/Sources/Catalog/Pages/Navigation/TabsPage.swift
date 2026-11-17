@@ -47,8 +47,9 @@ private struct PreviewTabs: View {
     }
 }
 
-private struct LibraryTabs: View {
-    @State private var selection = "albums"
+/// The library's tabs: photos by day, albums, and what's shared.
+private struct LibraryTabStrip: View {
+    @Binding var selection: String
 
     var body: some View {
         IMTabs(selection: $selection) {
@@ -65,14 +66,26 @@ private struct LibraryTabs: View {
                     .font(.subheadline.weight(.semibold))
             }
             IMTab(id: "shared") {
-                tabRows([("Family", "Ada Lovelace and 3 others"), ("Team offsite", "Grace Hopper")])
+                tabRows([
+                    ("Family", "Ada Lovelace and 3 others"),
+                    ("Team offsite", "Grace Hopper"),
+                    ("Book club", "Katherine Johnson and 5 others"),
+                ])
             } label: {
                 Label("Shared", systemImage: "person.2")
                     .font(.subheadline.weight(.semibold))
             }
         }
         .frame(height: 280)
-        .imCard()
+    }
+}
+
+private struct LibraryTabs: View {
+    @State private var selection = "albums"
+
+    var body: some View {
+        LibraryTabStrip(selection: $selection)
+            .imCard()
     }
 }
 
@@ -96,27 +109,7 @@ private struct FrostedLibraryTabs: View {
 
     var body: some View {
         FrostedOverArt {
-            IMTabs(selection: $selection) {
-                IMTab(id: "photos") {
-                    tabRows([("Today", "36 photos"), ("Yesterday", "112 photos")])
-                } label: {
-                    Label("Photos", systemImage: "photo")
-                        .font(.subheadline.weight(.semibold))
-                }
-                IMTab(id: "albums") {
-                    tabRows([("Lisbon", "84 photos"), ("Garden", "41 photos")])
-                } label: {
-                    Label("Albums", systemImage: "rectangle.stack")
-                        .font(.subheadline.weight(.semibold))
-                }
-                IMTab(id: "shared") {
-                    tabRows([("Family", "Ada Lovelace and 3 others")])
-                } label: {
-                    Label("Shared", systemImage: "person.2")
-                        .font(.subheadline.weight(.semibold))
-                }
-            }
-            .frame(height: 200)
+            LibraryTabStrip(selection: $selection)
         }
     }
 }

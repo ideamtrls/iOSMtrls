@@ -29,6 +29,10 @@ struct LabeledContentPage: View {
                     LabeledContent("Renews", value: "Jan 12, 2027")
                     IMDivider(inset: IMTheme.Spacing.lg)
                     LabeledContent("Seats", value: "12 of 25")
+                    IMDivider(inset: IMTheme.Spacing.lg)
+                    LabeledContent("Billing address", value: "214 Van Brunt St, Brooklyn, NY 11231")
+                    IMDivider(inset: IMTheme.Spacing.lg)
+                    LabeledContent("Charged automatically on the renewal date", value: "Visa ending 4242")
                 }
                 .labeledContentStyle(.imRow)
                 .imCard()

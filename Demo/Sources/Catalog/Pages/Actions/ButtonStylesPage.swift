@@ -52,9 +52,9 @@ private struct PlaylistActions: View {
         VStack(spacing: IMTheme.Spacing.md) {
             FrostedOverArt(art: .mountain) {
                 IMButtonPair {
-                    Button("Play", action: play)
+                    Button("Play", systemImage: "play.fill", action: play)
                         .buttonStyle(.imPrimary)
-                    Button("Shuffle", action: shuffle)
+                    Button("Shuffle", systemImage: "shuffle", action: shuffle)
                         .buttonStyle(.imSecondary)
                 }
                 .padding(.top, 120)

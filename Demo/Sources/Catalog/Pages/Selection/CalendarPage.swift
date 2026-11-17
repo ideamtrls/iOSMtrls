@@ -8,7 +8,7 @@ struct CalendarPage: View {
         title: "Calendar",
         summary: "Month grid with event markers",
         systemImage: "calendar",
-        keywords: ["IMCalendar", "month", "date", "markers", "events", "dots", "day picker", "onLongPress", "long press", "hold", "preview"]
+        keywords: ["IMCalendar", "month", "date", "markers", "events", "dots", "day picker", "onLongPress", "long press", "hold", "preview", "peek", "spotlight", "imSpotlight"]
     ) { CalendarPage() }
 
     var body: some View {
@@ -38,7 +38,7 @@ private struct MonthCalendar: View {
 }
 
 /// A day view: a month over the selected day's things to do. Press and hold
-/// a day to peek at it in an actions overlay, with a shortcut to open it.
+/// a day to peek at it in the spotlight, with a shortcut to open it.
 private struct DayView: View {
     @State private var overlay = CatalogOverlay()
     @State private var selectedDay = Date()
@@ -47,12 +47,12 @@ private struct DayView: View {
     /// opens on an agenda.
     private let schedule = [
         3: ["Design review"],
-        7: ["Standup", "Lunch with Grace Hopper", "Sprint demo"],
-        12: ["Standup", "Planning"],
+        7: ["Stand-up", "Lunch with Grace Hopper", "Sprint demo"],
+        12: ["Stand-up", "Planning"],
         18: ["Dentist"],
         24: ["Sprint demo", "Planning", "Dinner"],
-        28: ["Standup", "Retro"],
-    ].merging([calendar.component(.day, from: Date()): ["Standup", "Design review", "Coffee with Grace"]]) { _, today in today }
+        28: ["Stand-up", "Retro"],
+    ].merging([calendar.component(.day, from: Date()): ["Stand-up", "Design review", "Coffee with Grace"]]) { _, today in today }
 
     var body: some View {
         VStack(spacing: IMTheme.Spacing.md) {
@@ -87,53 +87,36 @@ private struct DayView: View {
             }
         }
         .catalogOverlay(overlay, isActive: heldDay != nil) {
-            Color.clear.imActionsOverlay(isPresented: Binding(
-                get: { heldDay != nil },
-                set: { if !$0 { heldDay = nil } }
-            )) {
-                if let heldDay {
-                    VStack(spacing: IMTheme.Spacing.md) {
-                        Spacer(minLength: IMTheme.Spacing.xxl)
-                        peek(heldDay)
-                            .padding(.horizontal, IMTheme.Spacing.lg)
-                        IMActionGridRow(
-                            IMActionGridButton(systemImage: "calendar.badge.plus", title: "Add Event") {
-                                self.heldDay = nil
-                            },
-                            IMActionGridButton(systemImage: "calendar.badge.checkmark", title: "Open Day") {
-                                selectedDay = heldDay
-                                self.heldDay = nil
-                            }
-                        )
-                        .padding(.horizontal, IMTheme.Spacing.lg)
+            Color.clear.imSpotlight(item: $heldDay, title: { $0.formatted(.dateTime.weekday(.wide).month(.wide).day()) }) { day in
+                peek(day)
+            } actions: { day in
+                IMActionGridRow(
+                    IMActionGridButton(systemImage: "calendar.badge.plus", title: "Add Event") {
+                        heldDay = nil
+                    },
+                    IMActionGridButton(systemImage: "calendar.badge.checkmark", title: "Open Day") {
+                        selectedDay = day
+                        heldDay = nil
                     }
-                    .padding(.bottom, IMTheme.Spacing.xxl)
-                }
+                )
             }
         }
     }
 
-    /// The held day's heading over its events, on a card.
+    /// The held day's events, one row each, or a line saying it has none.
     private func peek(_ day: Date) -> some View {
-        VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
-            Text(day.formatted(.dateTime.weekday(.wide).month(.wide).day()))
-                .font(.headline)
-                .foregroundStyle(IMTheme.Text.primary)
+        VStack(spacing: 0) {
             let dayEvents = events(on: day)
             if dayEvents.isEmpty {
                 Text("Nothing scheduled")
-                    .font(.subheadline)
                     .foregroundStyle(IMTheme.Text.secondary)
+                    .imRowPadding()
             } else {
                 ForEach(dayEvents, id: \.self) { event in
-                    Text(event)
-                        .font(.subheadline)
-                        .foregroundStyle(IMTheme.Text.secondary)
+                    IMListRow(title: event)
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .imCard(padding: .imBlock)
     }
 
     private func events(on day: Date) -> [String] {

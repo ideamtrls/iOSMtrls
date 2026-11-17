@@ -11,19 +11,29 @@ struct FloatingActionButtonPage: View {
         keywords: [
             "IMFloatingActionButton", "imFloatingActions", "FAB", "hub", "floating", "plus",
             "moveable", "drag", "IMActionGrid", "actions menu", "offset", "bottomInset",
+            "imFloatingActionsClearance", "views", "imKeepsPlace", "solid",
         ]
     ) { FloatingActionButtonPage() }
 
     var body: some View {
         // The hub fills the scene it's attached to, so each demo gives it a
-        // small scene on an edge-to-edge `.fill` band.
+        // small scene of its own: the Preview's on an edge-to-edge `.fill`
+        // band, the Loaded mail scene on a band it paints itself, under the
+        // + over a photo.
         ComponentPage(
             Self.entry,
-            previewLayout: .fill, loadedLayout: .fill
+            previewLayout: .fill, loadedLayout: .fullBleed
         ) {
             HubStage()
         } loaded: {
-            SceneFrame { InboxScreen() }
+            VStack(spacing: IMTheme.Spacing.xl) {
+                ComposeOverArt()
+                    .padding(.horizontal, StageLayout.pageGutter)
+
+                MailScene()
+                    .background(IMTheme.Surface.primary)
+                    .clipped()
+            }
         }
     }
 
@@ -32,16 +42,13 @@ struct FloatingActionButtonPage: View {
 // Stand-ins for your own actions.
 private func compose() {}
 private func search() {}
-private func archive() {}
-private func delete() {}
-private func more() {}
 
 // MARK: - Catalog framing
 
 /// Gives a hub a small scene to attach to, since `.imFloatingActions` fills
-/// whatever it wraps: a fixed-height area. Hosted with `layout: .fill`,
-/// which runs it edge to edge on a clipped `Surface.primary` band, so the
-/// band is the scene.
+/// whatever it wraps: a fixed-height area, edge to edge on a clipped
+/// `Surface.primary` band (the Preview's `.fill` stage, or the Loaded mail
+/// scene's own), so the band is the scene.
 private struct SceneFrame<Content: View>: View {
     let content: Content
 
@@ -95,61 +102,115 @@ private struct HubStage: View {
 
 // MARK: - Loaded
 
-private struct InboxScreen: View {
+/// The + over a photo in a frosted app: solid there too, so it never shows
+/// the art through it.
+private struct ComposeOverArt: View {
+    @State private var fabOffset: CGSize = .zero
+
+    var body: some View {
+        FrostedOverArt {
+            IMFloatingActionButton(offset: $fabOffset, accessibilityLabel: "Compose", action: compose)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+        }
+        .frame(height: 220)
+    }
+}
+
+/// The mail app's two root views, which its menu switches between.
+private enum Mailbox {
+    case inbox, archive
+}
+
+/// A mail app's scene with two views: the menu holds Compose and Search,
+/// then Inbox and Archive, the current one ringed. Each view keeps its
+/// place, its scroll included, while the other shows.
+/// `-catalogPresent loaded` opens its menu.
+private struct MailScene: View {
+    @State private var mailbox = Mailbox.inbox
     @State private var showsMenu = false
     @State private var fabOffset: CGSize = .zero
 
     var body: some View {
-        VStack(spacing: 0) {
-            Text("Inbox")
-                .font(.title2.weight(.semibold))
-                .foregroundStyle(IMTheme.Text.primary)
-                .padding(.top, IMTheme.Spacing.xxl)
-            Spacer()
-            IMDivider()
-            HStack {
-                IMIconButton(systemImage: "archivebox", accessibilityLabel: "Archive", action: archive)
-                Spacer()
-                IMIconButton(systemImage: "trash", accessibilityLabel: "Delete", action: delete)
+        SceneFrame {
+            ZStack {
+                MailboxView(title: "Inbox", messages: inboxMessages)
+                    .imKeepsPlace(isShowing: mailbox == .inbox)
+                MailboxView(title: "Archive", messages: archivedMessages)
+                    .imKeepsPlace(isShowing: mailbox == .archive)
             }
-            .padding(.horizontal, IMTheme.Spacing.lg)
-            .frame(height: IMFloatingActionButton.diameter)
-            .background(IMTheme.Surface.primary)
+            .imFloatingActions(isPresented: $showsMenu, offset: $fabOffset) {
+                IMActionGrid {
+                    IMActionGridRow(
+                        IMActionGridButton(systemImage: "square.and.pencil", title: "Compose") {
+                            showsMenu = false
+                            compose()
+                        },
+                        IMActionGridButton(systemImage: "magnifyingglass", title: "Search") {
+                            showsMenu = false
+                            search()
+                        }
+                    )
+                    IMActionGridRow(
+                        viewTile(.inbox, systemImage: "tray", title: "Inbox"),
+                        viewTile(.archive, systemImage: "archivebox", title: "Archive")
+                    )
+                }
+            }
         }
-        .frame(maxWidth: .infinity)
-        .imFloatingActions(
-            isPresented: $showsMenu,
-            offset: $fabOffset,
-            alignment: .leading,
-            bottomInset: IMFloatingActionButton.diameter + IMTheme.Spacing.lg,
-            accessibilityLabel: "New message"
-        ) {
-            IMActionGrid {
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "square.and.pencil", title: "Compose") {
-                        showsMenu = false
-                        compose()
-                    },
-                    IMActionGridButton(systemImage: "magnifyingglass", title: "Search") {
-                        showsMenu = false
-                        search()
-                    }
-                )
-                IMActionGridRow(
-                    IMActionGridButton(systemImage: "archivebox", title: "Archive") {
-                        showsMenu = false
-                        archive()
-                    },
-                    IMActionGridButton(systemImage: "trash", title: "Trash", role: .destructive) {
-                        showsMenu = false
-                        delete()
-                    },
-                    IMActionGridButton(systemImage: "ellipsis", title: "More") {
-                        showsMenu = false
-                        more()
-                    }
-                )
-            }
+        .catalogAutoPresent($showsMenu)
+    }
+
+    /// A tile that swaps in one of the views, ringed while it shows. The
+    /// menu's dismissal stays outside the switch so its fade plays.
+    private func viewTile(_ view: Mailbox, systemImage: String, title: String) -> IMActionGridButton<IMActionGridButtonStringLabel> {
+        IMActionGridButton(systemImage: systemImage, title: title, active: mailbox == view) {
+            imInstantSwitch { mailbox = view }
+            showsMenu = false
         }
     }
 }
+
+/// One mailbox: its title over its messages, which scroll under the +.
+private struct MailboxView: View {
+    let title: String
+    let messages: [Message]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: IMTheme.Spacing.sm) {
+                IMPageHeader(title)
+                    .padding(.horizontal, IMTheme.Spacing.lg)
+                VStack(spacing: 0) {
+                    ForEach(Array(messages.enumerated()), id: \.offset) { index, message in
+                        if index > 0 {
+                            IMDivider(inset: IMTheme.Spacing.lg)
+                        }
+                        IMListRow(title: message.sender, subtitle: message.subject)
+                    }
+                }
+            }
+            .padding(.top, IMTheme.Spacing.lg)
+        }
+        .imFloatingActionsClearance()
+    }
+}
+
+private struct Message {
+    let sender: String
+    let subject: String
+}
+
+private let inboxMessages = [
+    Message(sender: "Maya Chen", subject: "Harbor survey notes"),
+    Message(sender: "Tom Okafor", subject: "Lunch on Thursday?"),
+    Message(sender: "Priya Raman", subject: "Draft for your review"),
+    Message(sender: "Leo Park", subject: "Tickets for Saturday"),
+    Message(sender: "Ana Silva", subject: "Photos from the trip"),
+    Message(sender: "Sam Reed", subject: "Quarterly report"),
+]
+
+private let archivedMessages = [
+    Message(sender: "Nora Hale", subject: "Welcome to the team"),
+    Message(sender: "Ben Ito", subject: "Your order has shipped"),
+    Message(sender: "Maya Chen", subject: "Kickoff agenda"),
+]

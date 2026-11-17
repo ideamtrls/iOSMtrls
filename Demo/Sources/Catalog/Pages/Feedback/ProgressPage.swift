@@ -38,6 +38,12 @@ struct ProgressPage: View {
                         Text("Waiting")
                     }
                     IMDivider(inset: IMTheme.Spacing.lg)
+                    IMListRow(title: "Shared Albums", subtitle: "Refreshing") {
+                        ProgressView()
+                            .progressViewStyle(.circular)
+                            .accessibilityLabel("Refreshing shared albums")
+                    }
+                    IMDivider(inset: IMTheme.Spacing.lg)
                     ProgressView { Text("Checking for new files") }
                         .progressViewStyle(.imSpinner(compact: true))
                         .frame(maxWidth: .infinity)

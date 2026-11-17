@@ -8,7 +8,7 @@ struct ToolbarButtonPage: View {
         title: "Toolbar Button",
         summary: "Round surface chip for toolbar actions",
         systemImage: "circle.circle",
-        keywords: ["IMToolbarButton", "chip", "icon", "frosted", "frost", "IMSurfaceFill"]
+        keywords: ["IMToolbarButton", "chip", "icon", "frosted", "frost", "IMSurfaceFill", "art", "backdrop", "destructive"]
     ) { ToolbarButtonPage() }
 
     var body: some View {
@@ -17,13 +17,12 @@ struct ToolbarButtonPage: View {
         } loaded: {
             VStack(spacing: IMTheme.Spacing.xl) {
                 FrostedOverArt {
-                    BrooklynToolbar(overArt: true)
+                    BrooklynToolbar()
                         .padding(.vertical, IMTheme.Spacing.xl)
                 }
                 .padding(.horizontal, StageLayout.pageGutter)
 
-                BrooklynToolbar()
-                    .background(IMTheme.Surface.primary)
+                PhotoScreen()
             }
         }
     }
@@ -36,10 +35,25 @@ private func goBack() {}
 private func share() {}
 private func delete() {}
 
-/// A photo's toolbar: Back, the title, Share (off) and Delete. Over a photo
-/// the title, which stands on the picture itself, takes the art's text.
+private let photo = catalogPhoto(.brooklyn, 800, 600)
+
+/// The top of a photo's screen: its toolbar over the photo's blurred, washed
+/// colors, then the photo itself, full width.
+private struct PhotoScreen: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            BrooklynToolbar()
+            IMRemoteImage(url: photo, cornerRadius: 0)
+                .aspectRatio(4 / 3, contentMode: .fit)
+        }
+        .imArtBackdrop(url: photo)
+        .clipped()
+    }
+}
+
+/// A photo's toolbar: Back, the title, Share (off) and Delete. The title
+/// stands on the picture itself, so it takes the art's text.
 private struct BrooklynToolbar: View {
-    var overArt = false
 
     var body: some View {
         IMToolbar {
@@ -51,15 +65,9 @@ private struct BrooklynToolbar: View {
                 IMToolbarButton(systemImage: "trash", role: .destructive, accessibilityLabel: "Delete Photo", action: delete)
             }
         } center: {
-            if overArt {
-                Text("Brooklyn")
-                    .font(.headline)
-                    .imArtText()
-            } else {
-                Text("Brooklyn")
-                    .font(.headline)
-                    .foregroundStyle(IMTheme.Text.primary)
-            }
+            Text("Brooklyn")
+                .font(.headline)
+                .imArtText()
         }
     }
 }
