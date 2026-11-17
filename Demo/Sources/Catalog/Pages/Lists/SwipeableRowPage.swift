@@ -57,7 +57,7 @@ private struct Message: Identifiable {
 
 private let inboxMessages = [
     Message(id: 1, title: "Grace commented", detail: "On \u{201C}Cache policies\u{201D}", systemImage: "bubble.left.fill", tint: IMTheme.Semantic.info, swipes: .archiveOrDelete),
-    Message(id: 2, title: "Build succeeded", detail: "iOSMtrls · 2m ago", systemImage: "checkmark.seal.fill", tint: IMTheme.Semantic.success, swipes: .flag),
+    Message(id: 2, title: "Build succeeded", detail: "Mtrls · 2m ago", systemImage: "checkmark.seal.fill", tint: IMTheme.Semantic.success, swipes: .flag),
     Message(id: 3, title: "Storage almost full", detail: "1.2 GB remaining", systemImage: "externaldrive.fill", tint: IMTheme.Semantic.warning, swipes: .delete),
 ]
 
