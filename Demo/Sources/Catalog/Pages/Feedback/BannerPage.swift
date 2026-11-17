@@ -65,16 +65,10 @@ private struct FrostedSuggestion: View {
 
     var body: some View {
         FrostedOverArt {
-            VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
-                // The label stands on the photo itself, so it takes the art's text.
-                Text("Project name")
-                    .font(.subheadline.weight(.semibold))
-                    .imArtText()
-                    .padding(.horizontal, IMTheme.Spacing.lg)
-                IMTextField(text: $name, placeholder: "Untitled")
-                    .imCard()
-            }
-            .frame(maxHeight: .infinity, alignment: .bottom)
+            // Named by its placeholder, so no text stands on the photo.
+            IMTextField(text: $name, placeholder: "Project name")
+                .imCard()
+                .frame(maxHeight: .infinity, alignment: .bottom)
         }
         .frame(height: 330)
         // The banner comes down on the stage, frosted like the rest of it and

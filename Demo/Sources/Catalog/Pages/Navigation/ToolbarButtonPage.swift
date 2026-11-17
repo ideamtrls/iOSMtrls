@@ -54,7 +54,6 @@ private struct PhotoScreen: View {
 /// A photo's toolbar: Back, the title, Share (off) and Delete. The title
 /// stands on the picture itself, so it takes the art's text.
 private struct BrooklynToolbar: View {
-
     var body: some View {
         IMToolbar {
             IMToolbarButton(systemImage: "chevron.left", accessibilityLabel: "Back", action: goBack)
