@@ -1,10 +1,11 @@
 import SwiftUI
 import iOSMtrls
 
-/// The playback controls on a frosted card: the track's title over
+/// The playback controls on a card: the track's title over
 /// "Artist · Album", the scrubber, then one row of Shuffle · Previous ·
 /// Play/Pause · Next · Repeat. The Player places it with
-/// `musicControlsPlacement()`, and the FAB menu shows the same view as the
+/// `musicControlsPlacement()`, frosted over the cover's backdrop, and the FAB
+/// menu shows the same view, solid like everything in the remote, as the
 /// first row of its stock `IMActionGrid`; both put its bottom edge at the
 /// same place, so opening the menu on the Player leaves the controls where
 /// they were.
@@ -81,8 +82,8 @@ struct MusicControlsCard: View {
 
     /// Elapsed and remaining time flank the track; VoiceOver reads it as one
     /// adjustable element, "Track position, 1:02 of 3:43". The readouts set
-    /// like the slider's `.text` decorations, in the frosted secondary text
-    /// colour, which holds its contrast on the frost. While a finger drags
+    /// like the slider's `.text` decorations, in `Text.secondary`, which
+    /// takes the frosted secondary on the Player's frost. While a finger drags
     /// the thumb, the thumb and readouts follow it and playback carries on;
     /// the release seeks once, to where it let go. A change with no drag
     /// (VoiceOver's adjust) seeks at once.
@@ -130,7 +131,7 @@ struct MusicControlsCard: View {
     /// Shuffle · Previous · Play/Pause · Next · Repeat, centred, `lg` apart.
     /// Play/Pause is the large button. Previous and Next grey out at the
     /// queue's ends unless Repeat All wraps; Shuffle and Repeat are on
-    /// (`isOn`) while shuffling or repeating, tinted for the frost.
+    /// (`isOn`) while shuffling or repeating, in the tint for the card's look.
     private var transport: some View {
         HStack(spacing: IMTheme.Spacing.lg) {
             IMIconButton(systemImage: "shuffle", isOn: model.isShuffling, accessibilityLabel: "Shuffle") {

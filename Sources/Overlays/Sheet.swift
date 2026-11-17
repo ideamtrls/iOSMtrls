@@ -520,7 +520,7 @@ private struct IMSheetTitleBar: ViewModifier {
             fading(IMTheme.Surface.primary)
                 .allowsHitTesting(false)
         } else {
-            IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+            IMBackdropBlur(.frost)
                 .allowsHitTesting(false)
                 .mask { fading(Color.black) }
         }

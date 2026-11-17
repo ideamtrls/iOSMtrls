@@ -162,12 +162,15 @@ a frosted card or a row on a sheet, takes the tint, ``IMTheme/Frosted/embeddedFi
 the solid surface color made translucent and drawn with no blur of its own, so it stands out
 from the frost around it. ``IMTheme/Frosted/secondaryText`` and ``IMTheme/Frosted/tint`` hold
 4.5:1 on both, over art. A sheet is frosted in either setting, so what it holds sits on frost:
-solid in a solid app and tinted in a frosted one.
+solid in a solid app and tinted in a frosted one. The actions overlay's content is solid in
+either setting: the remote's tiles, and any card or button it holds, are never transparent. The spotlight's tiles under a held item are solid in either setting too.
+The floating action button that opens it is solid in either setting too, so the way into the
+app's main navigation is always easy to see.
 
 Under Reduce Transparency every surface is solid whatever the setting, sheets included: cards,
-buttons, tabs, rows and the floating action button draw the opaque surface, and a sheet's card
-and the backing behind its title are the opaque ``IMTheme/Surface/primary``. The quiet washes
-of a chip, a tag and the segmented control's track stay light washes with no blur.
+buttons, tabs and rows draw the opaque surface, and a sheet's card and the backing behind its
+title are the opaque ``IMTheme/Surface/primary``. The quiet washes of a chip, a tag and the
+segmented control's track stay light washes with no blur.
 
 ### Motion tokens
 

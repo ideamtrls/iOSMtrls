@@ -1,8 +1,8 @@
 ---
 scope: The Demo's Account scene — Scrollies' onboarding, sign-in, two-factor and profile-setup flow, its stand-in requests and their cancellation, the signed-in Profile and Settings, and the Help, Reset Password and Edit Profile sheets — its model, backdrop and copy.
 globs: [Demo/Sources/Catalog/Scenes/Account/AccountHelp.swift, Demo/Sources/Catalog/Scenes/Account/AccountIntro.swift, Demo/Sources/Catalog/Scenes/Account/AccountModel.swift, Demo/Sources/Catalog/Scenes/Account/AccountProfile.swift, Demo/Sources/Catalog/Scenes/Account/AccountScene.swift, Demo/Sources/Catalog/Scenes/Account/AccountSettings.swift, Demo/Sources/Catalog/Scenes/Account/AccountSetup.swift, Demo/Sources/Catalog/Scenes/Account/AccountSignIn.swift, Demo/Sources/Catalog/Scenes/Account/AccountTwoFactor.swift]
-keywords: [AccountScene, AccountModel, AccountPhase, CredentialsMode, AccountView, AccountReaderFont, AccountStepPage, AccountPage, AccountStepHeader, AccountSetupForm, AccountInterest, AccountProfile, AccountEditProfileSheet, AccountSettings, AccountForgotPasswordSheet, AccountHelpSheet, Scrollies, accountBackdrop, books backdrop, two-factor, sign-in code banner, resend countdown, trimCode, workGeneration, cancelPendingWork, sign out]
-updated: 2026-11-15
+keywords: [AccountScene, AccountModel, AccountPhase, CredentialsMode, AccountView, AccountReaderFont, AccountStepPage, AccountPage, AccountStepHeader, AccountSetupForm, AccountInterest, AccountProfile, AccountEditProfileSheet, AccountSettings, AccountForgotPasswordSheet, AccountHelpSheet, Scrollies, accountBackdrop, design studio backdrop, two-factor, sign-in code banner, resend countdown, trimCode, workGeneration, cancelPendingWork, sign out]
+updated: 2026-11-16
 ---
 
 # Account Scene
@@ -26,7 +26,7 @@ Paths are relative to `Demo/Sources/Catalog/Scenes/Account/`.
 
 ## Backdrop and surfaces
 
-Scrollies is a fictional read-later app. One backdrop runs behind every screen: `accountBackdrop()`, a photo of books ("Books HD (8314929977).jpg", CC BY 2.0, by Abhi Sharma, from Wikimedia Commons, through `commonsPhoto(_:width: 1200)`) in `.imArtBackdrop(url:)` at its default blur (120) and washes (0.7), because the many headers, footers and ghost links on it rely on the library's text-on-art guarantees; 1200 px is enough at that blur. The scene is a frosted app (`DemoScenes.md`): on the books, the cards, Back and the appearance chip, the filled buttons, the +, the code banner, the toast and the Sign out alert are frosted, and the contents of the Help, Reset Password and Edit Profile sheets draw the tint.
+Scrollies is a fictional read-later app, and it looks like a stylish place to work. One backdrop runs behind every screen: `accountBackdrop()`, a design studio — a desk with two screens under a window, shelves and a lamp ("My working space (Unsplash).jpg", CC0, by Vadim Sherbakov, from Wikimedia Commons, through `commonsPhoto(_:width: 5472)`, the file's full width, so filling a phone's height from the 3:2 photo never upscales it) — in `.imArtBackdrop(url:blur:lightWash:darkWash:)` at blur 12, light wash 0.45 and dark wash 0.5, so the room still reads. Those washes sit below the defaults, so the text-on-art guarantee is the scene's to check: the headers, subtitles and ghost links on it were checked in both modes. The scene is a frosted app (`DemoScenes.md`): on the studio, the cards, Back and the appearance chip, the filled buttons, the code banner, the toast and the Sign out alert are frosted, and the contents of the Help, Reset Password and Edit Profile sheets draw the tint.
 
 ## The model
 

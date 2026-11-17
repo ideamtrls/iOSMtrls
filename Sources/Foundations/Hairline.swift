@@ -43,7 +43,7 @@ extension View {
     ///   shadow separate the surface, so no hairline is drawn; dark mode adds
     ///   it so a pure-black card registers against the near-black page.
     /// - `.frosted`: the shadow cast outside `shape` only, then
-    ///   `IMBackdropBlur` at `IMTheme.Frosted.blurRadius` clipped to `shape`,
+    ///   `IMBackdropBlur` at ``IMBlur/frost`` clipped to `shape`,
     ///   then `IMTheme.Frosted.fill` over it, as the background; and the
     ///   `IMTheme.Frosted.edge` hairline overlaid in both modes, in place of
     ///   the dark-mode `selectionRing`.
@@ -137,7 +137,7 @@ struct ElevatedSurfaceBackground<S: InsettableShape>: View {
         case .frosted:
             ZStack {
                 FrostedShadow(shape: shape, elevation: elevation)
-                IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                IMBackdropBlur(.frost)
                     .clipShape(shape)
                     .allowsHitTesting(false)
                 shape.fill(IMTheme.Frosted.fill)

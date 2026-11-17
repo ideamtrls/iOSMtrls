@@ -34,17 +34,17 @@ final class OverlayExitTests: XCTestCase {
         try assertPickLeavesInTheTree(.itemSheet, exit: 1.2)
     }
 
-    /// The actions overlay's content stands on the blurred screen, the
-    /// backdrop layer, so its tiles are frosted in a frosted app even when
-    /// the overlay is attached on frost.
-    func testActionsOverlayStandsOnTheBackdropLayer() throws {
+    /// The actions overlay's content is always solid: its tiles never show
+    /// the blurred screen through them, even in a frosted app with the
+    /// overlay attached on frost.
+    func testActionsOverlayContentIsSolid() throws {
         let look = LookProbe()
         let screen = try HostedScreen(Color.clear
             .imActionsOverlay(isPresented: .constant(true)) { LookProbeView(probe: look) }
             .imContentBackground(.frosted)
             .imTokens { $0.surfaceFill = .frosted })
         screen.run(0.6)
-        XCTAssertEqual(look.look, .frosted)   // not .tinted: it stands on the blurred screen
+        XCTAssertEqual(look.look, .solid)   // neither .frosted nor .tinted
     }
 
     private func assertPickLeavesInTheTree(_ overlay: SpeedOverlay, exit: TimeInterval) throws {

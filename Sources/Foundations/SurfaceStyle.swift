@@ -62,7 +62,7 @@ extension View {
     /// the app's surface setting gives it where it sits (`\.imSurfaceLook`):
     /// the opaque `IMTheme.Surface.primary` when solid (a solid app, or
     /// under Reduce Transparency); in a frosted app frosted on the backdrop
-    /// layer (`IMBackdropBlur` at `IMTheme.Frosted.blurRadius` under
+    /// layer (`IMBackdropBlur` at ``IMBlur/frost`` under
     /// `IMTheme.Frosted.fill`) and the tint (`IMTheme.Frosted.embeddedFill`)
     /// on frost, such as a sheet. It
     /// draws no edge and casts no shadow in any look: a full-bleed rectangle
@@ -103,7 +103,7 @@ private struct FlatRowSurfaceModifier: ViewModifier {
                         IMTheme.Surface.primary
                     case .frosted:
                         ZStack {
-                            IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                            IMBackdropBlur(.frost)
                                 .allowsHitTesting(false)
                             IMTheme.Frosted.fill
                         }

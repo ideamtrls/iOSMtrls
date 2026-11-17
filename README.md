@@ -17,7 +17,8 @@ button that opens a blurred grid of action tiles, in place of a tab bar.
 **One surface setting.** A screen has a backdrop (the page, or artwork) and surfaces floating on
 it. `IMTokens.surfaceFill` decides how every surface fills: `.solid` (the default) or `.frosted`,
 which blurs the backdrop behind it. Set it once with `.imTokens { $0.surfaceFill = .frosted }`.
-Sheets are frosted in either setting, and Reduce Transparency turns every surface solid.
+Sheets are frosted in either setting, the remote's tiles and the floating action button that
+opens it are solid in either setting, and Reduce Transparency turns every surface solid.
 
 ## Requirements
 
@@ -151,7 +152,7 @@ scene-root view, not to a sub-component.
 | | `.imActionsOverlay(isPresented:)` | Blurred full-screen layer for a menu of actions. |
 | | `.imSpotlight(item:)`, `.imHoldable(_:)` | One element up close on a card over the blur, with optional title and tiles; opened by a press and hold or a tap. |
 | | `.imPickerSpotlight(isPresented:title:)` | A titled card of options over the blur, opened from any control, above everything. |
-| | `IMBackdropBlur`, `.imPausedBackdrop` | Gaussian backdrop blur and the paused-world blur-plus-scrim. |
+| | `IMBlur`, `IMBackdropBlur`, `.imPausedBackdrop` | The two blurs (frost, under frosted surfaces, and the lighter mist, behind modal overlays), the Gaussian backdrop blur that draws them, and the paused-world blur-plus-scrim. |
 | Data Display | `IMAvatar` | Photo or initials in a circle or rounded square. |
 | | `IMBadge`, `.imBadge` | Dot or count badge. |
 | | `IMTag` | Tinted status or category pill. |

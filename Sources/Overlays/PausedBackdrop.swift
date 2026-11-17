@@ -59,12 +59,12 @@ extension View {
     ///
     /// - Parameters:
     ///   - scrim: Which scrim recipe to layer over the blur. Defaults to `.modal`.
-    ///   - blurRadius: Gaussian blur radius. Defaults to `IMTheme.Overlay.blurRadius`.
+    ///   - blur: How much the picture blurs: ``IMBlur/mist`` (the default) or ``IMBlur/frost``.
     public func imPausedBackdrop(
         _ scrim: IMPausedScrim = .modal,
-        blurRadius: CGFloat = IMTheme.Overlay.blurRadius
+        blur: IMBlur = .mist
     ) -> some View {
-        modifier(IMPausedBackdropModifier(scrim: scrim, blurRadius: blurRadius))
+        modifier(IMPausedBackdropModifier(scrim: scrim, blur: blur))
     }
 
     /// Paused-world backdrop that also owns the substrate cross-dissolve. When
@@ -74,17 +74,17 @@ extension View {
     ///
     /// - Parameters:
     ///   - scrim: Which scrim recipe to layer over the blur. Defaults to `.modal`.
-    ///   - blurRadius: Gaussian blur radius. Defaults to `IMTheme.Overlay.blurRadius`.
+    ///   - blur: How much the picture blurs: ``IMBlur/mist`` (the default) or ``IMBlur/frost``.
     ///   - substrateID: Identity of the current substrate; a change crossfades it.
     public func imPausedBackdrop<ID: Hashable>(
         _ scrim: IMPausedScrim = .modal,
-        blurRadius: CGFloat = IMTheme.Overlay.blurRadius,
+        blur: IMBlur = .mist,
         crossfading substrateID: ID
     ) -> some View {
         modifier(
             IMPausedBackdropCrossfadeModifier(
                 scrim: scrim,
-                blurRadius: blurRadius,
+                blur: blur,
                 substrateID: substrateID
             )
         )
@@ -95,12 +95,12 @@ extension View {
 /// non-interactive.
 private struct IMPausedBackdropModifier: ViewModifier {
     let scrim: IMPausedScrim
-    let blurRadius: CGFloat
+    let blur: IMBlur
 
     func body(content: Content) -> some View {
         ZStack {
             content
-            IMBackdropBlur(radius: blurRadius)
+            IMBackdropBlur(blur)
             IMPausedScrimLayer(scrim: scrim)
         }
         .ignoresSafeArea()
@@ -114,7 +114,7 @@ private struct IMPausedBackdropModifier: ViewModifier {
 /// `imCrossfade`.
 private struct IMPausedBackdropCrossfadeModifier<ID: Hashable>: ViewModifier {
     let scrim: IMPausedScrim
-    let blurRadius: CGFloat
+    let blur: IMBlur
     let substrateID: ID
 
     @Environment(\.imTokens) private var tokens
@@ -129,7 +129,7 @@ private struct IMPausedBackdropCrossfadeModifier<ID: Hashable>: ViewModifier {
                 .id(substrateID)
                 .transition(.opacity)
 
-            IMBackdropBlur(radius: blurRadius)
+            IMBackdropBlur(blur)
             IMPausedScrimLayer(scrim: scrim)
         }
         .ignoresSafeArea()

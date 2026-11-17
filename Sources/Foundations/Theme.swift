@@ -36,7 +36,7 @@ public enum IMTheme {
     /// The frosted surface recipe — `IMSurfaceFill.frosted`, the app's
     /// surface setting (`IMTokens.surfaceFill`) — the tint pieces sitting on
     /// frost draw, and the colors content on them uses. A frosted surface blurs what's behind it
-    /// at `blurRadius`, lays `fill` over the blur, and outlines itself with
+    /// at ``IMBlur/frost``, lays `fill` over the blur, and outlines itself with
     /// `edge`; its shadow falls outside the shape only. A tinted piece lays
     /// `embeddedFill` over the frost with no blur, outlined with `edge`.
     public enum Frosted {
@@ -94,10 +94,6 @@ public enum IMTheme {
                 ? UIColor(red: 0x6C / 255, green: 0xB0 / 255, blue: 0xFF / 255, alpha: 1)
                 : UIColor(red: 0x00 / 255, green: 0x4A / 255, blue: 0x99 / 255, alpha: 1)
         })
-
-        /// Backdrop blur radius under a frosted surface, in points. Pure
-        /// Gaussian (`IMBackdropBlur`), with no tint or saturation boost.
-        public static let blurRadius: CGFloat = 24
 
         /// A white color whose alpha is trait-adaptive. Shared by `edge` and
         /// `highlight`.
@@ -364,14 +360,10 @@ public enum IMTheme {
     // MARK: - Overlay treatment
 
     /// Shared recipe for full-screen modal overlays (`.imActionsOverlay`,
-    /// `.imLoadingOverlay`, `.imAlert`): a pure Gaussian backdrop blur plus a
-    /// dark-mode-only black scrim. Centralized so "the world is paused"
-    /// reads identically behind every modal layer.
+    /// `.imLoadingOverlay`, `.imAlert`): a pure Gaussian backdrop blur
+    /// (``IMBlur/mist``) plus a dark-mode-only black scrim. Centralized so
+    /// "the world is paused" reads identically behind every modal layer.
     public enum Overlay {
-        /// Default `IMBackdropBlur` radius. Roughly the blur strength of the
-        /// system `.systemThinMaterial`.
-        public static let blurRadius: CGFloat = 20
-
         /// Dark-mode scrim opacity layered over the blur.
         public static let scrimOpacity: Double = 0.4
     }

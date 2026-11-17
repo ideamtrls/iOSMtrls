@@ -98,7 +98,9 @@ those counts and no initializer for a single tile or an array, so a row with the
 of tiles is a compile error, not a layout bug. The tiles split the row into equal columns.
 
 ``IMActionGridButton`` is the tile: an SF Symbol over a caption on a card surface
-``IMTheme/ActionGrid/tileHeight`` (76 pt) tall, tappable across the whole tile. Pass `active: true` to mark the current choice in a mode-switching row with an
+``IMTheme/ActionGrid/tileHeight`` (76 pt) tall, tappable across the whole tile. In the menu the
+tiles are always solid, whatever the app's surface setting, so they never show the blurred screen
+through them. Pass `active: true` to mark the current choice in a mode-switching row with an
 accent ring. Pass `role: .destructive` for an exit or delete tile. Apply `.disabled(_:)` to grey
 a tile out, exactly as you would on a `Button`.
 
@@ -127,6 +129,8 @@ inside the hub the overlay is attached and in any modifier order.
   reach the button.
 - **Fixed glyph.** The button always shows `plus` and is 56 pt across
   (``IMFloatingActionButton/diameter``). For any other icon, use ``IMIconButton``.
+- **Always solid.** Like the menu's tiles, the button is solid whatever the app's surface
+  setting, so the way into the scene's actions is always easy to see.
 
 ``IMFloatingActionButton`` is public so that you can measure around it, but it is visual only.
 Present it through the hub rather than placing it by hand, which would lose the overlay

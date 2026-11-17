@@ -37,9 +37,8 @@ struct IMModalModeWash: Equatable {
 /// unconditionally on the body — it's in the accessibility tree exactly when
 /// the modal is up.
 struct IMModalBackdrop<Content: View>: View {
-    /// Gaussian blur radius passed to `IMBackdropBlur`. Defaults to the
-    /// signature `IMTheme.Overlay.blurRadius` token.
-    var blurRadius: CGFloat = IMTheme.Overlay.blurRadius
+    /// The blur behind the overlay: ``IMBlur/mist``.
+    var blur: IMBlur = .mist
     /// Opacity of the dark-mode-only black scrim layered over the blur.
     /// Defaults to `IMTheme.Overlay.scrimOpacity`.
     var scrimOpacity: Double = IMTheme.Overlay.scrimOpacity
@@ -63,7 +62,7 @@ struct IMModalBackdrop<Content: View>: View {
 
     var body: some View {
         ZStack {
-            IMBackdropBlur(radius: blurRadius)
+            IMBackdropBlur(blur)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
 

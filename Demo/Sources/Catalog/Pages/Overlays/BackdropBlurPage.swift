@@ -13,9 +13,9 @@ struct BackdropBlurPage: View {
 
     var body: some View {
         ComponentPage(Self.entry) {
-            CrispAndBlurred(radius: IMTheme.Overlay.blurRadius)
+            CrispAndBlurred(blur: .mist)
         } loaded: {
-            NowPlayingBlur()
+            NowPlayingChoice()
         }
     }
 
@@ -23,7 +23,7 @@ struct BackdropBlurPage: View {
 
 /// The default blur next to its source, live.
 private struct CrispAndBlurred: View {
-    let radius: CGFloat
+    let blur: IMBlur
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
@@ -32,22 +32,47 @@ private struct CrispAndBlurred: View {
             IMRemoteImage(url: art, size: 140)
             ZStack {
                 IMRemoteImage(url: art, size: 140)
-                IMBackdropBlur(radius: radius)
+                IMBackdropBlur(blur)
             }
             .clipShape(RoundedRectangle(cornerRadius: IMTheme.Radius.sm))
         }
     }
 }
 
-/// Crisp cover art and its title over the same art, blurred.
+/// Mist or Frost, for a page's blur demo.
+struct BlurChoice: View {
+    @Binding var blur: IMBlur
+
+    var body: some View {
+        IMSegmentedControl(
+            selection: $blur,
+            options: [.init(label: "Mist", value: IMBlur.mist), .init(label: "Frost", value: IMBlur.frost)]
+        )
+    }
+}
+
+/// The now-playing demo under its blur choice.
+private struct NowPlayingChoice: View {
+    @State private var blur: IMBlur = .mist
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            BlurChoice(blur: $blur)
+            NowPlayingBlur(blur: blur)
+        }
+    }
+}
+
+/// Crisp cover art and its title over the same art, blurred by `blur`.
 private struct NowPlayingBlur: View {
+    let blur: IMBlur
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         let art = CatalogArt.garden.url(for: colorScheme)
         ZStack {
             IMRemoteImage(url: art)
-            IMBackdropBlur()
+            IMBackdropBlur(blur)
             VStack(spacing: IMTheme.Spacing.md) {
                 IMRemoteImage(url: art, size: 140, cornerRadius: IMTheme.Radius.md)
                 VStack(spacing: IMTheme.Spacing.xs) {

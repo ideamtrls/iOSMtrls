@@ -198,7 +198,7 @@ public struct IMReorderableRowList<Item, ID, Content>: View where ID: Hashable, 
             IMTheme.Surface.primary
         case .frosted:
             ZStack {
-                IMBackdropBlur(radius: IMTheme.Frosted.blurRadius)
+                IMBackdropBlur(.frost)
                     .allowsHitTesting(false)
                 IMTheme.Frosted.fill
             }

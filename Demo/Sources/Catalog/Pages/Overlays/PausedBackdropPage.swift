@@ -15,7 +15,7 @@ struct PausedBackdropPage: View {
         ComponentPage(Self.entry) {
             PausedPreview()
         } loaded: {
-            PhotoDetailWash()
+            PhotoDetailChoice()
         }
     }
 
@@ -39,8 +39,21 @@ private struct PausedPreview: View {
     }
 }
 
-/// A photo detail: the `.page` wash of the photo behind the photo itself.
+/// The photo detail demo under its blur choice.
+private struct PhotoDetailChoice: View {
+    @State private var blur: IMBlur = .mist
+
+    var body: some View {
+        VStack(spacing: IMTheme.Spacing.md) {
+            BlurChoice(blur: $blur)
+            PhotoDetailWash(blur: blur)
+        }
+    }
+}
+
+/// A photo detail: the `.page` wash of the photo behind the photo itself, blurred by `blur`.
 private struct PhotoDetailWash: View {
+    let blur: IMBlur
     private let photo = catalogPhoto(.orchard, 600)
 
     var body: some View {
@@ -49,7 +62,7 @@ private struct PhotoDetailWash: View {
                 .overlay {
                     IMRemoteImage(url: photo, size: 400)
                 }
-                .imPausedBackdrop(.page)
+                .imPausedBackdrop(.page, blur: blur)
             VStack(spacing: IMTheme.Spacing.md) {
                 IMRemoteImage(url: photo, size: 160, cornerRadius: IMTheme.Radius.md)
                 VStack(spacing: IMTheme.Spacing.xs) {

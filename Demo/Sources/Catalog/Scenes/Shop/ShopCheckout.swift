@@ -90,13 +90,18 @@ struct ShopCheckoutSheet: View {
         }
     }
 
-    /// The method's promise sits under the control.
+    /// The control stands on the sheet under its header, with the method's
+    /// promise under it in the section footer's style; no card around it.
     private var deliveryGroup: some View {
-        IMSection("Delivery", footer: delivery.detail, inset: false) {
+        VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
+            IMSectionHeader("Delivery")
             IMSegmentedControl(
                 selection: $delivery,
                 options: ShopDelivery.allCases.map { .init(label: $0.title, value: $0) }
             )
+            Text(delivery.detail)
+                .font(.footnote)
+                .foregroundStyle(IMTheme.Text.secondary)
         }
     }
 

@@ -33,7 +33,9 @@ private let actionGridLabelInset: CGFloat = 6
 /// (`IMTokens.surfaceFill`) as every card does — solid in a solid app, ringed
 /// with the selection-ring hairline; in a frosted app frosted on the page or
 /// over art, and tinted on frost, with only the frosted edge; solid and
-/// ringed under Reduce Transparency. Honors `.disabled(_:)` like any
+/// ringed under Reduce Transparency. In the actions overlay it is always
+/// solid and ringed, whatever the setting (`.imActionsOverlay`). Honors
+/// `.disabled(_:)` like any
 /// `Button`: a disabled environment greys the label to
 /// `IMTheme.Icon.disabled` and ignores taps.
 ///
@@ -61,7 +63,6 @@ public struct IMActionGridButton<Label: View>: View {
     public let label: Label
 
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.imTokens) private var tokens
     /// Read as a held item's VoiceOver action (`.imHoldable(_:)`), not drawn.
     @Environment(\.imTilesAsActions) private var isAction
 
@@ -95,33 +96,9 @@ public struct IMActionGridButton<Label: View>: View {
     }
 
     private var tile: some View {
-        Button(role: role, action: action) {
-            label
-                .frame(maxWidth: .infinity)
-                .frame(height: IMTheme.ActionGrid.tileHeight)
-                .padding(.horizontal, actionGridLabelInset)
-                // An active tile casts no shadow, so it reads pressed.
-                .imCard(elevation: active ? .none : elevation)
-                // The selection-ring outline while solid; frost and the tint
-                // have their own edge.
-                .imSolidOutline(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
-                .overlay {
-                    if active {
-                        // Accent selection ring marks the chosen tile in a
-                        // filter grid. Radius comes from the ENVIRONMENT tokens
-                        // (not the static) so it tracks any `.imTokens` override.
-                        RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous)
-                            .strokeBorder(Color.accentColor, lineWidth: IMTheme.selectionRingWidth)
-                    }
-                }
-                // Whole-tile tap target. `.plain` hit-tests drawn pixels, so
-                // without this the tile is only tappable on the glyph/text
-                // whenever the surface fill isn't drawn (flat surface style).
-                .contentShape(RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous))
-                .foregroundStyle(labelForeground)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel(accessibilityLabel)
+        Button(role: role, action: action) { label }
+            .buttonStyle(IMActionGridTileStyle(active: active, elevation: elevation, foreground: labelForeground))
+            .accessibilityLabel(accessibilityLabel)
     }
 
     /// Label tint precedence: an active (and enabled) tile takes the accent
@@ -132,6 +109,54 @@ public struct IMActionGridButton<Label: View>: View {
     private var labelForeground: AnyShapeStyle {
         if active && isEnabled { return AnyShapeStyle(IMTextStyle.tint) }
         return IMTheme.controlForeground(enabled: isEnabled, role: role)
+    }
+}
+
+// MARK: - Tile style
+
+/// The tile's chrome and press feedback. The card never fades: a disabled
+/// tile greys only its label (`labelForeground`), and a press dims the label
+/// and fades the `IMTheme.press` wash in over the card's fill, as the filled
+/// buttons do. So a solid tile is the opaque `Surface.primary` in every
+/// state, and the remote's buttons never show the blurred screen through
+/// them. (`.plain` would fade the whole tile, card included, while disabled
+/// or pressed.)
+private struct IMActionGridTileStyle: ButtonStyle {
+    let active: Bool
+    let elevation: IMElevation
+    let foreground: AnyShapeStyle
+    @Environment(\.imTokens) private var tokens
+
+    func makeBody(configuration: Configuration) -> some View {
+        // Radius from the ENVIRONMENT tokens (not the static), so the shape,
+        // the wash and the rings track any `.imTokens` override.
+        let shape = RoundedRectangle(cornerRadius: tokens.radius.lg, style: .continuous)
+        configuration.label
+            .opacity(configuration.isPressed ? IMTheme.Press.surfaceOpacity : 1.0)
+            .frame(maxWidth: .infinity)
+            .frame(height: IMTheme.ActionGrid.tileHeight)
+            .padding(.horizontal, actionGridLabelInset)
+            // The press wash sits above the card's fill and stays in the
+            // tree, fading by opacity, so a press never inserts a view.
+            .background(shape.fill(IMTheme.press).opacity(configuration.isPressed ? 1 : 0))
+            // An active tile casts no shadow, so it reads pressed.
+            .imCard(elevation: active ? .none : elevation)
+            // The selection-ring outline while solid; frost and the tint
+            // have their own edge.
+            .imSolidOutline(shape)
+            .overlay {
+                if active {
+                    // Accent selection ring marks the chosen tile in a
+                    // filter grid.
+                    shape.strokeBorder(Color.accentColor, lineWidth: IMTheme.selectionRingWidth)
+                }
+            }
+            // Whole-tile tap target, so the tile takes taps across its
+            // whole shape even where no fill is drawn (flat surface style).
+            .contentShape(shape)
+            .foregroundStyle(foreground)
+            // Fade the press, scoped to `isPressed` so nothing else animates.
+            .animation(tokens.motion.pressFade, value: configuration.isPressed)
     }
 }
 

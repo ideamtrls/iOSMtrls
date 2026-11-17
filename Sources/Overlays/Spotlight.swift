@@ -27,10 +27,11 @@ extension View {
     ///
     /// The screen behind is blurred and washed toward the mode — white in
     /// light mode, black in dark — so the title reads over anything,
-    /// including sharp art. The card and tiles stand on that blurred screen
-    /// and follow the app's surface setting (`IMTokens.surfaceFill`) as on
-    /// the page: frosted in a frosted app, wherever the spotlight is
-    /// attached, and solid under Reduce Transparency. Give `content` its own
+    /// including sharp art. The card stands on that blurred screen and
+    /// follows the app's surface setting (`IMTokens.surfaceFill`) as on the
+    /// page: frosted in a frosted app, wherever the spotlight is attached,
+    /// and solid under Reduce Transparency. The tiles are always solid, like
+    /// the remote's: buttons on an overlay are never see-through. Give `content` its own
     /// padding; a card it brings is nested in the spotlight's and draws
     /// nothing. The card hugs the content's width and centers. When large
     /// text makes it taller than the room above the tiles, it scrolls.
@@ -258,14 +259,14 @@ private struct IMSpotlightModifier<Item, SpotlightContent: View, Actions: View>:
 ///
 /// - The card and the tiles are always elevated: the whole layout sits under
 ///   an explicit `.elevated` surface style, whatever the scene set around it
-///   (a date pill inside a card hands its cover the card's `.flat`), and
-///   both follow the app's surface setting. A card the content brings is
-///   nested in it and draws nothing (`Layout.md`).
+///   (a date pill inside a card hands its cover the card's `.flat`). The card
+///   follows the app's surface setting; the tiles are always solid. A card
+///   the content brings is nested in it and draws nothing (`Layout.md`).
 /// - Everything stands on the washed blur, the backdrop layer: the whole
 ///   layout sits on art in the mode's tone, whatever it was attached on, so
-///   the title reads as on art and, in a frosted app, the card and tiles
-///   are frosted — never tinted, even for a field opened from a sheet (solid
-///   under Reduce Transparency).
+///   the title reads as on art and, in a frosted app, the card is frosted —
+///   never tinted, even for a field opened from a sheet (solid under Reduce
+///   Transparency).
 /// - The content brings its own padding; the card adds none. The card hugs
 ///   the content's width and centers.
 /// - The tiles sit at the `IMActionGrid` insets, `spacing.xxl` above the
@@ -310,7 +311,10 @@ struct IMSpotlightLayout<Focus: View, Actions: View>: View {
                 }
                 .padding(.horizontal, tokens.spacing.lg)
                 if Actions.self != EmptyView.self {
+                    // Like the remote's, the tiles are never transparent:
+                    // solid whatever the app's surface setting.
                     actions
+                        .imTokens { $0.surfaceFill = .solid }
                         .padding(.horizontal, tokens.spacing.lg)
                 }
             }
@@ -324,9 +328,9 @@ struct IMSpotlightLayout<Focus: View, Actions: View>: View {
         // would leave the tiles with no fill.
         .imSurfaceStyle(.elevated)
         // Everything here stands on the washed blur, as on art in the mode's
-        // tone: the title reads there, and the card and tiles are on the
-        // backdrop layer, frosted in a frosted app wherever the spotlight is
-        // attached (a date pill on a sheet hands its cover the sheet's frost).
+        // tone: the title reads there, and the card is on the backdrop
+        // layer, frosted in a frosted app wherever the spotlight is attached
+        // (a date pill on a sheet hands its cover the sheet's frost).
         .imContentBackground(.art(IMArtTone(colorScheme)))
         .environment(\.imArtSecondaryHolds, true)
     }

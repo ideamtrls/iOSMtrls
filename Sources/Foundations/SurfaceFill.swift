@@ -18,7 +18,7 @@ import SwiftUI
 ///   mode — the standard floating surface on `IMTheme.Surface.page`.
 /// - **Frosted** (a frosted app, a surface on the backdrop layer): frost over
 ///   whatever sits behind the surface. The shape blurs what's behind it
-///   (`IMBackdropBlur` at `IMTheme.Frosted.blurRadius`, with no tint or
+///   (`IMBackdropBlur` at ``IMBlur/frost``, with no tint or
 ///   saturation boost), lays `IMTheme.Frosted.fill` (`Surface.primary`,
 ///   translucent) over the blur, and outlines itself with the light
 ///   `IMTheme.Frosted.edge` hairline in both modes. The elevation shadow
@@ -38,17 +38,20 @@ import SwiftUI
 /// another card still draws nothing, whatever the setting. Every elevated
 /// surface follows it — cards and everything built on them (sections, the
 /// card disclosure, list cards, action-grid tiles), tabs, filled buttons,
-/// toolbar chips, filter chips, tags, the floating action button and the
-/// segmented control — so a surface takes no fill of its own: set the setting
-/// on the subtree instead. The full-bleed flat rows that paint their own fill
-/// (`IMListRow`, the `.imRow` labeled content, the `.imBar` progress row, a
+/// toolbar chips, filter chips, tags and the segmented control — so a surface
+/// takes no fill of its own: set the setting on the subtree instead. The
+/// actions overlay sets `.solid` on its content, so the remote's tiles are
+/// solid in either setting, and the floating action button that opens them
+/// is always solid too, so it's always easy to see. The full-bleed flat
+/// rows that paint their own fill (`IMListRow`, the `.imRow` labeled
+/// content, the `.imBar` progress row, a
 /// flat `IMSection`, the reorderable row list's rows) take the same looks
 /// with no edge and no shadow, since a full-bleed rectangle has no shape to
 /// outline.
 ///
 /// Under Reduce Transparency (`accessibilityReduceTransparency`) every
 /// surface is solid whatever the setting, sheets included: cards, buttons,
-/// tabs, rows, the floating action button and a sheet's card draw the opaque
+/// tabs, rows and a sheet's card draw the opaque
 /// `IMTheme.Surface.primary`. The quiet washes of a chip, a tag and the
 /// segmented control's track are solid in the same sense, a light wash of the
 /// text color with no blur, so they stay translucent.
