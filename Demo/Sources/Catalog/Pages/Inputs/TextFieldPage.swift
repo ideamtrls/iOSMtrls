@@ -8,7 +8,7 @@ struct TextFieldPage: View {
         title: "Text Field",
         summary: "Single-line input with a clear button",
         systemImage: "character.cursor.ibeam",
-        keywords: ["IMTextField", "TextField", "input", "keyboard", "autofocus", "caret", "autocorrectionDisabled", "clear", "imFocused", "focus", "next field"]
+        keywords: ["IMTextField", "TextField", "input", "keyboard", "autofocus", "caret", "autocorrectionDisabled", "clear", "imFocused", "focus", "next field", "frosted", "frost", "IMSurfaceFill"]
     ) { TextFieldPage() }
 
     var body: some View {
@@ -16,7 +16,11 @@ struct TextFieldPage: View {
             PreviewField()
                 .background(IMTheme.Surface.primary)
         } loaded: {
-            ContactForm()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedContactCard()
+
+                ContactForm()
+            }
         }
     }
 
@@ -27,6 +31,23 @@ private struct PreviewField: View {
 
     var body: some View {
         IMTextField(text: $name, placeholder: "Full name", autocapitalization: .words)
+    }
+}
+
+/// Name and email over a photo: the fields in a frosted card.
+private struct FrostedContactCard: View {
+    @State private var name = "Ada Lovelace"
+    @State private var email = ""
+
+    var body: some View {
+        FrostedOverArt {
+            VStack(spacing: 0) {
+                IMTextField(text: $name, placeholder: "Full name", autocapitalization: .words)
+                IMDivider(inset: IMTheme.Spacing.lg)
+                IMTextField(text: $email, placeholder: "Email", keyboard: .emailAddress, autocapitalization: .none)
+            }
+            .imCard()
+        }
     }
 }
 

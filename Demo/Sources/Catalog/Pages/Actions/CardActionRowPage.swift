@@ -61,7 +61,12 @@ struct CardActionRowPage: View {
                     Text("Catalog")
                         .font(.headline)
                         .foregroundStyle(IMTheme.Text.primary)
-                    Text("Version 2 is out, with a page for every component.")
+                    // The text system keeps a lone word off a paragraph's last
+                    // line by moving the word before it down too, which breaks
+                    // this line after "for" with room to spare. The trailing
+                    // zero-width space is a second, invisible word on the last
+                    // line, so the line fills before it breaks.
+                    Text("Version 2 is out, with a page for every component. \u{200B}")
                         .font(.subheadline)
                         .foregroundStyle(IMTheme.Text.primary)
                     IMCardActionRow {

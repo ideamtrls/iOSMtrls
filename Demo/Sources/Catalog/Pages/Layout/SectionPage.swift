@@ -8,7 +8,7 @@ struct SectionPage: View {
         title: "Section",
         summary: "A titled group: header, card or flat block, footer",
         systemImage: "rectangle.grid.1x2",
-        keywords: ["IMSection", "group", "header", "footer", "card", "flat", "rows", "inset", "settings", "frosted", "frost", "IMSurfaceFill"]
+        keywords: ["IMSection", "group", "header", "footer", "card", "flat", "rows", "inset", "settings", "frosted", "frost", "IMSurfaceFill", "lazy", "LazyVStack", "long list", "episodes"]
     ) { SectionPage() }
 
     var body: some View {
@@ -51,7 +51,51 @@ private struct WorkspaceSettings: View {
                     .font(.body)
                     .foregroundStyle(IMTheme.Text.primary)
             }
+
+            Episodes()
         }
+    }
+}
+
+/// A podcast's episodes, too many to lay out at once: one section in a
+/// scrolling area of its own height, whose rows lay out only as they come
+/// on screen.
+private struct Episodes: View {
+    private static let count = 240
+
+    /// A season's topics, which the episode titles cycle through.
+    private static let topics = [
+        "Mapping the harbor floor",
+        "A week without meetings",
+        "The night shift at the observatory",
+        "Small teams, long roadmaps",
+        "Field notes from the valley",
+        "What the tide tables know",
+        "Writing for the second reader",
+        "Building the quiet office",
+        "Letters from the archive",
+        "Rain, roofs and gutters",
+        "The weekly review, revisited",
+        "Ferries and timetables",
+    ]
+
+    var body: some View {
+        ScrollView {
+            IMSection("Episodes", footer: "\(Self.count) episodes, newest first.", style: .rows, inset: false) {
+                LazyVStack(spacing: 0) {
+                    ForEach((1...Self.count).reversed(), id: \.self) { number in
+                        if number < Self.count {
+                            IMDivider(inset: IMTheme.Spacing.lg)
+                        }
+                        IMListRow(
+                            title: Self.topics[number % Self.topics.count],
+                            subtitle: "Episode \(number) · \(28 + (number * 7) % 33) min"
+                        )
+                    }
+                }
+            }
+        }
+        .frame(height: 560)
     }
 }
 
@@ -97,8 +141,6 @@ private struct FrostedSettings: View {
                 Toggle("Push alerts", isOn: $pushAlerts)
                 IMDivider(inset: IMTheme.Spacing.lg)
                 Toggle("Email digest", isOn: $emailDigest)
-                IMDivider(inset: IMTheme.Spacing.lg)
-                TeamMember(name: "Ada Lovelace", role: "Owner")
             } header: {
                 // The header stands on the photo itself, so it takes the art's text.
                 Text("Notifications")

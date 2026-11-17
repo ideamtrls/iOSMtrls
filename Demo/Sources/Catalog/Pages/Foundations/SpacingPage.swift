@@ -26,7 +26,7 @@ struct SpacingPage: View {
             VStack(spacing: IMTheme.Spacing.xl) {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.md) {
                     HStack(spacing: IMTheme.Spacing.md) {
-                        IMAvatar(url: nil, name: "Ada Lovelace")
+                        IMAvatar(url: catalogPhoto(.ada, 144), name: "Ada Lovelace")
                         VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                             Text("Ada Lovelace")
                                 .font(.headline)

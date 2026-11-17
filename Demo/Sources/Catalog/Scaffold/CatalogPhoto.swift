@@ -22,7 +22,7 @@ private let showsNightArtwork: Bool = {
 /// The catalog's sample photos, each a pair of Wikimedia Commons files: `day`
 /// by default, `night` under `-demoArtwork night`. Every file is distinct.
 enum CatalogPhoto: Hashable, Sendable {
-    case orchard, cobalt, ada, mountain, coast
+    case orchard, cobalt, ada, mountain, coast, brooklyn
     case morningWalk, longWeekend, fieldTrip, lowTide, nightOut
 
     var day: String {
@@ -32,6 +32,7 @@ enum CatalogPhoto: Hashable, Sendable {
         case .ada: "Ada Lovelace portrait.jpg"
         case .mountain: "Val de Funes cun la Odles d'auton Südtirol.jpg"
         case .coast: "Tidepools in Santa Cruz at low tide.jpg"
+        case .brooklyn: "Autumn in Prospect Park (14035p).jpg"
         case .morningWalk: "Tübingen - Neckarinsel - Blick entlang Neckar im Herbst.jpg"
         case .longWeekend: "Canoes on Seyhan Dam, Adana 05.jpg"
         case .fieldTrip: "Hortus Haren (Groningen) 13-12-2025. (actm.) 02.jpg"
@@ -47,6 +48,7 @@ enum CatalogPhoto: Hashable, Sendable {
         case .ada: "Ada Byron daguerreotype by Antoine Claudet 1843 or 1850.jpg"
         case .mountain: "036 Milky Way during Perseids seen from Oeschinensee with water reflections Photo by Giles Laurent.jpg"
         case .coast: "Latarnia morska w Kolobrzegu.jpg"
+        case .brooklyn: "Brooklyn Bridge - 03.jpg"
         case .morningWalk: "Münster, Prinzipalmarkt, Arkaden -- 2021 -- 8931-3.jpg"
         case .longWeekend: "Stuttgart - West - Johanneskirche im Feuersee zur blauen Stunde.jpg"
         case .fieldTrip: "Kimono Forest at night, Arashiyama Station, Arashiyama, Kyoto, Japan.jpg"

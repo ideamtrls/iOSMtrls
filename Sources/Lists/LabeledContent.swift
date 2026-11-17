@@ -40,7 +40,9 @@ public struct IMRowLabeledContentStyle: LabeledContentStyle {
         } else {
             HStack(spacing: tokens.spacing.md) {
                 label(configuration)
+                // A value that wraps keeps every line at the trailing edge.
                 value(configuration)
+                    .multilineTextAlignment(.trailing)
             }
         }
     }

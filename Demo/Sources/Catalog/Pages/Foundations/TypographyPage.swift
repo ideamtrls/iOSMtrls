@@ -30,7 +30,7 @@ struct TypographyPage: View {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xs) {
                     Text("Travel")
                         .font(.footnote.weight(.semibold))
-                        .foregroundStyle(IMTheme.Text.secondary)
+                        .foregroundStyle(.tint)
                     Text("Harbor at Dawn")
                         .font(.title2.weight(.bold))
                         .foregroundStyle(IMTheme.Text.primary)
@@ -58,8 +58,8 @@ struct TypographyPage: View {
                             .foregroundStyle(IMTheme.Text.secondary)
                     }
                     Spacer(minLength: IMTheme.Spacing.sm)
-                    Text("IMG_0412")
-                        .font(.caption.monospaced())
+                    Text("Mar 14")
+                        .font(.caption)
                         .foregroundStyle(IMTheme.Text.secondary)
                 }
                 .imRowPadding()

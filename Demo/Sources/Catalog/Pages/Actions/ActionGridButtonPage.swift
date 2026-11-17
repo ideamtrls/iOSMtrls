@@ -19,11 +19,7 @@ struct ActionGridButtonPage: View {
                 IMActionGridButton(systemImage: "pin", title: "Pin", action: pin)
             }
         } loaded: {
-            VStack(spacing: IMTheme.Spacing.xl) {
-                FrostedFilterTiles()
-
-                MailboxTiles()
-            }
+            MailboxTiles()
         }
     }
 
@@ -71,24 +67,5 @@ private struct MailboxTiles: View {
 
     private enum Filter {
         case all, starred, archived
-    }
-}
-
-/// Filter tiles over a photo: frosted, the chosen one in the accent.
-private struct FrostedFilterTiles: View {
-    @State private var filter = "all"
-
-    var body: some View {
-        FrostedOverArt {
-            HStack(spacing: IMTheme.Spacing.md) {
-                IMActionGridButton(systemImage: "line.3.horizontal.decrease", title: "All", active: filter == "all") {
-                    filter = "all"
-                }
-                IMActionGridButton(systemImage: "star", title: "Starred", active: filter == "starred") {
-                    filter = "starred"
-                }
-                IMActionGridButton(systemImage: "trash", title: "Delete", role: .destructive, action: delete)
-            }
-        }
     }
 }

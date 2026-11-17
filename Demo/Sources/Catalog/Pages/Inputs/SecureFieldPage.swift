@@ -8,7 +8,7 @@ struct SecureFieldPage: View {
         title: "Secure Field",
         summary: "Password input with a show/hide toggle",
         systemImage: "lock.rectangle",
-        keywords: ["IMSecureField", "SecureField", "password", "reveal", "eye", "secure entry"]
+        keywords: ["IMSecureField", "SecureField", "password", "reveal", "eye", "secure entry", "frosted", "frost", "IMSurfaceFill"]
     ) { SecureFieldPage() }
 
     var body: some View {
@@ -16,7 +16,11 @@ struct SecureFieldPage: View {
             PreviewField()
                 .background(IMTheme.Surface.primary)
         } loaded: {
-            ChangePasswordForm()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedPasswordCard()
+
+                ChangePasswordForm()
+            }
         }
     }
 
@@ -29,6 +33,18 @@ private struct PreviewField: View {
 
     var body: some View {
         IMSecureField(text: $password)
+    }
+}
+
+/// A password over a photo: the field in a frosted card.
+private struct FrostedPasswordCard: View {
+    @State private var password = "correct horse"
+
+    var body: some View {
+        FrostedOverArt {
+            IMSecureField(text: $password, placeholder: "Password")
+                .imCard()
+        }
     }
 }
 

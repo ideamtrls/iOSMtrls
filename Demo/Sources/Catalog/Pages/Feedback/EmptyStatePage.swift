@@ -24,7 +24,7 @@ struct EmptyStatePage: View {
             ) {
                 Button("Add Contact", action: addContact)
                     .buttonStyle(.imPrimary)
-                Button("Import from Mail", action: importContacts)
+                Button("Import Contacts", action: importContacts)
                     .buttonStyle(.imGhost)
             }
             .frame(maxWidth: .infinity)

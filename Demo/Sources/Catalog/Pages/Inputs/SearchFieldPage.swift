@@ -8,7 +8,7 @@ struct SearchFieldPage: View {
         title: "Search Field",
         summary: "Search input with a Cancel button",
         systemImage: "magnifyingglass",
-        keywords: ["IMSearchField", "search", "searchable", "filter", "cancel", "magnifyingglass"]
+        keywords: ["IMSearchField", "search", "searchable", "filter", "cancel", "magnifyingglass", "frosted", "frost", "IMSurfaceFill"]
     ) { SearchFieldPage() }
 
     var body: some View {
@@ -16,7 +16,13 @@ struct SearchFieldPage: View {
             PreviewField()
                 .background(IMTheme.Surface.primary)
         } loaded: {
-            FilteredList()
+            VStack(spacing: IMTheme.Spacing.xl) {
+                FrostedOverArt {
+                    FilteredList(limit: 3)
+                }
+
+                FilteredList()
+            }
         }
     }
 
@@ -30,12 +36,17 @@ private struct PreviewField: View {
     }
 }
 
+/// A card of cities under a search field that filters them as you type,
+/// showing the first `limit` that match when it has one.
 private struct FilteredList: View {
+    var limit: Int?
+
     @State private var query = ""
     private let cities = ["Amsterdam", "Berlin", "Copenhagen", "Lisbon", "Oslo", "Prague"]
 
     private var matches: [String] {
-        query.isEmpty ? cities : cities.filter { $0.localizedCaseInsensitiveContains(query) }
+        let matches = query.isEmpty ? cities : cities.filter { $0.localizedCaseInsensitiveContains(query) }
+        return limit.map { Array(matches.prefix($0)) } ?? matches
     }
 
     var body: some View {

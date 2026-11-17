@@ -3,7 +3,7 @@ import iOSMtrls
 
 /// The scaffold every component page uses, top to bottom:
 ///
-/// 1. navigation title (the component name) and the one-line summary
+/// 1. navigation title (the component name), with nothing under it
 /// 2. **Preview** — the component in its simplest setup, live
 /// 3. **Loaded** — one fuller composition that shows most of what the
 ///    component does at a glance
@@ -69,15 +69,13 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(alignment: .leading, spacing: IMTheme.Spacing.xxl) {
-                    header
-
                     if let preview {
                         PageSection("Preview") { preview }
                     }
 
                     PageSection("Loaded") { loaded }
                 }
-                .padding(.top, IMTheme.Spacing.sm)
+                .padding(.top, IMTheme.Spacing.lg)
                 .padding(.bottom, IMTheme.Spacing.xxl)
                 // Readable measure on iPad; full width on iPhone.
                 .frame(maxWidth: 720)
@@ -123,14 +121,6 @@ struct ComponentPage<Preview: View, Loaded: View>: View {
     /// doesn't scroll at launch gets none, so it still doesn't.
     private var scrollRoom: CGFloat {
         LaunchOptions.scrollTarget != nil && scrollFit.overflows ? scrollFit.height : 0
-    }
-
-    private var header: some View {
-        Text(entry.summary)
-            .font(.title3)
-            .foregroundStyle(IMTheme.Text.secondary)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.horizontal, IMTheme.Spacing.lg)
     }
 }
 
