@@ -36,7 +36,7 @@ private struct PreviewField: View {
     }
 }
 
-/// A card of cities under a search field that filters them as you type,
+/// A search field over a card of the cities it filters as you type,
 /// showing the first `limit` that match when it has one.
 private struct FilteredList: View {
     var limit: Int?
@@ -50,15 +50,23 @@ private struct FilteredList: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(spacing: IMTheme.Spacing.md) {
             IMSearchField(text: $query, placeholder: "Search cities")
-            ForEach(matches, id: \.self) { city in
-                IMDivider(inset: IMTheme.Spacing.lg)
-                Text(city)
-                    .foregroundStyle(IMTheme.Text.primary)
-                    .imRowPadding()
+                .imCard()
+
+            if !matches.isEmpty {
+                VStack(spacing: 0) {
+                    ForEach(matches, id: \.self) { city in
+                        if city != matches.first {
+                            IMDivider(inset: IMTheme.Spacing.lg)
+                        }
+                        Text(city)
+                            .foregroundStyle(IMTheme.Text.primary)
+                            .imRowPadding()
+                    }
+                }
+                .imCard()
             }
         }
-        .imCard()
     }
 }
