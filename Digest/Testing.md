@@ -235,7 +235,8 @@ Their exact expectations live in each component's digest file:
   `.solid`, neither `.frosted` nor `.tinted` (`LookProbeView`).
 - `SurfaceFillTests` — `IMBlur.frost.radius` 24 and `IMBlur.mist.radius` 20, `IMTheme.ActionGrid.tileHeight`
   76, an `IMActionGridButton` laid out exactly that tall, a disabled tile keeping its
-  opaque card (white over black in light mode, black over white in dark), and `IMActionGrid`'s rows
+  opaque card (white over black in light mode, black over white in dark), a disabled
+  `IMToolbarButton` keeping its opaque chip the same way, and `IMActionGrid`'s rows
   landing where `IMTokens.actionGrid` (`rowBottom`, `rowTop`, `sideInset`) puts them
   under a spacing override; a card and a button in a frosted app the size of their
   solid forms; a card in a frosted app nested in a solid card drawing nothing (the

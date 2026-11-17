@@ -88,7 +88,8 @@ public struct IMToolbar<Leading: View, Trailing: View, Center: View>: View {
 ///
 /// Disable it like any `Button`, with `.disabled(_:)`: the chip reads
 /// `\.isEnabled` from the environment, greys the glyph to
-/// `IMTheme.Icon.disabled`, and stops taps.
+/// `IMTheme.Icon.disabled`, and stops taps. The chip itself never fades,
+/// pressed or disabled, so a solid chip stays opaque over a photo.
 ///
 /// For an icon-first compact button that lives *inside* a card's action row,
 /// use `IMCardButton` instead — it's deliberately flat (no fill, no shadow)
@@ -122,20 +123,10 @@ public struct IMToolbarButton: View {
             Image(systemName: systemImage)
                 .font(.system(size: IMToolbarChipMetrics.iconSize, weight: .semibold))
                 .foregroundStyle(glyphColor)
-                .frame(width: IMToolbarChipMetrics.size, height: IMToolbarChipMetrics.size)
-                // The elevated surface in the look resolved here. Solid: the
-                // surface fill casting the two-layer `.imElevation(.low)`
-                // shadow, plus a dark-mode-only hairline so the chip
-                // registers against the near-black page — the card's ring
-                // there, the brighter `controlOutline` inside a black card.
-                // Frosted or tinted: the frosted edge in both modes.
-                .imElevatedSurface(Circle())
-                .environment(\.imControlSurface, true)
-                // Takes taps across at least 44 × 44 pt, so the 36 pt chip
-                // still meets the HIG minimum.
-                .imMinimumHitArea()
         }
-        .buttonStyle(.plain)
+        // Not `.plain`, which fades the whole label, chip included, while
+        // pressed or disabled: the chip is never see-through.
+        .buttonStyle(IMToolbarChipStyle())
         // Inside a panel bar, the page's scheme rather than the bar's flipped one.
         .transformEnvironment(\.colorScheme) { scheme in
             if let chipColorScheme { scheme = chipColorScheme }
@@ -154,6 +145,36 @@ public struct IMToolbarButton: View {
     /// from filled/ghost buttons.
     private var glyphColor: AnyShapeStyle {
         IMTheme.controlForeground(enabled: isEnabled, role: role)
+    }
+}
+
+/// The round chip around a toolbar button's glyph. The chip stays opaque in
+/// every state: a press dims only the glyph and fades the press wash in over
+/// the chip's fill, as the filled buttons do, and a disabled button greys
+/// only its glyph (`controlForeground`).
+private struct IMToolbarChipStyle: ButtonStyle {
+    @Environment(\.imTokens) private var tokens
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? IMTheme.Press.surfaceOpacity : 1.0)
+            .frame(width: IMToolbarChipMetrics.size, height: IMToolbarChipMetrics.size)
+            // The press wash sits above the chip's fill and stays in the
+            // tree, fading by opacity, so a press never inserts a view.
+            .background(Circle().fill(IMTheme.press).opacity(configuration.isPressed ? 1 : 0))
+            // The elevated surface in the look resolved here. Solid: the
+            // surface fill casting the two-layer `.imElevation(.low)`
+            // shadow, plus a dark-mode-only hairline so the chip
+            // registers against the near-black page — the card's ring
+            // there, the brighter `controlOutline` inside a black card.
+            // Frosted or tinted: the frosted edge in both modes.
+            .imElevatedSurface(Circle())
+            .environment(\.imControlSurface, true)
+            // Takes taps across at least 44 × 44 pt, so the 36 pt chip
+            // still meets the HIG minimum.
+            .imMinimumHitArea()
+            // Fade the press, scoped to `isPressed` so nothing else animates.
+            .animation(tokens.motion.pressFade, value: configuration.isPressed)
     }
 }
 

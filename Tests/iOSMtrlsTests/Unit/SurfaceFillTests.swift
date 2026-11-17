@@ -50,6 +50,24 @@ final class SurfaceFillTests: XCTestCase {
         }
     }
 
+    /// A disabled toolbar chip greys its glyph and keeps its chip: a solid
+    /// chip stays the opaque `Surface.primary`, never see-through, so a
+    /// disabled button over a photo still hides the photo under it.
+    func testADisabledToolbarChipKeepsItsFillOpaque() throws {
+        for (scheme, under, chip) in [(ColorScheme.light, Color.black, [255, 255, 255]), (.dark, .white, [0, 0, 0])] {
+            // The chip is centered in the 80 pt frame; the probe sits 14 pt
+            // left of its center, inside the circle and clear of the glyph.
+            assertPixel(try renderedPixel(
+                of: IMToolbarButton(systemImage: "minus", accessibilityLabel: "Share") {}
+                    .disabled(true)
+                    .frame(width: 80, height: 80)
+                    .background(under),
+                at: CGPoint(x: 40 - 14, y: 40),
+                scheme: scheme
+            ), chip, "\(scheme)")
+        }
+    }
+
     /// The grid's public metrics are where its rows land, counted up from
     /// the bottom row, under a spacing override too.
     func testActionGridRowsLandWhereTheMetricsSay() {
