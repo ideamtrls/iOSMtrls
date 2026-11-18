@@ -1,8 +1,8 @@
 ---
-scope: Building and running the iOSMtrls package and the Demo app (Package.swift, XcodeGen and project.yml, schemes, simulator destinations), the motion-policy grep, the DocC catalog and its symbol links, and the README.
-globs: [Package.swift, Demo/project.yml, README.md, Sources/iOSMtrls.docc/FloatingActions.md, Sources/iOSMtrls.docc/GettingStarted.md, Sources/iOSMtrls.docc/Motion.md, Sources/iOSMtrls.docc/Theming.md, Sources/iOSMtrls.docc/iOSMtrls.md]
-keywords: [build, swift build, no such module UIKit, SwiftShims, xcodebuild, scheme, destination, Package.resolved, swift-snapshot-testing, xcodegen, project.yml, Info.plist, DemoUITests, simulator, iOS 26.5, swift 6.2, strict concurrency, AVFoundation, motion-policy grep, scripts, docc, docbuild, doccarchive, Topics, symbol links, SwiftUICore, disambiguation hash, README]
-updated: 2026-11-15
+scope: Building and running the iOSMtrls package and the Demo app (Package.swift, XcodeGen and project.yml, schemes, simulator destinations), the motion-policy grep, the DocC catalog and its symbol links, and the README and its screenshots.
+globs: [Package.swift, Demo/project.yml, README.md, Screenshots/**, Sources/iOSMtrls.docc/FloatingActions.md, Sources/iOSMtrls.docc/GettingStarted.md, Sources/iOSMtrls.docc/Motion.md, Sources/iOSMtrls.docc/Theming.md, Sources/iOSMtrls.docc/iOSMtrls.md]
+keywords: [build, swift build, no such module UIKit, SwiftShims, xcodebuild, scheme, destination, Package.resolved, swift-snapshot-testing, xcodegen, project.yml, Info.plist, DemoUITests, simulator, iOS 26.5, swift 6.2, strict concurrency, AVFoundation, motion-policy grep, scripts, docc, docbuild, doccarchive, Topics, symbol links, SwiftUICore, disambiguation hash, README, Screenshots, screenshot, picture, prefers-color-scheme, sips]
+updated: 2026-11-17
 ---
 
 # Build
@@ -11,7 +11,7 @@ How to build, run, and document the SPM package and its Demo catalog app.
 
 ## Where things live
 - Package manifest: `Package.swift`. Demo project spec: `Demo/project.yml`, which generates the gitignored `Demo/Demo.xcodeproj/`.
-- Human docs: `README.md`; the DocC catalog `Sources/iOSMtrls.docc/` — `iOSMtrls.md` (landing page and `## Topics` index) and the articles `GettingStarted.md`, `Theming.md`, `FloatingActions.md`, `Motion.md`.
+- Human docs: `README.md`, with its screenshots in `Screenshots/`; the DocC catalog `Sources/iOSMtrls.docc/` — `iOSMtrls.md` (landing page and `## Topics` index) and the articles `GettingStarted.md`, `Theming.md`, `FloatingActions.md`, `Motion.md`.
 - The motion primitives the demo may use: `Sources/Foundations/Motion.swift` (`imInstantSwitch(_:)`, `.imCrossfade(value:)`).
 
 ## The package (Package.swift)
@@ -134,10 +134,17 @@ of system-level context):
   files an uncurated symbol under its default groups **without a warning**, so
   a missed line only shows by diffing the public declarations against the
   index.
-- **`README.md`** — the human-facing front page, in plain language: overview
-  (the look, the one surface setting), requirements, installation, quick start,
-  a component table by category, theming, testing, documentation. It never
-  describes the Demo app or its pages — the demos are private.
+- **`README.md`** — the human-facing front page, plain and built around
+  screenshots: a one-line pitch; the six demo apps; what sets the library
+  apart (the + and the remote of tiles it opens, overlays that blur and
+  surfaces that frost, 64 pt rows); then requirements, install, a quick start,
+  a token override, running the demo, and the test command. It holds no API
+  reference; the symbols live in the DocC catalog and the `///` comments.
+  Its screenshots live in `Screenshots/`, a light and a dark copy of each
+  (`<name>.jpg` and `<name>-dark.jpg`, scaled to 1200 px tall with
+  `sips -Z 1200 -s formatOptions 80`), captured from the demo's scenes. Each
+  shows as a `<picture>` that follows the reader's light or dark appearance,
+  three to a row for the apps and two for each idea.
 - **`///` doc comments are the per-symbol docs** — keep them current; DocC
   renders them as each symbol's page.
 
